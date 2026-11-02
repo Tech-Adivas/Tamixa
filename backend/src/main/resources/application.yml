@@ -258,7 +258,7 @@ app:
     human-review-before-narration: ${STORY_HUMAN_REVIEW_BEFORE_NARRATION:false}
   # Admin: interactive library graph (LLM) + segment TTS batch. Override via env in production if needed.
   interactive-episode:
-    llm-max-output-tokens: ${INTERACTIVE_EPISODE_LLM_MAX_OUTPUT_TOKENS:4096}
+    llm-max-output-tokens: ${INTERACTIVE_EPISODE_LLM_MAX_OUTPUT_TOKENS:12000}  # batch script fill for 5-9 Tamil scenes needs ~8-10k tokens
     max-interactive-graph-chars-for-llm: ${INTERACTIVE_EPISODE_MAX_GRAPH_CHARS:120000}
     max-story-chars-for-interactive-llm: ${INTERACTIVE_EPISODE_MAX_STORY_CHARS:100000}
     max-segment-batch-size: ${INTERACTIVE_EPISODE_MAX_SEGMENT_BATCH:50}
