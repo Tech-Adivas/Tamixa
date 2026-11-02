@@ -24,7 +24,7 @@ class DalleImageClient(
     @Value("\${app.openai.api-key:}") private val apiKey: String,
     @Value("\${app.openai.base-url:https://api.openai.com}") private val baseUrl: String,
     // GPT Image models replace the retired DALL·E 3; "dall-e-*" is still accepted for accounts that have it.
-    @Value("\${app.openai.image-model:gpt-image-1}") private val imageModel: String,
+    @Value("\${app.openai.image-model:gpt-image-2}") private val imageModel: String,
     @Value("\${app.story-visuals.image-quality:medium}") private val sceneQuality: String = "medium",
 ) : ImageGenerationPort {
 
@@ -36,7 +36,7 @@ class DalleImageClient(
             return null
         }
         return try {
-            val model = imageModel.trim().ifBlank { "gpt-image-1" }
+            val model = imageModel.trim().ifBlank { "gpt-image-2" }
             val isDalle = model.startsWith("dall-e", ignoreCase = true)
             val request = buildMap<String, Any> {
                 put("model", model)
@@ -101,7 +101,7 @@ class DalleImageClient(
             log.warn("Story scene skipped: OPENAI_API_KEY is blank")
             return null
         }
-        val model = imageModel.trim().ifBlank { "gpt-image-1" }
+        val model = imageModel.trim().ifBlank { "gpt-image-2" }
         if (model.startsWith("dall-e", ignoreCase = true)) {
             log.warn("Story scene skipped: model {} does not support reference images", model)
             return null
