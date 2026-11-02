@@ -108,6 +108,8 @@ function isSimulatorTheme(theme: string | null | undefined): boolean {
 
 /** Survives refresh so Regenerate / Cover keep using UPDATE instead of CREATE (avoids duplicate title). */
 const ADMIN_NEW_STORY_SESSION_ID_KEY = ADMIN_NEW_LIBRARY_STORY_SESSION_STORAGE_KEY;
+/** Statuses a story can have while still being created on this page (draft + "Regenerate & sync" pipeline). */
+const NEW_STORY_RESUMABLE_STATUSES = new Set(["DRAFT", "TRANSLATING", "TRANSLATION_FAILED"]);
 
 function stringifyInteractiveGraphOverlay(raw: unknown): string {
   if (raw == null) return "";
@@ -377,6 +379,12 @@ export default function NewLibraryStoryPage() {
         try {
           const story = await api.admin.getLibraryStory(sid);
           if (cancelled) return;
+          // Only resume a story still being created. Once submitted/published it belongs to the edit page; resuming
+          // it here would make "New story" show (and overwrite) that existing story.
+          if (!NEW_STORY_RESUMABLE_STATUSES.has((story.status ?? "DRAFT").toUpperCase())) {
+            sessionStorage.removeItem(ADMIN_NEW_STORY_SESSION_ID_KEY);
+            throw new Error("not a draft");
+          }
           const contentToEdit = resolveLibraryStoryEditorBody(story);
           const parsed = parseJsonStoryContent(contentToEdit);
           const resolved = parsed ?? { content: contentToEdit };
@@ -1073,6 +1081,8 @@ export default function NewLibraryStoryPage() {
         }
       }
       showSuccess("Submitted for review", "Story sent to Story for review.");
+      // This story is finished here; the next "New story" must start empty instead of resuming it.
+      sessionStorage.removeItem(ADMIN_NEW_STORY_SESSION_ID_KEY);
       refreshPipelineActive();
       await refreshTokensIfNeeded();
       reconcileAdminAuthCookie();
