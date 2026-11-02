@@ -206,6 +206,9 @@ services:
     build:
       context: ./admin
       dockerfile: Dockerfile
+      args:
+        # e.g. ta,en in .env to show only Tamil + English while testing (match TRANSLATION_TARGET_LANGUAGES). Empty = all.
+        NEXT_PUBLIC_ADMIN_STORY_LANGUAGES: ${NEXT_PUBLIC_ADMIN_STORY_LANGUAGES:-}
     image: tamixa-admin:${IMAGE_TAG:-local}
     container_name: tamixa-admin
     depends_on:
