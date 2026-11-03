@@ -1117,7 +1117,7 @@ const admin = {
   /** Pictures shown with each question; saved to the story right away (no Save / review needed). */
   generateInteractiveQuestionImages: async (
     id: number,
-    data: { segmentIds?: string[]; customPrompt?: string | null }
+    data: { segmentIds?: string[]; customPrompt?: string | null; allScenes?: boolean }
   ): Promise<{
     interactiveGraph: string;
     generated: { segmentId: string; imageUrl?: string | null; status: string; message?: string | null }[];

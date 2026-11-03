@@ -89,6 +89,7 @@ import {
 } from "lucide-react";
 import { InteractiveGraphSchemaHint } from "@/components/interactive-graph-schema-hint";
 import { CharacterStoryEditor } from "@/components/character-story-editor";
+import { companionSpokenSegmentIds, parseGraph, readCompanion, storySceneIds } from "@/lib/interactive-characters";
 import { cn, interactiveGraphJsonRoughlyEqual } from "@/lib/utils";
 import {
   StoryWorkflowStepper,
@@ -1197,17 +1198,41 @@ export default function EditLibraryStoryPage() {
             : "some";
       setSegmentStudioActivity({ kind: "audio", scope: audioScope, segmentIds: selectedIds });
       try {
-        const segments = selectedIds.map((sid) => ({
+        const toInput = (sid: string) => ({
           segmentId: sid,
           text: (segmentScripts[sid] ?? interactiveSegments.find((s) => s.id === sid)?.text ?? "").trim(),
           overwriteExisting: true,
-        }));
-        const result = await api.admin.generateInteractiveSegmentAudio(id, {
-          language: segmentStudioLanguage,
-          voiceProfile: segmentVoiceProfile.trim() || "default",
-          interactiveGraph: form.interactiveGraph?.trim() ?? "",
-          segments,
         });
+        const narratorVoice = segmentVoiceProfile.trim() || "default";
+        // Tamixa's doubts and hints are spoken in her own voice (set on the companion in the Characters editor).
+        const parsedGraph = parseGraph(form.interactiveGraph);
+        const companionVoice = parsedGraph.ok ? readCompanion(parsedGraph.graph)?.voiceProfile.trim() ?? "" : "";
+        const companionIds = new Set(parsedGraph.ok && companionVoice ? companionSpokenSegmentIds(parsedGraph.graph) : []);
+        const batches = [
+          { voiceProfile: narratorVoice, ids: selectedIds.filter((sid) => !companionIds.has(sid)) },
+          { voiceProfile: companionVoice, ids: selectedIds.filter((sid) => companionIds.has(sid)) },
+        ].filter((b) => b.ids.length > 0);
+        let graphForBatch = form.interactiveGraph?.trim() ?? "";
+        const result: Awaited<ReturnType<typeof api.admin.generateInteractiveSegmentAudio>> = {
+          interactiveGraph: graphForBatch,
+          generated: [],
+          skipped: [],
+          failed: [],
+        };
+        for (const batch of batches) {
+          const r = await api.admin.generateInteractiveSegmentAudio(id, {
+            language: segmentStudioLanguage,
+            voiceProfile: batch.voiceProfile,
+            interactiveGraph: graphForBatch,
+            segments: batch.ids.map(toInput),
+          });
+          // The next batch starts from the graph with this batch's audio URLs.
+          graphForBatch = r.interactiveGraph ?? graphForBatch;
+          result.interactiveGraph = graphForBatch;
+          result.generated = [...(result.generated ?? []), ...(r.generated ?? [])];
+          result.skipped = [...(result.skipped ?? []), ...(r.skipped ?? [])];
+          result.failed = [...(result.failed ?? []), ...(r.failed ?? [])];
+        }
         const g = result.interactiveGraph ?? "";
         setForm((f) => (f ? { ...f, interactiveGraph: g || (f.interactiveGraph ?? "") } : f));
         setInteractiveGraphSlots((p) => {
@@ -1258,19 +1283,40 @@ export default function EditLibraryStoryPage() {
 
   /** Question pictures are saved by the backend straight away; the editor graph only gets the new URLs merged in. */
   const handleGenerateQuestionImages = useCallback(
-    async (segmentIds?: string[]) => {
+    async (segmentIds?: string[], allScenes = false) => {
       if (!id || !form) return;
-      const selectedIds = (segmentIds ?? interactiveSegments.filter((s) => s.hasChoices).map((s) => s.id)).filter(Boolean);
+      // Picture-book mode: every story scene (not explanations, replies or Tamixa's lines) gets its own picture.
+      const sceneIds = allScenes ? storySceneIds(form.interactiveGraph) : [];
+      const selectedIds = (
+        segmentIds ?? (allScenes ? sceneIds : interactiveSegments.filter((s) => s.hasChoices).map((s) => s.id))
+      ).filter(Boolean);
       if (!selectedIds.length) {
-        showError("No questions", "This interactive graph has no segments with choices.");
+        showError(
+          allScenes ? "No scenes" : "No questions",
+          allScenes ? "This interactive graph has no scenes with narration." : "This interactive graph has no segments with choices."
+        );
         return;
       }
       setSegmentStudioActivity({ kind: "images", segmentIds: selectedIds });
       try {
-        const result = await api.admin.generateInteractiveQuestionImages(id, {
-          segmentIds: selectedIds,
-          customPrompt: questionImagePrompt.trim() || null,
-        });
+        // The backend draws at most 12 pictures per request (~20 s each).
+        const chunks: string[][] = [];
+        for (let i = 0; i < selectedIds.length; i += 12) chunks.push(selectedIds.slice(i, i + 12));
+        const result: Awaited<ReturnType<typeof api.admin.generateInteractiveQuestionImages>> = {
+          interactiveGraph: form.interactiveGraph ?? "",
+          generated: [],
+          failed: [],
+        };
+        for (const chunk of chunks) {
+          const r = await api.admin.generateInteractiveQuestionImages(id, {
+            segmentIds: chunk,
+            customPrompt: questionImagePrompt.trim() || null,
+            allScenes,
+          });
+          result.interactiveGraph = r.interactiveGraph;
+          result.generated = [...result.generated, ...(r.generated ?? [])];
+          result.failed = [...result.failed, ...(r.failed ?? [])];
+        }
         const urls = Object.fromEntries(
           (result.generated ?? []).filter((g) => g.imageUrl).map((g) => [g.segmentId, g.imageUrl as string])
         );
@@ -1939,6 +1985,7 @@ export default function EditLibraryStoryPage() {
                   graphJson={form.interactiveGraph ?? ""}
                   onChange={updateInteractiveGraphJson}
                   disabled={segmentStudioBusy}
+                  voiceOptions={segmentVoiceOptions}
                 />
                 <div>
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -2175,6 +2222,28 @@ export default function EditLibraryStoryPage() {
                         {segmentStudioActivity.kind === "images" && segmentStudioActivity.segmentIds.length > 1
                           ? "Generating pictures…"
                           : "Generate all question pictures"}
+                      </Button>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-violet-500/30 bg-violet-500/[0.04] p-2">
+                      <p className="text-[11px] text-muted-foreground max-w-md">
+                        <span className="font-semibold text-foreground">Picture-book story:</span> one picture for{" "}
+                        <em>every scene</em> (same characters and style throughout), shown full-screen while that scene
+                        is narrated. About 20 s and one image credit per scene.
+                      </p>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          const n = storySceneIds(form.interactiveGraph).length;
+                          if (window.confirm(`Generate ${n} scene picture(s)? Existing scene pictures are replaced.`)) {
+                            void handleGenerateQuestionImages(undefined, true);
+                          }
+                        }}
+                        disabled={segmentStudioBusy || !interactiveGraphLint.ok}
+                      >
+                        <ImagePlus className="h-4 w-4 mr-1.5" />
+                        Generate pictures for every scene
                       </Button>
                     </div>
                     <p className="text-[11px] text-muted-foreground">

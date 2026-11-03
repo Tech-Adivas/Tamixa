@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, BookOpen, CheckCircle2, Flag, MessageCircle, Plus, Trash2, UserRound, Users } from "lucide-react";
+import { AlertTriangle, BookOpen, CheckCircle2, Flag, MessageCircle, Plus, Sparkles, Trash2, UserRound, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
   addCharacter,
+  addCompanion,
   addScene,
   characterProblems,
   hasLearningQuestions,
@@ -16,6 +17,7 @@ import {
   nextChoiceId,
   parseGraph,
   readCharacters,
+  readCompanion,
   readHelper,
   readRewardMessage,
   readScenes,
@@ -24,6 +26,9 @@ import {
   removeScene,
   setChoiceCorrect,
   setChoiceReply,
+  setDoubt,
+  setHint,
+  setSceneNext,
   setLearn,
   setRewardMessage,
   setSummary,
@@ -39,6 +44,8 @@ type Props = {
   graphJson: string;
   onChange: (nextJson: string) => void;
   disabled?: boolean;
+  /** Voices of the segment audio studio, for Tamixa's own voice. */
+  voiceOptions?: Array<{ value: string; label: string }>;
 };
 
 /**
@@ -46,7 +53,7 @@ type Props = {
  * that moment, and the choices with the scene each one leads to. The admin writes everything; this only edits the
  * graph JSON (the "Interactive graph (JSON)" box shows the result and stays editable).
  */
-export function CharacterStoryEditor({ graphJson, onChange, disabled }: Props) {
+export function CharacterStoryEditor({ graphJson, onChange, disabled, voiceOptions = [] }: Props) {
   const parsed = useMemo(() => parseGraph(graphJson), [graphJson]);
   const graph = parsed.ok ? parsed.graph : null;
   const characters = useMemo(() => (graph ? readCharacters(graph) : []), [graph]);
@@ -135,7 +142,9 @@ export function CharacterStoryEditor({ graphJson, onChange, disabled }: Props) {
                   <UserRound className="h-5 w-5 text-muted-foreground" aria-hidden />
                 )}
                 <span className="font-medium">{c.name || c.id}</span>
-                <span className="text-xs text-muted-foreground">{readScenes(graph, c.id).length} scenes</span>
+                <span className="text-xs text-muted-foreground">
+                  {c.companion ? "⭐ companion" : c.playable ? `${readScenes(graph, c.id).length} scenes` : "talks to the child"}
+                </span>
                 {problems.length === 0 ? (
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-label="Ready" />
                 ) : (
@@ -163,6 +172,22 @@ export function CharacterStoryEditor({ graphJson, onChange, disabled }: Props) {
             <Plus className="h-4 w-4 mr-1" />
             Add character
           </Button>
+          {!readCompanion(graph) ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                onChange(addCompanion(graphJson));
+                setSelectedId("tamixa");
+              }}
+              disabled={disabled}
+              title="Tamixa pops up between scenes with doubts and gives hints"
+            >
+              <Sparkles className="h-4 w-4 mr-1 text-amber-500" />
+              Add Tamixa (companion)
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -173,8 +198,10 @@ export function CharacterStoryEditor({ graphJson, onChange, disabled }: Props) {
           character={selected}
           scenes={readScenes(graph, selected.id)}
           problems={characterProblems(graph, selected)}
+          characters={characters}
           onChange={onChange}
           onRemoved={() => setSelectedId(null)}
+          voiceOptions={voiceOptions}
           disabled={disabled}
         />
       ) : (
@@ -189,16 +216,21 @@ function CharacterPanel({
   character,
   scenes,
   problems,
+  characters,
   onChange,
   onRemoved,
+  voiceOptions,
   disabled,
 }: {
   graphJson: string;
   character: StoryCharacter;
   scenes: CharacterScene[];
   problems: string[];
+  /** Every character of the story (for "question asked by"). */
+  characters: StoryCharacter[];
   onChange: (json: string) => void;
   onRemoved: () => void;
+  voiceOptions: Array<{ value: string; label: string }>;
   disabled?: boolean;
 }) {
   const sceneLabel = (id: string) => {
@@ -235,6 +267,57 @@ function CharacterPanel({
             disabled={disabled}
           />
         </div>
+        {character.companion ? (
+          <div className="space-y-1 sm:col-span-2">
+            <Label htmlFor="pov-voice">Tamixa&apos;s voice (her doubts and hints)</Label>
+            <select
+              id="pov-voice"
+              value={character.voiceProfile}
+              onChange={(e) => setCharacter({ voiceProfile: e.target.value })}
+              disabled={disabled}
+              className="h-9 w-full max-w-sm rounded-md border border-input bg-background px-2 text-sm"
+            >
+              <option value="">Same as the narrator</option>
+              {voiceOptions.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            <p className="text-[11px] text-muted-foreground">
+              Tamixa pops up after a scene with a doubt (set in that scene) and gives a hint after two wrong answers.
+              &quot;Generate all segment audio&quot; speaks her lines in this voice.
+            </p>
+            <Label htmlFor="pov-pop" className="pt-2 block">Pop-up picture URL (full body, transparent background)</Label>
+            <Input
+              id="pov-pop"
+              value={character.popImageUrl}
+              onChange={(e) => setCharacter({ popImageUrl: e.target.value })}
+              placeholder="/api/v1/covers/interactive_images/tamixa/pop_waving.png"
+              disabled={disabled}
+            />
+            <p className="text-[11px] text-muted-foreground">
+              Shown springing up beside her comic speech cloud. Empty = her round picture above.
+            </p>
+          </div>
+        ) : (
+          <label className="flex items-start gap-2 text-xs sm:col-span-2">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={character.playable}
+              onChange={(e) => setCharacter({ playable: e.target.checked })}
+              disabled={disabled}
+            />
+            <span>
+              <span className="font-medium">The child can play as this character</span>
+              <span className="block text-muted-foreground">
+                Untick for a character the child only talks to (e.g. the alien who asks the questions): it isn&apos;t
+                offered on the story intro and needs no scenes; pick it under &quot;Question asked by&quot; in a scene.
+              </span>
+            </span>
+          </label>
+        )}
       </div>
 
       {problems.length > 0 ? (
@@ -252,7 +335,7 @@ function CharacterPanel({
         </p>
       )}
 
-      <div className="space-y-3">
+      <div className={cn("space-y-3", character.companion && "hidden")}>
         {scenes.map((scene, index) => (
           <SceneCard
             key={scene.id}
@@ -266,6 +349,7 @@ function CharacterPanel({
             onRemove={() => onChange(removeScene(graphJson, scene.id))}
             graphJson={graphJson}
             onJsonChange={onChange}
+            characters={characters}
             disabled={disabled}
           />
         ))}
@@ -276,8 +360,9 @@ function CharacterPanel({
           type="button"
           variant="outline"
           size="sm"
+          className={cn(character.companion && "invisible")}
           onClick={() => onChange(addScene(graphJson, character.id).json)}
-          disabled={disabled}
+          disabled={disabled || character.companion}
         >
           <Plus className="h-4 w-4 mr-1" />
           Add scene
@@ -314,6 +399,7 @@ function SceneCard({
   onRemove,
   graphJson,
   onJsonChange,
+  characters,
   disabled,
 }: {
   index: number;
@@ -322,13 +408,16 @@ function SceneCard({
   isStart: boolean;
   sceneLabel: (id: string) => string;
   onMakeStart: () => void;
-  onUpdate: (patch: Partial<Pick<CharacterScene, "text" | "question" | "choices">>) => void;
+  onUpdate: (patch: Partial<Pick<CharacterScene, "text" | "question" | "choices" | "askedBy">>) => void;
   onRemove: () => void;
   graphJson: string;
   onJsonChange: (json: string) => void;
+  characters: StoryCharacter[];
   disabled?: boolean;
 }) {
-  const isEnding = scene.choices.length === 0;
+  const noChoices = scene.choices.length === 0;
+  // A scene without answers either continues to its next scene by itself or ends the story.
+  const isEnding = noChoices && !scene.nextSegmentId;
   const learning = isLearningQuestion(scene);
   const parsed = parseGraph(graphJson);
   const helper = (id?: string) => (parsed.ok ? readHelper(parsed.graph, id) : { text: "", imageUrl: "", audioUrl: "" });
@@ -395,16 +484,76 @@ function SceneCard({
       </div>
 
       <div className="space-y-1">
-        <Label className="text-xs">Question asked at the end of this scene {isEnding ? "(none for an ending)" : ""}</Label>
+        <Label className="text-xs">Question asked at the end of this scene {noChoices ? "(add answers to ask one)" : ""}</Label>
         <Input
           value={scene.question}
           onChange={(e) => onUpdate({ question: e.target.value })}
-          placeholder={isEnding ? "Add choices first to ask a question" : "e.g. முதலை முதுகில் ஏறச் சொல்கிறது. என்ன செய்வாய்?"}
-          disabled={disabled || isEnding}
+          placeholder={noChoices ? "Add choices first to ask a question" : "e.g. முதலை முதுகில் ஏறச் சொல்கிறது. என்ன செய்வாய்?"}
+          disabled={disabled || noChoices}
         />
+        {!noChoices ? (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <Label className="text-xs text-muted-foreground">Question asked by</Label>
+            <select
+              value={scene.askedBy}
+              onChange={(e) => onUpdate({ askedBy: e.target.value })}
+              disabled={disabled}
+              className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+              aria-label="Question asked by"
+            >
+              <option value="">— nobody (narrator) —</option>
+              {characters
+                .filter((c) => c.id !== scene.characterId)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name || c.id}
+                    {c.playable ? "" : " (talks to the child)"}
+                  </option>
+                ))}
+            </select>
+            <span className="text-[11px] text-muted-foreground">their picture and name appear on the question cards</span>
+          </div>
+        ) : null}
       </div>
 
-      {!isEnding ? (
+      {noChoices ? (
+        <div className="rounded-md border border-sky-500/40 bg-sky-500/[0.04] p-3 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Label className="text-xs">Then</Label>
+            <select
+              value={scene.nextSegmentId}
+              onChange={(e) => onJsonChange(setSceneNext(graphJson, scene.id, e.target.value))}
+              disabled={disabled}
+              className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+              aria-label="After this scene"
+            >
+              <option value="">the story ends here</option>
+              {scenes
+                .filter((s) => s.id !== scene.id)
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    continue to {sceneLabel(s.id)}
+                    {s.text.trim() ? ` — ${s.text.trim().slice(0, 30)}${s.text.trim().length > 30 ? "…" : ""}` : ""}
+                  </option>
+                ))}
+            </select>
+            <span className="text-[11px] text-muted-foreground">no question: the next scene plays by itself</span>
+          </div>
+          {scene.nextSegmentId ? (
+            <TamixaDoubtFields
+              graphJson={graphJson}
+              scene={scene}
+              doubt={helper(scene.doubtSegmentId)}
+              explain={helper(scene.explainSegmentId)}
+              hasCompanion={characters.some((c) => c.companion)}
+              onJsonChange={onJsonChange}
+              disabled={disabled}
+            />
+          ) : null}
+        </div>
+      ) : null}
+
+      {!noChoices ? (
         <div className="rounded-md border border-amber-500/40 bg-amber-500/[0.04] p-3 space-y-2">
           <label className="flex items-center gap-2 text-xs font-medium">
             <input
@@ -515,22 +664,40 @@ function SceneCard({
                 </Button>
               </div>
               {learning ? (
-                <div className="flex items-start gap-2 pl-8">
-                  <MessageCircle className="h-4 w-4 mt-2 shrink-0 text-muted-foreground" aria-hidden />
-                  <Textarea
-                    value={reply.text}
-                    onChange={(e) => onJsonChange(setChoiceReply(graphJson, scene.id, choice.id, e.target.value))}
-                    placeholder={
-                      choice.correct === true
-                        ? "Character's reply to the right answer, e.g. ஆஹா! இப்போ எனக்குப் புரிஞ்சது!"
-                        : "Gentle correction, e.g. ம்ம், அது இல்லை… சிவப்பு விளக்கு என்றால் நில்!"
-                    }
-                    disabled={disabled}
-                    className="min-h-[56px] text-sm"
-                  />
-                  <span className={cn("mt-2 text-[10px] whitespace-nowrap", reply.audioUrl ? "text-emerald-600" : "text-muted-foreground")}>
-                    {reply.text.trim() ? (reply.audioUrl ? "audio ready" : "no audio") : ""}
-                  </span>
+                <div className="space-y-1.5 pl-8">
+                  <p className={cn("text-[11px] font-medium", isWrongAnswer ? "text-red-600 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400")}>
+                    {isWrongAnswer
+                      ? "⚠ Danger scene — what goes wrong and why (gentle, no fear); then the question comes back"
+                      : "✓ Reply to the right answer; then the story continues"}
+                  </p>
+                  <div className="flex items-start gap-2">
+                    <MessageCircle className="h-4 w-4 mt-2 shrink-0 text-muted-foreground" aria-hidden />
+                    <Textarea
+                      value={reply.text}
+                      onChange={(e) =>
+                        onJsonChange(setChoiceReply(graphJson, scene.id, choice.id, e.target.value, isWrongAnswer ? reply.imageUrl : undefined))
+                      }
+                      placeholder={
+                        isWrongAnswer
+                          ? "e.g. அச்சச்சோ! ராஜா லிங்கை அழுத்தினான்… மாமாவின் பணம் போய்விட்டது. ஏன் தெரியுமா?…"
+                          : "e.g. சரியா சொன்ன! அப்பாவிடம் கேட்பதுதான் பாதுகாப்பு."
+                      }
+                      disabled={disabled}
+                      className={cn("text-sm", isWrongAnswer ? "min-h-[80px]" : "min-h-[56px]")}
+                    />
+                    <span className={cn("mt-2 text-[10px] whitespace-nowrap", reply.audioUrl ? "text-emerald-600" : "text-muted-foreground")}>
+                      {reply.text.trim() ? (reply.audioUrl ? "audio ready" : "no audio") : ""}
+                    </span>
+                  </div>
+                  {isWrongAnswer ? (
+                    <Input
+                      value={reply.imageUrl}
+                      onChange={(e) => onJsonChange(setChoiceReply(graphJson, scene.id, choice.id, reply.text, e.target.value))}
+                      placeholder="Danger scene picture URL (optional)"
+                      disabled={disabled}
+                      className="ml-6 max-w-md text-sm"
+                    />
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -546,9 +713,97 @@ function SceneCard({
           disabled={disabled || scene.choices.length >= 4}
         >
           <Plus className="h-4 w-4 mr-1" />
-          {isEnding ? "Add choices (turns this into a question)" : "Add choice"}
+          {noChoices ? "Add choices (turns this into a question)" : "Add choice"}
         </Button>
+        {learning ? (
+          <div className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/[0.04] p-2">
+            <Label className="text-xs">⭐ Tamixa&apos;s hint after two wrong answers (her voice)</Label>
+            <Textarea
+              value={helper(scene.hintSegmentId).text}
+              onChange={(e) => onJsonChange(setHint(graphJson, scene.id, e.target.value))}
+              placeholder="e.g. அப்பா கிட்ட கேட்டா எப்படி இருக்கும்?"
+              disabled={disabled}
+              className="min-h-[48px] text-sm"
+            />
+            {!characters.some((c) => c.companion) && helper(scene.hintSegmentId).text.trim() ? (
+              <p className="text-[11px] text-amber-700 dark:text-amber-400">Add Tamixa (companion) above so she can give the hint.</p>
+            ) : null}
+          </div>
+        ) : null}
       </div>
+    </div>
+  );
+}
+
+/** Tamixa's doubt after a scene: her question (her voice), then the narrator's explanation. */
+function TamixaDoubtFields({
+  graphJson,
+  scene,
+  doubt,
+  explain,
+  hasCompanion,
+  onJsonChange,
+  disabled,
+}: {
+  graphJson: string;
+  scene: CharacterScene;
+  doubt: { text: string; audioUrl: string };
+  explain: { text: string; audioUrl: string };
+  hasCompanion: boolean;
+  onJsonChange: (json: string) => void;
+  disabled?: boolean;
+}) {
+  const [open, setOpen] = useState(Boolean(scene.doubtSegmentId));
+  const write = (patch: Partial<{ question: string; explanation: string }>) =>
+    onJsonChange(setDoubt(graphJson, scene.id, { question: doubt.text, explanation: explain.text, ...patch }));
+  return (
+    <div className="space-y-2 rounded-md border border-amber-500/40 bg-amber-500/[0.05] p-2">
+      <label className="flex items-center gap-2 text-xs font-medium">
+        <input
+          type="checkbox"
+          checked={open}
+          onChange={(e) => {
+            setOpen(e.target.checked);
+            if (!e.target.checked) onJsonChange(setDoubt(graphJson, scene.id, { question: "", explanation: "" }));
+          }}
+          disabled={disabled}
+        />
+        <Sparkles className="h-4 w-4 text-amber-500" aria-hidden />
+        Tamixa&apos;s doubt after this scene — she asks about a word or name, the narrator explains, the story continues
+      </label>
+      {open ? (
+        <div className="space-y-2 pl-6">
+          {!hasCompanion ? (
+            <p className="text-[11px] text-amber-700 dark:text-amber-400">Add Tamixa (companion) above first.</p>
+          ) : null}
+          <div className="space-y-1">
+            <Label className="text-xs">Tamixa asks (her voice)</Label>
+            <Input
+              value={doubt.text}
+              onChange={(e) => write({ question: e.target.value })}
+              placeholder="e.g. TANGEDCO-னா என்ன?"
+              disabled={disabled}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs">Narrator explains</Label>
+            <Textarea
+              value={explain.text}
+              onChange={(e) => write({ explanation: e.target.value })}
+              placeholder="e.g. TANGEDCO என்பது தமிழ்நாட்டின் மின்சார வாரியம். மின் கட்டணம் இவர்களுக்குத்தான் கட்டுவோம்."
+              disabled={disabled}
+              className="min-h-[64px]"
+            />
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            {doubt.text.trim() && explain.text.trim()
+              ? doubt.audioUrl && explain.audioUrl
+                ? "audio ready"
+                : "no audio yet — generate it in the segment studio below"
+              : ""}
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }

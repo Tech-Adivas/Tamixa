@@ -19,6 +19,14 @@ export type StoryCharacter = {
   about: string;
   imageUrl: string;
   startSegmentId: string;
+  /** False for a character the child talks to but cannot play as (e.g. the alien who asks questions). */
+  playable: boolean;
+  /** Tamixa, the companion who pops up with doubts and hints (never playable, has no scenes). */
+  companion: boolean;
+  /** Full-body cut-out (transparent PNG) for the companion's comic pop-up in the app; "" = use [imageUrl]. */
+  popImageUrl: string;
+  /** Voice for this character's lines (companion doubts / hints) in the segment audio studio; "" = narrator voice. */
+  voiceProfile: string;
 };
 
 export type SceneChoice = {
@@ -44,14 +52,31 @@ export type CharacterScene = {
   learnSegmentId?: string;
   /** Button after the explanation, e.g. "இப்போது நீங்கள் ஏலியனுக்குச் சொல்லலாம்". */
   answerPrompt: string;
+  /** Id of the character asking this scene's question (shown with their picture and name in the app). */
+  askedBy: string;
+  /** Scene without choices: the scene that follows by itself ("" = this scene is an ending). */
+  nextSegmentId: string;
+  /** Tamixa's doubt after this scene: her line (kind "doubt", Tamixa's voice) and the narrator's answer ("explain"). */
+  doubtSegmentId?: string;
+  explainSegmentId?: string;
+  /** Learning question: Tamixa's hint after the second wrong answer (kind "hint", Tamixa's voice). */
+  hintSegmentId?: string;
 };
 
-/** Helper segments (explanation / reply) that are not story scenes. */
+/** Helper segments that are not story scenes. */
 export const SEGMENT_KIND_LEARN = "learn";
 export const SEGMENT_KIND_REPLY = "reply";
+export const SEGMENT_KIND_DOUBT = "doubt";
+export const SEGMENT_KIND_EXPLAIN = "explain";
+export const SEGMENT_KIND_HINT = "hint";
+/** Helper kinds spoken by the companion (Tamixa) — generated with her voice. */
+export const COMPANION_SPOKEN_KINDS = [SEGMENT_KIND_DOUBT, SEGMENT_KIND_HINT];
 
 export const learnSegmentIdFor = (sceneId: string) => `${sceneId}__learn`;
 export const replySegmentIdFor = (sceneId: string, choiceId: string) => `${sceneId}__reply_${choiceId}`;
+export const doubtSegmentIdFor = (sceneId: string) => `${sceneId}__doubt`;
+export const explainSegmentIdFor = (sceneId: string) => `${sceneId}__explain`;
+export const hintSegmentIdFor = (sceneId: string) => `${sceneId}__hint`;
 
 /** A learning question: at least one answer is marked correct. */
 export const isLearningQuestion = (scene: Pick<CharacterScene, "choices">) => scene.choices.some((c) => c.correct === true);
@@ -97,7 +122,23 @@ export function readCharacters(graph: Json): StoryCharacter[] {
       about: str(c.about),
       imageUrl: str(c.imageUrl),
       startSegmentId: str(c.startSegmentId),
+      playable: c.playable !== false && c.companion !== true,
+      companion: c.companion === true,
+      voiceProfile: str(c.voiceProfile),
+      popImageUrl: str(c.popImageUrl),
     }));
+}
+
+/** The story's companion (Tamixa), if added. */
+export function readCompanion(graph: Json): StoryCharacter | undefined {
+  return readCharacters(graph).find((c) => c.companion);
+}
+
+/** Helper segments spoken by the companion (doubts, hints): the audio studio voices them with her voice. */
+export function companionSpokenSegmentIds(graph: Json): string[] {
+  return Object.entries(segmentsOf(graph))
+    .filter(([, s]) => s && COMPANION_SPOKEN_KINDS.includes(str(s.kind)))
+    .map(([id]) => id);
 }
 
 /** The character's scenes in the order they were added (JSON key order); explanation / reply helpers excluded. */
@@ -111,7 +152,12 @@ export function readScenes(graph: Json, characterId: string): CharacterScene[] {
       question: str(s.question),
       audioUrl: str(s.audioUrl),
       answerPrompt: str(s.answerPrompt),
+      askedBy: str(s.askedBy),
+      nextSegmentId: str(s.nextSegmentId),
       ...(str(s.learnSegmentId) ? { learnSegmentId: str(s.learnSegmentId) } : {}),
+      ...(str(s.doubtSegmentId) ? { doubtSegmentId: str(s.doubtSegmentId) } : {}),
+      ...(str(s.explainSegmentId) ? { explainSegmentId: str(s.explainSegmentId) } : {}),
+      ...(str(s.hintSegmentId) ? { hintSegmentId: str(s.hintSegmentId) } : {}),
       choices: (Array.isArray(s.choices) ? s.choices : [])
         .filter((c): c is Json => c !== null && typeof c === "object")
         .map((c) => ({
@@ -159,12 +205,42 @@ function uniqueId(base: string, taken: Set<string>): string {
   for (let i = 2; ; i++) if (!taken.has(`${base}_${i}`)) return `${base}_${i}`;
 }
 
-/** Graph-level start: keeps a valid existing start, else the first character's start (played by older apps). */
+/** Characters as stored: `playable` only when false, `companion` / `voiceProfile` only when set. */
+function storedCharacters(chars: StoryCharacter[]): Json[] {
+  return chars.map(({ playable, companion, voiceProfile, popImageUrl, ...rest }) => ({
+    ...rest,
+    ...(playable ? {} : { playable: false }),
+    ...(companion ? { companion: true } : {}),
+    ...(voiceProfile.trim() ? { voiceProfile } : {}),
+    ...(popImageUrl.trim() ? { popImageUrl } : {}),
+  }));
+}
+
+/** Adds Tamixa, the companion (not playable, no scenes). Returns the JSON unchanged when she is already there. */
+export function addCompanion(raw: string, name = "Tamixa"): string {
+  const p = parseGraph(raw);
+  if (!p.ok) return raw;
+  const g = clone(p.graph);
+  const chars = readCharacters(g);
+  if (chars.some((c) => c.companion)) return raw;
+  const id = uniqueId("tamixa", new Set(chars.map((c) => c.id)));
+  g.characters = storedCharacters([
+    ...chars,
+    { id, name, about: "", imageUrl: "", startSegmentId: "", playable: false, companion: true, voiceProfile: "", popImageUrl: "" },
+  ]);
+  return stringify(g);
+}
+
+/**
+ * Graph-level start: keeps a valid existing start that is not a non-playable character's, else the first playable
+ * character's start (played by older apps).
+ */
 function syncDefaultStart(graph: Json) {
   const segs = segmentsOf(graph);
   const current = str(graph.startSegmentId);
-  if (current && segs[current]) return;
-  graph.startSegmentId = readCharacters(graph).find((c) => segs[c.startSegmentId])?.startSegmentId ?? "";
+  const nonPlayableStarts = new Set(readCharacters(graph).filter((c) => !c.playable).map((c) => c.startSegmentId));
+  if (current && segs[current] && !nonPlayableStarts.has(current)) return;
+  graph.startSegmentId = readCharacters(graph).find((c) => c.playable && segs[c.startSegmentId])?.startSegmentId ?? "";
 }
 
 export function setSummary(raw: string, summary: string): string {
@@ -194,7 +270,7 @@ export function updateCharacter(raw: string, characterId: string, patch: Partial
   const p = parseGraph(raw);
   if (!p.ok) return raw;
   const g = clone(p.graph);
-  g.characters = readCharacters(g).map((c) => (c.id === characterId ? { ...c, ...patch } : c));
+  g.characters = storedCharacters(readCharacters(g).map((c) => (c.id === characterId ? { ...c, ...patch } : c)));
   syncDefaultStart(g);
   return stringify(g);
 }
@@ -206,7 +282,9 @@ export function removeCharacter(raw: string, characterId: string): string {
   const g = clone(p.graph);
   const segs = segmentsOf(g);
   for (const [id, s] of Object.entries(segs)) if (s?.characterId === characterId) delete segs[id];
-  g.characters = readCharacters(g).filter((c) => c.id !== characterId);
+  g.characters = storedCharacters(readCharacters(g).filter((c) => c.id !== characterId));
+  // Questions this character asked now have no asker.
+  for (const s of Object.values(segs)) if (s?.askedBy === characterId) delete s.askedBy;
   if (!str(g.startSegmentId) || !segs[str(g.startSegmentId)]) g.startSegmentId = "";
   syncDefaultStart(g);
   if ((g.characters as unknown[]).length === 0) delete g.characters;
@@ -231,7 +309,7 @@ export function addScene(raw: string, characterId: string): { json: string; scen
 export function updateScene(
   raw: string,
   sceneId: string,
-  patch: Partial<Pick<CharacterScene, "text" | "question" | "choices">>
+  patch: Partial<Pick<CharacterScene, "text" | "question" | "choices" | "askedBy">>
 ): string {
   const p = parseGraph(raw);
   if (!p.ok) return raw;
@@ -249,6 +327,10 @@ export function updateScene(
   if (patch.choices !== undefined) {
     seg.choices = patch.choices;
     dropUnusedHelpers(g, sceneId);
+  }
+  if (patch.askedBy !== undefined) {
+    if (patch.askedBy) seg.askedBy = patch.askedBy;
+    else delete seg.askedBy;
   }
   return stringify(g);
 }
@@ -296,15 +378,18 @@ export function setLearn(raw: string, sceneId: string, learn: { text: string; im
   return stringify(g);
 }
 
-/** The character's spoken reply to one answer of a scene. Empty text removes it. */
-export function setChoiceReply(raw: string, sceneId: string, choiceId: string, text: string): string {
+/**
+ * The character's spoken reply to one answer of a scene. For a wrong answer this is the "danger scene" (what goes
+ * wrong and why), with an optional [imageUrl]. Empty text and picture removes it.
+ */
+export function setChoiceReply(raw: string, sceneId: string, choiceId: string, text: string, imageUrl?: string): string {
   const p = parseGraph(raw);
   if (!p.ok) return raw;
   const g = clone(p.graph);
   const scene = segmentsOf(g)[sceneId];
   if (!scene || !Array.isArray(scene.choices)) return raw;
   const helperId = replySegmentIdFor(sceneId, choiceId);
-  const exists = setHelper(g, helperId, str(scene.characterId), SEGMENT_KIND_REPLY, text);
+  const exists = setHelper(g, helperId, str(scene.characterId), SEGMENT_KIND_REPLY, text, imageUrl);
   scene.choices = (scene.choices as Json[]).map((c) => {
     if (c?.id !== choiceId) return c;
     const next = { ...c };
@@ -330,12 +415,78 @@ export function setChoiceCorrect(raw: string, sceneId: string, choiceId: string,
   const anyCorrect = choices.some((c) => c.correct === true);
   choices = choices.map((c) => {
     if (!anyCorrect) {
-      const { correct: _drop, ...rest } = c;
+      const rest = { ...c };
+      delete rest.correct;
       return rest;
     }
     return typeof c.correct === "boolean" ? c : { ...c, correct: false };
   });
   scene.choices = choices;
+  return stringify(g);
+}
+
+/** A scene without choices continues by itself with [nextSegmentId] ("" = the scene is an ending). */
+export function setSceneNext(raw: string, sceneId: string, nextSegmentId: string): string {
+  const p = parseGraph(raw);
+  if (!p.ok) return raw;
+  const g = clone(p.graph);
+  const scene = segmentsOf(g)[sceneId];
+  if (!scene) return raw;
+  if (nextSegmentId) scene.nextSegmentId = nextSegmentId;
+  else {
+    delete scene.nextSegmentId;
+    // An ending has no "after this scene" doubt.
+    delete scene.doubtSegmentId;
+    delete scene.explainSegmentId;
+    dropUnusedHelpers(g, sceneId);
+  }
+  return stringify(g);
+}
+
+/**
+ * Tamixa's doubt after a scene: [question] is her line (her voice), [explanation] the narrator's answer. Both empty
+ * removes the doubt.
+ */
+export function setDoubt(raw: string, sceneId: string, doubt: { question: string; explanation: string }): string {
+  const p = parseGraph(raw);
+  if (!p.ok) return raw;
+  const g = clone(p.graph);
+  const scene = segmentsOf(g)[sceneId];
+  if (!scene) return raw;
+  const owner = str(scene.characterId);
+  const hasAny = Boolean(doubt.question.trim() || doubt.explanation.trim());
+  if (hasAny) {
+    // Both parts stay while either is written (the editor shows both boxes); changed text clears its old audio.
+    const segs = segmentsOf(g);
+    const write = (id: string, kind: string, text: string) => {
+      const existing = segs[id];
+      const keepAudio = existing && str(existing.text) === text;
+      segs[id] = { ...(existing ?? {}), characterId: owner, kind, text, audioUrl: keepAudio ? str(existing.audioUrl) : "", choices: [] };
+    };
+    write(doubtSegmentIdFor(sceneId), SEGMENT_KIND_DOUBT, doubt.question);
+    write(explainSegmentIdFor(sceneId), SEGMENT_KIND_EXPLAIN, doubt.explanation);
+    scene.doubtSegmentId = doubtSegmentIdFor(sceneId);
+    scene.explainSegmentId = explainSegmentIdFor(sceneId);
+  } else {
+    delete scene.doubtSegmentId;
+    delete scene.explainSegmentId;
+  }
+  dropUnusedHelpers(g, sceneId);
+  return stringify(g);
+}
+
+/** Learning question: Tamixa's hint after the second wrong answer. Empty removes it. */
+export function setHint(raw: string, sceneId: string, text: string): string {
+  const p = parseGraph(raw);
+  if (!p.ok) return raw;
+  const g = clone(p.graph);
+  const scene = segmentsOf(g)[sceneId];
+  if (!scene) return raw;
+  if (setHelper(g, hintSegmentIdFor(sceneId), str(scene.characterId), SEGMENT_KIND_HINT, text)) {
+    scene.hintSegmentId = hintSegmentIdFor(sceneId);
+  } else {
+    delete scene.hintSegmentId;
+  }
   return stringify(g);
 }
 
@@ -355,7 +506,9 @@ function dropUnusedHelpers(g: Json, sceneId: string) {
   const scene = segs[sceneId];
   const used = new Set<string>();
   if (scene) {
-    if (str(scene.learnSegmentId)) used.add(str(scene.learnSegmentId));
+    for (const key of ["learnSegmentId", "doubtSegmentId", "explainSegmentId", "hintSegmentId"]) {
+      if (str(scene[key])) used.add(str(scene[key]));
+    }
     for (const c of (Array.isArray(scene.choices) ? scene.choices : []) as Json[]) if (str(c?.replySegmentId)) used.add(str(c.replySegmentId));
   }
   for (const id of Object.keys(segs)) {
@@ -374,10 +527,11 @@ export function removeScene(raw: string, sceneId: string): string {
   dropUnusedHelpers(g, sceneId);
   for (const s of Object.values(segs)) {
     if (Array.isArray(s?.choices)) s.choices = (s.choices as Json[]).filter((c) => c?.nextSegmentId !== sceneId);
+    if (s?.nextSegmentId === sceneId) delete s.nextSegmentId;
   }
   const remaining = readScenes(g, characterId);
-  g.characters = readCharacters(g).map((c) =>
-    c.startSegmentId === sceneId ? { ...c, startSegmentId: remaining[0]?.id ?? "" } : c
+  g.characters = storedCharacters(
+    readCharacters(g).map((c) => (c.startSegmentId === sceneId ? { ...c, startSegmentId: remaining[0]?.id ?? "" } : c))
   );
   if (str(g.startSegmentId) === sceneId) g.startSegmentId = "";
   syncDefaultStart(g);
@@ -398,6 +552,8 @@ export function characterProblems(graph: Json, character: StoryCharacter): strin
   const problems: string[] = [];
   const name = character.name.trim() || character.id;
   if (!character.name.trim()) problems.push("Character needs a name");
+  // A character the child only talks to has no story of its own to check.
+  if (!character.playable) return problems;
   const scenes = readScenes(graph, character.id);
   const byId = new Map(scenes.map((s) => [s.id, s]));
   if (!byId.has(character.startSegmentId)) {
@@ -420,7 +576,24 @@ export function characterProblems(graph: Json, character: StoryCharacter): strin
     });
     if (s.choices.length > 0 && !s.question.trim()) problems.push(`${s.id}: add the question the child answers`);
     if (s.choices.length === 1) problems.push(`${s.id}: a question needs at least 2 choices`);
+    if (learning && s.choices.filter((c) => c.correct === true).length > 1) {
+      problems.push(`${s.id}: mark only one answer as correct`);
+    }
+    if (s.choices.length === 0 && s.nextSegmentId && !byId.has(s.nextSegmentId)) {
+      problems.push(`${s.id}: the next scene doesn't exist`);
+    }
+    if (s.doubtSegmentId) {
+      const doubt = readHelper(graph, s.doubtSegmentId).text.trim();
+      const explain = readHelper(graph, s.explainSegmentId).text.trim();
+      if (!doubt) problems.push(`${s.id}: write Tamixa's doubt`);
+      if (!explain) problems.push(`${s.id}: write the narrator's explanation of Tamixa's doubt`);
+      if (!readCompanion(graph)) problems.push(`${s.id}: add Tamixa (companion) so she can ask her doubt`);
+    }
   }
+  /** Scenes that can follow [s]: its answers, or (no answers) the scene that follows by itself. */
+  const successors = (s: CharacterScene): string[] =>
+    s.choices.length > 0 ? s.choices.map((c) => c.nextSegmentId).filter(Boolean) : s.nextSegmentId ? [s.nextSegmentId] : [];
+  const isEnding = (s: CharacterScene) => s.choices.length === 0 && !s.nextSegmentId;
   // Reachability from the start, and every reachable path must be able to reach an ending.
   const reachable = new Set<string>();
   const stack = [character.startSegmentId];
@@ -428,19 +601,19 @@ export function characterProblems(graph: Json, character: StoryCharacter): strin
     const id = stack.pop()!;
     if (reachable.has(id) || !byId.has(id)) continue;
     reachable.add(id);
-    byId.get(id)!.choices.forEach((c) => c.nextSegmentId && stack.push(c.nextSegmentId));
+    successors(byId.get(id)!).forEach((n) => stack.push(n));
   }
   for (const s of scenes) if (!reachable.has(s.id)) problems.push(`${s.id}: no choice leads to this scene`);
-  if (![...reachable].some((id) => byId.get(id)!.choices.length === 0)) {
+  if (![...reachable].some((id) => isEnding(byId.get(id)!))) {
     problems.push(`${name}: the story needs at least one ending (a scene with no choices)`);
   } else {
-    const canEnd = new Set([...reachable].filter((id) => byId.get(id)!.choices.length === 0));
+    const canEnd = new Set([...reachable].filter((id) => isEnding(byId.get(id)!)));
     let changed = true;
     while (changed) {
       changed = false;
       for (const id of reachable) {
         if (canEnd.has(id)) continue;
-        if (byId.get(id)!.choices.some((c) => canEnd.has(c.nextSegmentId))) {
+        if (successors(byId.get(id)!).some((n) => canEnd.has(n))) {
           canEnd.add(id);
           changed = true;
         }
@@ -449,4 +622,13 @@ export function characterProblems(graph: Json, character: StoryCharacter): strin
     for (const id of reachable) if (!canEnd.has(id)) problems.push(`${id}: this path never reaches an ending (loop)`);
   }
   return problems;
+}
+
+/** Ids of every story scene with narration (no explanation / reply / Tamixa helper segments): picture-book pictures. */
+export function storySceneIds(raw: string | null | undefined): string[] {
+  const p = parseGraph(raw);
+  if (!p.ok) return [];
+  return Object.entries(segmentsOf(p.graph))
+    .filter(([, s]) => s && typeof s === "object" && !s.kind && str(s.text).trim())
+    .map(([id]) => id);
 }

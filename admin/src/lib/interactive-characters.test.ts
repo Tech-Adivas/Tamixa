@@ -1,6 +1,14 @@
 import {
   addCharacter,
+  addCompanion,
   addScene,
+  companionSpokenSegmentIds,
+  doubtSegmentIdFor,
+  hintSegmentIdFor,
+  readCompanion,
+  setDoubt,
+  setHint,
+  setSceneNext,
   characterProblems,
   hasLearningQuestions,
   isLearningQuestion,
@@ -32,7 +40,9 @@ const graphOf = (json: string) => {
 
 /** Monkey: scene 1 asks a question → scene 2 or scene 3 (both endings). */
 function monkeyStory(): { json: string; s1: string; s2: string; s3: string } {
-  let { json, characterId } = addCharacter("", "Monkey");
+  const created = addCharacter("", "Monkey");
+  const characterId = created.characterId;
+  let json = created.json;
   const s1 = readScenes(graphOf(json), characterId)[0].id;
   const a = addScene(json, characterId);
   const b = addScene(a.json, characterId);
@@ -189,7 +199,9 @@ describe("interactive characters", () => {
     });
 
     it("explanation and replies are helper segments, not scenes, and get audio like scenes", () => {
-      let { json, s1 } = learningStory();
+      const story = learningStory();
+      const s1 = story.s1;
+      let json = story.json;
       json = setLearn(json, s1, { text: "Red means stop.", imageUrl: "/img/signal.png", answerPrompt: "Tell the alien!" });
       json = setChoiceReply(json, s1, "c1", "Wow, now I know!");
       json = setChoiceReply(json, s1, "c2", "Not quite — red means stop.");
@@ -206,7 +218,9 @@ describe("interactive characters", () => {
     });
 
     it("a complete learning question has no problems; wrong answers need no next scene but need a reply", () => {
-      let { json, s1 } = learningStory();
+      const story = learningStory();
+      const s1 = story.s1;
+      let json = story.json;
       let g = graphOf(json);
       expect(characterProblems(g, readCharacters(g)[0])).toEqual([
         `${s1}: write the character's reply to answer 1`,
@@ -219,7 +233,9 @@ describe("interactive characters", () => {
     });
 
     it("the right answer must still lead to a scene", () => {
-      let { json, s1 } = learningStory();
+      const story = learningStory();
+      const s1 = story.s1;
+      let json = story.json;
       json = setChoiceReply(setChoiceReply(json, s1, "c1", "Yes!"), s1, "c2", "No.");
       const scene = readScenes(graphOf(json), "monkey").find((s) => s.id === s1)!;
       json = updateScene(json, s1, { choices: scene.choices.map((c) => (c.id === "c1" ? { ...c, nextSegmentId: "" } : c)) });
@@ -228,7 +244,9 @@ describe("interactive characters", () => {
     });
 
     it("changing the explanation clears its audio; removing an answer or the scene removes its helpers", () => {
-      let { json, s1 } = learningStory();
+      const story = learningStory();
+      const s1 = story.s1;
+      let json = story.json;
       json = setLearn(json, s1, { text: "Red means stop.", imageUrl: "", answerPrompt: "" });
       json = setChoiceReply(json, s1, "c2", "Not quite.");
       const withAudio = graphOf(json);
@@ -249,6 +267,116 @@ describe("interactive characters", () => {
       const withReward = setRewardMessage(json, "You taught the alien {count} things!");
       expect(readRewardMessage(graphOf(withReward))).toBe("You taught the alien {count} things!");
       expect(graphOf(setRewardMessage(withReward, " ")).reward).toBeUndefined();
+    });
+  });
+
+  describe("a character the child talks to (alien asks the questions)", () => {
+    function withAlien() {
+      const m = monkeyStory();
+      const alien = addCharacter(m.json, "Alien");
+      let json = updateCharacter(alien.json, alien.characterId, { name: "ஏலியன்", playable: false });
+      json = updateScene(json, m.s1, { askedBy: alien.characterId });
+      return { ...m, json, alienId: alien.characterId };
+    }
+
+    it("is stored as not playable, asks scene questions, and is never the default start", () => {
+      const { json, s1, alienId } = withAlien();
+      const g = graphOf(json);
+      const alien = readCharacters(g).find((c) => c.id === alienId)!;
+      expect(alien.playable).toBe(false);
+      expect((g.characters as Record<string, unknown>[]).find((c) => c.id === alienId)).toMatchObject({ playable: false });
+      expect((g.characters as Record<string, unknown>[]).find((c) => c.id === "monkey")).not.toHaveProperty("playable");
+      expect(readScenes(g, "monkey").find((s) => s.id === s1)!.askedBy).toBe(alienId);
+      expect(g.startSegmentId).toBe(s1); // the monkey, not the alien
+      expect(characterProblems(g, alien)).toEqual([]); // needs no story of its own
+    });
+
+    it("removing the alien clears 'asked by' on its questions", () => {
+      const { json, s1, alienId } = withAlien();
+      const g = graphOf(removeCharacter(json, alienId));
+      expect(readScenes(g, "monkey").find((s) => s.id === s1)!.askedBy).toBe("");
+    });
+  });
+
+  describe("Tamixa companion, scenes that continue, doubts, hints and danger scenes", () => {
+    /** Monkey: scene 1 (narration) → continues to scene 2 (question) → scene 3 (ending). */
+    function flow() {
+      const m = monkeyStory();
+      let json = updateScene(m.json, m.s1, { question: "", choices: [] });
+      json = setSceneNext(json, m.s1, m.s2);
+      json = updateScene(json, m.s2, {
+        question: "Shall we press the link?",
+        choices: [
+          { id: "c1", label: "Press it", nextSegmentId: "" },
+          { id: "c2", label: "Ask Dad", nextSegmentId: m.s3 },
+          { id: "c3", label: "Call the number", nextSegmentId: "" },
+        ],
+      });
+      json = setChoiceCorrect(json, m.s2, "c2", true);
+      json = setChoiceReply(json, m.s2, "c1", "Oh no! The money is gone.", "/img/danger.png");
+      json = setChoiceReply(json, m.s2, "c2", "Well done!");
+      json = setChoiceReply(json, m.s2, "c3", "Oh no! It was a trick.");
+      return { ...m, json };
+    }
+
+    it("adds Tamixa once, as a companion who is never played and has no scenes", () => {
+      const json = addCompanion(addCompanion(flow().json));
+      const g = graphOf(json);
+      const companions = readCharacters(g).filter((c) => c.companion);
+      expect(companions).toHaveLength(1);
+      expect(companions[0]).toMatchObject({ id: "tamixa", name: "Tamixa", playable: false });
+      expect(readCompanion(g)?.id).toBe("tamixa");
+      expect(readScenes(g, "tamixa")).toEqual([]);
+      const tamixaVoice = graphOf(updateCharacter(json, "tamixa", { voiceProfile: "neural:ta-IN-child" }));
+      expect(readCompanion(tamixaVoice)?.voiceProfile).toBe("neural:ta-IN-child");
+    });
+
+    it("a scene without choices continues by itself and the story is complete", () => {
+      const { json, s1, s2 } = flow();
+      const g = graphOf(json);
+      expect(readScenes(g, "monkey").find((s) => s.id === s1)!.nextSegmentId).toBe(s2);
+      expect(characterProblems(g, readCharacters(g)[0])).toEqual([]);
+    });
+
+    it("Tamixa's doubt needs her line, the narrator's explanation and Tamixa herself", () => {
+      const { json, s1 } = flow();
+      let withDoubt = setDoubt(json, s1, { question: "What is TANGEDCO?", explanation: "" });
+      let g = graphOf(withDoubt);
+      expect(characterProblems(g, readCharacters(g)[0])).toEqual(
+        expect.arrayContaining([
+          `${s1}: write the narrator's explanation of Tamixa's doubt`,
+          `${s1}: add Tamixa (companion) so she can ask her doubt`,
+        ])
+      );
+      withDoubt = addCompanion(setDoubt(withDoubt, s1, { question: "What is TANGEDCO?", explanation: "It is the electricity board." }));
+      g = graphOf(withDoubt);
+      expect(characterProblems(g, readCharacters(g)[0])).toEqual([]);
+      const scene = readScenes(g, "monkey").find((s) => s.id === s1)!;
+      expect(readHelper(g, scene.doubtSegmentId)).toMatchObject({ text: "What is TANGEDCO?" });
+      expect(readHelper(g, scene.explainSegmentId)).toMatchObject({ text: "It is the electricity board." });
+      // Tamixa's lines are voiced with her voice; the explanation with the narrator's.
+      expect(companionSpokenSegmentIds(g)).toEqual([doubtSegmentIdFor(s1)]);
+      // Clearing both parts removes the doubt; making the scene an ending removes it too.
+      expect(readScenes(graphOf(setDoubt(withDoubt, s1, { question: "", explanation: "" })), "monkey").find((s) => s.id === s1)!.doubtSegmentId).toBeUndefined();
+      const ended = graphOf(setSceneNext(withDoubt, s1, ""));
+      expect(Object.keys(ended.segments as object)).not.toContain(doubtSegmentIdFor(s1));
+    });
+
+    it("danger scene has a picture, the hint is spoken by Tamixa, only one answer may be correct", () => {
+      const { json, s2 } = flow();
+      let g = graphOf(setHint(json, s2, "What if we ask Dad?"));
+      const scene = readScenes(g, "monkey").find((s) => s.id === s2)!;
+      expect(readHelper(g, scene.choices[0].replySegmentId)).toMatchObject({ text: "Oh no! The money is gone.", imageUrl: "/img/danger.png" });
+      expect(readHelper(g, scene.hintSegmentId).text).toBe("What if we ask Dad?");
+      expect(companionSpokenSegmentIds(g)).toEqual([hintSegmentIdFor(s2)]);
+      g = graphOf(setChoiceCorrect(json, s2, "c1", true));
+      expect(characterProblems(g, readCharacters(g)[0])).toContain(`${s2}: mark only one answer as correct`);
+    });
+
+    it("removing the next scene makes the scene an ending", () => {
+      const { json, s1, s2 } = flow();
+      const g = graphOf(removeScene(json, s2));
+      expect(readScenes(g, "monkey").find((s) => s.id === s1)!.nextSegmentId).toBe("");
     });
   });
 
