@@ -11,11 +11,75 @@ data class InteractiveStoryGraph(
     val startSegmentId: String,
     val segments: Map<String, InteractiveSegment> = emptyMap(),
     val overlayStyle: String? = null,
+    /** Point-of-view stories: shown before the child chooses a character (written in Admin). */
+    val summary: String? = null,
+    /** Point-of-view stories: who the child can play as; each has its own scenes (see [forCharacter]). */
+    val characters: List<StoryCharacter> = emptyList(),
+    /** Learning stories: shown with the stars at the end, e.g. "நீ ஏலியனுக்கு {count} விஷயங்கள் கற்றுக் கொடுத்தாய்!". */
+    val reward: StoryReward? = null,
 )
+
+/** End-of-story reward for learning questions; `{count}` / `{total}` are replaced in [message]. */
+@Serializable
+data class StoryReward(val message: String = "")
+
+/** Helper segments that are not story scenes: the "let's learn" explanation and a character's reply to an answer. */
+object InteractiveSegmentKind {
+    const val LEARN = "learn"
+    const val REPLY = "reply"
+}
+
+/**
+ * A learning question: at least one answer is marked correct. The character replies to every answer; a wrong
+ * answer asks again, a correct one continues the story.
+ */
+val InteractiveSegment.isLearningQuestion: Boolean get() = choices.any { it.correct == true }
+
+/** Number of learning questions in the story (for the stars at the end). */
+val InteractiveStoryGraph.learningQuestionCount: Int
+    get() = segments.values.count { it.kind == null && it.isLearningQuestion }
+
+/** A character the child can play as; its story starts at [startSegmentId] and uses its own scenes. */
+@Serializable
+data class StoryCharacter(
+    val id: String,
+    val name: String,
+    val about: String = "",
+    val imageUrl: String = "",
+    val startSegmentId: String,
+)
+
+/** True when the child chooses a character before the story starts. */
+val InteractiveStoryGraph.hasCharacters: Boolean
+    get() = characters.any { it.name.isNotBlank() && segments.containsKey(it.startSegmentId) }
+
+/**
+ * The story as [characterId] plays it: only that character's scenes, starting at its first scene, so the player,
+ * choices and progress bar follow that character alone. Unknown or missing id → the first character (e.g. a story
+ * opened from Home). Stories without characters are returned unchanged.
+ */
+fun InteractiveStoryGraph.forCharacter(characterId: String?): InteractiveStoryGraph {
+    if (!hasCharacters) return this
+    val playable = characters.filter { segments.containsKey(it.startSegmentId) }
+    val character = playable.firstOrNull { it.id == characterId } ?: playable.first()
+    // Includes the character's learn / reply helper segments (they carry the same characterId).
+    val own = segments.filterValues { it.characterId == character.id }
+    // Scenes not tagged with a character (hand-edited JSON) stay reachable rather than breaking the story.
+    val scenes = if (own.containsKey(character.startSegmentId)) own else segments
+    return copy(startSegmentId = character.startSegmentId, segments = scenes)
+}
 
 @Serializable
 data class InteractiveSegment(
     val audioUrl: String,
+    /** Point-of-view stories: the character whose story this scene belongs to. */
+    val characterId: String? = null,
+    /** [InteractiveSegmentKind.LEARN] / [InteractiveSegmentKind.REPLY] for helper segments; null for story scenes. */
+    val kind: String? = null,
+    /** "கற்றுக்கொள்ளலாம்" box before the question: a [InteractiveSegmentKind.LEARN] segment (text + narrator audio). */
+    val learnSegmentId: String? = null,
+    /** Button / line after the explanation, e.g. "இப்போது நீங்கள் ஏலியனுக்குச் சொல்லலாம்". */
+    val answerPrompt: String? = null,
     /** Spoken narration for this node; matches segment TTS / what the player should show while audio plays. */
     val text: String = "",
     val choices: List<InteractiveChoice> = emptyList(),
@@ -38,8 +102,13 @@ fun InteractiveSegment.questionText(): String? {
 data class InteractiveChoice(
     val id: String,
     val label: String,
-    val nextSegmentId: String,
+    /** Empty for a wrong answer of a learning question (the question is asked again). */
+    val nextSegmentId: String = "",
     val skillDeltas: Map<String, Int>? = null,
+    /** Learning questions: true for the right answer(s), false for wrong ones; null for ordinary story choices. */
+    val correct: Boolean? = null,
+    /** The character's spoken reply to this answer: a [InteractiveSegmentKind.REPLY] segment. */
+    val replySegmentId: String? = null,
 )
 
 fun parseInteractiveStoryGraph(obj: JsonObject?): InteractiveStoryGraph? =

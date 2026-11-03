@@ -88,6 +88,7 @@ import {
   GitBranch,
 } from "lucide-react";
 import { InteractiveGraphSchemaHint } from "@/components/interactive-graph-schema-hint";
+import { CharacterStoryEditor } from "@/components/character-story-editor";
 import { cn, interactiveGraphJsonRoughlyEqual } from "@/lib/utils";
 import {
   StoryWorkflowStepper,
@@ -1117,6 +1118,18 @@ export default function EditLibraryStoryPage() {
     });
   };
 
+  /** Sets the graph JSON of the locale being edited (JSON box and Characters editor share this). */
+  const updateInteractiveGraphJson = (v: string) => {
+    setForm((f) => (f ? { ...f, interactiveGraph: v } : f));
+    setInteractiveGraphSlots((p) => {
+      const next = { ...p, [interactiveGraphEditLocale]: v };
+      if (interactiveGraphEditLocale === INTERACTIVE_GRAPH_MASTER_LOCALE_KEY) {
+        next[INTERACTIVE_GRAPH_MASTER_LOCALE_KEY] = v;
+      }
+      return next;
+    });
+  };
+
   const formatInteractiveGraphField = () => {
     if (!form) return;
     const ig = form.interactiveGraph?.trim();
@@ -1922,6 +1935,11 @@ export default function EditLibraryStoryPage() {
                     <span>{segmentStudioActivityMessage(segmentStudioActivity)}</span>
                   </div>
                 ) : null}
+                <CharacterStoryEditor
+                  graphJson={form.interactiveGraph ?? ""}
+                  onChange={updateInteractiveGraphJson}
+                  disabled={segmentStudioBusy}
+                />
                 <div>
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                     <Label htmlFor="interactiveGraph">Interactive graph (JSON)</Label>
@@ -1955,17 +1973,7 @@ export default function EditLibraryStoryPage() {
                   <textarea
                     id="interactiveGraph"
                     value={form.interactiveGraph ?? ""}
-                    onChange={(e) => {
-                      const v = e.target.value || "";
-                      setForm((f) => (f ? { ...f, interactiveGraph: v } : f));
-                      setInteractiveGraphSlots((p) => {
-                        const next = { ...p, [interactiveGraphEditLocale]: v };
-                        if (interactiveGraphEditLocale === INTERACTIVE_GRAPH_MASTER_LOCALE_KEY) {
-                          next[INTERACTIVE_GRAPH_MASTER_LOCALE_KEY] = v;
-                        }
-                        return next;
-                      });
-                    }}
+                    onChange={(e) => updateInteractiveGraphJson(e.target.value || "")}
                     className="mt-1 flex min-h-[240px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm font-mono text-xs"
                     spellCheck={false}
                   />

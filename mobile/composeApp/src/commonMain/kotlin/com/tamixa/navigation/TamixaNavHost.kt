@@ -28,6 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.tamixa.ui.edu.questionText
+import com.tamixa.ui.edu.forCharacter
+import com.tamixa.ui.edu.hasCharacters
+import com.tamixa.ui.edu.isLearningQuestion
+import com.tamixa.ui.edu.learningQuestionCount
 import com.tamixa.ui.theme.TamixaDesignTokens
 import com.tamixa.ui.theme.TamixaDialogDefaults
 import androidx.compose.runtime.Composable
@@ -525,10 +529,7 @@ fun TamixaNavHost(
                 selectedCategory = selectedCategory,
                 categories = SampleData.categories,
                 onCategorySelect = { selectedCategory = it },
-                onStoryClick = { story ->
-                    val source = if (story.parentId == 0L) TamixaConstants.STORY_SOURCE_LIBRARY else TamixaConstants.STORY_SOURCE_GENERATED
-                    navController.navigate(Screen.AudioPlayer.withId(story.id, source))
-                },
+                onStoryClick = { story -> navController.openStory(story) },
                 onNewStory = { navController.navigate(Screen.StoryGeneration.route) },
                 onRefresh = {
                     storyViewModel.refreshDashboard(prefLang)
@@ -576,7 +577,7 @@ fun TamixaNavHost(
             arguments = listOf(
                 navArgument("hub") {
                     type = NavType.StringType
-                    defaultValue = Screen.Library.HUB_BROWSE
+                    defaultValue = Screen.Library.HUB_CATEGORIES
                 }
             )
         ) { libEntry ->
@@ -587,11 +588,12 @@ fun TamixaNavHost(
             val libraryPrepareScope = rememberCoroutineScope()
             var devDsgPrepareBusy by remember { mutableStateOf(false) }
             val showDevDsgPrepare = buildEnv == "dev"
-            val hubArg = libEntry.arguments?.getString("hub") ?: Screen.Library.HUB_BROWSE
+            val hubArg = libEntry.arguments?.getString("hub") ?: Screen.Library.HUB_CATEGORIES
             val initialLibraryHub = when (hubArg) {
                 Screen.Library.HUB_FUN -> com.tamixa.ui.screen.LibraryHubTab.FunCorner
                 Screen.Library.HUB_LEARN, Screen.Library.HUB_LEARN_SAFETY -> com.tamixa.ui.screen.LibraryHubTab.LearnSafety
                 Screen.Library.HUB_SIMULATOR -> com.tamixa.ui.screen.LibraryHubTab.Interactive
+                Screen.Library.HUB_SERIES -> com.tamixa.ui.screen.LibraryHubTab.Series
                 else -> com.tamixa.ui.screen.LibraryHubTab.Browse
             }
             val prefLangLib = settingsState.languageCode.ifEmpty { TamixaConstants.DEFAULT_LANGUAGE }
@@ -601,19 +603,48 @@ fun TamixaNavHost(
             val libraryAgeBand by storyViewModel.ageBand.collectAsState()
             // Reading this state recomposes the screen when the age filter changes (allStories() is not a flow).
             val libraryStoriesForBand by storyViewModel.libraryStories.collectAsState()
+            val goHomeFromLibrary = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } }
+            // Category screen → back to the category picker (pop when it is right below, else replace this screen).
+            val backToLibraryCategories: () -> Unit = {
+                if (navController.previousBackStackEntry?.arguments?.getString("hub") == Screen.Library.HUB_CATEGORIES) {
+                    navController.popBackStack()
+                } else {
+                    navController.navigate(Screen.Library.withHub()) { popUpTo(Screen.Library.route) { inclusive = true } }
+                }
+            }
+            if (hubArg == Screen.Library.HUB_CATEGORIES) {
+                val (storiesCount, playCount) =
+                    com.tamixa.ui.screen.libraryCategoryCounts(libraryStoriesForBand.let { storyViewModel.allStories() })
+                val countsKnown = !libraryLoading && libraryError == null
+                com.tamixa.ui.screen.LibraryCategoriesScreen(
+                    storiesCount = storiesCount.takeIf { countsKnown },
+                    playCount = playCount.takeIf { countsKnown },
+                    onOpenCategory = { category ->
+                        val hub = when (category) {
+                            com.tamixa.ui.screen.LibraryCategory.Stories -> Screen.Library.HUB_BROWSE
+                            com.tamixa.ui.screen.LibraryCategory.Play -> Screen.Library.HUB_SIMULATOR
+                            com.tamixa.ui.screen.LibraryCategory.Series -> Screen.Library.HUB_SERIES
+                        }
+                        navController.navigate(Screen.Library.withHub(hub))
+                    },
+                    onNavigateToHome = goHomeFromLibrary,
+                    onNavigateToLibrary = { },
+                    onNavigateToShortContent = { navController.navigate(Screen.ShortContent.route) },
+                    onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
+                )
+                return@composable
+            }
             LibraryScreen(
+                onBack = backToLibraryCategories,
                 initialHubTab = initialLibraryHub,
                 cachedStories = libraryStoriesForBand.let { storyViewModel.allStories() },
                 loading = libraryLoading,
                 loadError = libraryError,
                 onRetry = { storyViewModel.loadLibraryScreen(prefLangLib) },
                 onGenerateStory = { navController.navigate(Screen.StoryGeneration.route) },
-                onStoryClick = { story ->
-                    val source = if (story.parentId == 0L) TamixaConstants.STORY_SOURCE_LIBRARY else TamixaConstants.STORY_SOURCE_GENERATED
-                    navController.navigate(Screen.AudioPlayer.withId(story.id, source))
-                },
-                onNavigateToHome = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } },
-                onNavigateToLibrary = { },
+                onStoryClick = { story -> navController.openStory(story) },
+                onNavigateToHome = goHomeFromLibrary,
+                onNavigateToLibrary = backToLibraryCategories,
                 onNavigateToShortContent = { navController.navigate(Screen.ShortContent.route) },
                 onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
                 apiBaseUrl = apiBaseUrl,
@@ -927,10 +958,7 @@ fun TamixaNavHost(
             FavoritesScreen(
                 storyViewModel = storyViewModel,
                 onBack = { navController.popBackStack() },
-                onStoryClick = { story ->
-                    val source = if (story.parentId == 0L) TamixaConstants.STORY_SOURCE_LIBRARY else TamixaConstants.STORY_SOURCE_GENERATED
-                    navController.navigate(Screen.AudioPlayer.withId(story.id, source))
-                },
+                onStoryClick = { story -> navController.openStory(story) },
                 languageCode = prefLang,
                 apiBaseUrl = apiBaseUrl,
                 onFavoriteRemoved = { id, source -> appAnalytics.trackFavoriteRemove(id, source) }
@@ -958,7 +986,7 @@ fun TamixaNavHost(
             StorySelectionScreen(
                 cachedStories = storyViewModel.allStories(),
                 onGenerateStory = { navController.navigate(Screen.StoryGeneration.route) },
-                onStoryClick = { story -> navController.navigate(Screen.AudioPlayer.withId(story.id, if (story.parentId == 0L) TamixaConstants.STORY_SOURCE_LIBRARY else TamixaConstants.STORY_SOURCE_GENERATED)) },
+                onStoryClick = { story -> navController.openStory(story) },
                 onBack = { navController.popBackStack() },
                 listLayout = StorySelectionListLayout.LibraryPosterGrid,
                 apiBaseUrl = apiBaseUrl,
@@ -1002,14 +1030,54 @@ fun TamixaNavHost(
             )
         }
         composable(
-            "audio/{storyId}?storySource={storySource}",
+            Screen.StoryIntro.route,
+            arguments = listOf(navArgument("storyId") { type = NavType.LongType }),
+        ) { introEntry ->
+            val introStoryId = introEntry.arguments?.getLong("storyId") ?: 0L
+            val introApiBaseUrl: String = koinInject(named("apiBaseUrl"))
+            // Library stories are already loaded (the intro is opened from a list); recompose when they refresh.
+            val introLibrary by storyViewModel.libraryStories.collectAsState()
+            val introStory = remember(introStoryId, introLibrary) {
+                storyViewModel.allStories().firstOrNull { it.id == introStoryId && it.parentId == 0L }
+            }
+            val introGraph = remember(introStory?.interactiveGraph) {
+                com.tamixa.ui.edu.parseInteractiveStoryGraph(introStory?.interactiveGraph)
+            }
+            if (introStory == null || introGraph == null || !introGraph.hasCharacters) {
+                // Not a point-of-view story (or no longer in the library): play it normally.
+                LaunchedEffect(introStoryId, introStory) {
+                    navController.navigate(Screen.AudioPlayer.withId(introStoryId, TamixaConstants.STORY_SOURCE_LIBRARY)) {
+                        popUpTo(Screen.StoryIntro.route) { inclusive = true }
+                    }
+                }
+                return@composable
+            }
+            com.tamixa.ui.screen.StoryIntroScreen(
+                story = introStory,
+                summary = introGraph.summary,
+                characters = introGraph.characters.filter { it.name.isNotBlank() && introGraph.segments.containsKey(it.startSegmentId) },
+                apiBaseUrl = introApiBaseUrl,
+                // The intro stays below the player: Back from the story returns here to play as someone else.
+                onPlay = { characterId ->
+                    navController.navigate(
+                        Screen.AudioPlayer.withId(introStory.id, TamixaConstants.STORY_SOURCE_LIBRARY, characterId)
+                    )
+                },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(
+            "audio/{storyId}?storySource={storySource}&character={character}",
             arguments = listOf(
                 navArgument("storyId") { type = NavType.LongType },
-                navArgument("storySource") { defaultValue = TamixaConstants.STORY_SOURCE_GENERATED }
+                navArgument("storySource") { defaultValue = TamixaConstants.STORY_SOURCE_GENERATED },
+                // Point-of-view stories: the character chosen on the story intro ("" → the first character).
+                navArgument("character") { type = NavType.StringType; defaultValue = "" },
             )
         ) { backStackEntry ->
             val storyId = backStackEntry.arguments?.getLong("storyId") ?: 0L
             val storySource = backStackEntry.arguments?.getString("storySource") ?: TamixaConstants.STORY_SOURCE_GENERATED
+            val playAsCharacter = backStackEntry.arguments?.getString("character")?.takeIf { it.isNotBlank() }
             val scope = rememberCoroutineScope()
             val storyApi: StoryApi = koinInject()
             val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
@@ -1049,12 +1117,15 @@ fun TamixaNavHost(
             val appMessageNotifier: AppMessageNotifier = koinInject()
             var showSleepTimerDialog by remember { mutableStateOf(false) }
             val appAnalytics: AppAnalytics = koinInject()
-            val interactiveStoryGraph = remember(story?.id, story?.interactiveGraph) {
-                com.tamixa.ui.edu.parseInteractiveStoryGraph(story?.interactiveGraph)
+            // Point-of-view stories play only the chosen character's scenes (unchanged for other stories).
+            val interactiveStoryGraph = remember(story?.id, story?.interactiveGraph, playAsCharacter) {
+                com.tamixa.ui.edu.parseInteractiveStoryGraph(story?.interactiveGraph)?.forCharacter(playAsCharacter)
             }
             var currentSegmentId by remember(story?.id) { mutableStateOf<String?>(null) }
             var interactiveSegmentEpoch by remember(story?.id) { mutableIntStateOf(0) }
             var choiceOverlayVisible by remember(story?.id) { mutableStateOf(false) }
+            // Learning questions: explanation box, the character's reply to an answer, stars at the end.
+            val learning = remember(story?.id) { com.tamixa.ui.edu.InteractiveLearningState() }
             var missionOverlayVisible by remember(story?.id) { mutableStateOf(false) }
             /** Terminal segment auto-opens mission once; dismissing must not retrigger (progress stays ~1f). */
             var missionPromptShownForSegmentId by remember(story?.id) { mutableStateOf<String?>(null) }
@@ -1510,11 +1581,25 @@ fun TamixaNavHost(
                     stoppedNearEndPolls = if (nearEnd && !controller.isPlaying) stoppedNearEndPolls + 1 else 0
                     val clipEnded = controller.progress >= SCENE_END_PROGRESS || stoppedNearEndPolls >= 3
                     if (seg.choices.isNotEmpty()) {
-                        if (clipEnded && !choiceOverlayVisible) {
-                            choiceOverlayVisible = true
+                        if (clipEnded && !choiceOverlayVisible && !learning.learnVisible && learning.reply == null) {
+                            // Learning question with an explanation: the narrator reads it first (once per scene).
+                            val hasLearn = seg.learnSegmentId?.let { interactiveStoryGraph.segments[it] } != null
+                            if (hasLearn && learning.learnShownFor != segId) {
+                                learning.learnShownFor = segId
+                                learning.learnVisible = true
+                            } else {
+                                choiceOverlayVisible = true
+                            }
                             if (controller.isPlaying) controller.playPause()
                         }
-                    } else if (clipEnded && hasMissionContent && !missionOverlayVisible) {
+                    } else if (
+                        clipEnded && !learning.starsShown && interactiveStoryGraph.learningQuestionCount > 0
+                    ) {
+                        // End of a learning story: stars first, then the mission card (if any).
+                        learning.starsShown = true
+                        learning.starsVisible = true
+                        if (controller.isPlaying) controller.playPause()
+                    } else if (clipEnded && !learning.starsVisible && hasMissionContent && !missionOverlayVisible) {
                         if (missionPromptShownForSegmentId != segId) {
                             missionPromptShownForSegmentId = segId
                             missionOverlayVisible = true
@@ -1857,9 +1942,10 @@ fun TamixaNavHost(
                     }
                 }
             }
-            if (choiceOverlayVisible && !segmentChoices.isNullOrEmpty()) {
-                val onInteractiveChoice: (com.tamixa.ui.edu.InteractiveChoice) -> Unit = { ch ->
+            // Continues the story with [ch]'s next scene (records the choice for life-skill analytics).
+            val advanceWithChoice: (com.tamixa.ui.edu.InteractiveChoice) -> Unit = { ch ->
                     choiceOverlayVisible = false
+                    learning.reply = null
                     val segKey = effectiveSegmentId.orEmpty()
                     story?.let { st ->
                         appAnalytics.trackInteractiveBranch(st.id, storySource, prefLang)
@@ -1882,7 +1968,40 @@ fun TamixaNavHost(
                     playedSegmentSeconds += playbackDurationSeconds
                     currentSegmentId = ch.nextSegmentId
                     interactiveSegmentEpoch++
+            }
+            // Learning question: the character replies first (see the reply card); other questions continue at once.
+            val onInteractiveChoice: (com.tamixa.ui.edu.InteractiveChoice) -> Unit = { ch ->
+                if (currentInteractiveSegment?.isLearningQuestion == true) {
+                    choiceOverlayVisible = false
+                    learning.answer(effectiveSegmentId.orEmpty(), ch)
+                } else {
+                    advanceWithChoice(ch)
                 }
+            }
+            com.tamixa.ui.edu.InteractiveLearningOverlays(
+                graph = interactiveStoryGraph,
+                currentSegment = currentInteractiveSegment,
+                apiBaseUrl = apiBaseUrl,
+                learnVisible = learning.learnVisible,
+                replyChoice = learning.reply,
+                starsVisible = learning.starsVisible,
+                correctFirstTry = learning.firstTryCorrect.size,
+                onAnswerNow = {
+                    learning.learnVisible = false
+                    choiceOverlayVisible = true
+                },
+                onReplyContinue = { ch ->
+                    if (ch.correct == true && ch.nextSegmentId.isNotBlank()) {
+                        advanceWithChoice(ch)
+                    } else {
+                        // Wrong answer (or a correct answer that ends the story here): ask the question again.
+                        learning.reply = null
+                        choiceOverlayVisible = ch.correct != true
+                    }
+                },
+                onStarsDone = { learning.starsVisible = false },
+            )
+            if (choiceOverlayVisible && !segmentChoices.isNullOrEmpty()) {
                 if (questionImageUrl != null) {
                     com.tamixa.ui.edu.InteractiveQuestionCard(
                         question = currentInteractiveSegment?.questionText(),
@@ -2336,4 +2455,15 @@ fun TamixaNavHost(
             )
         }
     }
+}
+
+/**
+ * Opens a story: a library point-of-view story (characters written in Admin) goes to the story intro, where the child
+ * picks who to play as; every other story goes straight to the player.
+ */
+private fun androidx.navigation.NavController.openStory(story: com.tamixa.domain.Story) {
+    val library = story.parentId == 0L
+    val source = if (library) TamixaConstants.STORY_SOURCE_LIBRARY else TamixaConstants.STORY_SOURCE_GENERATED
+    val pointOfView = library && com.tamixa.ui.edu.parseInteractiveStoryGraph(story.interactiveGraph)?.hasCharacters == true
+    navigate(if (pointOfView) Screen.StoryIntro.withId(story.id) else Screen.AudioPlayer.withId(story.id, source))
 }

@@ -48,3 +48,11 @@ expect fun CoverVideoSurface(
     videoUrl: String?,
     modifier: Modifier
 )
+
+/**
+ * Plays one short clip (e.g. an interactive story's "let's learn" explanation or a character's reply to an answer)
+ * once whenever [url] changes, separately from the story player, and stops it when it leaves the screen.
+ * Null or blank [url] plays nothing.
+ */
+@Composable
+expect fun PlayClip(url: String?)

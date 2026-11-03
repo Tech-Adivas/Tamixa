@@ -99,3 +99,19 @@ actual fun CoverVideoSurface(
         update = { view -> view.player = player }
     )
 }
+
+@Composable
+actual fun PlayClip(url: String?) {
+    if (url.isNullOrBlank()) return
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val player = remember(url) {
+        ExoPlayer.Builder(context).build().apply {
+            setMediaItem(MediaItem.fromUri(url))
+            playWhenReady = true
+            prepare()
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(player) {
+        onDispose { player.release() }
+    }
+}

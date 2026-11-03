@@ -1886,6 +1886,213 @@ object Strings {
         else -> "Interactive stories"
     }
 
+    /** Stories tab category: listen-only stories (All / Fun / Be Smart filters inside). */
+    fun libraryCategoryStories(): String = when (languageCode) {
+        "ta" -> "கதைகள்"
+        "ka" -> "ಕಥೆಗಳು"
+        "ml" -> "കഥകൾ"
+        "te" -> "కథలు"
+        "hi" -> "कहानियाँ"
+        else -> "Stories"
+    }
+
+    fun libraryCategoryStoriesSubtitle(): String = when (languageCode) {
+        "ta" -> "கேட்டு மகிழும் அழகான கதைகள்"
+        "ka" -> "ಕೇಳಿ ಆನಂದಿಸುವ ಸುಂದರ ಕಥೆಗಳು"
+        "ml" -> "കേട്ട് ആസ്വദിക്കാൻ മനോഹരമായ കഥകൾ"
+        "te" -> "విని ఆనందించే అందమైన కథలు"
+        "hi" -> "सुनो और मज़े लो — सुंदर कहानियाँ"
+        else -> "Beautiful stories to listen to and enjoy"
+    }
+
+    /** Stories tab category: interactive stories (the child answers and chooses while listening). */
+    fun libraryCategoryPlay(): String = when (languageCode) {
+        "ta" -> "கதையோடு விளையாடு"
+        "ka" -> "ಕಥೆಯೊಂದಿಗೆ ಆಟ"
+        "ml" -> "കഥയോടൊപ്പം കളിക്കാം"
+        "te" -> "కథతో ఆడుకో"
+        "hi" -> "कहानी के साथ खेलो"
+        else -> "Play with Stories"
+    }
+
+    fun libraryCategoryPlaySubtitle(): String = when (languageCode) {
+        "ta" -> "கதை கேட்டு, பதில் சொல்லி, அடுத்து என்ன என்று நீயே தேர்ந்தெடு!"
+        "ka" -> "ಕಥೆ ಕೇಳಿ, ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ, ಮುಂದೆ ಏನಾಗಬೇಕೆಂದು ನೀನೇ ಆರಿಸು"
+        "ml" -> "കഥ കേട്ട്, ചോദ്യങ്ങൾക്ക് ഉത്തരം പറഞ്ഞ്, അടുത്തത് എന്ത് എന്ന് നീ തന്നെ തിരഞ്ഞെടുക്കൂ"
+        "te" -> "కథ విని, ప్రశ్నలకు జవాబు చెప్పి, తర్వాత ఏమవుతుందో నువ్వే ఎంచుకో"
+        "hi" -> "कहानी सुनो, सवालों के जवाब दो और आगे क्या होगा, खुद चुनो"
+        else -> "Listen, answer questions and choose what happens next"
+    }
+
+    /** Stories tab category: episode-based series (UI only for now). */
+    fun libraryCategorySeries(): String = when (languageCode) {
+        "ta" -> "தொடர் கதைகள்"
+        "ka" -> "ಧಾರಾವಾಹಿ ಕಥೆಗಳು"
+        "ml" -> "തുടർക്കഥകൾ"
+        "te" -> "ధారావాహిక కథలు"
+        "hi" -> "धारावाहिक कहानियाँ"
+        else -> "Story Series"
+    }
+
+    fun libraryCategorySeriesSubtitle(): String = when (languageCode) {
+        "ta" -> "ஒவ்வொரு அத்தியாயமாகத் தொடரும் கதைகள்"
+        "ka" -> "ಅಧ್ಯಾಯದಿಂದ ಅಧ್ಯಾಯಕ್ಕೆ ಮುಂದುವರಿಯುವ ಕಥೆಗಳು"
+        "ml" -> "ഓരോ അധ്യായമായി തുടരുന്ന കഥകൾ"
+        "te" -> "ఒక్కో భాగంగా కొనసాగే కథలు"
+        "hi" -> "एपिसोड दर एपिसोड चलने वाली कहानियाँ"
+        else -> "Stories that continue episode by episode"
+    }
+
+    /** Badge on a category that has no stories yet (e.g. தொடர் கதைகள்). */
+    fun libraryCategoryComingSoon(): String = when (languageCode) {
+        "ta" -> "விரைவில்"
+        "ka" -> "ಶೀಘ್ರದಲ್ಲೇ"
+        "ml" -> "ഉടൻ വരുന്നു"
+        "te" -> "త్వరలో"
+        "hi" -> "जल्द आ रहा है"
+        else -> "Coming soon"
+    }
+
+    /** Number of stories on a category card. */
+    fun libraryCategoryStoryCount(count: Int): String = when (languageCode) {
+        "ta" -> "$count கதைகள்"
+        "ka" -> "$count ಕಥೆಗಳು"
+        "ml" -> "$count കഥകൾ"
+        "te" -> "$count కథలు"
+        "hi" -> "$count कहानियाँ"
+        else -> if (count == 1) "1 story" else "$count stories"
+    }
+
+    /** Question at the top of the Stories tab category picker. */
+    fun libraryCategoriesPrompt(): String = when (languageCode) {
+        "ta" -> "இன்று எந்தக் கதை உலகத்துக்குப் போகலாம்?"
+        "ka" -> "ಇಂದು ಯಾವ ಕಥಾ ಲೋಕಕ್ಕೆ ಹೋಗೋಣ?"
+        "ml" -> "ഇന്ന് ഏത് കഥാലോകത്തേക്ക് പോകാം?"
+        "te" -> "ఈ రోజు ఏ కథా లోకానికి వెళ్దాం?"
+        "hi" -> "आज किस कहानी की दुनिया में चलें?"
+        else -> "Which story world shall we visit today?"
+    }
+
+    /** Story intro (point-of-view stories): heading above the character cards. */
+    fun storyIntroChooseCharacter(): String = when (languageCode) {
+        "ta" -> "நீ யாராக விளையாடப் போகிறாய்?"
+        "ka" -> "ನೀನು ಯಾರಾಗಿ ಆಡುತ್ತೀಯ?"
+        "ml" -> "നീ ആരായി കളിക്കും?"
+        "te" -> "నువ్వు ఎవరిలా ఆడతావు?"
+        "hi" -> "तुम किसके रूप में खेलोगे?"
+        else -> "Who will you play as?"
+    }
+
+    /** Story intro: start button once a character is chosen, e.g. "குரங்காக விளையாடு". */
+    fun storyIntroPlayAs(name: String): String = when (languageCode) {
+        "ta" -> "$name ஆக விளையாடு"
+        "ka" -> "$name ಆಗಿ ಆಡು"
+        "ml" -> "$name ആയി കളിക്കൂ"
+        "te" -> "$name లా ఆడు"
+        "hi" -> "$name बनकर खेलो"
+        else -> "Play as $name"
+    }
+
+    /** Story intro: start button before a character is chosen (disabled). */
+    fun storyIntroPickCharacterFirst(): String = when (languageCode) {
+        "ta" -> "கதாபாத்திரத்தைத் தேர்ந்தெடு"
+        "ka" -> "ಒಂದು ಪಾತ್ರವನ್ನು ಆರಿಸು"
+        "ml" -> "ഒരു കഥാപാത്രത്തെ തിരഞ്ഞെടുക്കൂ"
+        "te" -> "ఒక పాత్రను ఎంచుకో"
+        "hi" -> "एक किरदार चुनो"
+        else -> "Choose a character"
+    }
+
+    /** Learning question: title of the explanation box shown before the child answers. */
+    fun interactiveLearnTitle(): String = when (languageCode) {
+        "ta" -> "கற்றுக்கொள்ளலாம்"
+        "ka" -> "ಕಲಿಯೋಣ"
+        "ml" -> "നമുക്ക് പഠിക്കാം"
+        "te" -> "నేర్చుకుందాం"
+        "hi" -> "चलो सीखें"
+        else -> "Let's learn"
+    }
+
+    /** Learning question: button after the explanation when Admin wrote no prompt of its own. */
+    fun interactiveLearnAnswerNow(): String = when (languageCode) {
+        "ta" -> "இப்போது நீ பதில் சொல்லலாம்!"
+        "ka" -> "ಈಗ ನೀನು ಉತ್ತರ ಹೇಳಬಹುದು!"
+        "ml" -> "ഇനി നിനക്ക് ഉത്തരം പറയാം!"
+        "te" -> "ఇప్పుడు నువ్వు జవాబు చెప్పవచ్చు!"
+        "hi" -> "अब तुम जवाब दे सकते हो!"
+        else -> "Now you can answer!"
+    }
+
+    /** Reply to a correct answer: button to continue the story. */
+    fun interactiveReplyContinue(): String = when (languageCode) {
+        "ta" -> "கதையைத் தொடரலாம்"
+        "ka" -> "ಕಥೆ ಮುಂದುವರಿಸೋಣ"
+        "ml" -> "കഥ തുടരാം"
+        "te" -> "కథ కొనసాగిద్దాం"
+        "hi" -> "कहानी आगे बढ़ाएँ"
+        else -> "Continue the story"
+    }
+
+    /** Reply to a wrong answer: button to answer the same question again. */
+    fun interactiveReplyTryAgain(): String = when (languageCode) {
+        "ta" -> "மீண்டும் முயற்சி செய்"
+        "ka" -> "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸು"
+        "ml" -> "വീണ്ടും ശ്രമിക്കൂ"
+        "te" -> "మళ్లీ ప్రయత్నించు"
+        "hi" -> "फिर से कोशिश करो"
+        else -> "Try again"
+    }
+
+    /** Stars at the end of a learning story: heading. */
+    fun interactiveStarsTitle(): String = when (languageCode) {
+        "ta" -> "அருமை!"
+        "ka" -> "ಅದ್ಭುತ!"
+        "ml" -> "അടിപൊളി!"
+        "te" -> "అద్భుతం!"
+        "hi" -> "शाबाश!"
+        else -> "Well done!"
+    }
+
+    /** Stars at the end when Admin wrote no reward message: correct-first-try count out of all questions. */
+    fun interactiveStarsDefaultMessage(count: Int, total: Int): String = when (languageCode) {
+        "ta" -> "$total கேள்விகளில் $count கேள்விகளுக்கு முதல் முயற்சியிலேயே சரியான பதில் சொன்னாய்!"
+        "ka" -> "$total ಪ್ರಶ್ನೆಗಳಲ್ಲಿ $count ಕ್ಕೆ ಮೊದಲ ಪ್ರಯತ್ನದಲ್ಲೇ ಸರಿಯಾದ ಉತ್ತರ ಕೊಟ್ಟೆ!"
+        "ml" -> "$total ചോദ്യങ്ങളിൽ $count എണ്ണത്തിന് ആദ്യ ശ്രമത്തിൽ തന്നെ ശരിയായ ഉത്തരം പറഞ്ഞു!"
+        "te" -> "$total ప్రశ్నల్లో $count కి మొదటి ప్రయత్నంలోనే సరైన జవాబు చెప్పావు!"
+        "hi" -> "$total में से $count सवालों का सही जवाब पहली बार में दिया!"
+        else -> "You got $count of $total questions right on the first try!"
+    }
+
+    /** Stars at the end: close button. */
+    fun interactiveStarsDone(): String = when (languageCode) {
+        "ta" -> "சரி"
+        "ka" -> "ಸರಿ"
+        "ml" -> "ശരി"
+        "te" -> "సరే"
+        "hi" -> "ठीक है"
+        else -> "Done"
+    }
+
+    /** Story intro: label above the summary. */
+    fun storyIntroAboutStory(): String = when (languageCode) {
+        "ta" -> "கதையைப் பற்றி"
+        "ka" -> "ಕಥೆಯ ಬಗ್ಗೆ"
+        "ml" -> "കഥയെക്കുറിച്ച്"
+        "te" -> "కథ గురించి"
+        "hi" -> "कहानी के बारे में"
+        else -> "About the story"
+    }
+
+    /** Empty தொடர் கதைகள் screen until series are added. */
+    fun librarySeriesEmptyHint(): String = when (languageCode) {
+        "ta" -> "தொடர் கதைகள் விரைவில் வருகின்றன!"
+        "ka" -> "ಧಾರಾವಾಹಿ ಕಥೆಗಳು ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿವೆ!"
+        "ml" -> "തുടർക്കഥകൾ ഉടൻ വരുന്നു!"
+        "te" -> "ధారావాహిక కథలు త్వరలో వస్తున్నాయి!"
+        "hi" -> "धारावाहिक कहानियाँ जल्द आ रही हैं!"
+        else -> "Story series are coming soon!"
+    }
+
     fun spotlightEmptyHint(): String = when (languageCode) {
         "ta" -> "நூலகக் கதைகள் தயாரானதும் இங்கே தோன்றும் — இழுத்து புதுப்பிக்கவும்."
         "hi" -> "लाइब्रेरी की कहानियाँ तैयार होते ही यहाँ दिखेंगी—खींचकर रीफ़्रेश करें।"

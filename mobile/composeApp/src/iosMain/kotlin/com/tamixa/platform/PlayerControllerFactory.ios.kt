@@ -349,3 +349,21 @@ actual fun CoverVideoSurface(
     }
     AvatarVideoSurfaceIos(player = avPlayer, modifier = modifier)
 }
+
+@Composable
+actual fun PlayClip(url: String?) {
+    if (url.isNullOrBlank()) return
+    val nsUrl = NSURL.URLWithString(url) ?: return
+    val avPlayer = remember(url) {
+        AVPlayer().apply {
+            replaceCurrentItemWithPlayerItem(AVPlayerItem(uRL = nsUrl))
+            play()
+        }
+    }
+    DisposableEffect(avPlayer) {
+        onDispose {
+            avPlayer.pause()
+            avPlayer.replaceCurrentItemWithPlayerItem(null)
+        }
+    }
+}

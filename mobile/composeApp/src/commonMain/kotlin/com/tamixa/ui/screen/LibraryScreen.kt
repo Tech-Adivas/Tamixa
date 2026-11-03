@@ -53,12 +53,16 @@ import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.theme.TamixaColors
 import com.tamixa.ui.theme.TamixaDesignTokens
 
-/** [Interactive] is its own section; the other tabs are filters inside "Stories" (stories without questions). */
+/**
+ * One Stories-tab category screen: [Browse] / [FunCorner] / [LearnSafety] are the filters of கதைகள் (stories without
+ * questions), [Interactive] is கதையோடு விளையாடு and [Series] is தொடர் கதைகள் (no stories assigned yet).
+ */
 enum class LibraryHubTab {
     Browse,
     FunCorner,
     LearnSafety,
     Interactive,
+    Series,
 }
 
 fun LibraryHubTab.toAnalyticsHubKey(): String = when (this) {
@@ -66,6 +70,20 @@ fun LibraryHubTab.toAnalyticsHubKey(): String = when (this) {
     LibraryHubTab.FunCorner -> "fun"
     LibraryHubTab.LearnSafety -> "learn"
     LibraryHubTab.Interactive -> "simulator"
+    LibraryHubTab.Series -> "series"
+}
+
+/** The category a hub tab belongs to (its screen title). */
+fun LibraryHubTab.category(): LibraryCategory = when (this) {
+    LibraryHubTab.Browse, LibraryHubTab.FunCorner, LibraryHubTab.LearnSafety -> LibraryCategory.Stories
+    LibraryHubTab.Interactive -> LibraryCategory.Play
+    LibraryHubTab.Series -> LibraryCategory.Series
+}
+
+/** Stories for the category cards: (கதைகள், கதையோடு விளையாடு); series has none yet. */
+fun libraryCategoryCounts(stories: List<Story>): Pair<Int, Int> {
+    val interactive = stories.count { isInteractivePracticeLibraryStory(it) }
+    return (stories.size - interactive) to interactive
 }
 
 @Composable
@@ -122,53 +140,28 @@ private fun LibrarySearchBar(
     )
 }
 
-/** "Stories" | "Interactive stories"; under Stories, All / Fun / Be Smart filters. */
+/** Filters inside கதைகள்: All / Fun / Be Smart. (The categories themselves are on [LibraryCategoriesScreen].) */
 @Composable
-private fun LibraryHubPicker(
+private fun LibraryStoriesFilterPicker(
     selected: LibraryHubTab,
     onSelect: (LibraryHubTab) -> Unit,
 ) {
-    val interactive = selected == LibraryHubTab.Interactive
-    Column(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        listOf(
+            LibraryHubTab.Browse to Strings.libraryBrowseTab(),
+            LibraryHubTab.FunCorner to Strings.libraryFunCornerTab(),
+            LibraryHubTab.LearnSafety to Strings.libraryLearnSafetyTab(),
+        ).forEach { (tab, label) ->
             LibraryHubSegment(
-                label = Strings.libraryStoriesSection(),
-                selected = !interactive,
-                onClick = { if (interactive) onSelect(LibraryHubTab.Browse) },
+                label = label,
+                selected = selected == tab,
+                onClick = { onSelect(tab) },
                 modifier = Modifier.weight(1f),
+                compact = true,
             )
-            LibraryHubSegment(
-                label = Strings.libraryInteractiveSection(),
-                selected = interactive,
-                onClick = { onSelect(LibraryHubTab.Interactive) },
-                modifier = Modifier.weight(1f),
-            )
-        }
-        if (!interactive) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                listOf(
-                    LibraryHubTab.Browse to Strings.libraryBrowseTab(),
-                    LibraryHubTab.FunCorner to Strings.libraryFunCornerTab(),
-                    LibraryHubTab.LearnSafety to Strings.libraryLearnSafetyTab(),
-                ).forEach { (tab, label) ->
-                    LibraryHubSegment(
-                        label = label,
-                        selected = selected == tab,
-                        onClick = { onSelect(tab) },
-                        modifier = Modifier.weight(1f),
-                        compact = true,
-                    )
-                }
-            }
         }
     }
 }
@@ -270,8 +263,9 @@ internal fun LibraryHubSegment(
 }
 
 /**
- * Story Library in two sections: **Stories** (no questions; All / Fun / Be Smart filters) and **Interactive stories**
- * (the child answers questions while listening).
+ * One category of the Stories tab (opened from [LibraryCategoriesScreen]): **கதைகள்** (no questions; All / Fun /
+ * Be Smart filters), **கதையோடு விளையாடு** (the child answers questions while listening) or **தொடர் கதைகள்**
+ * (series; empty until series stories are added).
  */
 @Composable
 fun LibraryScreen(
@@ -299,20 +293,25 @@ fun LibraryScreen(
     /** Child's age filter; the caller passes stories already narrowed to it. */
     ageBand: AgeBand? = null,
     onAgeBandChange: (AgeBand?) -> Unit = {},
+    /** Back arrow: to the category picker. Defaults to Home (e.g. opened from a Home shortcut). */
+    onBack: () -> Unit = onNavigateToHome,
 ) {
     var hubTab by rememberSaveable(initialHubTab) { mutableStateOf(initialHubTab) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
-    
+    val category = hubTab.category()
+
     LaunchedEffect(hubTab) {
         onHubTabChange(hubTab)
     }
-    
+
     val (interactiveStories, plainStories) = cachedStories.partition { isInteractivePracticeLibraryStory(it) }
     val filteredByHub = when (hubTab) {
         LibraryHubTab.Browse -> plainStories
         LibraryHubTab.FunCorner -> plainStories.filter { isFunStory(it) }
         LibraryHubTab.LearnSafety -> plainStories.filter { isLearnOrDigitalSafetyStory(it) }
         LibraryHubTab.Interactive -> interactiveStories
+        // No story is marked as part of a series yet; the category shows its coming-soon state.
+        LibraryHubTab.Series -> emptyList()
     }
     
     val displayStories = if (searchQuery.isNotBlank()) {
@@ -331,18 +330,24 @@ fun LibraryScreen(
         cachedStories = displayStories,
         onGenerateStory = onGenerateStory,
         onStoryClick = onStoryClick,
-        onBack = onNavigateToHome,
-        title = Strings.storyLibrary(),
-        loading = loading,
-        loadError = loadError,
-        loadErrorHint = if (loadError != null) Strings.libraryCatalogUnavailableHint() else null,
-        onRetry = if (loadError != null) ({ onRetry() }) else null,
+        onBack = onBack,
+        title = when (category) {
+            LibraryCategory.Stories -> Strings.libraryCategoryStories()
+            LibraryCategory.Play -> Strings.libraryCategoryPlay()
+            LibraryCategory.Series -> Strings.libraryCategorySeries()
+        },
+        // தொடர் கதைகள் loads nothing yet: show its coming-soon state, never loading placeholders or a load error.
+        loading = loading && category != LibraryCategory.Series,
+        loadError = loadError.takeIf { category != LibraryCategory.Series },
+        loadErrorHint = if (loadError != null && category != LibraryCategory.Series) Strings.libraryCatalogUnavailableHint() else null,
+        onRetry = if (loadError != null && category != LibraryCategory.Series) ({ onRetry() }) else null,
         emptyStateSubtitle = when {
             searchQuery.isNotBlank() -> Strings.noSearchResults()
             hubTab == LibraryHubTab.Browse -> Strings.generateFirstStoryPrompt()
             hubTab == LibraryHubTab.FunCorner -> Strings.funCornerEmptyHint()
             hubTab == LibraryHubTab.LearnSafety -> Strings.learnSafetyEmptyHint()
             hubTab == LibraryHubTab.Interactive -> Strings.simulatorHubEmptyHint()
+            hubTab == LibraryHubTab.Series -> Strings.librarySeriesEmptyHint()
             else -> Strings.generateFirstStoryPrompt()
         },
         listLayout = StorySelectionListLayout.LibraryPosterGrid,
@@ -352,6 +357,15 @@ fun LibraryScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (category == LibraryCategory.Series) {
+                    // Nothing to search or filter yet: just say what this category will hold.
+                    Text(
+                        text = Strings.libraryCategorySeriesSubtitle(),
+                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
+                        color = Color.White.copy(alpha = 0.88f),
+                    )
+                    return@Column
+                }
                 LibrarySearchBar(
                     searchQuery = searchQuery,
                     onSearchQueryChange = { searchQuery = it },
@@ -361,10 +375,12 @@ fun LibraryScreen(
                     selected = ageBand,
                     onSelect = onAgeBandChange,
                 )
-                LibraryHubPicker(
-                    selected = hubTab,
-                    onSelect = { hubTab = it },
-                )
+                if (category == LibraryCategory.Stories) {
+                    LibraryStoriesFilterPicker(
+                        selected = hubTab,
+                        onSelect = { hubTab = it },
+                    )
+                }
                 if (hubTab == LibraryHubTab.Interactive) {
                     onNavigateToCrisisHelp?.let { go ->
                         Surface(

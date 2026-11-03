@@ -406,7 +406,7 @@ fun TamixaNavHost(
             arguments = listOf(
                 navArgument("hub") {
                     type = NavType.StringType
-                    defaultValue = Screen.Library.HUB_BROWSE
+                    defaultValue = Screen.Library.HUB_CATEGORIES
                 }
             )
         ) { libEntry ->
@@ -417,18 +417,50 @@ fun TamixaNavHost(
             val libraryPrepareScope = rememberCoroutineScope()
             var devDsgPrepareBusy by remember { mutableStateOf(false) }
             val showDevDsgPrepare = buildEnv == "dev"
-            val hubArg = libEntry.arguments?.getString("hub") ?: Screen.Library.HUB_BROWSE
+            val hubArg = libEntry.arguments?.getString("hub") ?: Screen.Library.HUB_CATEGORIES
             val initialLibraryHub = when (hubArg) {
                 Screen.Library.HUB_FUN -> com.tamixa.ui.screen.LibraryHubTab.FunCorner
                 Screen.Library.HUB_LEARN, Screen.Library.HUB_LEARN_SAFETY -> com.tamixa.ui.screen.LibraryHubTab.LearnSafety
                 Screen.Library.HUB_SIMULATOR -> com.tamixa.ui.screen.LibraryHubTab.Interactive
+                Screen.Library.HUB_SERIES -> com.tamixa.ui.screen.LibraryHubTab.Series
                 else -> com.tamixa.ui.screen.LibraryHubTab.Browse
             }
             val prefLangLib = settingsState.languageCode.ifEmpty { "ta" }
             LaunchedEffect(prefLangLib) { storyViewModel.loadLibraryScreen(prefLangLib) }
             val libraryLoading by storyViewModel.libraryLoading.collectAsState()
             val libraryError by storyViewModel.libraryError.collectAsState()
+            val goHomeFromLibrary = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } }
+            // Category screen → back to the category picker (pop when it is right below, else replace this screen).
+            val backToLibraryCategories: () -> Unit = {
+                if (navController.previousBackStackEntry?.arguments?.getString("hub") == Screen.Library.HUB_CATEGORIES) {
+                    navController.popBackStack()
+                } else {
+                    navController.navigate(Screen.Library.withHub()) { popUpTo(Screen.Library.route) { inclusive = true } }
+                }
+            }
+            if (hubArg == Screen.Library.HUB_CATEGORIES) {
+                val (storiesCount, playCount) = com.tamixa.ui.screen.libraryCategoryCounts(storyViewModel.allStories())
+                val countsKnown = !libraryLoading && libraryError == null
+                com.tamixa.ui.screen.LibraryCategoriesScreen(
+                    storiesCount = storiesCount.takeIf { countsKnown },
+                    playCount = playCount.takeIf { countsKnown },
+                    onOpenCategory = { category ->
+                        val hub = when (category) {
+                            com.tamixa.ui.screen.LibraryCategory.Stories -> Screen.Library.HUB_BROWSE
+                            com.tamixa.ui.screen.LibraryCategory.Play -> Screen.Library.HUB_SIMULATOR
+                            com.tamixa.ui.screen.LibraryCategory.Series -> Screen.Library.HUB_SERIES
+                        }
+                        navController.navigate(Screen.Library.withHub(hub))
+                    },
+                    onNavigateToHome = goHomeFromLibrary,
+                    onNavigateToLibrary = { },
+                    onNavigateToShortContent = { navController.navigate(Screen.ShortContent.route) },
+                    onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
+                )
+                return@composable
+            }
             LibraryScreen(
+                onBack = backToLibraryCategories,
                 initialHubTab = initialLibraryHub,
                 cachedStories = storyViewModel.allStories(),
                 loading = libraryLoading,
@@ -436,8 +468,8 @@ fun TamixaNavHost(
                 onRetry = { storyViewModel.loadLibraryScreen(prefLangLib) },
                 onGenerateStory = { navController.navigate(Screen.StoryGeneration.route) },
                 onStoryClick = { story -> navController.navigate(Screen.AudioPlayer.withId(story.id)) },
-                onNavigateToHome = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } },
-                onNavigateToLibrary = { },
+                onNavigateToHome = goHomeFromLibrary,
+                onNavigateToLibrary = backToLibraryCategories,
                 onNavigateToShortContent = { navController.navigate(Screen.ShortContent.route) },
                 onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
                 apiBaseUrl = apiBaseUrl,

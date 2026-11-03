@@ -12,9 +12,16 @@ sealed class Screen(val route: String) {
     data object LanguageSelection : Screen("language")
     data object Dashboard : Screen("dashboard")
     data object Profile : Screen("profile")
-    /** Library hub tabs: browse, fun corner, learn & digital safety, interactive practice (Learn · Simulator). */
+    /**
+     * Stories tab. [HUB_CATEGORIES] (default) shows the three categories — கதைகள் ([HUB_BROWSE] and its Fun / Be Smart
+     * filters), கதையோடு விளையாடு ([HUB_SIMULATOR]) and தொடர் கதைகள் ([HUB_SERIES]); the other hubs open one category.
+     */
     data object Library : Screen("library?hub={hub}") {
+        /** Category picker shown when the Stories tab opens. */
+        const val HUB_CATEGORIES = "categories"
         const val HUB_BROWSE = "browse"
+        /** தொடர் கதைகள் (episode-based series); UI only for now, no stories are assigned yet. */
+        const val HUB_SERIES = "series"
         const val HUB_FUN = "fun"
         /** Opens the Learn & digital safety lane (legacy alias: was previously mapped to fun corner). */
         const val HUB_LEARN = "learn"
@@ -22,12 +29,18 @@ sealed class Screen(val route: String) {
         const val HUB_LEARN_SAFETY = "learn_safety"
         /** Interactive practice: Learn · Simulator metadata and/or stories with an interactive graph. */
         const val HUB_SIMULATOR = "simulator"
-        fun withHub(hub: String = HUB_BROWSE): String = "library?hub=$hub"
+        fun withHub(hub: String = HUB_CATEGORIES): String = "library?hub=$hub"
     }
     data object StorySelection : Screen("stories")
     data object StoryGeneration : Screen("stories/generate")
     data object AudioPlayer : Screen("audio/{storyId}") {
-        fun withId(storyId: Long, storySource: String = TamixaConstants.STORY_SOURCE_GENERATED) = "audio/$storyId?storySource=$storySource"
+        /** [character]: point-of-view stories — the character id the child chose on [StoryIntro]. */
+        fun withId(storyId: Long, storySource: String = TamixaConstants.STORY_SOURCE_GENERATED, character: String? = null) =
+            "audio/$storyId?storySource=$storySource" + (character?.takeIf { it.isNotBlank() }?.let { "&character=$it" } ?: "")
+    }
+    /** Point-of-view interactive story: summary + characters; the child picks who to play as, then [AudioPlayer]. */
+    data object StoryIntro : Screen("story-intro/{storyId}") {
+        fun withId(storyId: Long) = "story-intro/$storyId"
     }
     data object VoiceUpload : Screen("voice")
     data object AvatarUpload : Screen("avatar")
