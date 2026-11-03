@@ -1,6 +1,7 @@
 package com.tamixa.infrastructure.voice
 
 import com.tamixa.application.port.voice.VoiceReferenceStoragePort
+import com.tamixa.application.voice.AudioFileSignature
 import com.tamixa.infrastructure.config.AppProperties
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression
@@ -35,7 +36,7 @@ class S3VoiceReferenceStorageAdapter(
             val request = PutObjectRequest.builder()
                 .bucket(bucket)
                 .key(key)
-                .contentType("audio/mpeg")
+                .contentType(AudioFileSignature.contentTypeOf(bytes, cleanedName))
                 .build()
             s3Client.putObject(request, RequestBody.fromBytes(bytes))
             log.info("S3 reference upload success parentId={} key={} bytes={}", parentId, key, bytes.size)

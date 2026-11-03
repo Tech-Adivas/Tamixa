@@ -74,6 +74,9 @@ import com.tamixa.application.port.VoiceRepositoryPort
 import com.tamixa.application.port.voice.ElevenLabsVoiceCloningPort
 import com.tamixa.application.port.voice.FishAudioVoiceCloningPort
 import com.tamixa.application.voice.VoiceCloningService
+import com.tamixa.application.voice.AudioFileSignature
+import com.tamixa.application.consent.ConsentService
+import com.tamixa.api.voice.VoiceController
 import com.tamixa.application.avatar.AvatarFileTooLargeException
 import com.tamixa.application.avatar.AvatarNotFoundException
 import com.tamixa.application.avatar.AvatarVideoService
@@ -174,6 +177,7 @@ class AdminController(
     private val storyPipelineMetrics: StoryPipelineMetrics,
     private val doraMetricsService: DoraMetricsService,
     private val lifeSkillChoiceAnalyticsService: LifeSkillChoiceAnalyticsService,
+    private val consentService: ConsentService,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
     /** Prevent concurrent regenerate-with-prompt runs for the same story id. */
@@ -397,19 +401,37 @@ class AdminController(
     /**
      * Upload voice reference audio for a parent (admin test/support).
      * Creates a VoiceProfile with reference audio stored in S3 for XTTS/self-hosted cloning.
-     * Exception: any admin role can access for testing.
+     * Same rules as the parent's own upload (POST /voice/upload): only with the parent's recorded voice cloning
+     * consent (400 VOICE_CONSENT_REQUIRED) and only real audio (400 UNSUPPORTED_AUDIO, checked from the bytes).
+     * Limited to ADMIN, SUPER_ADMIN and SUPPORT: a parent's voice is biometric data.
      */
     @PostMapping("/parents/{parentId}/voice/upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
-    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','CONTENT_MANAGER','REVENUE_ANALYST','SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','SUPPORT')")
     fun uploadVoiceForParent(
         @PathVariable parentId: Long,
         @RequestParam("file") file: MultipartFile,
         @RequestParam(name = "profileName", required = false) profileName: String?
-    ): ResponseEntity<com.tamixa.api.voice.dto.VoiceProfileResponse> {
+    ): ResponseEntity<Any> {
         if (file.isEmpty) return ResponseEntity.badRequest().build()
         val fileName = file.originalFilename ?: "voice.mp3"
+        val bytes = file.bytes
+        if (!AudioFileSignature.isSupportedAudio(bytes)) {
+            log.info("Admin voice upload refused: not a supported audio file parentId={} bytes={}", parentId, bytes.size)
+            return ResponseEntity.badRequest().body(
+                mapOf("message" to "Please upload an audio recording (MP3, M4A, WAV, OGG or AAC)", "code" to "UNSUPPORTED_AUDIO")
+            )
+        }
+        if (!consentService.hasConsent(parentId, VoiceController.VOICE_CLONING_CONSENT)) {
+            log.info("Admin voice upload refused: parent has no voice cloning consent parentId={}", parentId)
+            return ResponseEntity.badRequest().body(
+                mapOf(
+                    "message" to "This parent hasn't agreed to voice cloning. They must accept it in the app before a voice can be stored.",
+                    "code" to "VOICE_CONSENT_REQUIRED"
+                )
+            )
+        }
         return try {
-            val profile = voiceCloningService.createReferenceVoiceProfileByParentId(parentId, file.bytes, fileName, profileName)
+            val profile = voiceCloningService.createReferenceVoiceProfileByParentId(parentId, bytes, fileName, profileName)
             log.info(
                 "Admin voice upload: parentId={} profileId={} fileName={} profileName={}",
                 parentId,
@@ -435,8 +457,10 @@ class AdminController(
     ): ResponseEntity<ByteArray> {
         val bytes = voiceCloningService.getReferenceAudioForAdmin(parentId, voiceProfileId)
             ?: return ResponseEntity.notFound().build()
+        val path = voiceRepository.findByIdAndParentId(voiceProfileId, parentId)?.referenceAudioPath
         val headers = HttpHeaders().apply {
-            contentType = MediaType.parseMediaType("audio/mpeg")
+            // Real type of the recording (phone recordings are m4a, not mp3), so browsers play it correctly.
+            contentType = MediaType.parseMediaType(AudioFileSignature.contentTypeOf(bytes, path))
             contentLength = bytes.size.toLong()
         }
         return ResponseEntity.ok().headers(headers).body(bytes)

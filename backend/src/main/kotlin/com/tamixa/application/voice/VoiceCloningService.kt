@@ -414,19 +414,21 @@ class VoiceCloningService(
             checkMaxClonedVoices(parent.id)
 
             val storagePath = voiceReferenceStorage.storeReferenceAudio(parent.id, resolveReferenceFileName(fileName, null), audioBytes)
-            val profile = voiceRepository.save(
-                VoiceProfile(
-                    id = 0,
-                    parentId = parent.id,
-                    encryptedEmbedding = ByteArray(0),
-                    createdAt = Instant.now(),
-                    elevenlabsVoiceId = null,
-                    fishAudioModelId = null,
-                    googleVoiceCloningKey = null,
-                    referenceAudioPath = storagePath,
-                    heygenVoiceId = null
+            val profile = discardStoredOnFailure(listOf(storagePath)) {
+                voiceRepository.save(
+                    VoiceProfile(
+                        id = 0,
+                        parentId = parent.id,
+                        encryptedEmbedding = ByteArray(0),
+                        createdAt = Instant.now(),
+                        elevenlabsVoiceId = null,
+                        fishAudioModelId = null,
+                        googleVoiceCloningKey = null,
+                        referenceAudioPath = storagePath,
+                        heygenVoiceId = null
+                    )
                 )
-            )
+            }
             voiceCloneAnalytics?.trackCreated(parent.id, null, profile.id)
             profile
         }
@@ -459,6 +461,7 @@ class VoiceCloningService(
             throw IllegalArgumentException("Google voice cloning not configured. Set VOICE_CLONING_ENABLED=true, VOICE_CLONING_PROVIDER=google, and GOOGLE_CLOUD_TTS_API_KEY in backend .env")
         val ts = System.currentTimeMillis()
         val consentPath = voiceReferenceStorage.storeReferenceAudio(parentId, "cloning_${ts}_consent_$consentFileName", consentBytes)
+        deleteStoredOnRollback(consentPath)
         val job = createVoiceCloningJob(
             parentId = parentId,
             audioStoragePath = referencePath,
@@ -547,11 +550,15 @@ class VoiceCloningService(
             null
         }
 
+        // Unique name per upload (same "cloning_{ts}_ref_" form as parent uploads; display names strip it): re-uploading
+        // "Dad" must not overwrite the current recording in place, or a rollback would leave the profile without it.
         val storagePath = voiceReferenceStorage.storeReferenceAudio(
             parent.id,
-            resolveReferenceFileName(fileName, profileName),
+            "cloning_${System.currentTimeMillis()}_ref_${resolveReferenceFileName(fileName, profileName)}",
             audioBytes
         )
+        // This method is @Transactional: if it rolls back (here or at commit), no row points at the new file.
+        deleteStoredOnRollback(storagePath)
 
         if (existingByName != null) {
             val oldPath = existingByName.referenceAudioPath
@@ -563,11 +570,14 @@ class VoiceCloningService(
                     googleVoiceCloningKey = null
                 )
             )
-            if (!oldPath.isNullOrBlank() && oldPath != storagePath) {
-                voiceReferenceStorage.deleteReferenceAudio(oldPath)
-            }
             val others = voiceRepository.findByParentId(parent.id).filter { it.id != existingByName.id }
-            afterCommit { releaseProviderVoices(existingByName, others) }
+            // The old recording goes only once the new path is committed: on rollback the row still points at it.
+            // Kept while another of the parent's profiles still uses the same file.
+            val removeOld = !oldPath.isNullOrBlank() && oldPath != storagePath && others.none { it.referenceAudioPath == oldPath }
+            afterCommit {
+                if (removeOld) voiceReferenceStorage.deleteReferenceAudio(oldPath)
+                releaseProviderVoices(existingByName, others)
+            }
             log.info(
                 "Updated existing voice profile by name: parentId={} profileId={} profileName={}",
                 parent.id,
@@ -613,7 +623,7 @@ class VoiceCloningService(
     }
 
     private fun deriveVoiceNameFromReferencePath(referencePath: String, profileId: Long): String {
-        val baseName = referencePath.substringAfterLast('/').substringBeforeLast('.').trim()
+        val baseName = extractProfileNameFromPath(referencePath)
         val cleaned = baseName
             .replace(Regex("[^A-Za-z0-9_-]+"), "_")
             .replace(Regex("_+"), "_")
@@ -800,12 +810,15 @@ class VoiceCloningService(
 
             val ts = System.currentTimeMillis()
             val storagePath = voiceReferenceStorage.storeReferenceAudio(parent.id, "cloning_${ts}_ref_$fileName", referenceBytes)
-            val consentPath = consentBytes?.let { bytes ->
-                if (bytes.isNotEmpty()) voiceReferenceStorage.storeReferenceAudio(parent.id, "cloning_${ts}_consent_$fileName", bytes)
-                else null
+            // If storing the consent file or saving the rows fails, the stored files are removed: no row points at them.
+            val consentPath = discardStoredOnFailure(listOf(storagePath)) {
+                consentBytes?.let { bytes ->
+                    if (bytes.isNotEmpty()) voiceReferenceStorage.storeReferenceAudio(parent.id, "cloning_${ts}_consent_$fileName", bytes)
+                    else null
+                }
             }
             // Profile and job commit together, before the lock is released and before the async job can look for the profile.
-            inTransaction {
+            discardStoredOnFailure(listOf(storagePath, consentPath)) { inTransaction {
                 val profile = voiceRepository.save(
                     VoiceProfile(
                         id = 0,
@@ -834,8 +847,37 @@ class VoiceCloningService(
                 )
                 log.info("Voice uploaded: profileId={} jobId={} parentId={}", profile.id, job.id, parent.id)
                 VoiceUploadResult(profile = profile, job = job)
-            }
+            } }
         }
+    }
+
+    /**
+     * Runs [block], which saves the rows pointing at the just-stored files [paths]; when it throws, those files are
+     * deleted before the error is passed on, so a failed upload leaves nothing in storage.
+     */
+    private fun <T> discardStoredOnFailure(paths: List<String?>, block: () -> T): T =
+        try {
+            block()
+        } catch (e: Exception) {
+            paths.filterNotNull().forEach { stored ->
+                log.warn("Voice upload failed after storing a file; removing it path={}", stored)
+                runCatching { voiceReferenceStorage.deleteReferenceAudio(stored) }
+                    .onFailure { log.error("Removing stored file of a failed voice upload failed path={}", stored, it) }
+            }
+            throw e
+        }
+
+    /** In a transaction: deletes stored file [path] if the transaction rolls back (no committed row points at it). */
+    private fun deleteStoredOnRollback(path: String) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) return
+        TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
+            override fun afterCompletion(status: Int) {
+                if (status != TransactionSynchronization.STATUS_ROLLED_BACK) return
+                log.warn("Voice change rolled back; removing its stored file path={}", path)
+                runCatching { voiceReferenceStorage.deleteReferenceAudio(path) }
+                    .onFailure { log.error("Removing stored file after rollback failed path={}", path, it) }
+            }
+        })
     }
 
     private val uploadLocks = java.util.concurrent.ConcurrentHashMap<Long, Any>()

@@ -21,6 +21,8 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.springframework.transaction.support.TransactionSynchronization
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Instant
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -48,7 +50,10 @@ class VoiceCloningServiceUploadTest {
         storage = FakeReferenceStorage()
         elevenLabs = mock()
         val parent = mock<Parent> { on { id } doReturn parentId }
-        val parents = mock<ParentRepositoryPort> { on { findByEmail(email) } doReturn parent }
+        val parents = mock<ParentRepositoryPort> {
+            on { findByEmail(email) } doReturn parent
+            on { findById(parentId) } doReturn parent
+        }
         val props = AppProperties(
             voiceCloning = AppProperties.VoiceCloningProperties(enabled = true, provider = "elevenlabs", elevenLabsApiKey = "test-key")
         )
@@ -378,6 +383,72 @@ class VoiceCloningServiceUploadTest {
     }
 
     @Test
+    fun `upload whose rows can't be saved leaves no recording or consent file in storage`() {
+        jobs.failSave = true
+
+        assertThatThrownBy { service.uploadVoice(email, bytes("a"), "my_voice_1.m4a", consentBytes = bytes("consent")) }
+            .hasMessageContaining("database down")
+
+        assertThat(storage.storeCount).isEqualTo(2) // both files were stored before the save failed...
+        assertThat(storage.storedPaths).isEmpty()   // ...and both were removed again
+        // (The profile row is rolled back with the job by the real transaction; this fake has none.)
+    }
+
+    @Test
+    fun `reference-only upload whose profile can't be saved leaves no recording in storage`() {
+        profiles.failSave = true
+
+        assertThatThrownBy { service.createReferenceVoiceProfile(email, bytes("a"), "my_voice_1.m4a") }
+            .hasMessageContaining("database down")
+
+        assertThat(storage.storeCount).isEqualTo(1)
+        assertThat(storage.storedPaths).isEmpty()
+    }
+
+    @Test
+    fun `admin re-upload that rolls back keeps the old recording and removes the new one`() {
+        val old = service.createReferenceVoiceProfileByParentId(parentId, bytes("old"), "x.mp3", profileName = "Dad")
+        val oldPath = old.referenceAudioPath!!
+
+        val synchronizations = inTransaction {
+            service.createReferenceVoiceProfileByParentId(parentId, bytes("new"), "y.mp3", profileName = "Dad")
+        }
+        synchronizations.forEach { it.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK) }
+
+        // The row (rolled back in a real database) still points at the old file, so it must still exist.
+        assertThat(storage.storedPaths).containsExactly(oldPath)
+    }
+
+    @Test
+    fun `admin re-upload removes the old recording only after it commits`() {
+        val oldPath = service.createReferenceVoiceProfileByParentId(parentId, bytes("old"), "x.mp3", profileName = "Dad")
+            .referenceAudioPath!!
+
+        lateinit var newPath: String
+        val synchronizations = inTransaction {
+            newPath = service.createReferenceVoiceProfileByParentId(parentId, bytes("new"), "y.mp3", profileName = "Dad")
+                .referenceAudioPath!!
+        }
+        assertThat(storage.storedPaths).contains(oldPath) // not before the commit
+
+        synchronizations.forEach { it.afterCommit(); it.afterCompletion(TransactionSynchronization.STATUS_COMMITTED) }
+
+        assertThat(storage.storedPaths).containsExactly(newPath)
+        assertThat(profiles.findByParentId(parentId).single().referenceAudioPath).isEqualTo(newPath)
+    }
+
+    /** Runs [block] as if inside a transaction; returns the callbacks it registered, for the test to complete it. */
+    private fun inTransaction(block: () -> Unit): List<TransactionSynchronization> {
+        TransactionSynchronizationManager.initSynchronization()
+        try {
+            block()
+            return TransactionSynchronizationManager.getSynchronizations()
+        } finally {
+            TransactionSynchronizationManager.clearSynchronization()
+        }
+    }
+
+    @Test
     fun `original file name strips the storage prefix`() {
         assertThat(originalReferenceFileName("voices/8/cloning_1791637796207_ref_my_voice_1791637793404.m4a"))
             .isEqualTo("my_voice_1791637793404.m4a")
@@ -400,7 +471,9 @@ class VoiceCloningServiceUploadTest {
     private class FakeVoiceRepository : VoiceRepositoryPort {
         private val rows = linkedMapOf<Long, VoiceProfile>()
         private var nextId = 9L
+        @Volatile var failSave = false
         @Synchronized override fun save(voiceProfile: VoiceProfile): VoiceProfile {
+            if (failSave) throw IllegalStateException("database down")
             val saved = if (voiceProfile.id == 0L) voiceProfile.copy(id = nextId++) else voiceProfile
             rows[saved.id] = saved
             return saved
@@ -414,7 +487,9 @@ class VoiceCloningServiceUploadTest {
     private class FakeJobRepository : VoiceCloningJobRepositoryPort {
         private val rows = linkedMapOf<Long, VoiceCloningJob>()
         var nextId = 2L
+        @Volatile var failSave = false
         @Synchronized override fun save(job: VoiceCloningJob): VoiceCloningJob {
+            if (failSave) throw IllegalStateException("database down")
             val saved = if (job.id == 0L) job.copy(id = nextId++) else job
             rows[saved.id] = saved
             return saved
@@ -445,6 +520,7 @@ class VoiceCloningServiceUploadTest {
         private val files = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
         private val counter = java.util.concurrent.atomic.AtomicInteger()
         val storeCount get() = counter.get()
+        val storedPaths: Set<String> get() = files.keys.toSet()
         @Volatile var storeDelayMillis = 0L
         @Volatile var unreadable = false
         override fun storeReferenceAudio(parentId: Long, fileName: String, bytes: ByteArray): String {

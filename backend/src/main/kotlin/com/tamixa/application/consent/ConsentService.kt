@@ -30,6 +30,10 @@ class ConsentService(
         return consentJpaRepository.existsByParent_IdAndConsentType(parent.id, consentType)
     }
 
+    /** Same as [hasConsent] for callers that know the parent by id (e.g. admin acting on a parent's account). */
+    fun hasConsent(parentId: Long, consentType: String): Boolean =
+        consentJpaRepository.existsByParent_IdAndConsentType(parentId, consentType)
+
     fun listByParent(parentEmail: String, limit: Int = 50): List<ConsentRecord> {
         val parent = parentJpaRepository.findByEmail(parentEmail) ?: throw com.tamixa.application.auth.ParentNotFoundException(parentEmail)
         return consentJpaRepository.findByParent_IdOrderByGrantedAtDesc(parent.id, PageRequest.of(0, limit))

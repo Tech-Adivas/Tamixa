@@ -489,6 +489,10 @@ app:
     allow-eleven-labs-fallback: ${VOICE_CLONING_ALLOW_ELEVENLABS_FALLBACK:true}
     # When primary is Google: allow Fish Audio for reference-only jobs / fallback if EL is not used (see backend docs).
     allow-fish-audio-fallback: ${VOICE_CLONING_ALLOW_FISH_AUDIO_FALLBACK:false}
+    # Cleanup sweep (ClonedVoiceMediaService) also deletes stored cloned_{profileId} files whose voice profile is not in
+    # THIS database. Set false when several databases share one bucket (e.g. local dev on the team bucket), or it
+    # deletes the other environments' cloned-voice narrations. Row cleanup in this database still runs.
+    media-cleanup-storage-sweep: ${VOICE_MEDIA_CLEANUP_STORAGE_SWEEP:true}
     google-cloud-api-key: ${GOOGLE_CLOUD_TTS_API_KEY:}
     eleven-labs-api-key: ${ELEVENLABS_API_KEY:}
     eleven-labs-base-url: ${ELEVENLABS_BASE_URL:https://api.elevenlabs.io}

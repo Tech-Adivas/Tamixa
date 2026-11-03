@@ -119,6 +119,25 @@ class ClonedVoiceMediaServiceTest {
         verify(storage, never()).deleteNarrationAudio("stories/71/ta/v1.mp3")
     }
 
+    @Test
+    fun `with the storage sweep off (shared bucket) stored files of unknown voices are kept, rows are still cleaned`() {
+        val sharedBucketService = ClonedVoiceMediaService(narrations, preferences, voices, storage, storageSweepEnabled = false)
+        whenever(voices.findById(12L)).thenReturn(null)
+        whenever(narrations.findAllByVoiceProfileStartingWith("cloned:"))
+            .thenReturn(listOf(row(1, "cloned:12", "stories/71/ta/cloned_12.mp3")))
+        whenever(preferences.findDistinctVoiceProfilesStartingWith("cloned:")).thenReturn(emptyList())
+        whenever(narrations.findAllByVoiceProfileIn(listOf("cloned:12")))
+            .thenReturn(listOf(row(1, "cloned:12", "stories/71/ta/cloned_12.mp3")))
+        whenever(storage.deleteNarrationAudio(any())).thenReturn(true)
+
+        sharedBucketService.reconcileOrphans()
+
+        verify(storage, never()).listNarrationKeys(any())
+        verify(narrations).deleteAllById(listOf(1L))
+        // The file of this database's own row still goes; only the bucket-wide listing is skipped.
+        verify(storage).deleteNarrationAudio("stories/71/ta/cloned_12.mp3")
+    }
+
     private fun row(id: Long, voiceProfile: String, key: String) = StoryNarrationAudio(
         id = id, translationId = 1, voiceProfile = voiceProfile, audioUrl = key,
         durationSeconds = 100, status = NarrationAudioStatus.READY, createdAt = Instant.now()

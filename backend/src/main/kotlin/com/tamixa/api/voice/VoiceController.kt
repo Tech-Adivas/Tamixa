@@ -149,7 +149,7 @@ class VoiceController(
         }
         log.info("Serving reference audio parentId={} voiceProfileId={} bytes={}", parentId, id, bytes.size)
         return ResponseEntity.ok()
-            .contentType(referenceAudioMediaType(profile.referenceAudioPath))
+            .contentType(MediaType.parseMediaType(AudioFileSignature.contentTypeOf(bytes, profile.referenceAudioPath)))
             .contentLength(bytes.size.toLong())
             .cacheControl(CacheControl.noStore().cachePrivate())
             .body(bytes)
@@ -177,15 +177,6 @@ class VoiceController(
     companion object {
         const val VOICE_CLONING_CONSENT = "voice_cloning"
     }
-
-    private fun referenceAudioMediaType(path: String?): MediaType =
-        when (path?.substringAfterLast('.', "")?.lowercase()) {
-            "m4a", "mp4", "aac" -> MediaType.parseMediaType("audio/mp4")
-            "wav" -> MediaType.parseMediaType("audio/wav")
-            "mp3" -> MediaType.parseMediaType("audio/mpeg")
-            "ogg" -> MediaType.parseMediaType("audio/ogg")
-            else -> MediaType.APPLICATION_OCTET_STREAM
-        }
 
     private fun resolveParentId(): Long? {
         val email = SecurityContextHolder.getContext().authentication?.name ?: return null

@@ -7,6 +7,7 @@ import com.tamixa.application.port.narration.StoryNarrationAudioRepositoryPort
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.context.event.ApplicationReadyEvent
 import org.springframework.context.event.EventListener
 import org.springframework.scheduling.annotation.Async
@@ -28,7 +29,9 @@ class ClonedVoiceMediaService(
     private val narrationAudioRepository: StoryNarrationAudioRepositoryPort,
     private val voicePreferenceRepository: StoryVoicePreferenceRepositoryPort,
     private val voiceRepository: VoiceRepositoryPort,
-    @Autowired(required = false) private val audioStorage: AudioStorageService?
+    @Autowired(required = false) private val audioStorage: AudioStorageService?,
+    /** False when the bucket is shared with other databases: stored files of unknown voices may be theirs. */
+    @Value("\${app.voice-cloning.media-cleanup-storage-sweep:true}") private val storageSweepEnabled: Boolean = true
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -99,7 +102,7 @@ class ClonedVoiceMediaService(
             voicePreferenceRepository.findDistinctVoiceProfilesStartingWith(CLONED_PREFIX))
             .mapNotNull(::orphanId).toSet()
         val rowFiles = detachMedia(orphanIds)
-        val orphanFiles = audioStorage?.listNarrationKeys()
+        val orphanFiles = audioStorage?.takeIf { storageSweepEnabled }?.listNarrationKeys()
             ?.filter { key -> CLONED_FILE.matchEntire(key.substringAfterLast('/'))?.groupValues?.get(1)?.toLongOrNull()?.let(::isOrphan) ?: false }
             ?.toList()
             .orEmpty()

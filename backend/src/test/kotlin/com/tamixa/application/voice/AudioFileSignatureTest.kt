@@ -28,6 +28,32 @@ class AudioFileSignatureTest {
         assertThat(AudioFileSignature.isSupportedAudio(byteArrayOf(1, 2, 3))).isFalse // too short
     }
 
+    @Test
+    fun `each recording gets its real type from its bytes, whatever the file is called`() {
+        assertThat(type(header(0, 0, 0, 0x1C) + ascii("ftypM4A "))).isEqualTo("audio/mp4") // phone m4a
+        assertThat(type(ascii("ID3") + header(4, 0, 0))).isEqualTo("audio/mpeg")
+        assertThat(type(header(0xFF, 0xFB, 0x90, 0x64))).isEqualTo("audio/mpeg") // MP3 frame
+        assertThat(type(header(0xFF, 0xF1, 0x50, 0x80))).isEqualTo("audio/aac") // ADTS
+        assertThat(type(ascii("RIFF") + header(0, 0, 0, 0) + ascii("WAVE"))).isEqualTo("audio/wav")
+        assertThat(type(ascii("OggS"))).isEqualTo("audio/ogg")
+        assertThat(type(ascii("fLaC"))).isEqualTo("audio/flac")
+        assertThat(type(header(0x1A, 0x45, 0xDF, 0xA3))).isEqualTo("audio/webm")
+        assertThat(type(ascii("%PDF-1.7"))).isNull()
+    }
+
+    @Test
+    fun `stored recording type prefers the bytes over a wrong extension, then the extension, then unknown`() {
+        val wav = pad(ascii("RIFF") + header(0, 0, 0, 0) + ascii("WAVE"))
+        assertThat(AudioFileSignature.contentTypeOf(wav, "voices/8/cloning_1_ref_voice.mp3")).isEqualTo("audio/wav")
+        assertThat(AudioFileSignature.contentTypeOf(null, "voices/8/my_voice_1.m4a")).isEqualTo("audio/mp4")
+        assertThat(AudioFileSignature.contentTypeOf(ascii("not audio!!!"), "voices/8/Dad.WAV")).isEqualTo("audio/wav")
+        assertThat(AudioFileSignature.contentTypeOf(null, "voices/8/voice")).isEqualTo("application/octet-stream")
+        assertThat(AudioFileSignature.contentTypeOf(null, null)).isEqualTo("application/octet-stream")
+    }
+
+    private fun type(bytes: ByteArray) = AudioFileSignature.contentType(pad(bytes))
+    private fun pad(bytes: ByteArray) = if (bytes.size >= 12) bytes else bytes + ByteArray(12 - bytes.size)
+
     /** Pads [bytes] to 12 (the minimum checked) after the signature, so short headers test the signature only. */
     private fun accepted(bytes: ByteArray) =
         AudioFileSignature.isSupportedAudio(if (bytes.size >= 12) bytes else bytes + ByteArray(12 - bytes.size))
