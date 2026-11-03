@@ -30,6 +30,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.tamixa.ui.edu.questionText
 import com.tamixa.ui.edu.forCharacter
 import com.tamixa.ui.edu.hasCharacters
+import com.tamixa.ui.edu.playableCharacters
+import com.tamixa.ui.edu.autoNextSegmentId
+import com.tamixa.ui.edu.pictureBookShots
 import com.tamixa.ui.edu.isLearningQuestion
 import com.tamixa.ui.edu.learningQuestionCount
 import com.tamixa.ui.theme.TamixaDesignTokens
@@ -1055,7 +1058,7 @@ fun TamixaNavHost(
             com.tamixa.ui.screen.StoryIntroScreen(
                 story = introStory,
                 summary = introGraph.summary,
-                characters = introGraph.characters.filter { it.name.isNotBlank() && introGraph.segments.containsKey(it.startSegmentId) },
+                characters = introGraph.playableCharacters,
                 apiBaseUrl = introApiBaseUrl,
                 // The intro stays below the player: Back from the story returns here to play as someone else.
                 onPlay = { characterId ->
@@ -1559,6 +1562,17 @@ fun TamixaNavHost(
             }
             val hasMissionContent =
                 !story?.postStoryMission.isNullOrBlank() || !story?.postStoryResourceUrl.isNullOrBlank()
+            // A scene without a question continues with its next scene (after Tamixa's doubt, if it has one).
+            // The player starts as a placeholder (no URL yet) and is replaced once the scene's audio URL is known; the
+            // scene loop below must read the current one, or it waits forever on the placeholder's progress (0).
+            val sceneController by androidx.compose.runtime.rememberUpdatedState(controller)
+            val continueToNextScene: (String) -> Unit = { next ->
+                learning.doubtVisible = false
+                playedSegmentIds = playedSegmentIds + (currentSegmentId ?: interactiveStoryGraph?.startSegmentId).orEmpty()
+                playedSegmentSeconds += playbackDurationSeconds
+                currentSegmentId = next
+                interactiveSegmentEpoch++
+            }
             LaunchedEffect(
                 effectiveInteractiveMode,
                 interactiveStoryGraph,
@@ -1577,9 +1591,17 @@ fun TamixaNavHost(
                     // the story then continues with the chosen scene. Ended: the player reports ~1, or playback
                     // stopped within the last few percent for over a second (an estimated MP3 length can leave
                     // the final position just short of 1).
-                    val nearEnd = controller.progress >= SCENE_NEAR_END_PROGRESS
-                    stoppedNearEndPolls = if (nearEnd && !controller.isPlaying) stoppedNearEndPolls + 1 else 0
-                    val clipEnded = controller.progress >= SCENE_END_PROGRESS || stoppedNearEndPolls >= 3
+                    val nearEnd = sceneController.progress >= SCENE_NEAR_END_PROGRESS
+                    stoppedNearEndPolls = if (nearEnd && !sceneController.isPlaying) stoppedNearEndPolls + 1 else 0
+                    val clipEnded = sceneController.progress >= SCENE_END_PROGRESS || stoppedNearEndPolls >= 3
+                    if (clipEnded && stoppedNearEndPolls <= 1) {
+                        com.tamixa.util.TamixaLog.i(
+                            "InteractivePlayer",
+                            "scene ended seg=$segId choices=${seg.choices.size} next=${seg.autoNextSegmentId} " +
+                                "doubt=${seg.doubtSegmentId} learning=${seg.isLearningQuestion} " +
+                                "overlay=$choiceOverlayVisible learn=${learning.learnVisible} doubtOpen=${learning.doubtVisible}",
+                        )
+                    }
                     if (seg.choices.isNotEmpty()) {
                         if (clipEnded && !choiceOverlayVisible && !learning.learnVisible && learning.reply == null) {
                             // Learning question with an explanation: the narrator reads it first (once per scene).
@@ -1590,7 +1612,18 @@ fun TamixaNavHost(
                             } else {
                                 choiceOverlayVisible = true
                             }
-                            if (controller.isPlaying) controller.playPause()
+                            if (sceneController.isPlaying) sceneController.playPause()
+                        }
+                    } else if (seg.autoNextSegmentId?.let { interactiveStoryGraph.segments.containsKey(it) } == true) {
+                        if (clipEnded && !learning.doubtVisible) {
+                            if (seg.doubtSegmentId != null && learning.doubtShownFor != segId) {
+                                // Tamixa pops up with her doubt; the narrator explains; then the next scene.
+                                learning.doubtShownFor = segId
+                                learning.doubtVisible = true
+                                if (sceneController.isPlaying) sceneController.playPause()
+                            } else {
+                                continueToNextScene(seg.autoNextSegmentId!!)
+                            }
                         }
                     } else if (
                         clipEnded && !learning.starsShown && interactiveStoryGraph.learningQuestionCount > 0
@@ -1598,12 +1631,12 @@ fun TamixaNavHost(
                         // End of a learning story: stars first, then the mission card (if any).
                         learning.starsShown = true
                         learning.starsVisible = true
-                        if (controller.isPlaying) controller.playPause()
+                        if (sceneController.isPlaying) sceneController.playPause()
                     } else if (clipEnded && !learning.starsVisible && hasMissionContent && !missionOverlayVisible) {
                         if (missionPromptShownForSegmentId != segId) {
                             missionPromptShownForSegmentId = segId
                             missionOverlayVisible = true
-                            if (controller.isPlaying) controller.playPause()
+                            if (sceneController.isPlaying) sceneController.playPause()
                         }
                     }
                 }
@@ -1833,7 +1866,9 @@ fun TamixaNavHost(
                 },
                 availableVoices = availableVoices,
                 durationSeconds = playbackDurationSeconds,
-                narrativeScenes = streamNarrativeScenes,
+                // Interactive picture-book: the current scene's own picture while it is narrated.
+                narrativeScenes = (if (effectiveInteractiveMode) currentInteractiveSegment?.pictureBookShots { ApiConfig.resolveCoverUrl(apiBaseUrl, it) } else null)
+                    ?: streamNarrativeScenes,
                 storyArtPersonalizationOptIn = settingsState.storyArtPersonalizationOptIn,
                 isFavorite = story?.let { s -> favorites.any { it.id == s.id } } == true,
                 onFavoriteToggle = story?.let { s ->
@@ -2000,8 +2035,14 @@ fun TamixaNavHost(
                     }
                 },
                 onStarsDone = { learning.starsVisible = false },
+                answerVisible = choiceOverlayVisible && currentInteractiveSegment?.isLearningQuestion == true,
+                voice = voiceAnswerInput,
+                onAnswer = onInteractiveChoice,
+                doubtVisible = learning.doubtVisible,
+                onDoubtDone = { currentInteractiveSegment?.autoNextSegmentId?.let(continueToNextScene) ?: run { learning.doubtVisible = false } },
+                wrongAnswers = learning.wrongAnswers[effectiveSegmentId.orEmpty()] ?: 0,
             )
-            if (choiceOverlayVisible && !segmentChoices.isNullOrEmpty()) {
+            if (choiceOverlayVisible && !segmentChoices.isNullOrEmpty() && currentInteractiveSegment?.isLearningQuestion != true) {
                 if (questionImageUrl != null) {
                     com.tamixa.ui.edu.InteractiveQuestionCard(
                         question = currentInteractiveSegment?.questionText(),

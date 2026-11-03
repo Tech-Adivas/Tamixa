@@ -52,7 +52,7 @@ expect fun CoverVideoSurface(
 /**
  * Plays one short clip (e.g. an interactive story's "let's learn" explanation or a character's reply to an answer)
  * once whenever [url] changes, separately from the story player, and stops it when it leaves the screen.
- * Null or blank [url] plays nothing.
+ * Null or blank [url] plays nothing. [onEnded] runs once the clip has played to the end.
  */
 @Composable
-expect fun PlayClip(url: String?)
+expect fun PlayClip(url: String?, onEnded: () -> Unit = {})

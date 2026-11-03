@@ -105,6 +105,77 @@ class InteractiveStoryCharactersTest {
     }
 
     @Test
+    fun alienAsksButIsNotOfferedAsACharacterToPlay() {
+        val g = graph(
+            learning
+                .replace(
+                    "\"characters\": [ { \"id\": \"child\", \"name\": \"நீ\", \"startSegmentId\": \"child_scene_1\" } ]",
+                    "\"characters\": [ { \"id\": \"child\", \"name\": \"நீ\", \"startSegmentId\": \"child_scene_1\" }, " +
+                        "{ \"id\": \"alien\", \"name\": \"ஏலியன்\", \"imageUrl\": \"/a.png\", \"playable\": false } ]",
+                )
+                .replace("\"learnSegmentId\":", "\"askedBy\": \"alien\", \"learnSegmentId\":")
+        )
+        assertEquals(listOf("child"), g.playableCharacters.map { it.id })
+        val played = g.forCharacter("alien") // not playable → the first playable character
+        assertEquals("child_scene_1", played.startSegmentId)
+        assertEquals("ஏலியன்", played.askerOf(played.segments["child_scene_1"])?.name)
+        assertEquals(null, played.askerOf(played.segments["child_scene_2"]))
+    }
+
+    /** Scene 1 (narration, Tamixa's doubt after it) continues by itself to scene 2 (question) → scene 3 (end). */
+    private val withTamixa = """
+        {
+          "characters": [
+            { "id": "raja", "name": "ராஜா", "startSegmentId": "raja_scene_1" },
+            { "id": "tamixa", "name": "Tamixa", "playable": false, "companion": true }
+          ],
+          "startSegmentId": "raja_scene_1",
+          "segments": {
+            "raja_scene_1": { "characterId": "raja", "audioUrl": "", "text": "Raja got an SMS from TANGEDCO.", "choices": [],
+              "nextSegmentId": "raja_scene_2", "doubtSegmentId": "raja_scene_1__doubt", "explainSegmentId": "raja_scene_1__explain" },
+            "raja_scene_1__doubt": { "characterId": "raja", "kind": "doubt", "audioUrl": "", "text": "What is TANGEDCO?", "choices": [] },
+            "raja_scene_1__explain": { "characterId": "raja", "kind": "explain", "audioUrl": "", "text": "The electricity board.", "choices": [] },
+            "raja_scene_2": { "characterId": "raja", "audioUrl": "", "text": "Uncle shows the link.", "question": "Press it?",
+              "hintSegmentId": "raja_scene_2__hint",
+              "choices": [ { "id": "c1", "label": "Press", "correct": false, "replySegmentId": "raja_scene_2__reply_c1" },
+                           { "id": "c2", "label": "Ask Dad", "nextSegmentId": "raja_scene_3", "correct": true } ] },
+            "raja_scene_2__reply_c1": { "characterId": "raja", "kind": "reply", "audioUrl": "", "text": "Oh no!", "imageUrl": "/d.png", "choices": [] },
+            "raja_scene_2__hint": { "characterId": "raja", "kind": "hint", "audioUrl": "", "text": "Ask Dad?", "choices": [] },
+            "raja_scene_3": { "characterId": "raja", "audioUrl": "", "text": "Safe.", "choices": [] }
+          }
+        }
+    """.trimIndent()
+
+    @Test
+    fun tamixaIsTheCompanionAndNeverPlayable() {
+        val g = graph(withTamixa)
+        assertEquals("tamixa", g.companion?.id)
+        assertEquals(listOf("raja"), g.playableCharacters.map { it.id })
+    }
+
+    @Test
+    fun narrationSceneContinuesByItselfWithTamixasDoubt() {
+        val g = graph(withTamixa).forCharacter("raja")
+        val s1 = g.segments.getValue("raja_scene_1")
+        assertEquals("raja_scene_2", s1.autoNextSegmentId)
+        assertEquals("raja_scene_1__doubt", s1.doubtSegmentId)
+        assertEquals("raja_scene_1__explain", s1.explainSegmentId)
+        assertEquals("raja_scene_2__hint", g.segments.getValue("raja_scene_2").hintSegmentId)
+        assertEquals(null, g.segments.getValue("raja_scene_2").autoNextSegmentId) // asks a question instead
+        assertEquals(null, g.segments.getValue("raja_scene_3").autoNextSegmentId) // ending
+        assertEquals("/d.png", g.segments.getValue("raja_scene_2__reply_c1").imageUrl)
+    }
+
+    @Test
+    fun progressBarFollowsScenesThatContinueByThemselves() {
+        val timeline = InteractiveStoryTimeline(graph(withTamixa).forCharacter("raja"))
+        // From scene 1 the rest of the story is scenes 2 and 3 (reached via "next", not an answer).
+        assertTrue(timeline.remainingAfter("raja_scene_1") > timeline.remainingAfter("raja_scene_2"))
+        // Scene 1 asked no question, so the bar has no question mark after it.
+        assertEquals(1, timeline.questionMarks(played = listOf("raja_scene_1"), current = "raja_scene_2").size)
+    }
+
+    @Test
     fun ordinaryStoryChoicesAreNotLearningQuestions() {
         val g = graph(twoCharacters)
         assertFalse(g.segments.getValue("monkey_scene_1").isLearningQuestion)

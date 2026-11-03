@@ -27,7 +27,16 @@ data class StoryReward(val message: String = "")
 object InteractiveSegmentKind {
     const val LEARN = "learn"
     const val REPLY = "reply"
+    /** Tamixa's doubt after a scene (her voice) and the narrator's explanation of it. */
+    const val DOUBT = "doubt"
+    const val EXPLAIN = "explain"
+    /** Tamixa's hint after the second wrong answer. */
+    const val HINT = "hint"
 }
+
+/** The scene that plays next by itself (no question), or null when this scene asks a question or ends the story. */
+val InteractiveSegment.autoNextSegmentId: String?
+    get() = nextSegmentId?.takeIf { it.isNotBlank() && choices.isEmpty() }
 
 /**
  * A learning question: at least one answer is marked correct. The character replies to every answer; a wrong
@@ -46,12 +55,31 @@ data class StoryCharacter(
     val name: String,
     val about: String = "",
     val imageUrl: String = "",
-    val startSegmentId: String,
+    val startSegmentId: String = "",
+    /** Full-body cut-out (transparent background) for the companion's comic pop-up; falls back to [imageUrl]. */
+    val popImageUrl: String = "",
+    /** False for a story character the child talks to but can't play as (e.g. the alien who asks questions). */
+    val playable: Boolean = true,
+    /** Tamixa, the companion who pops up between scenes with doubts and gives hints (never played). */
+    val companion: Boolean = false,
 )
+
+/** Characters offered on the story intro: playable, named, with a starting scene. */
+val InteractiveStoryGraph.playableCharacters: List<StoryCharacter>
+    get() = characters.filter {
+        it.playable && !it.companion && it.name.isNotBlank() && segments.containsKey(it.startSegmentId)
+    }
+
+/** The story's companion (Tamixa), shown with her doubts and hints. */
+val InteractiveStoryGraph.companion: StoryCharacter? get() = characters.firstOrNull { it.companion }
 
 /** True when the child chooses a character before the story starts. */
 val InteractiveStoryGraph.hasCharacters: Boolean
-    get() = characters.any { it.name.isNotBlank() && segments.containsKey(it.startSegmentId) }
+    get() = playableCharacters.isNotEmpty()
+
+/** The character who asks this scene's question ([InteractiveSegment.askedBy]), shown on the question cards. */
+fun InteractiveStoryGraph.askerOf(segment: InteractiveSegment?): StoryCharacter? =
+    segment?.askedBy?.let { id -> characters.firstOrNull { it.id == id } }
 
 /**
  * The story as [characterId] plays it: only that character's scenes, starting at its first scene, so the player,
@@ -60,7 +88,7 @@ val InteractiveStoryGraph.hasCharacters: Boolean
  */
 fun InteractiveStoryGraph.forCharacter(characterId: String?): InteractiveStoryGraph {
     if (!hasCharacters) return this
-    val playable = characters.filter { segments.containsKey(it.startSegmentId) }
+    val playable = playableCharacters
     val character = playable.firstOrNull { it.id == characterId } ?: playable.first()
     // Includes the character's learn / reply helper segments (they carry the same characterId).
     val own = segments.filterValues { it.characterId == character.id }
@@ -80,6 +108,15 @@ data class InteractiveSegment(
     val learnSegmentId: String? = null,
     /** Button / line after the explanation, e.g. "இப்போது நீங்கள் ஏலியனுக்குச் சொல்லலாம்". */
     val answerPrompt: String? = null,
+    /** Id of the character asking this scene's question (any character, playable or not). */
+    val askedBy: String? = null,
+    /** Scene without choices: plays [nextSegmentId] next by itself (null / blank = the story ends here). */
+    val nextSegmentId: String? = null,
+    /** Tamixa's doubt after this scene ([InteractiveSegmentKind.DOUBT]) and the narrator's answer ([InteractiveSegmentKind.EXPLAIN]). */
+    val doubtSegmentId: String? = null,
+    val explainSegmentId: String? = null,
+    /** Learning question: Tamixa's hint after the second wrong answer ([InteractiveSegmentKind.HINT]). */
+    val hintSegmentId: String? = null,
     /** Spoken narration for this node; matches segment TTS / what the player should show while audio plays. */
     val text: String = "",
     val choices: List<InteractiveChoice> = emptyList(),
@@ -117,3 +154,16 @@ fun parseInteractiveStoryGraph(obj: JsonObject?): InteractiveStoryGraph? =
             graphJson.decodeFromJsonElement(InteractiveStoryGraph.serializer(), it)
         }.getOrNull()
     }
+
+/**
+ * Picture-book playback: the scene's picture "filmed" while it is narrated — wide at first, then the camera slowly
+ * pushes in halfway through (same picture, so the player glides between the two framings). Null when the scene has
+ * no picture (the player keeps the story cover).
+ */
+fun InteractiveSegment.pictureBookShots(resolveUrl: (String) -> String?): List<com.tamixa.network.NarrativeSceneVisual>? {
+    val url = imageUrl?.trim()?.takeIf { it.isNotBlank() }?.let(resolveUrl) ?: return null
+    return listOf(
+        com.tamixa.network.NarrativeSceneVisual(sceneIndex = 0, startProgress = 0f, illustrationUrl = url, camera = "wide"),
+        com.tamixa.network.NarrativeSceneVisual(sceneIndex = 0, startProgress = 0.5f, illustrationUrl = url, camera = "medium"),
+    )
+}

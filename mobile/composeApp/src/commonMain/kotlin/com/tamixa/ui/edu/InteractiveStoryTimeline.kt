@@ -26,8 +26,10 @@ class InteractiveStoryTimeline(private val graph: InteractiveStoryGraph) {
         remainingCache.getOrPut(segmentId) { longestAfter(segmentId, setOf(segmentId)) }
 
     private fun longestAfter(segmentId: String, onPath: Set<String>): Float =
-        graph.segments[segmentId]?.choices.orEmpty()
-            .map { it.nextSegmentId }
+        graph.segments[segmentId]?.let { seg ->
+            // Answers lead on; a scene without answers may continue to its next scene by itself.
+            seg.choices.map { it.nextSegmentId } + listOfNotNull(seg.autoNextSegmentId)
+        }.orEmpty()
             .filter { it in graph.segments && it !in onPath }
             .maxOfOrNull { next -> weight(next) + longestAfter(next, onPath + next) }
             ?: 0f
@@ -62,7 +64,11 @@ class InteractiveStoryTimeline(private val graph: InteractiveStoryGraph) {
         if (total <= 0f) return emptyList()
         val ends = mutableListOf<Float>()
         var sum = 0f
-        played.forEach { sum += weight(it); ends += sum / total }
+        played.forEach {
+            sum += weight(it)
+            // Scenes that continued by themselves (no question) get no mark.
+            if (graph.segments[it]?.choices.orEmpty().isNotEmpty()) ends += sum / total
+        }
         if (graph.segments[current]?.choices.orEmpty().isNotEmpty()) ends += (sum + weight(current)) / total
         return ends.filter { it in 0.01f..0.99f }
     }

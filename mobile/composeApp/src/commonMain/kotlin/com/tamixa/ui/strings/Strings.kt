@@ -2023,6 +2023,66 @@ object Strings {
         else -> "Now you can answer!"
     }
 
+    /** Answer card of a learning question: line between the microphone and the answers to tap. */
+    fun interactiveOrTapAnswer(): String = when (languageCode) {
+        "ta" -> "அல்லது ஒரு பதிலைத் தொடு"
+        "ka" -> "ಅಥವಾ ಒಂದು ಉತ್ತರವನ್ನು ಮುಟ್ಟು"
+        "ml" -> "അല്ലെങ്കിൽ ഒരു ഉത്തരം തൊടൂ"
+        "te" -> "లేదా ఒక జవాబును తాకు"
+        "hi" -> "या एक जवाब छुओ"
+        else -> "or tap an answer"
+    }
+
+    /** Danger scene after a wrong answer: heading. */
+    fun interactiveDangerTitle(): String = when (languageCode) {
+        "ta" -> "அச்சச்சோ!"
+        "ka" -> "ಅಯ್ಯೋ!"
+        "ml" -> "അയ്യോ!"
+        "te" -> "అయ్యో!"
+        "hi" -> "अरे नहीं!"
+        else -> "Oh no!"
+    }
+
+    /** Tamixa's doubt between scenes: heading. */
+    fun interactiveDoubtTitle(): String = when (languageCode) {
+        "ta" -> "Tamixa-வுக்கு ஒரு சந்தேகம்!"
+        "ka" -> "Tamixa-ಗೆ ಒಂದು ಸಂದೇಹ!"
+        "ml" -> "Tamixa-യ്ക്ക് ഒരു സംശയം!"
+        "te" -> "Tamixa కి ఒక సందేహం!"
+        "hi" -> "Tamixa का एक सवाल!"
+        else -> "Tamixa has a question!"
+    }
+
+    /** Tamixa's doubt (comic style): label on the narrator's caption box. */
+    fun interactiveNarratorLabel(): String = when (languageCode) {
+        "ta" -> "கதைசொல்லி"
+        "ka" -> "ಕಥೆಗಾರ"
+        "ml" -> "കഥാകാരൻ"
+        "te" -> "కథకుడు"
+        "hi" -> "कथावाचक"
+        else -> "Narrator"
+    }
+
+    /** Tamixa's doubt: button to hear the narrator's explanation. */
+    fun interactiveDoubtTellMe(): String = when (languageCode) {
+        "ta" -> "சொல்லுங்க!"
+        "ka" -> "ಹೇಳಿ!"
+        "ml" -> "പറയൂ!"
+        "te" -> "చెప్పండి!"
+        "hi" -> "बताइए!"
+        else -> "Tell me!"
+    }
+
+    /** Tamixa's doubt: button after the explanation, back to the story. */
+    fun interactiveDoubtContinue(): String = when (languageCode) {
+        "ta" -> "கதை தொடரட்டும்"
+        "ka" -> "ಕಥೆ ಮುಂದುವರಿಯಲಿ"
+        "ml" -> "കഥ തുടരട്ടെ"
+        "te" -> "కథ కొనసాగనివ్వండి"
+        "hi" -> "कहानी आगे चले"
+        else -> "On with the story"
+    }
+
     /** Reply to a correct answer: button to continue the story. */
     fun interactiveReplyContinue(): String = when (languageCode) {
         "ta" -> "கதையைத் தொடரலாம்"

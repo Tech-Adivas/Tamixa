@@ -101,9 +101,10 @@ actual fun CoverVideoSurface(
 }
 
 @Composable
-actual fun PlayClip(url: String?) {
+actual fun PlayClip(url: String?, onEnded: () -> Unit) {
     if (url.isNullOrBlank()) return
     val context = androidx.compose.ui.platform.LocalContext.current
+    val ended = androidx.compose.runtime.rememberUpdatedState(onEnded)
     val player = remember(url) {
         ExoPlayer.Builder(context).build().apply {
             setMediaItem(MediaItem.fromUri(url))
@@ -112,6 +113,15 @@ actual fun PlayClip(url: String?) {
         }
     }
     androidx.compose.runtime.DisposableEffect(player) {
-        onDispose { player.release() }
+        val listener = object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED) ended.value()
+            }
+        }
+        player.addListener(listener)
+        onDispose {
+            player.removeListener(listener)
+            player.release()
+        }
     }
 }

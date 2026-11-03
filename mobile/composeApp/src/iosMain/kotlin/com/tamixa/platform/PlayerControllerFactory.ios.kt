@@ -351,17 +351,25 @@ actual fun CoverVideoSurface(
 }
 
 @Composable
-actual fun PlayClip(url: String?) {
+actual fun PlayClip(url: String?, onEnded: () -> Unit) {
     if (url.isNullOrBlank()) return
     val nsUrl = NSURL.URLWithString(url) ?: return
+    val ended = androidx.compose.runtime.rememberUpdatedState(onEnded)
+    val item = remember(url) { AVPlayerItem(uRL = nsUrl) }
     val avPlayer = remember(url) {
         AVPlayer().apply {
-            replaceCurrentItemWithPlayerItem(AVPlayerItem(uRL = nsUrl))
+            replaceCurrentItemWithPlayerItem(item)
             play()
         }
     }
     DisposableEffect(avPlayer) {
+        val observer = platform.Foundation.NSNotificationCenter.defaultCenter.addObserverForName(
+            name = AVPlayerItemDidPlayToEndTimeNotification,
+            `object` = item,
+            queue = null
+        ) { ended.value() }
         onDispose {
+            platform.Foundation.NSNotificationCenter.defaultCenter.removeObserver(observer)
             avPlayer.pause()
             avPlayer.replaceCurrentItemWithPlayerItem(null)
         }
