@@ -2594,6 +2594,7 @@ class AdminController(
                 storyId = id,
                 segmentIds = request?.segmentIds,
                 customPrompt = request?.customPrompt,
+                allScenes = request?.allScenes == true,
             )
             ResponseEntity.ok(
                 mapOf(

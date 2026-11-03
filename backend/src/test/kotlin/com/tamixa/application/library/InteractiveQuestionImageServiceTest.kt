@@ -131,4 +131,38 @@ class InteractiveQuestionImageServiceTest {
             service.generateQuestionImages(7, listOf("end"), null)
         }
     }
+
+    @Test
+    fun allScenesDrawsEveryStoryScene_withTheCast_butNoHelperSegments() {
+        val pictureBook = """
+            {"startSegmentId":"s1","characters":[
+               {"id":"raja","name":"ராஜா","about":"8 வயது சுட்டிப் பையன்","startSegmentId":"s1"},
+               {"id":"tamixa","name":"Tamixa","companion":true,"playable":false}],
+             "segments":{
+              "s1":{"characterId":"raja","text":"ராஜா SMS பார்த்தான்.","audioUrl":"","choices":[],"nextSegmentId":"s2",
+                    "doubtSegmentId":"s1__doubt","explainSegmentId":"s1__explain"},
+              "s1__doubt":{"characterId":"raja","kind":"doubt","text":"TANGEDCO-னா என்ன?","audioUrl":"","choices":[]},
+              "s1__explain":{"characterId":"raja","kind":"explain","text":"மின்சார வாரியம்.","audioUrl":"","choices":[]},
+              "s2":{"characterId":"raja","text":"மாமா கேட்டார்.","audioUrl":"","question":"?",
+                    "choices":[{"id":"c1","label":"Ask Dad","nextSegmentId":"s3","correct":true,"replySegmentId":"s2__reply_c1"}]},
+              "s2__reply_c1":{"characterId":"raja","kind":"reply","text":"சரி!","audioUrl":"","choices":[]},
+              "s3":{"characterId":"raja","text":"முடிவு.","audioUrl":"","choices":[]}}}
+        """.trimIndent()
+        whenever(repository.findById(7)).thenReturn(story(pictureBook))
+        whenever(imageGeneration.generateImage(any())).thenReturn(byteArrayOf(1))
+        whenever(imageStorage.storeInteractiveSegmentImage(eq(7L), any(), any()))
+            .thenAnswer { "interactive_images/7/${it.getArgument<String>(1)}.png" }
+
+        val result = service.generateQuestionImages(7, null, null, allScenes = true)
+
+        assertEquals(listOf("s1", "s2", "s3"), result.generated.map { it.segmentId })
+        val prompts = argumentCaptor<String>()
+        verify(imageGeneration, times(3)).generateImage(prompts.capture())
+        prompts.allValues.forEach { p ->
+            assertTrue(p.contains("ராஜா: 8 வயது சுட்டிப் பையன்"), "every picture gets the same cast")
+            // The cast lists only ராஜா: the companion is drawn on top of the pictures in the app, not inside them.
+            assertTrue(p.contains("this story): ராஜா: 8 வயது சுட்டிப் பையன். Story title"), "cast without the companion")
+            assertTrue(p.contains("picture-book"), "one picture-book style for every scene")
+        }
+    }
 }

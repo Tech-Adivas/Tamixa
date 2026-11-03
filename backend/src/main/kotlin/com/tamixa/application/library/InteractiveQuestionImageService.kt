@@ -43,14 +43,25 @@ class InteractiveQuestionImageService(
 
     /**
      * Generates pictures for the question segments of story [storyId] — all of them, or only [segmentIds] — and saves
-     * them to the master graph. [customPrompt] is appended to every prompt.
+     * them to the master graph. With [allScenes], every story scene gets a picture (picture-book playback), not only
+     * questions; helper segments (explanations, replies, Tamixa's lines) never do. [customPrompt] is appended to every
+     * prompt.
      */
-    fun generateQuestionImages(storyId: Long, segmentIds: List<String>?, customPrompt: String?): QuestionImagesResult {
+    fun generateQuestionImages(
+        storyId: Long,
+        segmentIds: List<String>?,
+        customPrompt: String?,
+        allScenes: Boolean = false,
+    ): QuestionImagesResult {
         val story = repository.findById(storyId) ?: throw IllegalArgumentException("Story not found")
-        val scenes = questionScenes(story)
+        val scenes = if (allScenes) storyScenes(story) else questionScenes(story)
         if (scenes.isEmpty()) {
-            throw IllegalArgumentException("This story's interactive graph has no questions (segments with choices)")
+            throw IllegalArgumentException(
+                if (allScenes) "This story's interactive graph has no scenes with narration"
+                else "This story's interactive graph has no questions (segments with choices)"
+            )
         }
+        val cast = castDescription(story)
         val wanted = segmentIds?.map { it.trim() }?.filter { it.isNotBlank() }?.toSet()
         val selected = if (wanted.isNullOrEmpty()) scenes else scenes.filter { it.segmentId in wanted }
         if (selected.size > MAX_IMAGES_PER_REQUEST) {
@@ -69,7 +80,10 @@ class InteractiveQuestionImageService(
         val generated = mutableListOf<SegmentImageResult>()
         val failed = mutableListOf<SegmentImageResult>()
         for (scene in selected) {
-            val bytes = imageGeneration.generateImage(buildPrompt(title, scene, editorNotes))
+            // Picture-book mode draws every scene (questions too) in one style; question-only mode keeps its prompt.
+            val prompt = if (allScenes) buildScenePrompt(title, scene, cast, editorNotes)
+            else buildPrompt(title, scene, editorNotes, cast)
+            val bytes = imageGeneration.generateImage(prompt)
                 ?: imageGeneration.generateImage(buildFallbackPrompt(title, story.theme, editorNotes))
             if (bytes == null) {
                 log.warn("Interactive question image generation failed storyId={} segmentId={}", storyId, scene.segmentId)
@@ -110,6 +124,40 @@ class InteractiveQuestionImageService(
         }.toList()
     }
 
+    /** Every story scene with narration (segments without a helper `kind`), with its choices when it asks one. */
+    private fun storyScenes(story: LibraryStory): List<QuestionScene> {
+        val raw = story.interactiveGraphJson?.trim()?.takeIf { it.isNotBlank() }
+            ?: throw IllegalArgumentException("Story has no interactive graph")
+        val segments = runCatching { objectMapper.readTree(raw) }.getOrNull()?.path("segments")
+            ?.takeIf { it.isObject }
+            ?: throw IllegalArgumentException("Interactive graph must include a segments object")
+        return segments.fields().asSequence().mapNotNull { (id, seg) ->
+            if (seg.path("kind").asText("").isNotBlank()) return@mapNotNull null
+            val narration = seg.path("text").asText("").trim()
+            if (narration.isBlank()) return@mapNotNull null
+            val labels = seg.path("choices").takeIf { it.isArray }?.mapNotNull { c ->
+                c.path("label").asText("").trim().takeIf { it.isNotBlank() }
+            }.orEmpty()
+            QuestionScene(id, narration, labels)
+        }.toList()
+    }
+
+    /**
+     * The story's characters ("name: about"), so every picture draws them the same way. The companion (Tamixa) is left
+     * out: she appears on top of the pictures in the app, not inside them.
+     */
+    private fun castDescription(story: LibraryStory): String? {
+        val raw = story.interactiveGraphJson ?: return null
+        val characters = runCatching { objectMapper.readTree(raw) }.getOrNull()?.path("characters")
+            ?.takeIf { it.isArray } ?: return null
+        return characters.mapNotNull { c ->
+            if (c.path("companion").asBoolean(false)) return@mapNotNull null
+            val name = clean(c.path("name").asText("")).takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val about = clean(c.path("about").asText(""))
+            if (about.isBlank()) name else "$name: $about"
+        }.joinToString("; ").takeIf { it.isNotBlank() }
+    }
+
     private fun writeImageUrls(graphJson: String?, urls: Map<String, String>): String {
         val root = graphJson?.let { runCatching { objectMapper.readTree(it) }.getOrNull() } as? ObjectNode
             ?: throw IllegalArgumentException("Story has no interactive graph")
@@ -120,7 +168,24 @@ class InteractiveQuestionImageService(
         return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root)
     }
 
-    private fun buildPrompt(title: String, scene: QuestionScene, editorNotes: String?): String {
+    /** Picture-book illustration of a narration scene (no question), shown while it is narrated. */
+    private fun buildScenePrompt(title: String, scene: QuestionScene, cast: String?, editorNotes: String?): String {
+        val moment = clean(scene.narration.take(SCENE_EXCERPT_CHARS))
+        val base =
+            "Children's picture-book illustration for one scene of a narrated story in the Tamixa app (ages 4-10, " +
+                "South Indian Tamil family setting). Show exactly what this scene describes: who is there, where they " +
+                "are and what is happening, with clear readable expressions. Warm, friendly, emotionally safe; even a " +
+                "tense moment stays gentle (no fear, injury or violence). " +
+                "Consistent soft 3D animated storybook style; palette suited to a dark app UI. " +
+                "No text, words, letters, numbers or speech bubbles in the image, including on phone screens and signs. " +
+                "Full-bleed illustration edge to edge: no border, frame, margin or rounded corners. " +
+                "Single cohesive scene, high-definition. " +
+                (cast?.let { "Characters (draw them the same way in every scene of this story): $it. " } ?: "") +
+                "Story title: ${clean(title)}. Scene: $moment"
+        return appendNotes(base, editorNotes)
+    }
+
+    private fun buildPrompt(title: String, scene: QuestionScene, editorNotes: String?, cast: String? = null): String {
         // The moment the question is asked: the end of the narration leads into it.
         val moment = clean(scene.narration.takeLast(SCENE_EXCERPT_CHARS))
         val options = scene.choiceLabels.joinToString(" / ") { clean(it) }
@@ -133,6 +198,7 @@ class InteractiveQuestionImageService(
                 "No text, words, letters, numbers or speech bubbles in the image, including on screens and signs. " +
                 "Full-bleed illustration edge to edge: no border, frame, margin or rounded corners. " +
                 "Single cohesive scene, high-definition. " +
+                (cast?.let { "Characters (draw them the same way in every scene of this story): $it. " } ?: "") +
                 "Story title: ${clean(title)}. Scene: $moment. The child will choose between: $options."
         return appendNotes(base, editorNotes)
     }
