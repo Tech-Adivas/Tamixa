@@ -2148,6 +2148,46 @@ object Strings {
         else -> "On with the story"
     }
 
+    /** Teaching activity: button after Tamixa's "can you teach …?" line, opens the form. */
+    fun interactiveTeachStart(): String = when (languageCode) {
+        "ta" -> "கற்றுக் கொடுக்கலாம்!"
+        "ka" -> "ಕಲಿಸೋಣ!"
+        "ml" -> "പഠിപ്പിക്കാം!"
+        "te" -> "నేర్పిద్దాం!"
+        "hi" -> "चलो सिखाएँ!"
+        else -> "Let's teach!"
+    }
+
+    /** Teaching activity: what to do on the form. */
+    fun interactiveTeachInstruction(): String = when (languageCode) {
+        "ta" -> "சரியான அட்டையை இழுத்து, சரியான கட்டத்தில் வை"
+        "ka" -> "ಸರಿಯಾದ ಕಾರ್ಡ್ ಅನ್ನು ಎಳೆದು ಸರಿಯಾದ ಚೌಕದಲ್ಲಿ ಇಡು"
+        "ml" -> "ശരിയായ കാർഡ് വലിച്ച് ശരിയായ കള്ളിയിൽ വെക്കൂ"
+        "te" -> "సరైన కార్డును లాగి సరైన గడిలో పెట్టు"
+        "hi" -> "सही कार्ड खींचकर सही खाने में रखो"
+        else -> "Drag the right card into each box"
+    }
+
+    /** Teaching activity: a card dropped in the wrong box. */
+    fun interactiveTeachWrong(): String = when (languageCode) {
+        "ta" -> "இது இங்கே இல்லை, மீண்டும் முயற்சி செய்!"
+        "ka" -> "ಇದು ಇಲ್ಲಿ ಅಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸು!"
+        "ml" -> "ഇത് ഇവിടെയല്ല, വീണ്ടും ശ്രമിക്കൂ!"
+        "te" -> "ఇది ఇక్కడ కాదు, మళ్లీ ప్రయత్నించు!"
+        "hi" -> "यह यहाँ नहीं, फिर से कोशिश करो!"
+        else -> "Not this box, try again!"
+    }
+
+    /** Teaching activity finished and Admin wrote no praise line. */
+    fun interactiveTeachDefaultPraise(): String = when (languageCode) {
+        "ta" -> "அருமை! நீ சரியாகக் கற்றுக் கொடுத்தாய்!"
+        "ka" -> "ಅದ್ಭುತ! ನೀನು ಸರಿಯಾಗಿ ಕಲಿಸಿದೆ!"
+        "ml" -> "അടിപൊളി! നീ നന്നായി പഠിപ്പിച്ചു!"
+        "te" -> "అద్భుతం! నువ్వు బాగా నేర్పించావు!"
+        "hi" -> "शाबाश! तुमने बहुत अच्छे से सिखाया!"
+        else -> "Well done! You taught it perfectly!"
+    }
+
     /** Reply to a correct answer: button to continue the story. */
     fun interactiveReplyContinue(): String = when (languageCode) {
         "ta" -> "கதையைத் தொடரலாம்"

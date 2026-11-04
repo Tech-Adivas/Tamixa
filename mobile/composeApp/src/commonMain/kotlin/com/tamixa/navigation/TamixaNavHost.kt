@@ -34,6 +34,7 @@ import com.tamixa.ui.edu.playableCharacters
 import com.tamixa.ui.edu.autoNextSegmentId
 import com.tamixa.ui.edu.pictureBookShots
 import com.tamixa.ui.edu.isLearningQuestion
+import com.tamixa.ui.edu.activitySegmentOf
 import com.tamixa.ui.edu.learningQuestionCount
 import com.tamixa.ui.theme.TamixaDesignTokens
 import com.tamixa.ui.theme.TamixaDialogDefaults
@@ -1122,7 +1123,10 @@ fun TamixaNavHost(
             val appAnalytics: AppAnalytics = koinInject()
             // Point-of-view stories play only the chosen character's scenes (unchanged for other stories).
             val interactiveStoryGraph = remember(story?.id, story?.interactiveGraph, playAsCharacter) {
-                com.tamixa.ui.edu.parseInteractiveStoryGraph(story?.interactiveGraph)?.forCharacter(playAsCharacter)
+                // Interactive playback switched off: the story plays as plain narration (no graph = normal player).
+                com.tamixa.ui.edu.parseInteractiveStoryGraph(story?.interactiveGraph)
+                    ?.takeIf { com.tamixa.ui.edu.InteractiveFeatures.INTERACTIVE_PLAYBACK }
+                    ?.forCharacter(playAsCharacter)
             }
             var currentSegmentId by remember(story?.id) { mutableStateOf<String?>(null) }
             var interactiveSegmentEpoch by remember(story?.id) { mutableIntStateOf(0) }
@@ -1568,6 +1572,7 @@ fun TamixaNavHost(
             val sceneController by androidx.compose.runtime.rememberUpdatedState(controller)
             val continueToNextScene: (String) -> Unit = { next ->
                 learning.doubtVisible = false
+                learning.activityVisible = false
                 playedSegmentIds = playedSegmentIds + (currentSegmentId ?: interactiveStoryGraph?.startSegmentId).orEmpty()
                 playedSegmentSeconds += playbackDurationSeconds
                 currentSegmentId = next
@@ -1615,11 +1620,18 @@ fun TamixaNavHost(
                             if (sceneController.isPlaying) sceneController.playPause()
                         }
                     } else if (seg.autoNextSegmentId?.let { interactiveStoryGraph.segments.containsKey(it) } == true) {
-                        if (clipEnded && !learning.doubtVisible) {
+                        if (clipEnded && !learning.doubtVisible && !learning.activityVisible) {
                             if (seg.doubtSegmentId != null && learning.doubtShownFor != segId) {
-                                // Tamixa pops up with her doubt; the narrator explains; then the next scene.
+                                // Tamixa pops up with her doubt; the narrator explains; then the activity (if any)
+                                // or the next scene.
                                 learning.doubtShownFor = segId
                                 learning.doubtVisible = true
+                                if (sceneController.isPlaying) sceneController.playPause()
+                            } else if (
+                                interactiveStoryGraph.activitySegmentOf(seg) != null && learning.activityShownFor != segId
+                            ) {
+                                // Teaching activity without a doubt before it: Tamixa hands over to the child.
+                                learning.openActivity(segId)
                                 if (sceneController.isPlaying) sceneController.playPause()
                             } else {
                                 continueToNextScene(seg.autoNextSegmentId!!)
@@ -2039,8 +2051,25 @@ fun TamixaNavHost(
                 voice = voiceAnswerInput,
                 onAnswer = onInteractiveChoice,
                 doubtVisible = learning.doubtVisible,
-                onDoubtDone = { currentInteractiveSegment?.autoNextSegmentId?.let(continueToNextScene) ?: run { learning.doubtVisible = false } },
+                onDoubtDone = {
+                    val sceneId = effectiveSegmentId.orEmpty()
+                    if (
+                        interactiveStoryGraph?.activitySegmentOf(currentInteractiveSegment) != null &&
+                        learning.activityShownFor != sceneId
+                    ) {
+                        // After the explanation: "now I understand — can you teach grandpa?"
+                        learning.openActivity(sceneId)
+                    } else {
+                        currentInteractiveSegment?.autoNextSegmentId?.let(continueToNextScene)
+                            ?: run { learning.doubtVisible = false }
+                    }
+                },
                 wrongAnswers = learning.wrongAnswers[effectiveSegmentId.orEmpty()] ?: 0,
+                activityVisible = learning.activityVisible,
+                onActivityDone = { firstTry ->
+                    learning.activityDone(effectiveSegmentId.orEmpty(), firstTry)
+                    currentInteractiveSegment?.autoNextSegmentId?.let(continueToNextScene)
+                },
             )
             if (choiceOverlayVisible && !segmentChoices.isNullOrEmpty() && currentInteractiveSegment?.isLearningQuestion != true) {
                 if (questionImageUrl != null) {
@@ -2505,6 +2534,7 @@ fun TamixaNavHost(
 private fun androidx.navigation.NavController.openStory(story: com.tamixa.domain.Story) {
     val library = story.parentId == 0L
     val source = if (library) TamixaConstants.STORY_SOURCE_LIBRARY else TamixaConstants.STORY_SOURCE_GENERATED
-    val pointOfView = library && com.tamixa.ui.edu.parseInteractiveStoryGraph(story.interactiveGraph)?.hasCharacters == true
+    val pointOfView = com.tamixa.ui.edu.InteractiveFeatures.CHARACTER_SELECTION &&
+        library && com.tamixa.ui.edu.parseInteractiveStoryGraph(story.interactiveGraph)?.hasCharacters == true
     navigate(if (pointOfView) Screen.StoryIntro.withId(story.id) else Screen.AudioPlayer.withId(story.id, source))
 }

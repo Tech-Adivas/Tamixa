@@ -89,7 +89,7 @@ import {
 } from "lucide-react";
 import { InteractiveGraphSchemaHint } from "@/components/interactive-graph-schema-hint";
 import { CharacterStoryEditor } from "@/components/character-story-editor";
-import { companionSpokenSegmentIds, parseGraph, readCompanion, storySceneIds } from "@/lib/interactive-characters";
+import { CHARACTER_FEATURES_ENABLED, companionSpokenSegmentIds, parseGraph, readCompanion, storySceneIds } from "@/lib/interactive-characters";
 import { cn, interactiveGraphJsonRoughlyEqual } from "@/lib/utils";
 import {
   StoryWorkflowStepper,
@@ -1981,12 +1981,14 @@ export default function EditLibraryStoryPage() {
                     <span>{segmentStudioActivityMessage(segmentStudioActivity)}</span>
                   </div>
                 ) : null}
-                <CharacterStoryEditor
-                  graphJson={form.interactiveGraph ?? ""}
-                  onChange={updateInteractiveGraphJson}
-                  disabled={segmentStudioBusy}
-                  voiceOptions={segmentVoiceOptions}
-                />
+                {CHARACTER_FEATURES_ENABLED ? (
+                  <CharacterStoryEditor
+                    graphJson={form.interactiveGraph ?? ""}
+                    onChange={updateInteractiveGraphJson}
+                    disabled={segmentStudioBusy}
+                    voiceOptions={segmentVoiceOptions}
+                  />
+                ) : null}
                 <div>
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                     <Label htmlFor="interactiveGraph">Interactive graph (JSON)</Label>
@@ -2224,6 +2226,7 @@ export default function EditLibraryStoryPage() {
                           : "Generate all question pictures"}
                       </Button>
                     </div>
+                    {CHARACTER_FEATURES_ENABLED ? (
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-violet-500/30 bg-violet-500/[0.04] p-2">
                       <p className="text-[11px] text-muted-foreground max-w-md">
                         <span className="font-semibold text-foreground">Picture-book story:</span> one picture for{" "}
@@ -2246,6 +2249,7 @@ export default function EditLibraryStoryPage() {
                         Generate pictures for every scene
                       </Button>
                     </div>
+                    ) : null}
                     <p className="text-[11px] text-muted-foreground">
                       One AI picture per question, shown in the app&apos;s question popup. Saved immediately — no Save or
                       resubmit needed. About 20 s and one image generation each.

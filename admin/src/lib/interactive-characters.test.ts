@@ -1,4 +1,11 @@
 import {
+  activityProblems,
+  activitySegmentIdFor,
+  nextFieldId,
+  praiseSegmentIdFor,
+  readActivity,
+  setActivity,
+  type TeachActivity,
   addCharacter,
   addCompanion,
   addScene,
@@ -377,6 +384,97 @@ describe("interactive characters", () => {
       const { json, s1, s2 } = flow();
       const g = graphOf(removeScene(json, s2));
       expect(readScenes(g, "monkey").find((s) => s.id === s1)!.nextSegmentId).toBe("");
+    });
+  });
+
+  describe("teaching activity (child fills grandpa's bank form)", () => {
+    /** Monkey: scene 1 (grandpa at the bank, Tamixa's doubt) → continues to scene 2 (ending). */
+    function bank() {
+      const m = monkeyStory();
+      let json = updateScene(m.json, m.s1, { question: "", choices: [] });
+      json = removeScene(setSceneNext(json, m.s1, m.s2), m.s3);
+      json = addCompanion(setDoubt(json, m.s1, { question: "How do we fill this form?", explanation: "Name, date and amount." }));
+      return { ...m, json };
+    }
+    const form: TeachActivity = {
+      handoff: "Now I understand! Can you teach grandpa?",
+      title: "Withdrawal slip",
+      fields: [
+        { id: "f1", label: "Name", answer: "Ramasamy", hint: "Grandpa's name!" },
+        { id: "f2", label: "Amount", answer: "₹500", hint: "" },
+      ],
+      distractors: ["₹5000", ""],
+      praise: "You taught grandpa!",
+    };
+
+    it("stores the form as cards the app can check and reads it back as written", () => {
+      const { json, s1 } = bank();
+      const g = graphOf(setActivity(json, s1, form));
+      const seg = (g.segments as Record<string, Record<string, unknown>>)[activitySegmentIdFor(s1)];
+      expect(seg).toMatchObject({ kind: "activity", text: form.handoff, characterId: "monkey" });
+      expect(seg.activity).toMatchObject({
+        type: "fill_form",
+        fields: [
+          { id: "f1", label: "Name", answer: "card_f1", hint: "Grandpa's name!" },
+          { id: "f2", label: "Amount", answer: "card_f2" },
+        ],
+        cards: [
+          { id: "card_f1", label: "Ramasamy" },
+          { id: "card_f2", label: "₹500" },
+          { id: "wrong_1", label: "₹5000" },
+        ],
+        doneSegmentId: praiseSegmentIdFor(s1),
+      });
+      expect(readActivity(g, s1)).toEqual({ ...form, distractors: ["₹5000"] });
+      expect(readScenes(g, "monkey").find((s) => s.id === s1)!.activitySegmentId).toBe(activitySegmentIdFor(s1));
+      expect(characterProblems(g, readCharacters(g)[0])).toEqual([]);
+      expect(hasLearningQuestions(g)).toBe(true); // the stars message applies
+    });
+
+    it("Tamixa speaks the handoff and the praise; the narrator keeps the explanation", () => {
+      const { json, s1 } = bank();
+      const g = graphOf(setActivity(json, s1, form));
+      expect(companionSpokenSegmentIds(g).sort()).toEqual(
+        [doubtSegmentIdFor(s1), activitySegmentIdFor(s1), praiseSegmentIdFor(s1)].sort()
+      );
+    });
+
+    it("editing the doubt keeps the activity; changed handoff text clears its old audio", () => {
+      const { json, s1 } = bank();
+      const withAudio = graphOf(setActivity(json, s1, form));
+      (withAudio.segments as Record<string, Record<string, unknown>>)[activitySegmentIdFor(s1)].audioUrl = "/a.mp3";
+      let next = setDoubt(JSON.stringify(withAudio), s1, { question: "Changed?", explanation: "Yes." });
+      expect(readActivity(graphOf(next), s1)?.fields).toHaveLength(2);
+      next = setActivity(next, s1, { ...form });
+      expect(readHelper(graphOf(next), activitySegmentIdFor(s1)).audioUrl).toBe("/a.mp3");
+      next = setActivity(next, s1, { ...form, handoff: "Shall we teach grandpa?" });
+      expect(readHelper(graphOf(next), activitySegmentIdFor(s1)).audioUrl).toBe("");
+    });
+
+    it("reports a box without a label or right card, and repeated card text", () => {
+      const { json, s1 } = bank();
+      const g = graphOf(
+        setActivity(json, s1, { ...form, fields: [{ id: "f1", label: "", answer: "₹500", hint: "" }], distractors: ["₹500"] })
+      );
+      expect(characterProblems(g, readCharacters(g)[0])).toEqual(
+        expect.arrayContaining([`${s1}: form box 1 needs a label`, `${s1}: two cards have the same text`])
+      );
+      expect(activityProblems(s1, { ...form, handoff: "", fields: [] })).toEqual([
+        `${s1}: write Tamixa's "can you teach …?" line`,
+        `${s1}: the activity needs at least one form box`,
+      ]);
+      expect(nextFieldId(form.fields)).toBe("f3");
+    });
+
+    it("removing the activity, or making the scene an ending, removes its segments", () => {
+      const { json, s1 } = bank();
+      const withForm = setActivity(json, s1, form);
+      for (const next of [setActivity(withForm, s1, null), setSceneNext(withForm, s1, "")]) {
+        const keys = Object.keys(graphOf(next).segments as object);
+        expect(keys).not.toContain(activitySegmentIdFor(s1));
+        expect(keys).not.toContain(praiseSegmentIdFor(s1));
+        expect(readActivity(graphOf(next), s1)).toBeUndefined();
+      }
     });
   });
 

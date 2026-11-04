@@ -61,6 +61,27 @@ export type CharacterScene = {
   explainSegmentId?: string;
   /** Learning question: Tamixa's hint after the second wrong answer (kind "hint", Tamixa's voice). */
   hintSegmentId?: string;
+  /** Scene that continues by itself: the teaching activity after it (kind "activity"), e.g. filling grandpa's form. */
+  activitySegmentId?: string;
+};
+
+/** One box of the activity's form as the admin writes it: its label, the right card's text and a hint. */
+export type TeachField = { id: string; label: string; answer: string; hint: string };
+
+/**
+ * Teaching activity after a scene (after Tamixa's doubt, if any): Tamixa hands over ("can you teach grandpa?"), the
+ * child drags cards into the form's boxes, Tamixa praises. Each field's [TeachField.answer] becomes its right card;
+ * [distractors] are extra wrong cards.
+ */
+export type TeachActivity = {
+  /** Tamixa's handoff line (her voice). */
+  handoff: string;
+  /** Heading on the form, e.g. "பணம் எடுக்கும் படிவம்". */
+  title: string;
+  fields: TeachField[];
+  distractors: string[];
+  /** Tamixa's praise when the form is done (her voice); "" = the app's default praise. */
+  praise: string;
 };
 
 /** Helper segments that are not story scenes. */
@@ -69,14 +90,21 @@ export const SEGMENT_KIND_REPLY = "reply";
 export const SEGMENT_KIND_DOUBT = "doubt";
 export const SEGMENT_KIND_EXPLAIN = "explain";
 export const SEGMENT_KIND_HINT = "hint";
+/** Teaching activity: Tamixa's handoff line holding the form, and her praise when it is done. */
+export const SEGMENT_KIND_ACTIVITY = "activity";
+export const SEGMENT_KIND_PRAISE = "praise";
 /** Helper kinds spoken by the companion (Tamixa) — generated with her voice. */
-export const COMPANION_SPOKEN_KINDS = [SEGMENT_KIND_DOUBT, SEGMENT_KIND_HINT];
+export const COMPANION_SPOKEN_KINDS = [SEGMENT_KIND_DOUBT, SEGMENT_KIND_HINT, SEGMENT_KIND_ACTIVITY, SEGMENT_KIND_PRAISE];
+/** The only activity type the app plays so far. */
+export const ACTIVITY_TYPE_FILL_FORM = "fill_form";
 
 export const learnSegmentIdFor = (sceneId: string) => `${sceneId}__learn`;
 export const replySegmentIdFor = (sceneId: string, choiceId: string) => `${sceneId}__reply_${choiceId}`;
 export const doubtSegmentIdFor = (sceneId: string) => `${sceneId}__doubt`;
 export const explainSegmentIdFor = (sceneId: string) => `${sceneId}__explain`;
 export const hintSegmentIdFor = (sceneId: string) => `${sceneId}__hint`;
+export const activitySegmentIdFor = (sceneId: string) => `${sceneId}__activity`;
+export const praiseSegmentIdFor = (sceneId: string) => `${sceneId}__praise`;
 
 /** A learning question: at least one answer is marked correct. */
 export const isLearningQuestion = (scene: Pick<CharacterScene, "choices">) => scene.choices.some((c) => c.correct === true);
@@ -158,6 +186,7 @@ export function readScenes(graph: Json, characterId: string): CharacterScene[] {
       ...(str(s.doubtSegmentId) ? { doubtSegmentId: str(s.doubtSegmentId) } : {}),
       ...(str(s.explainSegmentId) ? { explainSegmentId: str(s.explainSegmentId) } : {}),
       ...(str(s.hintSegmentId) ? { hintSegmentId: str(s.hintSegmentId) } : {}),
+      ...(str(s.activitySegmentId) ? { activitySegmentId: str(s.activitySegmentId) } : {}),
       choices: (Array.isArray(s.choices) ? s.choices : [])
         .filter((c): c is Json => c !== null && typeof c === "object")
         .map((c) => ({
@@ -182,11 +211,107 @@ export function readRewardMessage(graph: Json): string {
   return r && typeof r === "object" && !Array.isArray(r) ? str((r as Json).message) : "";
 }
 
-/** True when any scene of the story is a learning question (then the stars / reward message apply). */
+/** True when any scene is a learning question or has a teaching activity (then the stars / reward message apply). */
 export function hasLearningQuestions(graph: Json): boolean {
   return Object.values(segmentsOf(graph)).some(
-    (s) => s && !s.kind && Array.isArray(s.choices) && (s.choices as Json[]).some((c) => c?.correct === true)
+    (s) =>
+      s &&
+      !s.kind &&
+      ((Array.isArray(s.choices) && (s.choices as Json[]).some((c) => c?.correct === true)) || str(s.activitySegmentId))
   );
+}
+
+/** The teaching activity after [sceneId] as the editor shows it; undefined when the scene has none. */
+export function readActivity(graph: Json, sceneId: string): TeachActivity | undefined {
+  const segs = segmentsOf(graph);
+  const activityId = str(segs[sceneId]?.activitySegmentId);
+  const seg = activityId ? segs[activityId] : undefined;
+  if (!seg) return undefined;
+  const a = (seg.activity && typeof seg.activity === "object" ? seg.activity : {}) as Json;
+  const cards = (Array.isArray(a.cards) ? a.cards : []).filter((c): c is Json => c !== null && typeof c === "object");
+  const labelOf = new Map(cards.map((c) => [str(c.id), str(c.label)]));
+  const fields = (Array.isArray(a.fields) ? a.fields : [])
+    .filter((f): f is Json => f !== null && typeof f === "object")
+    .map((f) => ({ id: str(f.id), label: str(f.label), answer: labelOf.get(str(f.answer)) ?? "", hint: str(f.hint) }));
+  const answerIds = new Set((Array.isArray(a.fields) ? (a.fields as Json[]) : []).map((f) => str(f?.answer)));
+  return {
+    handoff: str(seg.text),
+    title: str(a.title),
+    fields,
+    distractors: cards.filter((c) => !answerIds.has(str(c.id))).map((c) => str(c.label)),
+    praise: readHelper(graph, str(a.doneSegmentId)).text,
+  };
+}
+
+/** Next free field id in an activity ("f1", "f2", …). */
+export function nextFieldId(fields: TeachField[]): string {
+  const taken = new Set(fields.map((f) => f.id));
+  for (let i = 1; ; i++) if (!taken.has(`f${i}`)) return `f${i}`;
+}
+
+/**
+ * Writes the teaching activity after a scene (null removes it). Each field's answer becomes its right card
+ * (`card_<fieldId>`), the distractors wrong cards (`wrong_<n>`). Changed handoff / praise text clears its old audio.
+ */
+export function setActivity(raw: string, sceneId: string, activity: TeachActivity | null): string {
+  const p = parseGraph(raw);
+  if (!p.ok) return raw;
+  const g = clone(p.graph);
+  const segs = segmentsOf(g);
+  const scene = segs[sceneId];
+  if (!scene) return raw;
+  if (!activity) {
+    delete scene.activitySegmentId;
+    dropUnusedHelpers(g, sceneId);
+    return stringify(g);
+  }
+  const owner = str(scene.characterId);
+  const activityId = activitySegmentIdFor(sceneId);
+  const praiseId = praiseSegmentIdFor(sceneId);
+  const hasPraise = setHelper(g, praiseId, owner, SEGMENT_KIND_PRAISE, activity.praise);
+  const existing = segs[activityId];
+  const keepAudio = existing && str(existing.text) === activity.handoff;
+  const distractors = activity.distractors.filter((d) => d.trim());
+  segs[activityId] = {
+    ...(existing ?? {}),
+    characterId: owner,
+    kind: SEGMENT_KIND_ACTIVITY,
+    text: activity.handoff,
+    audioUrl: keepAudio ? str(existing.audioUrl) : "",
+    choices: [],
+    activity: {
+      type: ACTIVITY_TYPE_FILL_FORM,
+      title: activity.title,
+      fields: activity.fields.map((f) => ({
+        id: f.id,
+        label: f.label,
+        answer: `card_${f.id}`,
+        ...(f.hint.trim() ? { hint: f.hint } : {}),
+      })),
+      cards: [
+        ...activity.fields.map((f) => ({ id: `card_${f.id}`, label: f.answer })),
+        ...distractors.map((label, i) => ({ id: `wrong_${i + 1}`, label })),
+      ],
+      ...(hasPraise ? { doneSegmentId: praiseId } : {}),
+    },
+  };
+  scene.activitySegmentId = activityId;
+  dropUnusedHelpers(g, sceneId);
+  return stringify(g);
+}
+
+/** Problems that would make the app skip the activity, or confuse the child. Empty when it is ready. */
+export function activityProblems(sceneId: string, a: TeachActivity): string[] {
+  const problems: string[] = [];
+  if (!a.handoff.trim()) problems.push(`${sceneId}: write Tamixa's "can you teach …?" line`);
+  if (a.fields.length === 0) problems.push(`${sceneId}: the activity needs at least one form box`);
+  a.fields.forEach((f, i) => {
+    if (!f.label.trim()) problems.push(`${sceneId}: form box ${i + 1} needs a label`);
+    if (!f.answer.trim()) problems.push(`${sceneId}: form box ${i + 1} needs its right card`);
+  });
+  const cards = [...a.fields.map((f) => f.answer.trim()), ...a.distractors.map((d) => d.trim())].filter(Boolean);
+  if (new Set(cards).size !== cards.length) problems.push(`${sceneId}: two cards have the same text`);
+  return problems;
 }
 
 const stringify = (graph: Json) => JSON.stringify(graph, null, 2);
@@ -435,9 +560,10 @@ export function setSceneNext(raw: string, sceneId: string, nextSegmentId: string
   if (nextSegmentId) scene.nextSegmentId = nextSegmentId;
   else {
     delete scene.nextSegmentId;
-    // An ending has no "after this scene" doubt.
+    // An ending has no "after this scene" doubt or activity.
     delete scene.doubtSegmentId;
     delete scene.explainSegmentId;
+    delete scene.activitySegmentId;
     dropUnusedHelpers(g, sceneId);
   }
   return stringify(g);
@@ -506,9 +632,12 @@ function dropUnusedHelpers(g: Json, sceneId: string) {
   const scene = segs[sceneId];
   const used = new Set<string>();
   if (scene) {
-    for (const key of ["learnSegmentId", "doubtSegmentId", "explainSegmentId", "hintSegmentId"]) {
+    for (const key of ["learnSegmentId", "doubtSegmentId", "explainSegmentId", "hintSegmentId", "activitySegmentId"]) {
       if (str(scene[key])) used.add(str(scene[key]));
     }
+    // The activity's praise hangs off the activity segment, not the scene.
+    const activity = segs[str(scene.activitySegmentId)]?.activity as Json | undefined;
+    if (activity && str(activity.doneSegmentId)) used.add(str(activity.doneSegmentId));
     for (const c of (Array.isArray(scene.choices) ? scene.choices : []) as Json[]) if (str(c?.replySegmentId)) used.add(str(c.replySegmentId));
   }
   for (const id of Object.keys(segs)) {
@@ -589,6 +718,11 @@ export function characterProblems(graph: Json, character: StoryCharacter): strin
       if (!explain) problems.push(`${s.id}: write the narrator's explanation of Tamixa's doubt`);
       if (!readCompanion(graph)) problems.push(`${s.id}: add Tamixa (companion) so she can ask her doubt`);
     }
+    const activity = s.activitySegmentId ? readActivity(graph, s.id) : undefined;
+    if (activity) {
+      problems.push(...activityProblems(s.id, activity));
+      if (!readCompanion(graph)) problems.push(`${s.id}: add Tamixa (companion) so she can hand over the activity`);
+    }
   }
   /** Scenes that can follow [s]: its answers, or (no answers) the scene that follows by itself. */
   const successors = (s: CharacterScene): string[] =>
@@ -632,3 +766,9 @@ export function storySceneIds(raw: string | null | undefined): string[] {
     .filter(([, s]) => s && typeof s === "object" && !s.kind && str(s.text).trim())
     .map(([id]) => id);
 }
+
+/**
+ * Admin switch for the point-of-view features (Characters editor, Tamixa, learning questions, scene pictures).
+ * Keep in step with the app's switches (mobile `InteractiveFeatures`).
+ */
+export const CHARACTER_FEATURES_ENABLED = true;

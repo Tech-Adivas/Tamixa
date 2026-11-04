@@ -267,10 +267,7 @@ fun InteractiveDoubtCard(
         cloud.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 400f))
     }
     val tamixa = doubt.speaker
-    val popUrl = remember(tamixa?.popImageUrl, tamixa?.imageUrl, apiBaseUrl) {
-        (tamixa?.popImageUrl?.takeIf { it.isNotBlank() } ?: tamixa?.imageUrl?.takeIf { it.isNotBlank() })
-            ?.let { raw -> apiBaseUrl?.let { com.tamixa.network.ApiConfig.resolveCoverUrl(it, raw) } ?: raw }
-    }
+    val popUrl = remember(tamixa?.popImageUrl, tamixa?.imageUrl, apiBaseUrl) { tamixa?.popUrl(apiBaseUrl) }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -343,9 +340,14 @@ fun InteractiveDoubtCard(
     }
 }
 
+/** The character's full-body cut-out for comic pop-ups (falls back to its picture), resolved against the API. */
+internal fun StoryCharacter.popUrl(apiBaseUrl: String?): String? =
+    (popImageUrl.takeIf { it.isNotBlank() } ?: imageUrl.takeIf { it.isNotBlank() })
+        ?.let { raw -> apiBaseUrl?.let { com.tamixa.network.ApiConfig.resolveCoverUrl(it, raw) } ?: raw }
+
 /** Comic speech cloud: white rounded bubble with a tail pointing down-left at the speaker. */
 @Composable
-private fun ComicSpeechCloud(text: String, speaker: String?, modifier: Modifier = Modifier) {
+internal fun ComicSpeechCloud(text: String, speaker: String?, modifier: Modifier = Modifier) {
     val bubble = Color.White
     val ink = Color(0xFF1E1A17)
     Column(modifier = modifier.fillMaxWidth()) {
@@ -622,6 +624,9 @@ fun InteractiveLearningOverlays(
     onDoubtDone: () -> Unit = {},
     /** Wrong answers so far to the current question (Tamixa's hint comes after the second). */
     wrongAnswers: Int = 0,
+    /** Teaching activity after the current scene is open; [onActivityDone] gets the boxes right on the first try. */
+    activityVisible: Boolean = false,
+    onActivityDone: (Set<String>) -> Unit = {},
 ) {
     if (graph == null) return
     fun segment(id: String?) = id?.let { graph.segments[it] }
@@ -630,13 +635,33 @@ fun InteractiveLearningOverlays(
     fun line(id: String?, speaker: StoryCharacter?) =
         segment(id)?.text?.trim()?.takeIf { it.isNotBlank() }?.let { CompanionLine(it, audioOf(id), speaker) }
     val asker = graph.askerOf(currentSegment)
-    if (doubtVisible || learnVisible || answerVisible || replyChoice != null || starsVisible) {
-        LaunchedEffect(doubtVisible, learnVisible, answerVisible, replyChoice, starsVisible) {
+    if (doubtVisible || learnVisible || answerVisible || replyChoice != null || starsVisible || activityVisible) {
+        LaunchedEffect(doubtVisible, learnVisible, answerVisible, replyChoice, starsVisible, activityVisible) {
             com.tamixa.util.TamixaLog.i(
                 "InteractivePlayer",
                 "overlay shown doubt=$doubtVisible learn=$learnVisible answer=$answerVisible " +
-                    "reply=${replyChoice?.id} stars=$starsVisible seg=${currentSegment?.text?.take(20)}",
+                    "reply=${replyChoice?.id} stars=$starsVisible activity=$activityVisible " +
+                    "seg=${currentSegment?.text?.take(20)}",
             )
+        }
+    }
+    if (activityVisible) {
+        val handoffSegment = graph.activitySegmentOf(currentSegment)
+        val activity = handoffSegment?.activity
+        if (handoffSegment != null && activity != null) {
+            InteractiveTeachActivity(
+                handoff = CompanionLine(
+                    text = handoffSegment.text.trim().ifBlank { Strings.interactiveTeachStart() },
+                    audioUrl = audioOf(currentSegment?.activitySegmentId),
+                    speaker = graph.companion,
+                ),
+                activity = activity,
+                praise = line(activity.doneSegmentId, graph.companion),
+                apiBaseUrl = apiBaseUrl,
+                onDone = onActivityDone,
+            )
+        } else {
+            LaunchedEffect(currentSegment) { onActivityDone(emptySet()) }
         }
     }
     if (doubtVisible) {
@@ -712,6 +737,22 @@ class InteractiveLearningState {
     var doubtShownFor by mutableStateOf<String?>(null)
     /** Wrong answers per question scene (Tamixa's hint after the second). */
     var wrongAnswers by mutableStateOf(mapOf<String, Int>())
+    /** Teaching activity after a scene is open; [activityShownFor] is the scene it was last shown for (once per scene). */
+    var activityVisible by mutableStateOf(false)
+    var activityShownFor by mutableStateOf<String?>(null)
+
+    /** Opens the teaching activity after scene [sceneId] (closing Tamixa's doubt, if it was open). */
+    fun openActivity(sceneId: String) {
+        doubtVisible = false
+        activityShownFor = sceneId
+        activityVisible = true
+    }
+
+    /** Records the activity after scene [sceneId]: each box filled right on the first try is one star. */
+    fun activityDone(sceneId: String, firstTryFields: Set<String>) {
+        firstTryCorrect = firstTryCorrect + firstTryFields.map { activityStarKey(sceneId, it) }
+        activityVisible = false
+    }
 
     /** Records the child's answer to the learning question in scene [sceneId] and opens the reply. */
     fun answer(sceneId: String, choice: InteractiveChoice) {

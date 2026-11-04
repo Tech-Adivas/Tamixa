@@ -32,7 +32,67 @@ object InteractiveSegmentKind {
     const val EXPLAIN = "explain"
     /** Tamixa's hint after the second wrong answer. */
     const val HINT = "hint"
+    /** Teaching activity after a scene: Tamixa hands over to the child ("can you teach grandpa?") with an [StoryActivity]. */
+    const val ACTIVITY = "activity"
+    /** Tamixa's praise when the child has finished the activity. */
+    const val PRAISE = "praise"
 }
+
+/** [StoryActivity.type] values the app can play; other types are skipped (the story just continues). */
+object StoryActivityType {
+    /** The child drags (or taps) answer cards into the boxes of a form, e.g. a bank withdrawal slip. */
+    const val FILL_FORM = "fill_form"
+}
+
+/**
+ * A hands-on task the child does to "teach" a story character, e.g. filling grandpa's bank withdrawal slip.
+ * Every field has one right card; the other cards are distractors.
+ */
+@Serializable
+data class StoryActivity(
+    val type: String = StoryActivityType.FILL_FORM,
+    /** Heading on the form, e.g. "பணம் எடுக்கும் படிவம்". */
+    val title: String = "",
+    val fields: List<ActivityField> = emptyList(),
+    val cards: List<ActivityCard> = emptyList(),
+    /** Tamixa's praise when every field is filled (an [InteractiveSegmentKind.PRAISE] segment). */
+    val doneSegmentId: String? = null,
+)
+
+/** One box of the form: its [label] and the id of the card that belongs in it. */
+@Serializable
+data class ActivityField(
+    val id: String,
+    val label: String,
+    val answer: String,
+    /** Shown after the second wrong card dropped on this box. */
+    val hint: String = "",
+)
+
+@Serializable
+data class ActivityCard(val id: String, val label: String)
+
+/** True when every field has a label and its answer is one of the cards (otherwise the activity is skipped). */
+val StoryActivity.isPlayable: Boolean
+    get() = type == StoryActivityType.FILL_FORM &&
+        fields.isNotEmpty() &&
+        fields.all { f -> f.label.isNotBlank() && cards.any { it.id == f.answer } }
+
+/**
+ * The teaching activity after [scene]: its handoff segment (Tamixa's "can you teach grandpa?" line, which holds the
+ * activity), or null when the scene has none or it can't be played.
+ */
+fun InteractiveStoryGraph.activitySegmentOf(scene: InteractiveSegment?): InteractiveSegment? =
+    scene?.activitySegmentId
+        ?.let { segments[it] }
+        ?.takeIf { it.kind == InteractiveSegmentKind.ACTIVITY && it.activity?.isPlayable == true }
+
+/** Scenes with a playable teaching activity; each of their fields counts as one star. */
+private val InteractiveStoryGraph.activityFieldCount: Int
+    get() = segments.values.filter { it.kind == null }.sumOf { activitySegmentOf(it)?.activity?.fields?.size ?: 0 }
+
+/** Key of one activity field in the stars record (activity fields and questions share it). */
+fun activityStarKey(sceneId: String, fieldId: String): String = "$sceneId#$fieldId"
 
 /** The scene that plays next by itself (no question), or null when this scene asks a question or ends the story. */
 val InteractiveSegment.autoNextSegmentId: String?
@@ -44,9 +104,9 @@ val InteractiveSegment.autoNextSegmentId: String?
  */
 val InteractiveSegment.isLearningQuestion: Boolean get() = choices.any { it.correct == true }
 
-/** Number of learning questions in the story (for the stars at the end). */
+/** Number of stars the story can give: learning questions plus teaching-activity fields. */
 val InteractiveStoryGraph.learningQuestionCount: Int
-    get() = segments.values.count { it.kind == null && it.isLearningQuestion }
+    get() = segments.values.count { it.kind == null && it.isLearningQuestion } + activityFieldCount
 
 /** A character the child can play as; its story starts at [startSegmentId] and uses its own scenes. */
 @Serializable
@@ -117,6 +177,13 @@ data class InteractiveSegment(
     val explainSegmentId: String? = null,
     /** Learning question: Tamixa's hint after the second wrong answer ([InteractiveSegmentKind.HINT]). */
     val hintSegmentId: String? = null,
+    /**
+     * Scene that continues by itself: the teaching activity after it (after Tamixa's doubt, if any) — an
+     * [InteractiveSegmentKind.ACTIVITY] segment.
+     */
+    val activitySegmentId: String? = null,
+    /** On an [InteractiveSegmentKind.ACTIVITY] segment: the task; its [text] / [audioUrl] are Tamixa's handoff line. */
+    val activity: StoryActivity? = null,
     /** Spoken narration for this node; matches segment TTS / what the player should show while audio plays. */
     val text: String = "",
     val choices: List<InteractiveChoice> = emptyList(),
