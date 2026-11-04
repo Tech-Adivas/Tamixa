@@ -653,6 +653,51 @@ class StoryApi(private val client: HttpClient) {
         }
     }
 
+    /** Interactive stories: saves the scene to resume at, finished activities and completion (null = unchanged). */
+    suspend fun saveInteractiveProgress(
+        storyId: Long,
+        storySource: String,
+        positionSeconds: Int,
+        currentSegmentId: String? = null,
+        completedActivities: List<String>? = null,
+        completed: Boolean? = null,
+    ) {
+        try {
+            client.post("${ApiConfig.API_VERSION}/playback/position") {
+                setBody(
+                    SavePlaybackPositionRequest(
+                        storyId = storyId,
+                        storySource = storySource,
+                        positionSeconds = positionSeconds.coerceAtLeast(0),
+                        currentSegmentId = currentSegmentId,
+                        completedActivities = completedActivities,
+                        completed = completed,
+                    )
+                )
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            TamixaLog.w("StoryApi", "saveInteractiveProgress(storyId=$storyId) failed", e)
+        }
+    }
+
+    /** Interactive stories: where the child left off; null when nothing is saved or the request fails. */
+    suspend fun getInteractiveProgress(storyId: Long, storySource: String): InteractiveProgress? =
+        try {
+            client.get("${ApiConfig.API_VERSION}/playback/position") {
+                parameter("storyId", storyId)
+                parameter("storySource", storySource)
+            }.bodyIfSuccess<PlaybackPositionResponse>()?.let {
+                InteractiveProgress(it.currentSegmentId, it.completedActivities, it.completed)
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            TamixaLog.w("StoryApi", "getInteractiveProgress(storyId=$storyId) failed", e)
+            null
+        }
+
     suspend fun getPlaybackPosition(storyId: Long, storySource: String = TamixaConstants.STORY_SOURCE_GENERATED): Int =
         try {
             client.get("${ApiConfig.API_VERSION}/playback/position") {
@@ -786,15 +831,30 @@ fun PlaybackPositionEnrichedDto.toContinueListeningStory(language: String): Stor
 }
 
 @kotlinx.serialization.Serializable
-internal data class PlaybackPositionResponse(val positionSeconds: Int)
+internal data class PlaybackPositionResponse(
+    val positionSeconds: Int,
+    val currentSegmentId: String? = null,
+    val completedActivities: List<String> = emptyList(),
+    val completed: Boolean = false,
+)
 
-/** POST /playback/position body; field names match backend SavePositionRequest. */
+/** Where the child is in an interactive story: the scene to resume at and the activities already finished. */
+data class InteractiveProgress(
+    val currentSegmentId: String?,
+    val completedActivities: List<String>,
+    val completed: Boolean,
+)
+
+/** POST /playback/position body; field names match backend SavePositionRequest (null = leave unchanged). */
 @kotlinx.serialization.Serializable
 internal data class SavePlaybackPositionRequest(
     val storyId: Long,
     val storySource: String,
     val positionSeconds: Int,
     val childId: Long? = null,
+    val currentSegmentId: String? = null,
+    val completedActivities: List<String>? = null,
+    val completed: Boolean? = null,
 )
 
 @kotlinx.serialization.Serializable

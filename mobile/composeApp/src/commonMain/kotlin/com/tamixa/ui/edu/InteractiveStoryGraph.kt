@@ -52,27 +52,67 @@ object InteractiveSegmentKind {
     const val ACTIVITY = "activity"
     /** Tamixa's praise when the child has finished the activity. */
     const val PRAISE = "praise"
-}
-
-/** [StoryActivity.type] values the app can play; other types are skipped (the story just continues). */
-object StoryActivityType {
-    /** The child drags (or taps) answer cards into the boxes of a form, e.g. a bank withdrawal slip. */
-    const val FILL_FORM = "fill_form"
+    /** Tamixa's encouragement after a wrong try in an activity. */
+    const val RETRY = "retry"
+    /** Optional closing line after an activity's praise. */
+    const val COMPLETION = "completion"
 }
 
 /**
- * A hands-on task the child does to "teach" a story character, e.g. filling grandpa's bank withdrawal slip.
- * Every field has one right card; the other cards are distractors.
+ * [StoryActivity.type] values. Each type is one reusable game registered in
+ * [com.tamixa.ui.edu.activity.ActivityRegistry]; types the app doesn't know are skipped (the story just continues).
+ */
+object StoryActivityType {
+    /** The child drags (or taps) answer cards into the boxes of a form, e.g. a bank withdrawal slip. */
+    const val FILL_FORM = "fill_form"
+    const val HIDDEN_OBJECT = "hidden_object"
+    const val DRAG_AND_DROP = "drag_and_drop"
+    const val PATH_BUILDING = "path_building"
+    const val MAZE = "maze"
+    const val COLOR_MATCHING = "color_matching"
+    const val SHAPE_MATCHING = "shape_matching"
+    const val JIGSAW_PUZZLE = "jigsaw_puzzle"
+    const val MEMORY_GAME = "memory_game"
+    const val OBJECT_MATCHING = "object_matching"
+    const val COUNTING = "counting"
+    const val LOGIC_PUZZLE = "logic_puzzle"
+    const val CHOICE = "choice"
+}
+
+/**
+ * An activity (game) the child plays to help a story character, between two narration segments: Tamixa introduces
+ * it (the activity segment's text and audio), the game of [type] runs with its own [config], and Tamixa reacts.
+ * The story player knows nothing about individual games: it only opens the activity and waits for it to finish.
+ *
+ * `fill_form` keeps its settings in [fields] / [cards] (the first activity type); every other type reads [config].
  */
 @Serializable
 data class StoryActivity(
     val type: String = StoryActivityType.FILL_FORM,
-    /** Heading on the form, e.g. "பணம் எடுக்கும் படிவம்". */
+    /** Heading shown with the game, e.g. "பணம் எடுக்கும் படிவம்". */
     val title: String = "",
     val fields: List<ActivityField> = emptyList(),
     val cards: List<ActivityCard> = emptyList(),
-    /** Tamixa's praise when every field is filled (an [InteractiveSegmentKind.PRAISE] segment). */
+    /** Tamixa's praise when the activity is solved (an [InteractiveSegmentKind.PRAISE] segment). */
     val doneSegmentId: String? = null,
+    /** What to do, shown above the game (e.g. "தங்கச் சாவியைத் தொடு"); empty = the game's default line. */
+    val instructions: String = "",
+    /** Label of the button that starts the game after Tamixa's introduction; empty = default. */
+    val startLabel: String = "",
+    /** False = the child may skip it (a skip button appears once [maxTries] wrong tries are reached). */
+    val required: Boolean = true,
+    /** Wrong tries before the skip button (optional activities) shows; 0 = never. */
+    val maxTries: Int = 0,
+    /** The game's main picture (hidden object scene, jigsaw picture, coloring backdrop…), when its type uses one. */
+    val imageUrl: String? = null,
+    /** Settings of this game type (see each game in the activity registry). */
+    val config: kotlinx.serialization.json.JsonObject? = null,
+    /** Tamixa's encouragement after a wrong try (an [InteractiveSegmentKind.RETRY] segment, her voice). */
+    val retrySegmentId: String? = null,
+    /** Optional line after the praise, before the story continues (an [InteractiveSegmentKind.COMPLETION] segment). */
+    val completionSegmentId: String? = null,
+    /** False hides Tamixa's pop-up (her lines still play). */
+    val showTamixa: Boolean = true,
 )
 
 /** One box of the form: its [label] and the id of the card that belongs in it. */
@@ -88,11 +128,13 @@ data class ActivityField(
 @Serializable
 data class ActivityCard(val id: String, val label: String)
 
-/** True when every field has a label and its answer is one of the cards (otherwise the activity is skipped). */
+/** True when a registered game can play this activity with its settings (otherwise the story skips it). */
 val StoryActivity.isPlayable: Boolean
-    get() = type == StoryActivityType.FILL_FORM &&
-        fields.isNotEmpty() &&
-        fields.all { f -> f.label.isNotBlank() && cards.any { it.id == f.answer } }
+    get() = com.tamixa.ui.edu.activity.ActivityRegistry.isPlayable(this)
+
+/** Stars the activity can give: one per form box for `fill_form`, otherwise one. */
+val StoryActivity.starCount: Int
+    get() = if (type == StoryActivityType.FILL_FORM) fields.size else 1
 
 /**
  * The teaching activity after [scene]: its handoff segment (Tamixa's "can you teach grandpa?" line, which holds the
@@ -105,7 +147,45 @@ fun InteractiveStoryGraph.activitySegmentOf(scene: InteractiveSegment?): Interac
 
 /** Scenes with a playable teaching activity; each of their fields counts as one star. */
 private val InteractiveStoryGraph.activityFieldCount: Int
-    get() = segments.values.filter { it.kind == null }.sumOf { activitySegmentOf(it)?.activity?.fields?.size ?: 0 }
+    get() = segments.values.filter { it.kind == null }.sumOf { activitySegmentOf(it)?.activity?.starCount ?: 0 }
+
+/**
+ * The scene to start at when the story is opened again: the saved [savedSegmentId] when it is a story scene of this
+ * (character's) graph and the story wasn't finished; otherwise the start.
+ */
+fun InteractiveStoryGraph.resumeSegmentId(savedSegmentId: String?, completed: Boolean): String {
+    val saved = savedSegmentId?.takeIf { !completed && it.isNotBlank() } ?: return startSegmentId
+    return saved.takeIf { segments[it]?.kind == null && segments.containsKey(it) } ?: startSegmentId
+}
+
+/**
+ * Scenes heard before [segmentId] when the story was resumed there: the path from the start through scenes that
+ * continue by themselves or by answers, stopping at [segmentId] (empty when it can't be found).
+ */
+fun InteractiveStoryGraph.scenesBefore(segmentId: String): List<String> {
+    if (segmentId == startSegmentId) return emptyList()
+    // Breadth-first from the start; first path found is used (a resumed story shows close-enough progress).
+    val previous = HashMap<String, String>()
+    val queue = ArrayDeque(listOf(startSegmentId))
+    val seen = HashSet<String>(listOf(startSegmentId))
+    while (queue.isNotEmpty()) {
+        val id = queue.removeFirst()
+        val seg = segments[id] ?: continue
+        val next = seg.choices.map { it.nextSegmentId } + listOfNotNull(seg.autoNextSegmentId)
+        for (n in next) {
+            if (n.isBlank() || !seen.add(n) || !segments.containsKey(n)) continue
+            previous[n] = id
+            if (n == segmentId) {
+                val path = ArrayList<String>()
+                var at: String? = id
+                while (at != null) { path.add(0, at); at = previous[at] }
+                return path
+            }
+            queue.addLast(n)
+        }
+    }
+    return emptyList()
+}
 
 /** Key of one activity field in the stars record (activity fields and questions share it). */
 fun activityStarKey(sceneId: String, fieldId: String): String = "$sceneId#$fieldId"

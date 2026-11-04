@@ -624,9 +624,9 @@ fun InteractiveLearningOverlays(
     onDoubtDone: () -> Unit = {},
     /** Wrong answers so far to the current question (Tamixa's hint comes after the second). */
     wrongAnswers: Int = 0,
-    /** Teaching activity after the current scene is open; [onActivityDone] gets the boxes right on the first try. */
+    /** Activity after the current scene is open; [onActivityDone] gets how it ended (stars, skipped). */
     activityVisible: Boolean = false,
-    onActivityDone: (Set<String>) -> Unit = {},
+    onActivityDone: (com.tamixa.ui.edu.activity.ActivityResult) -> Unit = {},
 ) {
     if (graph == null) return
     fun segment(id: String?) = id?.let { graph.segments[it] }
@@ -649,19 +649,23 @@ fun InteractiveLearningOverlays(
         val handoffSegment = graph.activitySegmentOf(currentSegment)
         val activity = handoffSegment?.activity
         if (handoffSegment != null && activity != null) {
-            InteractiveTeachActivity(
-                handoff = CompanionLine(
-                    text = handoffSegment.text.trim().ifBlank { Strings.interactiveTeachStart() },
-                    audioUrl = audioOf(currentSegment?.activitySegmentId),
-                    speaker = graph.companion,
-                ),
+            // Tamixa voices every line; hidden (showTamixa = false) she still speaks, without her pop-up.
+            val tamixa = graph.companion?.takeIf { activity.showTamixa }
+            com.tamixa.ui.edu.activity.ActivityFlow(
                 activity = activity,
-                praise = line(activity.doneSegmentId, graph.companion),
+                intro = CompanionLine(
+                    text = handoffSegment.text.trim().ifBlank { Strings.interactiveActivityStart() },
+                    audioUrl = audioOf(currentSegment?.activitySegmentId),
+                    speaker = tamixa,
+                ),
+                retry = line(activity.retrySegmentId, tamixa),
+                success = line(activity.doneSegmentId, tamixa),
+                completion = line(activity.completionSegmentId, tamixa),
                 apiBaseUrl = apiBaseUrl,
                 onDone = onActivityDone,
             )
         } else {
-            LaunchedEffect(currentSegment) { onActivityDone(emptySet()) }
+            LaunchedEffect(currentSegment) { onActivityDone(com.tamixa.ui.edu.activity.ActivityResult(emptySet(), skipped = true)) }
         }
     }
     if (doubtVisible) {
@@ -748,11 +752,19 @@ class InteractiveLearningState {
         activityVisible = true
     }
 
-    /** Records the activity after scene [sceneId]: each box filled right on the first try is one star. */
-    fun activityDone(sceneId: String, firstTryFields: Set<String>) {
-        firstTryCorrect = firstTryCorrect + firstTryFields.map { activityStarKey(sceneId, it) }
+    /** Activity segments finished in this or an earlier playback (saved progress); they aren't played again. */
+    var completedActivities by mutableStateOf(setOf<String>())
+
+    /** Records the activity after scene [sceneId] ([activitySegmentId]): its stars, and that it is finished. */
+    fun activityDone(sceneId: String, activitySegmentId: String?, result: com.tamixa.ui.edu.activity.ActivityResult) {
+        firstTryCorrect = firstTryCorrect + result.stars.map { activityStarKey(sceneId, it) }
+        if (activitySegmentId != null) completedActivities = completedActivities + activitySegmentId
         activityVisible = false
     }
+
+    /** True when the activity after [sceneId] should open: there is one, it hasn't been shown or finished yet. */
+    fun shouldOpenActivity(sceneId: String, activitySegmentId: String?): Boolean =
+        activitySegmentId != null && activityShownFor != sceneId && activitySegmentId !in completedActivities
 
     /** Records the child's answer to the learning question in scene [sceneId] and opens the reply. */
     fun answer(sceneId: String, choice: InteractiveChoice) {

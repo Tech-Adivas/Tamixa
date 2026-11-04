@@ -35,6 +35,8 @@ import com.tamixa.ui.edu.autoNextSegmentId
 import com.tamixa.ui.edu.pictureBookShots
 import com.tamixa.ui.edu.isLearningQuestion
 import com.tamixa.ui.edu.activitySegmentOf
+import com.tamixa.ui.edu.resumeSegmentId
+import com.tamixa.ui.edu.scenesBefore
 import com.tamixa.ui.edu.learningQuestionCount
 import com.tamixa.ui.theme.TamixaDesignTokens
 import com.tamixa.ui.theme.TamixaDialogDefaults
@@ -1150,14 +1152,34 @@ fun TamixaNavHost(
             val interactiveTimeline = remember(interactiveStoryGraph) {
                 interactiveStoryGraph?.let { com.tamixa.ui.edu.InteractiveStoryTimeline(it) }
             }
+            /** Interactive stories: the saved scene to resume at has been looked up (no scene audio loads before). */
+            var resumeChecked by remember(story?.id) { mutableStateOf(false) }
             LaunchedEffect(story?.id, interactiveStoryGraph?.startSegmentId) {
-                currentSegmentId = interactiveStoryGraph?.startSegmentId
+                resumeChecked = false
+                val graph = interactiveStoryGraph
+                val s = story
+                var start = graph?.startSegmentId
+                if (graph != null && s != null && storySource == TamixaConstants.STORY_SOURCE_LIBRARY) {
+                    // Resume where the child left off; a finished story starts over (and its saved progress resets).
+                    val saved = storyApi.getInteractiveProgress(s.id, storySource)
+                    val finished = saved?.completed == true
+                    start = graph.resumeSegmentId(saved?.currentSegmentId, finished)
+                    learning.completedActivities = if (finished) emptySet() else saved?.completedActivities.orEmpty().toSet()
+                    if (finished) storyApi.saveInteractiveProgress(s.id, storySource, 0, start, emptyList(), completed = false)
+                    com.tamixa.util.TamixaLog.i(
+                        "InteractivePlayer",
+                        "open story=${s.id} start=$start saved=${saved?.currentSegmentId} finished=$finished " +
+                            "activitiesDone=${learning.completedActivities.size}",
+                    )
+                }
+                currentSegmentId = start
                 interactiveSegmentEpoch = 0
                 choiceOverlayVisible = false
                 missionOverlayVisible = false
                 missionPromptShownForSegmentId = null
-                playedSegmentIds = emptyList()
+                playedSegmentIds = if (graph != null && start != null) graph.scenesBefore(start) else emptyList()
                 playedSegmentSeconds = 0
+                resumeChecked = true
             }
             val effectiveInteractiveMode =
                 storySource == TamixaConstants.STORY_SOURCE_LIBRARY && interactiveStoryGraph != null
@@ -1251,10 +1273,11 @@ fun TamixaNavHost(
                 interactiveStoryGraph,
                 currentSegmentId,
                 voicePreferenceLoaded,
+                resumeChecked,
             ) {
                 val s = story ?: return@LaunchedEffect
                 streamUrlError = null
-                if (!voicePreferenceLoaded) {
+                if (!voicePreferenceLoaded || (effectiveInteractiveMode && !resumeChecked)) {
                     streamUrlLoading = true
                     return@LaunchedEffect
                 }
@@ -1578,6 +1601,15 @@ fun TamixaNavHost(
             // The player starts as a placeholder (no URL yet) and is replaced once the scene's audio URL is known; the
             // scene loop below must read the current one, or it waits forever on the placeholder's progress (0).
             val sceneController by androidx.compose.runtime.rememberUpdatedState(controller)
+            /** Interactive stories: saves the scene to resume at, finished activities and (at the end) completion. */
+            val saveInteractiveProgress: (String?, Boolean?) -> Unit = { segmentId, completed ->
+                val s = story
+                if (s != null && effectiveInteractiveMode) {
+                    val activities = learning.completedActivities.toList()
+                    val pos = (overallProgress * overallDurationSeconds).toInt()
+                    scope.launch { storyApi.saveInteractiveProgress(s.id, storySource, pos, segmentId, activities, completed) }
+                }
+            }
             val continueToNextScene: (String) -> Unit = { next ->
                 learning.doubtVisible = false
                 learning.activityVisible = false
@@ -1585,6 +1617,11 @@ fun TamixaNavHost(
                 playedSegmentSeconds += playbackDurationSeconds
                 currentSegmentId = next
                 interactiveSegmentEpoch++
+                saveInteractiveProgress(next, null)
+            }
+            /** The scene's activity is still to be played (not shown in this playback, not finished before). */
+            val activityPending: (com.tamixa.ui.edu.InteractiveSegment, String) -> Boolean = { seg, segId ->
+                interactiveStoryGraph?.activitySegmentOf(seg) != null && learning.shouldOpenActivity(segId, seg.activitySegmentId)
             }
             LaunchedEffect(
                 effectiveInteractiveMode,
@@ -1596,6 +1633,7 @@ fun TamixaNavHost(
             ) {
                 if (!effectiveInteractiveMode || interactiveStoryGraph == null) return@LaunchedEffect
                 var stoppedNearEndPolls = 0
+                var endSaved = false
                 while (true) {
                     delay(400)
                     val segId = currentSegmentId ?: interactiveStoryGraph.startSegmentId
@@ -1635,29 +1673,42 @@ fun TamixaNavHost(
                                 learning.doubtShownFor = segId
                                 learning.doubtVisible = true
                                 if (sceneController.isPlaying) sceneController.playPause()
-                            } else if (
-                                interactiveStoryGraph.activitySegmentOf(seg) != null && learning.activityShownFor != segId
-                            ) {
-                                // Teaching activity without a doubt before it: Tamixa hands over to the child.
+                            } else if (activityPending(seg, segId)) {
+                                // Activity without a doubt before it: Tamixa introduces it to the child.
                                 learning.openActivity(segId)
                                 if (sceneController.isPlaying) sceneController.playPause()
                             } else {
                                 continueToNextScene(seg.autoNextSegmentId!!)
                             }
                         }
+                    } else if (clipEnded && !learning.activityVisible && activityPending(seg, segId)) {
+                        // An activity after the last scene (e.g. a closing puzzle), before the stars.
+                        learning.openActivity(segId)
+                        if (sceneController.isPlaying) sceneController.playPause()
                     } else if (
-                        clipEnded && !learning.starsShown && interactiveStoryGraph.learningQuestionCount > 0
+                        clipEnded && !learning.activityVisible && !learning.starsShown &&
+                        interactiveStoryGraph.learningQuestionCount > 0
                     ) {
                         // End of a learning story: stars first, then the mission card (if any).
                         learning.starsShown = true
                         learning.starsVisible = true
                         if (sceneController.isPlaying) sceneController.playPause()
-                    } else if (clipEnded && !learning.starsVisible && hasMissionContent && !missionOverlayVisible) {
+                    } else if (
+                        clipEnded && !learning.activityVisible && !learning.starsVisible && hasMissionContent && !missionOverlayVisible
+                    ) {
                         if (missionPromptShownForSegmentId != segId) {
                             missionPromptShownForSegmentId = segId
                             missionOverlayVisible = true
                             if (sceneController.isPlaying) sceneController.playPause()
                         }
+                    }
+                    // The last scene (and its activity) is done: the story is finished; next time it starts over.
+                    val ending = seg.choices.isEmpty() &&
+                        seg.autoNextSegmentId?.let { interactiveStoryGraph.segments.containsKey(it) } != true
+                    if (!endSaved && clipEnded && ending && !learning.activityVisible && !activityPending(seg, segId)) {
+                        endSaved = true
+                        com.tamixa.util.TamixaLog.i("InteractivePlayer", "story finished at $segId")
+                        saveInteractiveProgress(segId, true)
                     }
                 }
             }
@@ -2023,6 +2074,7 @@ fun TamixaNavHost(
                     playedSegmentSeconds += playbackDurationSeconds
                     currentSegmentId = ch.nextSegmentId
                     interactiveSegmentEpoch++
+                    saveInteractiveProgress(ch.nextSegmentId, null)
             }
             // Learning question: the character replies first (see the reply card); other questions continue at once.
             val onInteractiveChoice: (com.tamixa.ui.edu.InteractiveChoice) -> Unit = { ch ->
@@ -2061,11 +2113,8 @@ fun TamixaNavHost(
                 doubtVisible = learning.doubtVisible,
                 onDoubtDone = {
                     val sceneId = effectiveSegmentId.orEmpty()
-                    if (
-                        interactiveStoryGraph?.activitySegmentOf(currentInteractiveSegment) != null &&
-                        learning.activityShownFor != sceneId
-                    ) {
-                        // After the explanation: "now I understand — can you teach grandpa?"
+                    if (currentInteractiveSegment?.let { activityPending(it, sceneId) } == true) {
+                        // After the explanation: "now I understand — can you help?"
                         learning.openActivity(sceneId)
                     } else {
                         currentInteractiveSegment?.autoNextSegmentId?.let(continueToNextScene)
@@ -2074,9 +2123,11 @@ fun TamixaNavHost(
                 },
                 wrongAnswers = learning.wrongAnswers[effectiveSegmentId.orEmpty()] ?: 0,
                 activityVisible = learning.activityVisible,
-                onActivityDone = { firstTry ->
-                    learning.activityDone(effectiveSegmentId.orEmpty(), firstTry)
+                onActivityDone = { result ->
+                    learning.activityDone(effectiveSegmentId.orEmpty(), currentInteractiveSegment?.activitySegmentId, result)
+                    // Next scene (saves progress); after the last scene the loop goes on to the stars / end.
                     currentInteractiveSegment?.autoNextSegmentId?.let(continueToNextScene)
+                        ?: saveInteractiveProgress(effectiveSegmentId, null)
                 },
             )
             if (choiceOverlayVisible && !segmentChoices.isNullOrEmpty() && currentInteractiveSegment?.isLearningQuestion != true) {

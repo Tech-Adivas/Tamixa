@@ -2158,6 +2158,36 @@ object Strings {
         else -> "Let's teach!"
     }
 
+    /** Story activity: button after Tamixa's introduction that starts the game (when Admin wrote no label). */
+    fun interactiveActivityStart(): String = when (languageCode) {
+        "ta" -> "விளையாடலாம்!"
+        "ka" -> "ಆಡೋಣ!"
+        "ml" -> "കളിക്കാം!"
+        "te" -> "ఆడుకుందాం!"
+        "hi" -> "चलो खेलें!"
+        else -> "Let's play!"
+    }
+
+    /** Optional story activity: skip it after several wrong tries. */
+    fun interactiveActivitySkip(): String = when (languageCode) {
+        "ta" -> "அடுத்து போகலாம்"
+        "ka" -> "ಮುಂದೆ ಹೋಗೋಣ"
+        "ml" -> "മുന്നോട്ട് പോകാം"
+        "te" -> "ముందుకు వెళ్దాం"
+        "hi" -> "आगे बढ़ें"
+        else -> "Skip"
+    }
+
+    /** Story activity: Tamixa's encouragement after a wrong try (when Admin wrote no retry line). */
+    fun interactiveActivityTryAgain(): String = when (languageCode) {
+        "ta" -> "பரவாயில்லை! இன்னொரு முறை முயற்சி செய்!"
+        "ka" -> "ಪರವಾಗಿಲ್ಲ! ಇನ್ನೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸು!"
+        "ml" -> "സാരമില്ല! ഒന്നുകൂടി ശ്രമിക്കൂ!"
+        "te" -> "పర్వాలేదు! మళ్లీ ప్రయత్నించు!"
+        "hi" -> "कोई बात नहीं! एक बार और कोशिश करो!"
+        else -> "That's okay! Try once more!"
+    }
+
     /** Teaching activity: what to do on the form. */
     fun interactiveTeachInstruction(): String = when (languageCode) {
         "ta" -> "சரியான அட்டையை இழுத்து, சரியான கட்டத்தில் வை"

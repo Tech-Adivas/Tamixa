@@ -102,63 +102,9 @@ class FormActivityState(val activity: StoryActivity) {
             ?.takeIf { it.isNotBlank() && (wrongTries[fieldId] ?: 0) >= 2 }
 }
 
-private enum class TeachStage { HANDOFF, FORM, DONE }
-
-/**
- * Teaching activity between two scenes: Tamixa hands over ("now I understand — can you teach grandpa?"), the child
- * fills the form by dragging cards into its boxes (or tapping a card, then a box), Tamixa praises, and [onDone]
- * continues the story with the boxes filled right on the first try.
- */
-@Composable
-fun InteractiveTeachActivity(
-    handoff: CompanionLine,
-    activity: StoryActivity,
-    praise: CompanionLine?,
-    apiBaseUrl: String?,
-    onDone: (firstTryFields: Set<String>) -> Unit,
-) {
-    val state = remember(activity) { FormActivityState(activity) }
-    var stage by remember(activity) { mutableStateOf(TeachStage.HANDOFF) }
-    LaunchedEffect(state.isComplete) {
-        if (state.isComplete && stage == TeachStage.FORM) {
-            delay(700) // let the last card settle in its box
-            stage = TeachStage.DONE
-        }
-    }
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.72f))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { },
-    ) {
-        when (stage) {
-            TeachStage.HANDOFF -> {
-                PlayClip(handoff.audioUrl)
-                CompanionSays(
-                    line = handoff,
-                    apiBaseUrl = apiBaseUrl,
-                    buttonLabel = Strings.interactiveTeachStart(),
-                    onButton = { stage = TeachStage.FORM },
-                )
-            }
-            TeachStage.FORM -> FormBoard(state = state, companion = handoff.speaker, apiBaseUrl = apiBaseUrl)
-            TeachStage.DONE -> {
-                val line = praise ?: CompanionLine(Strings.interactiveTeachDefaultPraise(), null, handoff.speaker)
-                PlayClip(line.audioUrl)
-                CompanionSays(
-                    line = line,
-                    apiBaseUrl = apiBaseUrl,
-                    buttonLabel = Strings.interactiveDoubtContinue(),
-                    onButton = { onDone(state.firstTryFields) },
-                )
-            }
-        }
-    }
-}
-
 /** Tamixa pops up with a speech cloud and one button (handoff and praise). */
 @Composable
-private fun CompanionSays(line: CompanionLine, apiBaseUrl: String?, buttonLabel: String, onButton: () -> Unit) {
+internal fun CompanionSays(line: CompanionLine, apiBaseUrl: String?, buttonLabel: String, onButton: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
@@ -196,14 +142,39 @@ private fun CompanionSays(line: CompanionLine, apiBaseUrl: String?, buttonLabel:
     }
 }
 
-private val InkColor = Color(0xFF1E1A17)
-private val PaperColor = Color(0xFFFFF8E7)
-private val WrongColor = Color(0xFFE5533D)
+internal val InkColor = Color(0xFF1E1A17)
+internal val PaperColor = Color(0xFFFFF8E7)
+internal val WrongColor = Color(0xFFE5533D)
+
+/**
+ * `fill_form`: the child drags (or taps) answer cards into the boxes of a form, e.g. grandpa's bank withdrawal slip.
+ * Each box filled right on the first try is one star.
+ */
+internal object FillFormGame : com.tamixa.ui.edu.activity.ActivityGame {
+    override val type = StoryActivityType.FILL_FORM
+
+    override fun isPlayable(activity: StoryActivity): Boolean =
+        activity.fields.isNotEmpty() && activity.fields.all { f -> f.label.isNotBlank() && activity.cards.any { it.id == f.answer } }
+
+    override fun defaultInstruction(): String = Strings.interactiveTeachInstruction()
+
+    @Composable
+    override fun Play(activity: StoryActivity, apiBaseUrl: String?, callbacks: com.tamixa.ui.edu.activity.ActivityCallbacks) {
+        val state = remember(activity) { FormActivityState(activity) }
+        LaunchedEffect(state.isComplete) {
+            if (state.isComplete) {
+                delay(700) // let the last card settle in its box
+                callbacks.onSolved(state.firstTryFields)
+            }
+        }
+        FormBoard(state = state, onResult = { if (it == FormDrop.WRONG) callbacks.onWrongTry() })
+    }
+}
 
 /** The form (boxes to fill) above the tray of answer cards. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FormBoard(state: FormActivityState, companion: StoryCharacter?, apiBaseUrl: String?) {
+private fun FormBoard(state: FormActivityState, onResult: (FormDrop) -> Unit) {
     val activity = state.activity
     /** Where each box is on screen, so a dropped card can find the box under it. */
     val boxBounds = remember(activity) { mutableStateMapOf<String, Rect>() }
@@ -224,21 +195,15 @@ private fun FormBoard(state: FormActivityState, companion: StoryCharacter?, apiB
             if (result == FormDrop.WRONG) wrongField = fieldId
             if (result != FormDrop.IGNORED) selectedCard = null
             com.tamixa.util.TamixaLog.i("InteractivePlayer", "activity drop field=$fieldId card=$cardId result=$result")
+            onResult(result)
         }
     }
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 48.dp),
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        companion?.let { CharacterBadge(it, apiBaseUrl) }
-        Text(
-            text = Strings.interactiveTeachInstruction(),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = Color.White,
-        )
         // The paper form.
         Surface(
             shape = RoundedCornerShape(10.dp),
