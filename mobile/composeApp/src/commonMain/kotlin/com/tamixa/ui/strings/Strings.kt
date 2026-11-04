@@ -1953,6 +1953,71 @@ object Strings {
         else -> "Coming soon"
     }
 
+    /** Bottom-bar tab and title of the category grid (was "Stories"). */
+    fun categoriesTab(): String = when (languageCode) {
+        "ta" -> "வகைகள்"
+        "ka" -> "ವರ್ಗಗಳು"
+        "ml" -> "വിഭാഗങ്ങൾ"
+        "te" -> "వర్గాలు"
+        "hi" -> "श्रेणियाँ"
+        else -> "Categories"
+    }
+
+    fun categoryMoralStories(): String = when (languageCode) {
+        "ta" -> "நீதிக் கதைகள்"
+        "ka" -> "ನೀತಿ ಕಥೆಗಳು"
+        "ml" -> "ഗുണപാഠ കഥകൾ"
+        "te" -> "నీతి కథలు"
+        "hi" -> "नैतिक कहानियाँ"
+        else -> "Moral Stories"
+    }
+
+    /** Same story told from different characters' points of view. */
+    fun categoryPovStories(): String = when (languageCode) {
+        "ta" -> "பார்வைக் கதைகள்"
+        "ka" -> "ದೃಷ್ಟಿಕೋನ ಕಥೆಗಳು"
+        "ml" -> "കാഴ്ചപ്പാട് കഥകൾ"
+        "te" -> "దృక్కోణ కథలు"
+        "hi" -> "नज़रिया कहानियाँ"
+        else -> "POV Stories"
+    }
+
+    fun categorySeriesStories(): String = when (languageCode) {
+        "ta" -> "தொடர் கதைகள்"
+        "ka" -> "ಧಾರಾವಾಹಿ ಕಥೆಗಳು"
+        "ml" -> "തുടർക്കഥകൾ"
+        "te" -> "ధారావాహిక కథలు"
+        "hi" -> "धारावाहिक कहानियाँ"
+        else -> "Series Stories"
+    }
+
+    fun categoryLearnWithTamixa(): String = when (languageCode) {
+        "ta" -> "Tamixa உடன் கற்போம்"
+        "ka" -> "Tamixa ಜೊತೆ ಕಲಿಯೋಣ"
+        "ml" -> "Tamixa-യോടൊപ്പം പഠിക്കാം"
+        "te" -> "Tamixa తో నేర్చుకుందాం"
+        "hi" -> "Tamixa के साथ सीखें"
+        else -> "Learn with Tamixa"
+    }
+
+    fun categoryRhymes(): String = when (languageCode) {
+        "ta" -> "பாடல்கள்"
+        "ka" -> "ಶಿಶುಗೀತೆಗಳು"
+        "ml" -> "പാട്ടുകൾ"
+        "te" -> "పాటలు"
+        "hi" -> "कविताएँ"
+        else -> "Rhymes"
+    }
+
+    fun categoryPuzzle(): String = when (languageCode) {
+        "ta" -> "புதிர்கள்"
+        "ka" -> "ಒಗಟುಗಳು"
+        "ml" -> "കടങ്കഥകൾ"
+        "te" -> "పజిల్స్"
+        "hi" -> "पहेलियाँ"
+        else -> "Puzzle"
+    }
+
     /** Number of stories on a category card. */
     fun libraryCategoryStoryCount(count: Int): String = when (languageCode) {
         "ta" -> "$count கதைகள்"

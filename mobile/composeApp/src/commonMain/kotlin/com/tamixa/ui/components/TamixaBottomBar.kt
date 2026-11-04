@@ -17,7 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -126,13 +126,13 @@ fun TamixaBottomBar(
                         muted = muted,
                         icon = { sel ->
                             Icon(
-                                Icons.AutoMirrored.Outlined.MenuBook,
-                                contentDescription = Strings.library(),
+                                Icons.Outlined.GridView,
+                                contentDescription = Strings.categoriesTab(),
                                 tint = if (sel) accent else muted,
                                 modifier = Modifier.size(24.dp)
                             )
                         },
-                        label = Strings.library()
+                        label = Strings.categoriesTab()
                     )
                     TamixaNavItem(
                         modifier = Modifier.weight(1f),

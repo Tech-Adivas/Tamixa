@@ -7,22 +7,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,20 +52,50 @@ import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.theme.TamixaColors
 import com.tamixa.ui.theme.TamixaDesignTokens
 
-/** The three story categories of the Stories tab. */
+/** Category screens inside the library (used by [LibraryScreen]). */
 enum class LibraryCategory { Stories, Play, Series }
 
+/** The six story categories shown in the Categories tab grid (3 rows × 2 columns), in display order. */
+enum class StoryCategory { Moral, Pov, Series, LearnWithTamixa, Rhymes, Puzzle }
+
+private data class CategoryTileStyle(
+    val title: () -> String,
+    val icon: ImageVector,
+    val gradient: List<Color>,
+)
+
+private fun StoryCategory.style(): CategoryTileStyle = when (this) {
+    StoryCategory.Moral -> CategoryTileStyle(
+        Strings::categoryMoralStories, Icons.Filled.VolunteerActivism, listOf(TamixaColors.terracotta, TamixaColors.warmOrange),
+    )
+    StoryCategory.Pov -> CategoryTileStyle(
+        Strings::categoryPovStories, Icons.Filled.Visibility, listOf(TamixaColors.purple, TamixaColors.blue),
+    )
+    StoryCategory.Series -> CategoryTileStyle(
+        Strings::categorySeriesStories, Icons.Filled.AutoStories, listOf(TamixaColors.deepTeal, TamixaColors.mintGreen),
+    )
+    StoryCategory.LearnWithTamixa -> CategoryTileStyle(
+        Strings::categoryLearnWithTamixa, Icons.Filled.School, listOf(TamixaColors.blue, TamixaColors.deepTeal),
+    )
+    StoryCategory.Rhymes -> CategoryTileStyle(
+        Strings::categoryRhymes, Icons.Filled.MusicNote, listOf(TamixaColors.purple, TamixaColors.terracotta),
+    )
+    StoryCategory.Puzzle -> CategoryTileStyle(
+        Strings::categoryPuzzle, Icons.Filled.Extension, listOf(TamixaColors.warmOrange, TamixaColors.mintGreen),
+    )
+}
+
 /**
- * Stories tab landing: three big category cards — கதைகள் (listen), கதையோடு விளையாடு (interactive) and
- * தொடர் கதைகள் (series, coming soon). Tapping a card opens that category's own screen, so Back returns here.
+ * Categories tab landing: a 3 × 2 grid of category tiles (Moral, POV, Series, Learn with Tamixa, Rhymes, Puzzle).
+ * Moral Stories opens the regular (non-interactive) story list; the other tiles show "Coming soon" until
+ * their screens are wired in [onOpenCategory].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryCategoriesScreen(
-    /** Stories in each category (after the age filter); null hides the count (e.g. still loading). */
-    storiesCount: Int?,
-    playCount: Int?,
-    onOpenCategory: (LibraryCategory) -> Unit,
+    /** Regular (non-interactive) stories after the age filter; null hides the count (e.g. still loading). */
+    moralStoriesCount: Int?,
+    onOpenCategory: (StoryCategory) -> Unit,
     onNavigateToHome: () -> Unit,
     onNavigateToLibrary: () -> Unit,
     onNavigateToShortContent: () -> Unit,
@@ -73,7 +105,7 @@ fun LibraryCategoriesScreen(
         containerColor = Color.Transparent,
         topBar = {
             TamixaScreenTopBar(
-                title = Strings.libraryCategoryStories(),
+                title = Strings.categoriesTab(),
                 onBack = onNavigateToHome,
                 useTransparentBackground = true,
             )
@@ -107,30 +139,24 @@ fun LibraryCategoriesScreen(
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, lineHeight = 26.sp),
                     color = TamixaColors.cream,
                 )
-                LibraryCategoryCard(
-                    title = Strings.libraryCategoryStories(),
-                    subtitle = Strings.libraryCategoryStoriesSubtitle(),
-                    icon = Icons.AutoMirrored.Filled.MenuBook,
-                    gradient = listOf(TamixaColors.purple, TamixaColors.blue),
-                    badge = storiesCount?.let { Strings.libraryCategoryStoryCount(it) },
-                    onClick = { onOpenCategory(LibraryCategory.Stories) },
-                )
-                LibraryCategoryCard(
-                    title = Strings.libraryCategoryPlay(),
-                    subtitle = Strings.libraryCategoryPlaySubtitle(),
-                    icon = Icons.Filled.SportsEsports,
-                    gradient = listOf(TamixaColors.warmOrange, TamixaColors.terracotta),
-                    badge = playCount?.let { Strings.libraryCategoryStoryCount(it) },
-                    onClick = { onOpenCategory(LibraryCategory.Play) },
-                )
-                LibraryCategoryCard(
-                    title = Strings.libraryCategorySeries(),
-                    subtitle = Strings.libraryCategorySeriesSubtitle(),
-                    icon = Icons.Filled.AutoStories,
-                    gradient = listOf(TamixaColors.deepTeal, TamixaColors.mintGreen),
-                    badge = Strings.libraryCategoryComingSoon(),
-                    onClick = { onOpenCategory(LibraryCategory.Series) },
-                )
+                StoryCategory.entries.chunked(2).forEach { rowCategories ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        rowCategories.forEach { category ->
+                            CategoryTile(
+                                category = category,
+                                badge = when (category) {
+                                    StoryCategory.Moral -> moralStoriesCount?.let { Strings.libraryCategoryStoryCount(it) }
+                                    else -> Strings.libraryCategoryComingSoon()
+                                },
+                                onClick = { onOpenCategory(category) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -138,76 +164,62 @@ fun LibraryCategoriesScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LibraryCategoryCard(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    gradient: List<Color>,
+private fun CategoryTile(
+    category: StoryCategory,
     badge: String?,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    val style = category.style()
+    val title = style.title()
     val shape = RoundedCornerShape(24.dp)
     Surface(
         onClick = onClick,
         shape = shape,
         color = Color.Transparent,
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = listOfNotNull(title, subtitle, badge).joinToString(". ") }
+        modifier = modifier
+            .aspectRatio(0.92f)
+            .semantics { contentDescription = listOfNotNull(title, badge).joinToString(". ") }
             .shadow(elevation = 10.dp, shape = shape, ambientColor = Color.Black.copy(alpha = 0.25f)),
     ) {
-        Row(
+        Column(
             modifier = Modifier
-                .background(Brush.linearGradient(gradient.map { it.copy(alpha = 0.92f) }))
-                .fillMaxWidth()
-                .heightIn(min = 128.dp)
-                .padding(horizontal = 18.dp, vertical = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .fillMaxSize()
+                .background(Brush.linearGradient(style.gradient.map { it.copy(alpha = 0.92f) }))
+                .padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
             Box(
                 modifier = Modifier
-                    .size(64.dp)
+                    .size(60.dp)
                     .background(Color.White.copy(alpha = 0.22f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
+                Icon(style.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
             }
-            Spacer(Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
-                    color = Color.White.copy(alpha = 0.92f),
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (badge != null) {
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        text = badge,
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White,
-                        modifier = Modifier
-                            .background(Color.White.copy(alpha = 0.22f), RoundedCornerShape(50))
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
-                    )
-                }
-            }
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.85f),
-                modifier = Modifier.size(28.dp),
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, lineHeight = 22.sp),
+                color = Color.White,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
+            if (badge != null) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = badge,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = Color.White,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .background(Color.White.copy(alpha = 0.22f), RoundedCornerShape(50))
+                        .padding(horizontal = 10.dp, vertical = 3.dp),
+                )
+            }
         }
     }
 }

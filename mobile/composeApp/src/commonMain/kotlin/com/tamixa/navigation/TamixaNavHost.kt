@@ -616,19 +616,19 @@ fun TamixaNavHost(
                 }
             }
             if (hubArg == Screen.Library.HUB_CATEGORIES) {
-                val (storiesCount, playCount) =
+                val (plainStoriesCount, _) =
                     com.tamixa.ui.screen.libraryCategoryCounts(libraryStoriesForBand.let { storyViewModel.allStories() })
                 val countsKnown = !libraryLoading && libraryError == null
                 com.tamixa.ui.screen.LibraryCategoriesScreen(
-                    storiesCount = storiesCount.takeIf { countsKnown },
-                    playCount = playCount.takeIf { countsKnown },
+                    moralStoriesCount = plainStoriesCount.takeIf { countsKnown },
                     onOpenCategory = { category ->
-                        val hub = when (category) {
-                            com.tamixa.ui.screen.LibraryCategory.Stories -> Screen.Library.HUB_BROWSE
-                            com.tamixa.ui.screen.LibraryCategory.Play -> Screen.Library.HUB_SIMULATOR
-                            com.tamixa.ui.screen.LibraryCategory.Series -> Screen.Library.HUB_SERIES
+                        when (category) {
+                            // Moral Stories = the regular listen-through stories (interactive ones excluded).
+                            com.tamixa.ui.screen.StoryCategory.Moral ->
+                                navController.navigate(Screen.Library.withHub(Screen.Library.HUB_BROWSE))
+                            // Other categories are "Coming soon" — wire each to its screen here later.
+                            else -> Unit
                         }
-                        navController.navigate(Screen.Library.withHub(hub))
                     },
                     onNavigateToHome = goHomeFromLibrary,
                     onNavigateToLibrary = { },
