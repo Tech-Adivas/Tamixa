@@ -29,6 +29,8 @@ sealed class Screen(val route: String) {
         const val HUB_LEARN_SAFETY = "learn_safety"
         /** Interactive practice: Learn · Simulator metadata and/or stories with an interactive graph. */
         const val HUB_SIMULATOR = "simulator"
+        /** Tamixa உடன் கற்போம்: short interactive stories where Tamixa teaches one small skill. */
+        const val HUB_LEARN_WITH_TAMIXA = "tamixa"
         fun withHub(hub: String = HUB_CATEGORIES): String = "library?hub=$hub"
     }
     data object StorySelection : Screen("stories")

@@ -853,8 +853,10 @@ private fun PlayerContent(
     val snippetSurface = TamixaColors.nightSkySurface
     val heroControlTint = TamixaColors.onInputSurface
     val narrativeVisuals = narrativeScenes.orEmpty()
-    val chapterTicks = remember(narrativeVisuals, questionMarks) {
-        (narrativeVisuals.map { it.startProgress } + questionMarks).filter { it in 0.02f..0.98f }.distinct().sorted()
+    val chapterTicks = remember(narrativeVisuals, questionMarks, storyProgress != null) {
+        // Interactive stories: picture times are within the current scene's clip, not the whole-story bar.
+        val pictureTicks = if (storyProgress == null) narrativeVisuals.map { it.startProgress } else emptyList()
+        (pictureTicks + questionMarks).filter { it in 0.02f..0.98f }.distinct().sorted()
     }
     val learnStory = story.theme.contains("Learn", ignoreCase = true) ||
         (story.category?.contains("Learn", ignoreCase = true) == true)

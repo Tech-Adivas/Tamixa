@@ -4,7 +4,11 @@ import {
   nextFieldId,
   praiseSegmentIdFor,
   readActivity,
+  readFormat,
   setActivity,
+  setFormat,
+  STORY_FORMAT_LEARN_WITH_TAMIXA,
+  STORY_FORMAT_POV,
   type TeachActivity,
   addCharacter,
   addCompanion,
@@ -331,7 +335,14 @@ describe("interactive characters", () => {
       const g = graphOf(json);
       const companions = readCharacters(g).filter((c) => c.companion);
       expect(companions).toHaveLength(1);
-      expect(companions[0]).toMatchObject({ id: "tamixa", name: "Tamixa", playable: false });
+      expect(companions[0]).toMatchObject({
+        id: "tamixa",
+        name: "Tamixa",
+        playable: false,
+        // New stories get Tamixa's standard 2D pictures without typing URLs.
+        imageUrl: "/api/v1/covers/interactive_images/tamixa/2d/avatar.png",
+        popImageUrl: "/api/v1/covers/interactive_images/tamixa/2d/pop_waving.png",
+      });
       expect(readCompanion(g)?.id).toBe("tamixa");
       expect(readScenes(g, "tamixa")).toEqual([]);
       const tamixaVoice = graphOf(updateCharacter(json, "tamixa", { voiceProfile: "neural:ta-IN-child" }));
@@ -476,6 +487,16 @@ describe("interactive characters", () => {
         expect(readActivity(graphOf(next), s1)).toBeUndefined();
       }
     });
+  });
+
+  it("story format: point of view by default, Learn with Tamixa when chosen", () => {
+    const { json } = monkeyStory();
+    expect(readFormat(graphOf(json))).toBe(STORY_FORMAT_POV);
+    const learn = setFormat(json, STORY_FORMAT_LEARN_WITH_TAMIXA);
+    expect(graphOf(learn).format).toBe("learn_with_tamixa");
+    expect(readFormat(graphOf(learn))).toBe(STORY_FORMAT_LEARN_WITH_TAMIXA);
+    // Back to point of view removes the field (older stories have none).
+    expect(graphOf(setFormat(learn, STORY_FORMAT_POV)).format).toBeUndefined();
   });
 
   it("invalid JSON is reported and never overwritten", () => {

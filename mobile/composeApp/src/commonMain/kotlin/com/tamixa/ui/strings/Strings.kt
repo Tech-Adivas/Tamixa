@@ -2276,6 +2276,16 @@ object Strings {
         else -> "Educational and digital-safety library stories appear here (theme/category starts with Learn or mentions Digital Safety)."
     }
 
+    /** Tamixa உடன் கற்போம் list is empty. */
+    fun learnWithTamixaEmptyHint(): String = when (languageCode) {
+        "ta" -> "Tamixa-வுடன் சேர்ந்து சின்னச் சின்ன விஷயங்களைக் கற்கும் கதைகள் தயாரானதும் இங்கே தோன்றும்."
+        "ka" -> "Tamixa ಜೊತೆ ಚಿಕ್ಕ ಚಿಕ್ಕ ವಿಷಯಗಳನ್ನು ಕಲಿಯುವ ಕಥೆಗಳು ಸಿದ್ಧವಾದಾಗ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ."
+        "ml" -> "Tamixa-യോടൊപ്പം ചെറിയ കാര്യങ്ങൾ പഠിക്കുന്ന കഥകൾ തയ്യാറാകുമ്പോൾ ഇവിടെ കാണാം."
+        "te" -> "Tamixa తో చిన్న చిన్న విషయాలు నేర్చుకునే కథలు సిద్ధమైనప్పుడు ఇక్కడ కనిపిస్తాయి."
+        "hi" -> "Tamixa के साथ छोटी-छोटी बातें सीखने वाली कहानियाँ तैयार होते ही यहाँ दिखेंगी।"
+        else -> "Short stories where your child learns a small real-life skill with Tamixa will appear here when they're ready."
+    }
+
     fun simulatorHubEmptyHint(): String = when (languageCode) {
         "ta" -> "கேட்கும்போதே உங்கள் குழந்தை பதில் சொல்லும் கதைகள் தயாரானதும் இங்கே தோன்றும்."
         "ka" -> "ಕೇಳುತ್ತಲೇ ನಿಮ್ಮ ಮಗು ಉತ್ತರಿಸುವ ಕಥೆಗಳು ಸಿದ್ಧವಾದಾಗ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ."

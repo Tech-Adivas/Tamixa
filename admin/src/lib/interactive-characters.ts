@@ -206,6 +206,28 @@ export function readHelper(graph: Json, segmentId: string | undefined): { text: 
   return { text: str(s?.text), imageUrl: str(s?.imageUrl), audioUrl: str(s?.audioUrl) };
 }
 
+/**
+ * Where the app lists the story (graph `format`): "pov" = பார்வைக் கதைகள் (choose a character, the default) or
+ * "learn_with_tamixa" = Tamixa உடன் கற்போம் (short story, Tamixa teaches one small skill; no character picker).
+ */
+export const STORY_FORMAT_POV = "pov";
+export const STORY_FORMAT_LEARN_WITH_TAMIXA = "learn_with_tamixa";
+export type StoryFormat = typeof STORY_FORMAT_POV | typeof STORY_FORMAT_LEARN_WITH_TAMIXA;
+
+export function readFormat(graph: Json): StoryFormat {
+  return str(graph.format).trim() === STORY_FORMAT_LEARN_WITH_TAMIXA ? STORY_FORMAT_LEARN_WITH_TAMIXA : STORY_FORMAT_POV;
+}
+
+/** Sets where the app lists the story; point of view (the default) is stored as no `format` at all. */
+export function setFormat(raw: string, format: StoryFormat): string {
+  const p = parseGraph(raw);
+  if (!p.ok) return raw;
+  const g = clone(p.graph);
+  if (format === STORY_FORMAT_LEARN_WITH_TAMIXA) g.format = format;
+  else delete g.format;
+  return stringify(g);
+}
+
 export function readRewardMessage(graph: Json): string {
   const r = graph.reward;
   return r && typeof r === "object" && !Array.isArray(r) ? str((r as Json).message) : "";
@@ -341,7 +363,14 @@ function storedCharacters(chars: StoryCharacter[]): Json[] {
   }));
 }
 
-/** Adds Tamixa, the companion (not playable, no scenes). Returns the JSON unchanged when she is already there. */
+/** Tamixa's 2D pictures (storybook style): round badge and the full-body cut-out for her comic pop-up. */
+export const TAMIXA_AVATAR_URL = "/api/v1/covers/interactive_images/tamixa/2d/avatar.png";
+export const TAMIXA_POP_IMAGE_URL = "/api/v1/covers/interactive_images/tamixa/2d/pop_waving.png";
+
+/**
+ * Adds Tamixa, the companion (not playable, no scenes), with her standard 2D pictures. Returns the JSON unchanged
+ * when she is already there.
+ */
 export function addCompanion(raw: string, name = "Tamixa"): string {
   const p = parseGraph(raw);
   if (!p.ok) return raw;
@@ -351,7 +380,17 @@ export function addCompanion(raw: string, name = "Tamixa"): string {
   const id = uniqueId("tamixa", new Set(chars.map((c) => c.id)));
   g.characters = storedCharacters([
     ...chars,
-    { id, name, about: "", imageUrl: "", startSegmentId: "", playable: false, companion: true, voiceProfile: "", popImageUrl: "" },
+    {
+      id,
+      name,
+      about: "",
+      imageUrl: TAMIXA_AVATAR_URL,
+      startSegmentId: "",
+      playable: false,
+      companion: true,
+      voiceProfile: "",
+      popImageUrl: TAMIXA_POP_IMAGE_URL,
+    },
   ]);
   return stringify(g);
 }

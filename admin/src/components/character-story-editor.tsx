@@ -30,7 +30,13 @@ import {
   nextFieldId,
   parseGraph,
   readActivity,
+  readFormat,
   setActivity,
+  setFormat,
+  STORY_FORMAT_LEARN_WITH_TAMIXA,
+  STORY_FORMAT_POV,
+  TAMIXA_POP_IMAGE_URL,
+  type StoryFormat,
   type TeachActivity,
   type TeachField,
   readCharacters,
@@ -107,6 +113,26 @@ export function CharacterStoryEditor({ graphJson, onChange, disabled, voiceOptio
             leads. A scene without choices is an ending.
           </p>
         </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="pov-format">Show in the app under</Label>
+        <select
+          id="pov-format"
+          value={readFormat(graph)}
+          onChange={(e) => onChange(setFormat(graphJson, e.target.value as StoryFormat))}
+          disabled={disabled}
+          className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm sm:w-auto"
+        >
+          <option value={STORY_FORMAT_POV}>பார்வைக் கதைகள் — POV: the child picks a character</option>
+          <option value={STORY_FORMAT_LEARN_WITH_TAMIXA}>
+            Tamixa உடன் கற்போம் — short story, Tamixa teaches one small skill
+          </option>
+        </select>
+        <p className="text-[11px] text-muted-foreground">
+          Learn with Tamixa stories start straight away as the first character (no character picker) — e.g. filling a
+          bank slip with grandpa.
+        </p>
       </div>
 
       <div className="space-y-1.5">
@@ -310,7 +336,7 @@ function CharacterPanel({
               id="pov-pop"
               value={character.popImageUrl}
               onChange={(e) => setCharacter({ popImageUrl: e.target.value })}
-              placeholder="/api/v1/covers/interactive_images/tamixa/pop_waving.png"
+              placeholder={TAMIXA_POP_IMAGE_URL}
               disabled={disabled}
             />
             <p className="text-[11px] text-muted-foreground">

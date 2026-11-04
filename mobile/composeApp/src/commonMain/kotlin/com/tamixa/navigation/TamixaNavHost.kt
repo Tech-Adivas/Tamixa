@@ -597,6 +597,7 @@ fun TamixaNavHost(
                 Screen.Library.HUB_FUN -> com.tamixa.ui.screen.LibraryHubTab.FunCorner
                 Screen.Library.HUB_LEARN, Screen.Library.HUB_LEARN_SAFETY -> com.tamixa.ui.screen.LibraryHubTab.LearnSafety
                 Screen.Library.HUB_SIMULATOR -> com.tamixa.ui.screen.LibraryHubTab.Interactive
+                Screen.Library.HUB_LEARN_WITH_TAMIXA -> com.tamixa.ui.screen.LibraryHubTab.LearnWithTamixa
                 Screen.Library.HUB_SERIES -> com.tamixa.ui.screen.LibraryHubTab.Series
                 else -> com.tamixa.ui.screen.LibraryHubTab.Browse
             }
@@ -617,16 +618,23 @@ fun TamixaNavHost(
                 }
             }
             if (hubArg == Screen.Library.HUB_CATEGORIES) {
-                val (plainStoriesCount, _) =
-                    com.tamixa.ui.screen.libraryCategoryCounts(libraryStoriesForBand.let { storyViewModel.allStories() })
+                val counts = com.tamixa.ui.screen.libraryCategoryCounts(libraryStoriesForBand.let { storyViewModel.allStories() })
                 val countsKnown = !libraryLoading && libraryError == null
                 com.tamixa.ui.screen.LibraryCategoriesScreen(
-                    moralStoriesCount = plainStoriesCount.takeIf { countsKnown },
+                    moralStoriesCount = counts.moral.takeIf { countsKnown },
+                    povStoriesCount = counts.pov.takeIf { countsKnown },
+                    learnWithTamixaCount = counts.learnWithTamixa.takeIf { countsKnown },
                     onOpenCategory = { category ->
                         when (category) {
                             // Moral Stories = the regular listen-through stories (interactive ones excluded).
                             com.tamixa.ui.screen.StoryCategory.Moral ->
                                 navController.navigate(Screen.Library.withHub(Screen.Library.HUB_BROWSE))
+                            // POV Stories = the interactive stories (choose a character, questions, activities).
+                            com.tamixa.ui.screen.StoryCategory.Pov ->
+                                navController.navigate(Screen.Library.withHub(Screen.Library.HUB_SIMULATOR))
+                            // Learn with Tamixa = short stories where Tamixa teaches one small skill (e.g. a bank slip).
+                            com.tamixa.ui.screen.StoryCategory.LearnWithTamixa ->
+                                navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_WITH_TAMIXA))
                             // Other categories are "Coming soon" — wire each to its screen here later.
                             else -> Unit
                         }
@@ -2534,7 +2542,9 @@ fun TamixaNavHost(
 private fun androidx.navigation.NavController.openStory(story: com.tamixa.domain.Story) {
     val library = story.parentId == 0L
     val source = if (library) TamixaConstants.STORY_SOURCE_LIBRARY else TamixaConstants.STORY_SOURCE_GENERATED
+    // "Learn with Tamixa" stories are short and have one child to play: they start straight away, no character picker.
     val pointOfView = com.tamixa.ui.edu.InteractiveFeatures.CHARACTER_SELECTION &&
-        library && com.tamixa.ui.edu.parseInteractiveStoryGraph(story.interactiveGraph)?.hasCharacters == true
+        library && !com.tamixa.ui.edu.isLearnWithTamixaGraph(story.interactiveGraph) &&
+        com.tamixa.ui.edu.parseInteractiveStoryGraph(story.interactiveGraph)?.hasCharacters == true
     navigate(if (pointOfView) Screen.StoryIntro.withId(story.id) else Screen.AudioPlayer.withId(story.id, source))
 }

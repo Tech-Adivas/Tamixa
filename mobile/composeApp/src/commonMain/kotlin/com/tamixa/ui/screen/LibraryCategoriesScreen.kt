@@ -53,7 +53,7 @@ import com.tamixa.ui.theme.TamixaColors
 import com.tamixa.ui.theme.TamixaDesignTokens
 
 /** Category screens inside the library (used by [LibraryScreen]). */
-enum class LibraryCategory { Stories, Play, Series }
+enum class LibraryCategory { Stories, Play, LearnWithTamixa, Series }
 
 /** The six story categories shown in the Categories tab grid (3 rows × 2 columns), in display order. */
 enum class StoryCategory { Moral, Pov, Series, LearnWithTamixa, Rhymes, Puzzle }
@@ -87,14 +87,19 @@ private fun StoryCategory.style(): CategoryTileStyle = when (this) {
 
 /**
  * Categories tab landing: a 3 × 2 grid of category tiles (Moral, POV, Series, Learn with Tamixa, Rhymes, Puzzle).
- * Moral Stories opens the regular (non-interactive) story list; the other tiles show "Coming soon" until
- * their screens are wired in [onOpenCategory].
+ * Moral Stories opens the regular (non-interactive) story list, POV Stories the point-of-view interactive ones and
+ * Learn with Tamixa the short teach-a-skill ones; the other tiles show "Coming soon" until their screens are wired
+ * in [onOpenCategory].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryCategoriesScreen(
     /** Regular (non-interactive) stories after the age filter; null hides the count (e.g. still loading). */
     moralStoriesCount: Int?,
+    /** Interactive (point-of-view) stories after the age filter; null hides the count. */
+    povStoriesCount: Int?,
+    /** Short "Learn with Tamixa" stories after the age filter; null hides the count. */
+    learnWithTamixaCount: Int?,
     onOpenCategory: (StoryCategory) -> Unit,
     onNavigateToHome: () -> Unit,
     onNavigateToLibrary: () -> Unit,
@@ -149,6 +154,9 @@ fun LibraryCategoriesScreen(
                                 category = category,
                                 badge = when (category) {
                                     StoryCategory.Moral -> moralStoriesCount?.let { Strings.libraryCategoryStoryCount(it) }
+                                    StoryCategory.Pov -> povStoriesCount?.let { Strings.libraryCategoryStoryCount(it) }
+                                    StoryCategory.LearnWithTamixa ->
+                                        learnWithTamixaCount?.let { Strings.libraryCategoryStoryCount(it) }
                                     else -> Strings.libraryCategoryComingSoon()
                                 },
                                 onClick = { onOpenCategory(category) },

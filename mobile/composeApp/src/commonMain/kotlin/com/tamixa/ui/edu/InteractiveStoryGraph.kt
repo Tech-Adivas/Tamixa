@@ -3,6 +3,8 @@ package com.tamixa.ui.edu
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 private val graphJson = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -17,7 +19,21 @@ data class InteractiveStoryGraph(
     val characters: List<StoryCharacter> = emptyList(),
     /** Learning stories: shown with the stars at the end, e.g. "நீ ஏலியனுக்கு {count} விஷயங்கள் கற்றுக் கொடுத்தாய்!". */
     val reward: StoryReward? = null,
+    /** Which Categories tile lists the story ([StoryFormat]); null = point-of-view (பார்வைக் கதைகள்). */
+    val format: String? = null,
 )
+
+/** Where an interactive story is listed (written in Admin as the graph's `format`). */
+object StoryFormat {
+    /** பார்வைக் கதைகள்: the child picks a character and plays that character's story (the default). */
+    const val POV = "pov"
+    /** Tamixa உடன் கற்போம்: a short story where Tamixa teaches one small real-life skill (e.g. a bank slip). */
+    const val LEARN_WITH_TAMIXA = "learn_with_tamixa"
+}
+
+/** True for a "Learn with Tamixa" story, read straight from the graph JSON (the library lists need no full parse). */
+fun isLearnWithTamixaGraph(graph: JsonObject?): Boolean =
+    (graph?.get("format") as? JsonPrimitive)?.contentOrNull?.trim() == StoryFormat.LEARN_WITH_TAMIXA
 
 /** End-of-story reward for learning questions; `{count}` / `{total}` are replaced in [message]. */
 @Serializable
@@ -184,6 +200,11 @@ data class InteractiveSegment(
     val activitySegmentId: String? = null,
     /** On an [InteractiveSegmentKind.ACTIVITY] segment: the task; its [text] / [audioUrl] are Tamixa's handoff line. */
     val activity: StoryActivity? = null,
+    /**
+     * Picture-book playback: several pictures that follow the narration, each from [ScenePicture.at] of the clip.
+     * Takes the place of the single [imageUrl] while the scene is narrated.
+     */
+    val pictures: List<ScenePicture> = emptyList(),
     /** Spoken narration for this node; matches segment TTS / what the player should show while audio plays. */
     val text: String = "",
     val choices: List<InteractiveChoice> = emptyList(),
@@ -223,14 +244,48 @@ fun parseInteractiveStoryGraph(obj: JsonObject?): InteractiveStoryGraph? =
     }
 
 /**
- * Picture-book playback: the scene's picture "filmed" while it is narrated — wide at first, then the camera slowly
- * pushes in halfway through (same picture, so the player glides between the two framings). Null when the scene has
- * no picture (the player keeps the story cover).
+ * One picture of a picture-book scene: shown from [at] (0..1 of the scene's narration) until the next picture, with a
+ * slow camera [motion] ([PictureMotion]; null = alternating by position).
+ */
+@Serializable
+data class ScenePicture(
+    val imageUrl: String,
+    val at: Float = 0f,
+    val motion: String? = null,
+)
+
+/** Slow camera moves for picture-book pictures (one continuous move per picture, paced by the narration). */
+object PictureMotion {
+    const val PUSH_IN = "push_in"
+    const val PULL_OUT = "pull_out"
+    const val DRIFT_LEFT = "drift_left"
+    const val DRIFT_RIGHT = "drift_right"
+    /** Default order when a picture names no motion, so consecutive pictures never move the same way. */
+    val ALTERNATING = listOf(PUSH_IN, DRIFT_RIGHT, PULL_OUT, DRIFT_LEFT)
+}
+
+/**
+ * Picture-book playback: the scene's pictures in narration order, each "filmed" with one slow, continuous camera move
+ * while its part is narrated, crossfading to the next. A scene with only [InteractiveSegment.imageUrl] shows that
+ * picture for the whole scene. Null when the scene has no picture (the player keeps the story cover).
  */
 fun InteractiveSegment.pictureBookShots(resolveUrl: (String) -> String?): List<com.tamixa.network.NarrativeSceneVisual>? {
+    val timed = pictures
+        .mapNotNull { p -> p.imageUrl.trim().takeIf { it.isNotBlank() }?.let(resolveUrl)?.let { p to it } }
+        .sortedBy { (p, _) -> p.at }
+    if (timed.isNotEmpty()) {
+        return timed.mapIndexed { i, (p, url) ->
+            com.tamixa.network.NarrativeSceneVisual(
+                sceneIndex = i,
+                // The first picture shows from the start, whatever its "at" says, so the scene never opens on the cover.
+                startProgress = if (i == 0) 0f else p.at.coerceIn(0f, 1f),
+                illustrationUrl = url,
+                movement = p.motion?.takeIf { it.isNotBlank() } ?: PictureMotion.ALTERNATING[i % PictureMotion.ALTERNATING.size],
+            )
+        }
+    }
     val url = imageUrl?.trim()?.takeIf { it.isNotBlank() }?.let(resolveUrl) ?: return null
     return listOf(
-        com.tamixa.network.NarrativeSceneVisual(sceneIndex = 0, startProgress = 0f, illustrationUrl = url, camera = "wide"),
-        com.tamixa.network.NarrativeSceneVisual(sceneIndex = 0, startProgress = 0.5f, illustrationUrl = url, camera = "medium"),
+        com.tamixa.network.NarrativeSceneVisual(sceneIndex = 0, startProgress = 0f, illustrationUrl = url, movement = PictureMotion.PUSH_IN),
     )
 }

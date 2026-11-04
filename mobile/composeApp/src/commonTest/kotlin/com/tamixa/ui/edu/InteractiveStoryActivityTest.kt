@@ -81,6 +81,18 @@ class InteractiveStoryActivityTest {
         assertNull(g.activitySegmentOf(g.segments["meena_scene_1"]))
     }
 
+    @Test
+    fun learnWithTamixaStoriesAreMarkedInTheGraph() {
+        val json = { s: String -> Json.parseToJsonElement(s).jsonObject }
+        val marked = bank.replaceFirst("{", "{ \"format\": \"learn_with_tamixa\",")
+        assertTrue(isLearnWithTamixaGraph(json(marked)))
+        assertEquals(StoryFormat.LEARN_WITH_TAMIXA, graph(marked).format)
+        // Unmarked, or marked as point of view: listed under பார்வைக் கதைகள்.
+        assertFalse(isLearnWithTamixaGraph(json(bank)))
+        assertFalse(isLearnWithTamixaGraph(json(bank.replaceFirst("{", "{ \"format\": \"pov\","))))
+        assertFalse(isLearnWithTamixaGraph(null))
+    }
+
     private fun form() = FormActivityState(graph(bank).segments.getValue("meena_scene_1__activity").activity!!)
 
     @Test

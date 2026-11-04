@@ -58,6 +58,13 @@ fun isInteractivePracticeLibraryStory(story: Story): Boolean {
     return !segments.isNullOrEmpty()
 }
 
+/**
+ * Tamixa உடன் கற்போம்: a short interactive story where Tamixa teaches one small skill (e.g. filling a bank slip),
+ * marked in Admin. Other interactive stories are பார்வைக் கதைகள் (point of view).
+ */
+fun isLearnWithTamixaStory(story: Story): Boolean =
+    isInteractivePracticeLibraryStory(story) && com.tamixa.ui.edu.isLearnWithTamixaGraph(story.interactiveGraph)
+
 private const val MAX_CONTEXT = 120
 
 private fun truncate(s: String): String =

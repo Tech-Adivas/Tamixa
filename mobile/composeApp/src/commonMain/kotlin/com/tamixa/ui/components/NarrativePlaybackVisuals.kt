@@ -3,8 +3,12 @@ package com.tamixa.ui.components
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,11 +17,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import com.tamixa.network.NarrativeSceneVisual
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 fun narrativeLayerWorthShowing(scenes: List<NarrativeSceneVisual>): Boolean {
     if (scenes.isEmpty()) return false
@@ -35,6 +43,17 @@ fun activeNarrativeScene(progress: Float, scenes: List<NarrativeSceneVisual>): N
         else break
     }
     return active
+}
+
+/**
+ * How far the narration is through [shot] (0 at its start, 1 when the next shot starts or the narration ends), so a
+ * picture's camera move is paced by the story and stops while it is paused.
+ */
+fun narrativeShotProgress(progress: Float, shot: NarrativeSceneVisual, scenes: List<NarrativeSceneVisual>): Float {
+    val end = scenes.map { it.startProgress }.filter { it > shot.startProgress }.minOrNull() ?: 1f
+    val length = end - shot.startProgress
+    if (length <= 0.0001f) return 1f
+    return ((progress - shot.startProgress) / length).coerceIn(0f, 1f)
 }
 
 @Composable
@@ -64,13 +83,22 @@ fun NarrativeSceneOverlay(
             Crossfade(
                 targetState = illustration,
                 // Slow, gentle scene change for bedtime listening.
-                animationSpec = tween(if (reduceMotion) 300 else 1200),
+                animationSpec = tween(if (reduceMotion) 300 else 1400),
                 modifier = Modifier.fillMaxSize(),
                 label = "narrativeIllustration"
             ) { url ->
-                // Shots on the same picture stay in this composable, so the camera glides between their framings.
-                CameraIllustration(url, shot = active.takeIf { resolve(it.illustrationUrl) == url }, reduceMotion = reduceMotion)
+                // The latest shot on this picture: the active one, or (while fading out) the one it showed last.
+                val shot = scenes.filter { resolve(it.illustrationUrl) == url && it.startProgress <= progress + 0.0001f }
+                    .maxByOrNull { it.startProgress }
+                    ?: active.takeIf { resolve(it.illustrationUrl) == url }
+                CameraIllustration(
+                    url = url,
+                    shot = shot,
+                    shotProgress = shot?.let { narrativeShotProgress(progress, it, scenes) } ?: 0f,
+                    reduceMotion = reduceMotion,
+                )
             }
+            AmbientStoryLight(reduceMotion = reduceMotion)
         }
         val wash = backgroundHintWash(active.backgroundHint)
         if (wash != null) {
@@ -102,20 +130,23 @@ private fun PreloadNextIllustration(
 }
 
 /**
- * A still picture filmed like a camera: the shot's framing (wide / medium / close-up on the subject's region) plus a
- * slow drift (zoom or pan) while the shot lasts. Scenes without framing (older story scenes) get a gentle zoom with an
- * alternating pan, so a picture never feels frozen. The picture is never moved far enough to show its edge.
+ * A still picture filmed like a camera: the shot's framing (wide / medium / close-up on the subject's region) plus one
+ * slow, eased move (push in, pull out or drift sideways) across the shot. The move is paced by [shotProgress] — the
+ * narration — and smoothed between progress updates, so it glides while the story plays and rests when it pauses.
+ * The picture is never moved far enough to show its edge.
  */
 @Composable
-private fun CameraIllustration(url: String, shot: NarrativeSceneVisual?, reduceMotion: Boolean) {
+private fun CameraIllustration(url: String, shot: NarrativeSceneVisual?, shotProgress: Float, reduceMotion: Boolean) {
     val framing = cameraFraming(shot, url)
     val glide = tween<Float>(durationMillis = if (reduceMotion) 0 else CAMERA_GLIDE_MS)
     val scale by animateFloatAsState(if (reduceMotion) 1f else framing.scale, glide, label = "cameraScale")
     val centerX by animateFloatAsState(if (reduceMotion) 0.5f else framing.centerX, glide, label = "cameraX")
     val centerY by animateFloatAsState(if (reduceMotion) 0.5f else framing.centerY, glide, label = "cameraY")
-    val drift = remember(url, shot?.sceneIndex) { Animatable(0f) }
-    LaunchedEffect(url, shot?.sceneIndex, reduceMotion) {
-        if (!reduceMotion) drift.animateTo(1f, tween(durationMillis = CAMERA_DRIFT_MS, easing = LinearEasing))
+    // A new move per shot; between narration progress updates it eases to the latest position (no steps).
+    val drift = remember(url, shot?.sceneIndex, shot?.startProgress) { Animatable(shotProgress) }
+    LaunchedEffect(url, shot?.sceneIndex, shotProgress, reduceMotion) {
+        if (reduceMotion) drift.snapTo(0f)
+        else drift.animateTo(shotProgress, tween(durationMillis = PROGRESS_SMOOTHING_MS, easing = LinearEasing))
     }
     coil3.compose.SubcomposeAsyncImage(
         model = url,
@@ -123,7 +154,8 @@ private fun CameraIllustration(url: String, shot: NarrativeSceneVisual?, reduceM
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer {
-                val t = drift.value
+                // Ease in and out, so the move starts and ends softly instead of at constant speed.
+                val t = ((1f - cos(PI.toFloat() * drift.value)) / 2f)
                 val s = (scale * (1f + framing.zoomDrift * t)).coerceAtLeast(1f)
                 val cx = centerX + framing.panDriftX * t
                 val cy = centerY + framing.panDriftY * t
@@ -141,6 +173,51 @@ private fun CameraIllustration(url: String, shot: NarrativeSceneVisual?, reduceM
     )
 }
 
+/**
+ * A little life on top of the picture: a soft vignette that draws the eye to the middle, and a few specks of warm
+ * light drifting slowly upwards, like dust in sunlight. Reduced motion keeps only the vignette.
+ */
+@Composable
+private fun AmbientStoryLight(reduceMotion: Boolean) {
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        drawRect(
+            Brush.radialGradient(
+                colors = listOf(Color.Transparent, Color.Transparent, Color.Black.copy(alpha = 0.32f)),
+                center = center,
+                radius = maxOf(size.width, size.height) * 0.75f,
+            )
+        )
+    }
+    if (reduceMotion) return
+    val phase by rememberInfiniteTransition(label = "storyLight").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = LIGHT_CYCLE_MS, easing = LinearEasing)),
+        label = "storyLightPhase",
+    )
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val unit = size.minDimension
+        repeat(LIGHT_SPECKS) { i ->
+            // Fixed pseudo-random start per speck; each rises at its own speed and sways a little.
+            val seedX = fraction(i * 0.6180339f + 0.13f)
+            val seedY = fraction(i * 0.7548776f + 0.41f)
+            val speed = 0.6f + fraction(i * 0.5698403f) * 0.8f
+            val y = fraction(seedY - phase * speed)
+            val sway = sin(2f * PI.toFloat() * (phase * speed * 2f + seedX)) * 0.025f
+            val twinkle = 0.55f + 0.45f * sin(2f * PI.toFloat() * (phase * 3f * speed + seedY))
+            // Fade in at the bottom and out at the top, so specks never pop in or out.
+            val edgeFade = (minOf(y, 1f - y) * 6f).coerceIn(0f, 1f)
+            drawCircle(
+                color = Color(0xFFFFF1CC).copy(alpha = (0.10f + 0.22f * twinkle) * edgeFade),
+                radius = unit * (0.004f + 0.006f * fraction(i * 0.3819660f + 0.7f)),
+                center = Offset((seedX + sway) * size.width, y * size.height),
+            )
+        }
+    }
+}
+
+private fun fraction(v: Float): Float = v - kotlin.math.floor(v)
+
 private data class CameraFraming(
     val scale: Float,
     val centerX: Float,
@@ -151,10 +228,10 @@ private data class CameraFraming(
 )
 
 private fun cameraFraming(shot: NarrativeSceneVisual?, url: String): CameraFraming {
-    if (shot?.camera == null) {
+    if (shot?.camera == null && shot?.movement == null) {
         // Older story scenes: gentle zoom with a pan that alternates per picture.
         val panLeft = (url.hashCode() and 1) == 0
-        return CameraFraming(1f, 0.5f, 0.5f, zoomDrift = 0.12f, panDriftX = if (panLeft) 0.06f else -0.06f)
+        return CameraFraming(1.02f, 0.5f, 0.5f, zoomDrift = 0.08f, panDriftX = if (panLeft) 0.04f else -0.04f)
     }
     val scale = when (shot.camera) {
         "close_up" -> 1.75f
@@ -173,6 +250,11 @@ private fun cameraFraming(shot: NarrativeSceneVisual?, url: String): CameraFrami
         else -> 0.5f to 0.5f
     }
     return when (shot.movement) {
+        // Picture-book moves: small and slow — the picture is always mostly in view.
+        "push_in" -> CameraFraming(maxOf(scale, 1.04f), cx, cy, zoomDrift = 0.10f)
+        "pull_out" -> CameraFraming(maxOf(scale, 1.15f), cx, cy, zoomDrift = -0.09f)
+        "drift_left" -> CameraFraming(maxOf(scale, 1.12f), cx + 0.04f, cy, panDriftX = -0.08f)
+        "drift_right" -> CameraFraming(maxOf(scale, 1.12f), cx - 0.04f, cy, panDriftX = 0.08f)
         "slow_zoom_in" -> CameraFraming(scale, cx, cy, zoomDrift = 0.12f)
         "slow_zoom_out" -> CameraFraming(scale * 1.12f, cx, cy, zoomDrift = -0.1f)
         // A pan needs spare picture: start slightly zoomed and move the view across.
@@ -186,8 +268,11 @@ private fun cameraFraming(shot: NarrativeSceneVisual?, url: String): CameraFrami
 
 /** Time to glide from one shot's framing to the next on the same picture. */
 private const val CAMERA_GLIDE_MS = 1_600
-/** A shot's slow drift (zoom/pan) spreads over about the length of a shot. */
-private const val CAMERA_DRIFT_MS = 25_000
+/** Narration progress arrives in steps; the camera eases between them over about this long. */
+private const val PROGRESS_SMOOTHING_MS = 900
+/** One full rise of the light specks. */
+private const val LIGHT_CYCLE_MS = 30_000
+private const val LIGHT_SPECKS = 14
 
 private fun backgroundHintWash(hint: String?): Brush? {
     val h = hint?.lowercase()?.trim() ?: return null
