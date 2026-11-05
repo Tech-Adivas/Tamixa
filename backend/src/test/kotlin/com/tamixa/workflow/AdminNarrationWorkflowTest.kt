@@ -122,7 +122,7 @@ class AdminNarrationWorkflowTest : IntegrationTestBase() {
         assertThat(narrationStatusResponse.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(narrationStatusResponse.body).containsKey("languages")
         
-        val languages = narrationStatusResponse.body!!["languages"] as Map<*, *>
+        val languages = narrationStatusResponse.body!!["languages"] as Map<String, Any?>
         // Should have status for Tamil, English, Hindi, Telugu, Kannada, Malayalam
         assertThat(languages).containsKeys("ta", "en", "hi", "te", "kn", "ml")
         
@@ -157,10 +157,10 @@ class AdminNarrationWorkflowTest : IntegrationTestBase() {
         )
         
         assertThat(updatedStatusResponse.statusCode).isEqualTo(HttpStatus.OK)
-        val updatedLanguages = updatedStatusResponse.body!!["languages"] as Map<*, *>
+        val updatedLanguages = updatedStatusResponse.body!!["languages"] as Map<String, Any?>
         
         // Tamil and English should show processing or completed status
-        val tamilStatus = updatedLanguages["ta"] as Map<*, *>
+        val tamilStatus = updatedLanguages["ta"] as Map<String, Any?>
         assertThat(tamilStatus["status"]).isIn("PROCESSING", "COMPLETED", "QUEUED")
         
         // Step 7: Preview audio (if generation completed)
@@ -277,7 +277,7 @@ class AdminNarrationWorkflowTest : IntegrationTestBase() {
         )
         
         assertThat(statusResponse.statusCode).isEqualTo(HttpStatus.OK)
-        val languages = statusResponse.body!!["languages"] as Map<*, *>
+        val languages = statusResponse.body!!["languages"] as Map<String, Any?>
         
         // All languages should have some status
         listOf("ta", "en", "hi", "te", "kn", "ml").forEach { lang ->
@@ -435,8 +435,8 @@ class AdminNarrationWorkflowTest : IntegrationTestBase() {
         }
         
         assertThat(statusResponse.statusCode).isEqualTo(HttpStatus.OK)
-        val languages = statusResponse.body!!["languages"] as Map<*, *>
-        val tamilNarration = languages["ta"] as Map<*, *>
+        val languages = statusResponse.body!!["languages"] as Map<String, Any?>
+        val tamilNarration = languages["ta"] as Map<String, Any?>
         
         // Should have metadata fields (if generation completed)
         if (tamilNarration["status"] == "COMPLETED") {
