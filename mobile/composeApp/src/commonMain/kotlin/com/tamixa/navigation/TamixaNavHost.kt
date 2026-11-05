@@ -1139,6 +1139,26 @@ fun TamixaNavHost(
                 onFavoriteRemoved = { id, source -> appAnalytics.trackFavoriteRemove(id, source) }
             )
         }
+        composable(
+            Screen.DailyItem.route,
+            arguments = listOf(navArgument("itemId") { type = NavType.LongType }),
+        ) { entry ->
+            val prefLang = settingsState.languageCode.ifEmpty { TamixaConstants.DEFAULT_LANGUAGE }
+            val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
+            val dailyAnalytics: AppAnalytics = koinInject()
+            val storyBand by storyViewModel.ageBand.collectAsState()
+            com.tamixa.ui.screen.daily.DailyItemScreen(
+                itemId = entry.arguments?.getLong("itemId") ?: 0L,
+                api = koinInject(),
+                settings = koinInject(),
+                rewards = koinInject(),
+                apiBaseUrl = apiBaseUrl,
+                appLanguage = prefLang,
+                storyAgeBand = storyBand,
+                onTrack = { action, category, language -> dailyAnalytics.trackDaily(action, category, language) },
+                onBack = { navController.popBackStack() },
+            )
+        }
         composable(Screen.ShortContent.route) {
             val prefLang = settingsState.languageCode.ifEmpty { TamixaConstants.DEFAULT_LANGUAGE }
             ShortContentScreen(
@@ -1149,6 +1169,21 @@ fun TamixaNavHost(
                 onNavigateToLibrary = { navController.navigate(Screen.Library.withHub()) },
                 onNavigateToShortContent = { },
                 onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
+                todayLabel = com.tamixa.ui.strings.DailyStrings(if (prefLang == "ta") "ta" else "en").tab(),
+                todayContent = { modifier ->
+                    val dailySettings: com.tamixa.ui.screen.daily.DailyDiscoverySettings = koinInject()
+                    val dailyAnalytics: AppAnalytics = koinInject()
+                    val storyBand by storyViewModel.ageBand.collectAsState()
+                    com.tamixa.ui.screen.daily.DailyDiscoveryContent(
+                        api = koinInject(),
+                        settings = dailySettings,
+                        appLanguage = prefLang,
+                        storyAgeBand = storyBand,
+                        onOpenItem = { id -> navController.navigate(Screen.DailyItem.withId(id)) },
+                        onTrack = { action, category, language -> dailyAnalytics.trackDaily(action, category, language) },
+                        modifier = modifier,
+                    )
+                },
                 gamesContent = { modifier ->
                     com.tamixa.ui.screen.puzzle.PuzzleGameCards(
                         memoryProgressStore = koinInject(),

@@ -51,6 +51,8 @@ data class RewardSummary(
 class GameRewardService(
     private val repository: GameRewardRepositoryPort,
     private val rhymes: RhymeRepositoryPort,
+    /** Daily Discovery quizzes (riddle, brain teaser, word and proverb quiz) earn rewards in the same wallet. */
+    private val dailyItems: com.tamixa.application.port.DailyContentRepositoryPort? = null,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -130,7 +132,8 @@ class GameRewardService(
             if (balance.stars >= 150) add(GameAchievementType.STAR_COLLECTOR_150)
             if (levels >= 25) add(GameAchievementType.LEVELS_25)
             if (levels >= 100) add(GameAchievementType.LEVELS_100)
-            if (TamixaGame.entries.all { (levelsByGame[it.id] ?: 0) > 0 }) add(GameAchievementType.ALL_GAMES)
+            // "Every game" means the puzzle games; Daily Discovery is a daily activity, not a game to finish.
+            if (TamixaGame.entries.filter { it != TamixaGame.DAILY_DISCOVERY }.all { (levelsByGame[it.id] ?: 0) > 0 }) add(GameAchievementType.ALL_GAMES)
         }
         return due.filter { repository.addAchievement(parentId, it.name) }
     }
@@ -143,6 +146,10 @@ class GameRewardService(
             TamixaGame.RHYME_CATCHER -> key.removePrefix("rhyme-").toLongOrNull()
                 ?.takeIf { key.startsWith("rhyme-") }
                 ?.let { id -> rhymes.findById(id)?.isPublished == true } == true
+            TamixaGame.DAILY_DISCOVERY -> key.removePrefix("item-").toLongOrNull()
+                ?.takeIf { key.startsWith("item-") }
+                ?.let { id -> dailyItems?.findById(id) }
+                ?.let { it.status == com.tamixa.domain.daily.DailyItemStatus.PUBLISHED && it.category in DAILY_REWARD_CATEGORIES } == true
             TamixaGame.WORD_DETECTIVE -> {
                 val parts = key.split(':')
                 parts.size == 3 && parts[0] in WORD_DETECTIVE_LANGUAGES && parts[1] in WORD_DETECTIVE_CATEGORIES &&
@@ -159,6 +166,12 @@ class GameRewardService(
         const val COINS_PER_NEW_STAR = 5
 
         /** Level catalogues of the games (kept in sync with the app; see each game's level data). */
+        val DAILY_REWARD_CATEGORIES = setOf(
+            com.tamixa.domain.daily.DailyCategory.RIDDLE,
+            com.tamixa.domain.daily.DailyCategory.BRAIN_TEASER,
+            com.tamixa.domain.daily.DailyCategory.WORD_OF_THE_DAY,
+            com.tamixa.domain.daily.DailyCategory.PROVERB,
+        )
         const val MEMORY_MATCH_LEVELS = 20
         const val TANGRAM_LEVELS = 60
         const val WORD_DETECTIVE_LEVELS = 12

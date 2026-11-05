@@ -12,6 +12,15 @@ class AppAnalytics(
     private val scope: CoroutineScope
 ) {
 
+    /** Daily Discovery engagement: [action] (opened, audio, answer_correct, …), category code, optional language. No PII. */
+    fun trackDaily(action: String, category: String, language: String? = null) {
+        val name = listOfNotNull(action, category, language).joinToString(":")
+        scope.launch {
+            runCatching { analyticsApi.trackAppEvent(eventType = "daily_content", screenName = name) }
+                .onFailure { TamixaLog.w("AppAnalytics", "trackAppEvent daily_content failed event=$name", it) }
+        }
+    }
+
     fun trackScreenView(screenName: String) {
         scope.launch {
             runCatching {

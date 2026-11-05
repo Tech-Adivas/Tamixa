@@ -23,6 +23,8 @@ object TamixaGames {
     const val TANGRAM = "tangram"
     const val RHYME_CATCHER = "rhyme-catcher"
     const val WORD_DETECTIVE = "word-detective"
+    /** Daily Discovery quizzes; level key "item-<daily item id>". */
+    const val DAILY_DISCOVERY = "daily-discovery"
 }
 
 /** Server side of the shared rewards (implemented by [com.tamixa.network.RewardsApi]). */

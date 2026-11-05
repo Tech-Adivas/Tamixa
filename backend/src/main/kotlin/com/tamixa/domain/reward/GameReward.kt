@@ -7,7 +7,8 @@ enum class TamixaGame(val id: String) {
     MEMORY_MATCH("memory-match"),
     TANGRAM("tangram"),
     RHYME_CATCHER("rhyme-catcher"),
-    WORD_DETECTIVE("word-detective");
+    WORD_DETECTIVE("word-detective"),
+    DAILY_DISCOVERY("daily-discovery");
 
     companion object {
         fun fromId(id: String): TamixaGame? = entries.firstOrNull { it.id == id.trim().lowercase() }

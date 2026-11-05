@@ -60,25 +60,30 @@ fun ShortContentScreen(
     onNavigateToProfile: () -> Unit = {},
     /** The Tamixa games (Memory Match, Tangram, Word Detective); shown as the first tab when provided. */
     gamesContent: (@Composable (Modifier) -> Unit)? = null,
+    /** Daily Discovery (Fun & Learn → Today); shown as the first tab when provided. */
+    todayContent: (@Composable (Modifier) -> Unit)? = null,
+    todayLabel: String = "Today",
 ) {
     val items by shortContentViewModel.items.collectAsState()
     val types by shortContentViewModel.types.collectAsState()
     val loading by shortContentViewModel.loading.collectAsState()
     val error by shortContentViewModel.error.collectAsState()
 
-    var selectedType by remember { mutableStateOf(if (gamesContent != null) GAMES_TAB else "RIDDLE") }
+    var selectedType by remember {
+        mutableStateOf(if (todayContent != null) TODAY_TAB else if (gamesContent != null) GAMES_TAB else "RIDDLE")
+    }
     val revealedIds = remember { mutableStateMapOf<Long, Boolean>() }
 
     LaunchedEffect(Unit) {
         shortContentViewModel.loadTypes()
     }
     LaunchedEffect(types) {
-        if (types.isNotEmpty() && selectedType != GAMES_TAB && selectedType !in types) {
+        if (types.isNotEmpty() && selectedType != GAMES_TAB && selectedType != TODAY_TAB && selectedType !in types) {
             selectedType = types.first()
         }
     }
     LaunchedEffect(selectedType, languageCode) {
-        if (selectedType != GAMES_TAB) shortContentViewModel.loadList(selectedType, languageCode)
+        if (selectedType != GAMES_TAB && selectedType != TODAY_TAB) shortContentViewModel.loadList(selectedType, languageCode)
     }
 
     Scaffold(
@@ -118,7 +123,7 @@ fun ShortContentScreen(
                         bottom = 0.dp
                     )
             ) {
-                val tabs = listOfNotNull(GAMES_TAB.takeIf { gamesContent != null }) + types
+                val tabs = listOfNotNull(TODAY_TAB.takeIf { todayContent != null }, GAMES_TAB.takeIf { gamesContent != null }) + types
                 if (tabs.isNotEmpty()) {
                     Row(
                         modifier = Modifier
@@ -127,7 +132,11 @@ fun ShortContentScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         tabs.forEach { type ->
-                            val label = if (type == GAMES_TAB) com.tamixa.ui.strings.PuzzleStrings.gamesTab() else Strings.shortContentTypeLabel(type)
+                            val label = when (type) {
+                                TODAY_TAB -> todayLabel
+                                GAMES_TAB -> com.tamixa.ui.strings.PuzzleStrings.gamesTab()
+                                else -> Strings.shortContentTypeLabel(type)
+                            }
                             val isSelected = type == selectedType
                             Card(
                                 onClick = { selectedType = type },
@@ -154,6 +163,17 @@ fun ShortContentScreen(
                 }
 
                 when {
+                    selectedType == TODAY_TAB && todayContent != null -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(bottom = TamixaDesignTokens.screenPaddingBottomWithNav),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            todayContent(Modifier.padding(top = 8.dp))
+                        }
+                    }
                     selectedType == GAMES_TAB && gamesContent != null -> {
                         Column(
                             modifier = Modifier
@@ -248,6 +268,9 @@ fun ShortContentScreen(
 
 /** Fun & Learn tab key for the games (not a short-content type from the server). */
 private const val GAMES_TAB = "GAMES"
+
+/** Fun & Learn tab key for Daily Discovery. */
+private const val TODAY_TAB = "TODAY"
 
 @Composable
 private fun ShortContentItemCard(

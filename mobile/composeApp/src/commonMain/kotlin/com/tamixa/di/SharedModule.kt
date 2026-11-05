@@ -56,6 +56,8 @@ fun sharedModule(
     single { AchievementApi(get()) }
     single { VoiceApi(get()) }
     single { com.tamixa.network.RhymeApi(get()) }
+    single { com.tamixa.network.DailyContentApi(get()) }
+    single { com.tamixa.ui.screen.daily.DailyDiscoverySettings() }
     single { AvatarApi(get()) }
     single { SubscriptionApi(get()) }
     single { SettingsApi(get()) }

@@ -88,6 +88,10 @@ sealed class Screen(val route: String) {
     data object RhymePlayer : Screen("rhymes/{rhymeId}") {
         fun withId(rhymeId: Long) = "rhymes/$rhymeId"
     }
+    /** Fun & Learn → Today → one daily item (Thirukkural, proverb, …). */
+    data object DailyItem : Screen("daily/{itemId}") {
+        fun withId(itemId: Long) = "daily/$itemId"
+    }
     /** Fun & Learn → Games → Memory Match: 20-level grid. */
     data object MemoryMatchLevels : Screen("puzzle/memory")
     /** One Memory Match level; [level] is 1-based. */
