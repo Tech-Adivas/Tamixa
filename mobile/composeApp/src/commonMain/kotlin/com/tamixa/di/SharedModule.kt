@@ -72,4 +72,10 @@ fun sharedModule(
     single { SubscriptionRepository(get()) }
     single { AppMessageNotifier() }
     single { com.tamixa.game.tangram.TangramProgressStore(get()) }
+    single { com.tamixa.game.memory.MemoryProgressStore(get()) }
+    single { com.tamixa.game.rhymecatcher.RhymeCatcherProgressStore(get()) }
+    single { com.tamixa.network.RewardsApi(get()) }
+    single { com.tamixa.game.rewards.TamixaRewardRepository(get<com.tamixa.network.RewardsApi>(), get()) }
+    single { com.tamixa.network.WordDetectiveApi(get()) }
+    single { com.tamixa.game.worddetective.WordDetectiveProgressStore(get()) }
 }

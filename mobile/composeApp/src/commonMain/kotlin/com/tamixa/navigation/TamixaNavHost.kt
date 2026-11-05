@@ -626,8 +626,6 @@ fun TamixaNavHost(
                             // Moral Stories = the regular listen-through stories (interactive ones excluded).
                             com.tamixa.ui.screen.StoryCategory.Moral ->
                                 navController.navigate(Screen.Library.withHub(Screen.Library.HUB_BROWSE))
-                            com.tamixa.ui.screen.StoryCategory.Puzzle ->
-                                navController.navigate(Screen.TangramLevels.route)
                             com.tamixa.ui.screen.StoryCategory.Rhymes ->
                                 navController.navigate(Screen.RhymesLibrary.route)
                             // Other categories are "Coming soon" — wire each to its screen here later.
@@ -694,6 +692,8 @@ fun TamixaNavHost(
                 preferredLanguage = com.tamixa.ui.strings.Strings.languageCode,
                 onBack = { navController.popBackStack() },
                 onOpenRhyme = { id -> navController.navigate(Screen.RhymePlayer.withId(id)) },
+                onPlayRhyme = { id -> navController.navigate(Screen.RhymeCatcherSession.withId(id)) },
+                onOpenCatcher = { navController.navigate(Screen.RhymeCatcher.route) },
                 onNavigateToHome = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } },
                 onNavigateToLibrary = { navController.navigate(Screen.Library.withHub()) { popUpTo(Screen.Library.route) { inclusive = true } } },
                 onNavigateToShortContent = { navController.navigate(Screen.ShortContent.route) },
@@ -715,6 +715,116 @@ fun TamixaNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
+        composable(Screen.RhymeCatcher.route) {
+            val rhymeApi: com.tamixa.network.RhymeApi = koinInject()
+            val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
+            val catcherProgress: com.tamixa.game.rhymecatcher.RhymeCatcherProgressStore = koinInject()
+            com.tamixa.ui.screen.rhyme.catcher.RhymesCatcherHomeScreen(
+                rhymeApi = rhymeApi,
+                apiBaseUrl = apiBaseUrl,
+                progressStore = catcherProgress,
+                rewards = koinInject(),
+                preferredLanguage = com.tamixa.ui.strings.Strings.languageCode,
+                onBack = { navController.popBackStack() },
+                onOpenRhyme = { id -> navController.navigate(Screen.RhymeCatcherSession.withId(id)) },
+            )
+        }
+        composable(
+            Screen.RhymeCatcherSession.route,
+            arguments = listOf(navArgument("rhymeId") { type = NavType.LongType }),
+        ) { entry ->
+            val rhymeApi: com.tamixa.network.RhymeApi = koinInject()
+            val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
+            val catcherProgress: com.tamixa.game.rhymecatcher.RhymeCatcherProgressStore = koinInject()
+            com.tamixa.ui.screen.rhyme.catcher.RhymeCatcherSessionScreen(
+                rhymeId = entry.arguments?.getLong("rhymeId") ?: 0L,
+                rhymeApi = rhymeApi,
+                apiBaseUrl = apiBaseUrl,
+                progressStore = catcherProgress,
+                rewards = koinInject(),
+                onBack = { navController.popBackStack() },
+                onChooseAnother = { navController.popBackStack(Screen.RhymeCatcher.route, inclusive = false) },
+                onBackToRhymes = { navController.popBackStack(Screen.RhymesLibrary.route, inclusive = false) },
+            )
+        }
+        composable(Screen.WordDetective.route) {
+            val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
+            com.tamixa.ui.screen.worddetective.WordDetectiveHomeScreen(
+                progressStore = koinInject(),
+                rewards = koinInject(),
+                rewardsApi = koinInject(),
+                detectiveApi = koinInject(),
+                apiBaseUrl = apiBaseUrl,
+                onBack = { navController.popBackStack() },
+                onPlay = { lang, mode, category, level ->
+                    navController.navigate(Screen.WordDetectiveGame.with(lang.code, mode.name, category, level))
+                },
+            )
+        }
+        composable(
+            Screen.WordDetectiveGame.route,
+            arguments = listOf(
+                navArgument("lang") { type = NavType.StringType },
+                navArgument("mode") { type = NavType.StringType },
+                navArgument("category") { type = NavType.StringType },
+                navArgument("level") { type = NavType.IntType },
+            ),
+        ) { entry ->
+            val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
+            val lang = com.tamixa.game.worddetective.DetectiveLanguage.fromCode(entry.arguments?.getString("lang"))
+                ?: com.tamixa.game.worddetective.DetectiveLanguage.English
+            val mode = com.tamixa.game.worddetective.DetectiveMode.entries.firstOrNull { it.name == entry.arguments?.getString("mode") }
+                ?: com.tamixa.game.worddetective.DetectiveMode.WordHunter
+            val category = entry.arguments?.getString("category").orEmpty()
+            val level = (entry.arguments?.getInt("level") ?: 1).coerceIn(1, com.tamixa.game.worddetective.DetectiveLevels.COUNT)
+            com.tamixa.ui.screen.worddetective.WordDetectiveGameScreen(
+                language = lang,
+                mode = mode,
+                categoryId = category,
+                level = level,
+                progressStore = koinInject(),
+                rewards = koinInject(),
+                detectiveApi = koinInject(),
+                apiBaseUrl = apiBaseUrl,
+                onBack = { navController.popBackStack() },
+                // Next level replaces this one so Back still returns to the Word Detective home.
+                onPlayLevel = { next ->
+                    navController.navigate(Screen.WordDetectiveGame.with(lang.code, mode.name, category, next)) {
+                        popUpTo(Screen.WordDetective.route)
+                    }
+                },
+                onChooseCategory = { navController.popBackStack(Screen.WordDetective.route, inclusive = false) },
+                onBackToGames = { navController.popBackStack(Screen.ShortContent.route, inclusive = false) },
+            )
+        }
+        composable(Screen.MemoryMatchLevels.route) {
+            val memoryProgress: com.tamixa.game.memory.MemoryProgressStore = koinInject()
+            com.tamixa.ui.screen.memory.MemoryLevelSelectScreen(
+                progressStore = memoryProgress,
+                onBack = { navController.popBackStack() },
+                onOpenLevel = { level -> navController.navigate(Screen.MemoryMatchGame.withLevel(level)) },
+            )
+        }
+        composable(
+            Screen.MemoryMatchGame.route,
+            arguments = listOf(navArgument("level") { type = NavType.IntType }),
+        ) { entry ->
+            val memoryProgress: com.tamixa.game.memory.MemoryProgressStore = koinInject()
+            val levelNumber = (entry.arguments?.getInt("level") ?: 1).coerceIn(1, com.tamixa.game.memory.MemoryLevels.count)
+            com.tamixa.ui.screen.memory.MemoryGameScreen(
+                levelNumber = levelNumber,
+                progressStore = memoryProgress,
+                rewards = koinInject(),
+                onBack = { navController.popBackStack() },
+                // Next level replaces this one so Back still returns to the level grid.
+                onOpenLevel = { next ->
+                    navController.navigate(Screen.MemoryMatchGame.withLevel(next)) {
+                        popUpTo(Screen.MemoryMatchLevels.route)
+                    }
+                },
+                onShowLevels = { navController.popBackStack(Screen.MemoryMatchLevels.route, inclusive = false) },
+            )
+        }
         composable(Screen.TangramLevels.route) {
             val tangramProgress: com.tamixa.game.tangram.TangramProgressStore = koinInject()
             com.tamixa.ui.screen.tangram.TangramLevelSelectScreen(
@@ -732,6 +842,7 @@ fun TamixaNavHost(
             com.tamixa.ui.screen.tangram.TangramGameScreen(
                 levelNumber = levelNumber,
                 progressStore = tangramProgress,
+                rewards = koinInject(),
                 onBack = { navController.popBackStack() },
                 // Next level replaces this one so Back still returns to the level grid.
                 onOpenLevel = { next ->
@@ -1037,7 +1148,18 @@ fun TamixaNavHost(
                 onNavigateToHome = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } },
                 onNavigateToLibrary = { navController.navigate(Screen.Library.withHub()) },
                 onNavigateToShortContent = { },
-                onNavigateToProfile = { navController.navigate(Screen.Profile.route) }
+                onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
+                gamesContent = { modifier ->
+                    com.tamixa.ui.screen.puzzle.PuzzleGameCards(
+                        memoryProgressStore = koinInject(),
+                        tangramProgressStore = koinInject(),
+                        wordDetectiveProgressStore = koinInject(),
+                        onOpenMemoryMatch = { navController.navigate(Screen.MemoryMatchLevels.route) },
+                        onOpenTangram = { navController.navigate(Screen.TangramLevels.route) },
+                        onOpenWordDetective = { navController.navigate(Screen.WordDetective.route) },
+                        modifier = modifier,
+                    )
+                },
             )
         }
         composable(Screen.StorySelection.route) {

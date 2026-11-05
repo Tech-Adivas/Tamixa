@@ -116,4 +116,24 @@ interface PreferencesPort {
     suspend fun getTangramProgress(): String
 
     suspend fun setTangramProgress(value: String)
+
+    /** Memory Match progress + sound setting ([com.tamixa.game.memory.MemoryMatchProgress.encode]); empty when none. On-device only. */
+    suspend fun getMemoryMatchProgress(): String
+
+    suspend fun setMemoryMatchProgress(value: String)
+
+    /** Rhymes Catcher progress per rhyme ID (JSON, [com.tamixa.game.rhymecatcher.RhymeCatcherProgress]); empty when none. On-device only. */
+    suspend fun getRhymeCatcherProgress(): String
+
+    suspend fun setRhymeCatcherProgress(value: String)
+
+    /** Game completions not yet confirmed by the shared reward service (JSON list); empty when none. On-device only. */
+    suspend fun getPendingRewardEvents(): String
+
+    suspend fun setPendingRewardEvents(value: String)
+
+    /** Word Detective: last chosen language ("en" / "ta") and progress / Discovery Album (JSON). On-device only. */
+    suspend fun getWordDetectiveProgress(): String
+
+    suspend fun setWordDetectiveProgress(value: String)
 }

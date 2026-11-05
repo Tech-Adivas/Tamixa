@@ -109,9 +109,17 @@ import com.tamixa.game.tangram.TangramLevels
 import com.tamixa.game.tangram.TangramPieceState
 import com.tamixa.game.tangram.TangramPieceType
 import com.tamixa.game.tangram.TangramProgressStore
+import com.tamixa.ui.components.FrostedControlButton
+import com.tamixa.ui.components.FrostedSurface
+import com.tamixa.ui.components.FrostedUi
+import com.tamixa.ui.components.TamixaMascot
+import com.tamixa.ui.screen.puzzle.MascotBubble
+import com.tamixa.ui.screen.puzzle.PuzzleOverlay
+import com.tamixa.ui.screen.puzzle.PuzzleScaffold
 import com.tamixa.ui.strings.TangramStrings
 import com.tamixa.ui.theme.TamixaColors
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -135,6 +143,8 @@ private const val LIFT_SCALE = 1.06f
 fun TangramGameScreen(
     levelNumber: Int,
     progressStore: TangramProgressStore,
+    /** Shared Tamixa rewards (one balance for every game). */
+    rewards: com.tamixa.game.rewards.TamixaRewardRepository,
     onBack: () -> Unit,
     onOpenLevel: (Int) -> Unit,
     onShowLevels: () -> Unit,
@@ -143,12 +153,18 @@ fun TangramGameScreen(
     var game by remember(level.number) { mutableStateOf(TangramEngine.newGame(level)) }
     var showCompletion by remember(level.number) { mutableStateOf(false) }
     var earnedStars by remember(level.number) { mutableStateOf(0) }
+    var rewardOutcome by remember(level.number) { mutableStateOf<com.tamixa.game.rewards.RewardOutcome?>(null) }
     var message by remember(level.number) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(level.number) { progressStore.load() }
     LaunchedEffect(game.solved) {
         if (game.solved) {
             earnedStars = progressStore.recordCompletion(level.number, game.moves, game.hintStepsUsed)
+            rewardOutcome = null
+            // The shared reward service decides what this completion earns (first time / new best only).
+            launch {
+                rewardOutcome = rewards.reportCompletion(com.tamixa.game.rewards.TamixaGames.TANGRAM, "level-${level.number}", earnedStars.coerceAtLeast(1))
+            }
             delay(550)
             showCompletion = true
         }
@@ -197,22 +213,19 @@ fun TangramGameScreen(
                 }
             },
     ) {
-        StorybookBackground()
-        BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            // Tablets / desktop: the fox and progress sit beside the board; phones stack them compactly.
+        PuzzleScaffold(title = TangramStrings.level(level.number), onBack = onBack) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            // Tablets / desktop: the mascot and progress sit beside the board; phones stack them compactly.
             val wide = maxWidth >= 600.dp
-            Column(Modifier.fillMaxSize().padding(horizontal = if (wide) 24.dp else 12.dp)) {
-                StorybookHeader(level, onBack)
+            Column(Modifier.fillMaxSize().padding(horizontal = if (wide) 24.dp else 16.dp)) {
+                LevelSubtitle(level)
                 if (!wide) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
-                        WizardFox(Modifier.size(68.dp))
-                        SpeechBubble(
-                            title = TangramStrings.thinkCreatively(),
-                            body = banner ?: TangramStrings.gameInstruction(),
-                            highlightBody = banner != null,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                    MascotBubble(
+                        title = TangramStrings.thinkCreatively(),
+                        body = banner ?: TangramStrings.gameInstruction(),
+                        highlightBody = banner != null,
+                        mascotSize = 56.dp,
+                    )
                     Spacer(Modifier.height(8.dp))
                     ProgressCard(level, game, progress.totalStars, Modifier.fillMaxWidth())
                 }
@@ -242,11 +255,13 @@ fun TangramGameScreen(
                             Modifier.width(240.dp).padding(start = 16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            WizardFox(Modifier.size(170.dp))
-                            SpeechBubble(
+                            TamixaMascot(size = 140.dp)
+                            Spacer(Modifier.height(12.dp))
+                            MascotBubble(
                                 title = TangramStrings.thinkCreatively(),
                                 body = banner ?: TangramStrings.gameInstruction(),
                                 highlightBody = banner != null,
+                                mascotSize = 0.dp,
                             )
                             Spacer(Modifier.height(16.dp))
                             ProgressCard(level, game, progress.totalStars, Modifier.fillMaxWidth())
@@ -256,10 +271,12 @@ fun TangramGameScreen(
                 Controls(game = game, onRotate = onRotate, onFlip = onFlip, onHint = onHint, onReset = onReset)
             }
         }
+        }
         AnimatedVisibility(visible = showCompletion, enter = fadeIn() + scaleIn(initialScale = 0.9f), exit = fadeOut()) {
             CompletionOverlay(
                 level = level,
                 stars = earnedStars,
+                rewardOutcome = rewardOutcome,
                 hasNext = level.number < TangramLevels.count,
                 onNext = { onOpenLevel(level.number + 1) },
                 onReplay = {
@@ -272,47 +289,50 @@ fun TangramGameScreen(
     }
 }
 
-/** Back button, wooden "Tangram" sign, level pill with difficulty badge. */
+/** "Tangram" and the difficulty chip under the top bar (the bar itself shows the level number). */
 @Composable
-private fun StorybookHeader(level: TangramLevel, onBack: () -> Unit) {
-    Box(Modifier.fillMaxWidth().height(64.dp)) {
-        Box(Modifier.align(Alignment.CenterStart)) { StorybookBackButton(onBack, contentDescription = "Back") }
-        WoodenSignTitle(TangramStrings.title(), Modifier.align(Alignment.Center))
-        Column(Modifier.align(Alignment.CenterEnd), horizontalAlignment = Alignment.End) {
-            CreamPill(TangramStrings.level(level.number))
-            Spacer(Modifier.height(3.dp))
-            Text(
-                TangramStrings.difficulty(level.difficulty),
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
-                color = Color.White,
-                maxLines = 1,
-                modifier = Modifier
-                    .background(Brush.linearGradient(level.difficulty.gradient()), RoundedCornerShape(50))
-                    .border(1.5.dp, Color.White, RoundedCornerShape(50))
-                    .padding(horizontal = 9.dp, vertical = 2.dp),
-            )
-        }
+private fun LevelSubtitle(level: TangramLevel) {
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            TangramStrings.title(),
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            color = FrostedUi.textSoft,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            TangramStrings.difficulty(level.difficulty),
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+            color = Color.White,
+            maxLines = 1,
+            modifier = Modifier
+                .background(Brush.linearGradient(level.difficulty.gradient()), RoundedCornerShape(50))
+                .padding(horizontal = 9.dp, vertical = 2.dp),
+        )
     }
 }
 
 /** Shape name, placed-piece count with bar, and the child's total stars, all from live state. */
 @Composable
 private fun ProgressCard(level: TangramLevel, game: TangramGameState, totalStars: Int, modifier: Modifier = Modifier) {
-    CreamCard(modifier, corner = 18.dp) {
+    FrostedSurface(modifier, corner = 18.dp) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         TangramStrings.shapeName(level.shapeKey, level.number),
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
-                        color = StorybookColors.brown,
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = FrostedUi.text,
                         maxLines = 1,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
                         TangramStrings.piecesPlaced(game.placedCount, game.pieces.size),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = StorybookColors.brownSoft,
+                        color = FrostedUi.textSoft,
                         maxLines = 1,
                     )
                 }
@@ -322,14 +342,13 @@ private fun ProgressCard(level: TangramLevel, game: TangramGameState, totalStars
                     Modifier
                         .fillMaxWidth()
                         .height(10.dp)
-                        .background(StorybookColors.parchmentDeep, RoundedCornerShape(50))
-                        .border(1.dp, StorybookColors.gold.copy(alpha = 0.6f), RoundedCornerShape(50)),
+                        .background(FrostedUi.surface, RoundedCornerShape(50)),
                 ) {
                     Box(
                         Modifier
                             .fillMaxWidth(fraction.coerceIn(0f, 1f))
                             .fillMaxHeight()
-                            .background(Brush.horizontalGradient(listOf(Color(0xFF8BE07A), Color(0xFF3FBF8F))), RoundedCornerShape(50)),
+                            .background(Brush.horizontalGradient(listOf(TamixaColors.eduStoryMint, TamixaColors.deepTeal)), RoundedCornerShape(50)),
                     )
                 }
             }
@@ -337,16 +356,16 @@ private fun ProgressCard(level: TangramLevel, game: TangramGameState, totalStars
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .background(Color.White.copy(alpha = 0.7f), RoundedCornerShape(50))
-                    .border(1.5.dp, StorybookColors.gold, RoundedCornerShape(50))
+                    .background(FrostedUi.surface, RoundedCornerShape(50))
+                    .border(1.dp, FrostedUi.border, RoundedCornerShape(50))
                     .padding(horizontal = 10.dp, vertical = 4.dp),
             ) {
-                Icon(Icons.Filled.Star, contentDescription = null, tint = StorybookColors.gold, modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.Star, contentDescription = null, tint = FrostedUi.star, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(3.dp))
                 Text(
                     "$totalStars",
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
-                    color = StorybookColors.brown,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = FrostedUi.text,
                 )
             }
         }
@@ -458,19 +477,19 @@ private fun PlayArea(layout: TangramBoardLayout, game: TangramGameState, onGame:
                 }
             },
     ) {
-        // Parchment board and cream tray (visual only; layout and hit areas are unchanged).
-        drawStorybookBoard(Rect(0f, 0f, size.width, layout.trayTop - 4f), pulse)
-        drawStorybookTray(layout.trayRect)
-        drawSilhouette(game.level, layout::toScreen, StorybookColors.silhouette, StorybookColors.silhouetteLine, outlineWidth = 6f)
+        // Frosted board and tray on the starfield (visual only; layout and hit areas are unchanged).
+        drawFrostedBoard(Rect(0f, 0f, size.width, layout.trayTop - 4f), pulse)
+        drawFrostedTray(layout.trayRect)
+        drawSilhouette(game.level, layout::toScreen, BoardColors.silhouette, BoardColors.silhouetteLine, outlineWidth = 5f)
 
         val hint = game.hint
         val hintSlot = hint?.slotIndex?.let { game.level.slots[it] }
         if (hint != null && hint.step >= 2 && hintSlot != null) {
             val path = hintSlot.polygon.map(layout::toScreen).toPath()
-            drawPath(path, StorybookColors.goldLight.copy(alpha = 0.35f * pulse))
+            drawPath(path, FrostedUi.star.copy(alpha = 0.3f * pulse))
             drawPath(
                 path,
-                StorybookColors.goldDeep.copy(alpha = pulse),
+                FrostedUi.star.copy(alpha = pulse),
                 style = Stroke(width = 4f, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 10f))),
             )
         }
@@ -504,14 +523,14 @@ private fun hitTest(displays: List<PieceDisplay>, p: Offset, unit: Float): Int? 
 
 private fun DrawScope.drawPiece(d: PieceDisplay, selected: Boolean, hinted: Boolean, pulse: Float) {
     val path = d.polygon.toPath()
-    val color = StorybookPieceColors[d.piece.id]
+    val color = TangramPieceColors[d.piece.id]
     val minX = d.polygon.minOf { it.x }
     val minY = d.polygon.minOf { it.y }
     val maxX = d.polygon.maxOf { it.x }
     val maxY = d.polygon.maxOf { it.y }
     // Soft shadow (bigger when lifted).
     val lift = if (d.lifted) Offset(7f, 12f) else Offset(3f, 5f)
-    drawPath(d.polygon.map { it + lift }.toPath(), Color(0xFF4A2E17).copy(alpha = if (d.lifted) 0.28f else 0.16f))
+    drawPath(d.polygon.map { it + lift }.toPath(), Color.Black.copy(alpha = if (d.lifted) 0.4f else 0.25f))
     drawPath(
         path,
         Brush.linearGradient(listOf(color.lighten(0.28f), color, color.darken(0.12f)), Offset(minX, minY), Offset(maxX, maxY)),
@@ -528,50 +547,38 @@ private fun DrawScope.drawPiece(d: PieceDisplay, selected: Boolean, hinted: Bool
     drawPath(path, color.darken(0.3f).copy(alpha = 0.55f), style = Stroke(width = 2.5f, join = StrokeJoin.Round))
     if (selected || d.lifted) {
         drawPath(path, Color.White, style = Stroke(width = 6f, join = StrokeJoin.Round))
-        drawPath(path, StorybookColors.gold, style = Stroke(width = 2.5f, join = StrokeJoin.Round))
+        drawPath(path, FrostedUi.star, style = Stroke(width = 2.5f, join = StrokeJoin.Round))
     }
     if (hinted) {
-        drawPath(path, StorybookColors.goldLight.copy(alpha = pulse), style = Stroke(width = 9f, join = StrokeJoin.Round))
+        drawPath(path, FrostedUi.star.copy(alpha = pulse), style = Stroke(width = 9f, join = StrokeJoin.Round))
     }
 }
 
-/** Parchment board: shadow, double golden border, corner stars that twinkle softly. */
-private fun DrawScope.drawStorybookBoard(r: Rect, twinkle: Float) {
-    val corner = CornerRadius(34f)
-    drawRoundRect(Color(0xFF4A2E17).copy(alpha = 0.18f), r.topLeft + Offset(0f, 8f), r.size, corner)
-    drawRoundRect(
-        Brush.radialGradient(listOf(StorybookColors.cream, StorybookColors.parchment, StorybookColors.parchmentDeep), r.center, r.maxDimension * 0.7f),
-        r.topLeft, r.size, corner,
-    )
-    drawRoundRect(StorybookColors.gold, r.topLeft, r.size, corner, style = Stroke(width = 7f))
-    val inset = 13f
-    drawRoundRect(
-        StorybookColors.goldDeep.copy(alpha = 0.7f),
-        r.topLeft + Offset(inset, inset),
-        Size(r.width - 2 * inset, r.height - 2 * inset),
-        CornerRadius(24f),
-        style = Stroke(width = 2.5f),
-    )
-    // Top highlight.
-    drawRoundRect(
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.5f), Color.Transparent), r.top, r.top + r.height * 0.25f),
-        r.topLeft + Offset(inset, inset), Size(r.width - 2 * inset, r.height * 0.22f), CornerRadius(24f),
-    )
-    val sr = r.width * 0.022f
-    drawGoldStar(Offset(r.left + 40f, r.top + 40f), sr, alpha = 0.55f + 0.45f * twinkle)
-    drawGoldStar(Offset(r.right - 40f, r.top + 40f), sr * 0.8f, alpha = 1f - 0.4f * twinkle)
-    drawGoldStar(Offset(r.left + 40f, r.bottom - 40f), sr * 0.7f, alpha = 1f - 0.4f * twinkle)
-    drawGoldStar(Offset(r.right - 40f, r.bottom - 40f), sr, alpha = 0.55f + 0.45f * twinkle)
+/** Board colours on the dark starfield. */
+private object BoardColors {
+    val silhouette = Color.White.copy(alpha = 0.16f)
+    val silhouetteLine = Color.White.copy(alpha = 0.75f)
 }
 
-/** Cream tray with golden outline and a dashed inner line. */
-private fun DrawScope.drawStorybookTray(r: Rect) {
+/** Frosted board (like the app's cards): translucent fill, thin border, softly twinkling corner stars. */
+private fun DrawScope.drawFrostedBoard(r: Rect, twinkle: Float) {
+    val corner = CornerRadius(34f)
+    drawRoundRect(Color.White.copy(alpha = 0.07f), r.topLeft, r.size, corner)
+    drawRoundRect(FrostedUi.border, r.topLeft, r.size, corner, style = Stroke(width = 3f))
+    val sr = r.width * 0.018f
+    drawGoldStar(Offset(r.left + 36f, r.top + 36f), sr, alpha = 0.35f + 0.35f * twinkle)
+    drawGoldStar(Offset(r.right - 36f, r.top + 36f), sr * 0.8f, alpha = 0.7f - 0.35f * twinkle)
+    drawGoldStar(Offset(r.left + 36f, r.bottom - 36f), sr * 0.7f, alpha = 0.7f - 0.35f * twinkle)
+    drawGoldStar(Offset(r.right - 36f, r.bottom - 36f), sr, alpha = 0.35f + 0.35f * twinkle)
+}
+
+/** Frosted tray with a dashed inner line. */
+private fun DrawScope.drawFrostedTray(r: Rect) {
     val corner = CornerRadius(30f)
-    drawRoundRect(Color(0xFF4A2E17).copy(alpha = 0.15f), r.topLeft + Offset(0f, 6f), r.size, corner)
-    drawRoundRect(Brush.verticalGradient(listOf(StorybookColors.cream, StorybookColors.parchment), r.top, r.bottom), r.topLeft, r.size, corner)
-    drawRoundRect(StorybookColors.gold, r.topLeft, r.size, corner, style = Stroke(width = 5f))
+    drawRoundRect(Color.White.copy(alpha = 0.10f), r.topLeft, r.size, corner)
+    drawRoundRect(FrostedUi.border, r.topLeft, r.size, corner, style = Stroke(width = 3f))
     drawRoundRect(
-        StorybookColors.gold.copy(alpha = 0.6f),
+        Color.White.copy(alpha = 0.18f),
         r.topLeft + Offset(11f, 11f),
         Size(r.width - 22f, r.height - 22f),
         CornerRadius(22f),
@@ -586,7 +593,7 @@ private fun DrawScope.drawHintArrow(from: Offset, to: Offset, pulse: Float) {
     val unit = dir / len
     val start = from + unit * 28f
     val end = to - unit * 18f
-    val color = StorybookColors.goldDeep.copy(alpha = 0.55f + 0.45f * pulse)
+    val color = FrostedUi.star.copy(alpha = 0.55f + 0.45f * pulse)
     drawLine(color, start, end, strokeWidth = 6f, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f)))
     val normal = Offset(-unit.y, unit.x)
     val head = listOf(end + unit * 14f, end - unit * 10f + normal * 14f, end - unit * 10f - normal * 14f).toPath()
@@ -614,27 +621,28 @@ private fun Controls(
 ) {
     val selected = game.selectedId?.let { game.piece(it) }?.takeIf { !it.locked }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        GradientActionButton(
-            Icons.Filled.RotateRight, TangramStrings.rotate(), StorybookGradients.rotate,
-            enabled = selected != null && !game.solved, onClick = onRotate, modifier = Modifier.weight(1f),
+        FrostedControlButton(
+            Icons.Filled.RotateRight, TangramStrings.rotate(), onRotate, Modifier.weight(1f),
+            enabled = selected != null && !game.solved,
         )
         // Flipping only changes the parallelogram's shape, but every piece may be flipped.
-        GradientActionButton(
-            Icons.Filled.Flip, TangramStrings.flip(), StorybookGradients.flip,
-            enabled = selected != null && !game.solved, onClick = onFlip, modifier = Modifier.weight(1f),
-            highlight = selected?.type == TangramPieceType.Parallelogram,
+        FrostedControlButton(
+            Icons.Filled.Flip, TangramStrings.flip(), onFlip, Modifier.weight(1f),
+            enabled = selected != null && !game.solved,
+            active = selected?.type == TangramPieceType.Parallelogram,
         )
-        GradientActionButton(
-            Icons.Filled.Lightbulb, TangramStrings.hint(), StorybookGradients.hint,
-            enabled = !game.solved, onClick = onHint, modifier = Modifier.weight(1f),
-            glow = true, badge = game.hintStepsLeft.toString(),
+        FrostedControlButton(
+            Icons.Filled.Lightbulb, TangramStrings.hint(), onHint, Modifier.weight(1f),
+            primary = true,
+            enabled = !game.solved,
+            badge = game.hintStepsLeft.toString(),
         )
-        GradientActionButton(
-            Icons.Filled.Refresh, TangramStrings.reset(), StorybookGradients.reset,
-            enabled = !game.solved, onClick = onReset, modifier = Modifier.weight(1f),
+        FrostedControlButton(
+            Icons.Filled.Refresh, TangramStrings.reset(), onReset, Modifier.weight(1f),
+            enabled = !game.solved,
         )
     }
 }
@@ -643,70 +651,47 @@ private fun Controls(
 private fun CompletionOverlay(
     level: TangramLevel,
     stars: Int,
+    rewardOutcome: com.tamixa.game.rewards.RewardOutcome?,
     hasNext: Boolean,
     onNext: () -> Unit,
     onReplay: () -> Unit,
     onLevels: () -> Unit,
 ) {
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(StorybookColors.wizardPurpleDark.copy(alpha = 0.45f))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { },
-        contentAlignment = Alignment.Center,
-    ) {
-        Confetti(Modifier.fillMaxSize())
-        CreamCard(Modifier.padding(24.dp).widthIn(max = 420.dp), corner = 30.dp) {
-            Column(
-                Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    TangramStrings.celebration(level.number),
-                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
-                    color = StorybookColors.brown,
-                    textAlign = TextAlign.Center,
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    WizardFox(Modifier.size(84.dp))
-                    Canvas(Modifier.size(140.dp)) {
-                        drawLevelThumbnail(level, Rect(0f, 0f, size.width, size.height), Color.White, pieces = true)
-                    }
-                }
-                Text(
-                    TangramStrings.shapeName(level.shapeKey, level.number),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = StorybookColors.brownSoft,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    repeat(3) { i -> AnimatedStar(earned = i < stars, delayMs = 200L * i) }
-                }
-                if (hasNext) {
-                    GradientActionButton(
-                        Icons.Filled.PlayArrow, TangramStrings.nextLevel(), StorybookGradients.next,
-                        enabled = true, onClick = onNext, modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = onReplay, modifier = Modifier.weight(1f), border = BorderStroke(2.dp, StorybookColors.gold), colors = ButtonDefaults.outlinedButtonColors(contentColor = StorybookColors.brown)) {
-                        Icon(Icons.Filled.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.size(6.dp))
-                        Text(TangramStrings.replay(), maxLines = 1)
-                    }
-                    OutlinedButton(onClick = onLevels, modifier = Modifier.weight(1f), border = BorderStroke(2.dp, StorybookColors.gold), colors = ButtonDefaults.outlinedButtonColors(contentColor = StorybookColors.brown)) {
-                        Icon(Icons.Filled.GridView, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.size(6.dp))
-                        Text(TangramStrings.allLevels(), maxLines = 1)
-                    }
-                }
+    PuzzleOverlay(background = { Confetti(Modifier.fillMaxSize()) }) {
+        Text(
+            TangramStrings.celebration(level.number),
+            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+            color = FrostedUi.text,
+            textAlign = TextAlign.Center,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TamixaMascot(size = 76.dp, emoji = "🥳")
+            Spacer(Modifier.width(8.dp))
+            Canvas(Modifier.size(130.dp)) {
+                drawLevelThumbnail(level, Rect(0f, 0f, size.width, size.height), Color.White, pieces = true)
             }
+        }
+        Text(
+            TangramStrings.shapeName(level.shapeKey, level.number),
+            style = MaterialTheme.typography.titleMedium,
+            color = FrostedUi.textSoft,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            repeat(3) { i -> AnimatedStar(earned = i < stars, delayMs = 200L * i) }
+        }
+        com.tamixa.ui.components.RewardEarnedPanel(rewardOutcome)
+        if (hasNext) {
+            FrostedControlButton(Icons.Filled.PlayArrow, TangramStrings.nextLevel(), onNext, Modifier.fillMaxWidth(), primary = true)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            FrostedControlButton(Icons.Filled.Replay, TangramStrings.replay(), onReplay, Modifier.weight(1f))
+            FrostedControlButton(Icons.Filled.GridView, TangramStrings.allLevels(), onLevels, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun AnimatedStar(earned: Boolean, delayMs: Long) {
+internal fun AnimatedStar(earned: Boolean, delayMs: Long) {
     val scale = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         delay(delayMs)
@@ -715,13 +700,13 @@ private fun AnimatedStar(earned: Boolean, delayMs: Long) {
     Icon(
         if (earned) Icons.Filled.Star else Icons.Outlined.StarOutline,
         contentDescription = null,
-        tint = if (earned) StorybookColors.gold else StorybookColors.brownSoft.copy(alpha = 0.35f),
+        tint = if (earned) FrostedUi.star else Color.White.copy(alpha = 0.3f),
         modifier = Modifier.size(52.dp).scale(scale.value),
     )
 }
 
 @Composable
-private fun Confetti(modifier: Modifier) {
+internal fun Confetti(modifier: Modifier) {
     val t by rememberInfiniteTransition(label = "confetti").animateFloat(
         0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing)), label = "confettiT",
     )
@@ -732,7 +717,7 @@ private fun Confetti(modifier: Modifier) {
             val y = size.height * ((t + seed) % 1f)
             val wobble = sin((t * 6f + seed * 10f)) * 12f
             drawRoundRect(
-                StorybookPieceColors[i % StorybookPieceColors.size],
+                TangramPieceColors[i % TangramPieceColors.size],
                 topLeft = Offset(x + wobble, y),
                 size = Size(14f, 9f),
                 cornerRadius = CornerRadius(3f),

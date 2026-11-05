@@ -1,6 +1,11 @@
 package com.tamixa.ui.screen.rhyme
 
+import com.tamixa.ui.components.FrostedChip
+import com.tamixa.ui.components.FrostedControlButton
+import com.tamixa.ui.components.FrostedSurface
+import com.tamixa.ui.components.FrostedUi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,7 +74,11 @@ fun RhymesLibraryScreen(
     apiBaseUrl: String,
     preferredLanguage: String,
     onBack: () -> Unit,
+    /** "Just listen": the narration player (unchanged). */
     onOpenRhyme: (Long) -> Unit,
+    /** Tapping a rhyme starts its Rhymes Catcher sing-along game. */
+    onPlayRhyme: (Long) -> Unit,
+    onOpenCatcher: () -> Unit,
     onNavigateToHome: () -> Unit,
     onNavigateToLibrary: () -> Unit,
     onNavigateToShortContent: () -> Unit,
@@ -132,15 +141,18 @@ fun RhymesLibraryScreen(
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, lineHeight = 26.sp),
                             color = TamixaColors.cream,
                         )
-                        Text(RhymeStrings.spokenNote(), style = MaterialTheme.typography.bodySmall, color = RhymeUi.textSoft)
+                        Text(RhymeStrings.spokenNote(), style = MaterialTheme.typography.bodySmall, color = FrostedUi.textSoft)
                     }
+                }
+                item(span = { GridItemSpan(maxLineSpan) }, key = "catcher") {
+                    com.tamixa.ui.screen.rhyme.catcher.RhymesCatcherBanner(onOpenCatcher)
                 }
                 item(span = { GridItemSpan(maxLineSpan) }) { SearchField(query) { query = it } }
                 if (categories.size > 1) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            item { RhymeChip(RhymeStrings.all(), category == null, { category = null }) }
-                            items(categories) { c -> RhymeChip(RhymeStrings.category(c), category == c, { category = c }) }
+                            item { FrostedChip(RhymeStrings.all(), category == null, { category = null }) }
+                            items(categories) { c -> FrostedChip(RhymeStrings.category(c), category == c, { category = c }) }
                         }
                     }
                 }
@@ -151,11 +163,11 @@ fun RhymesLibraryScreen(
                         }
                     }
                     failed -> item(span = { GridItemSpan(maxLineSpan) }) {
-                        RhymeSurface(Modifier.fillMaxWidth()) {
+                        FrostedSurface(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(RhymeStrings.loadFailed(), color = RhymeUi.text, style = MaterialTheme.typography.titleSmall)
+                                Text(RhymeStrings.loadFailed(), color = FrostedUi.text, style = MaterialTheme.typography.titleSmall)
                                 Spacer(Modifier.height(10.dp))
-                                RhymeControlButton(
+                                FrostedControlButton(
                                     Icons.Filled.Refresh, RhymeStrings.retry(), onClick = { reload++ },
                                     modifier = Modifier.fillMaxWidth(0.6f), primary = true,
                                 )
@@ -163,12 +175,12 @@ fun RhymesLibraryScreen(
                         }
                     }
                     shown.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) {
-                        RhymeSurface(Modifier.fillMaxWidth()) {
-                            Text(RhymeStrings.empty(), color = RhymeUi.textSoft, modifier = Modifier.padding(16.dp))
+                        FrostedSurface(Modifier.fillMaxWidth()) {
+                            Text(RhymeStrings.empty(), color = FrostedUi.textSoft, modifier = Modifier.padding(16.dp))
                         }
                     }
                     else -> items(shown, key = { it.id }) { r ->
-                        RhymeCard(r, ApiConfig.resolveCoverUrl(apiBaseUrl, r.coverImageUrl)) { onOpenRhyme(r.id) }
+                        RhymeCard(r, ApiConfig.resolveCoverUrl(apiBaseUrl, r.coverImageUrl), onPlay = { onPlayRhyme(r.id) }, onListen = { onOpenRhyme(r.id) })
                     }
                 }
             }
@@ -178,12 +190,12 @@ fun RhymesLibraryScreen(
 
 @Composable
 private fun SearchField(value: String, onChange: (String) -> Unit) {
-    RhymeSurface(Modifier.fillMaxWidth(), corner = 16.dp) {
+    FrostedSurface(Modifier.fillMaxWidth(), corner = 16.dp) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Search, contentDescription = null, tint = RhymeUi.textSoft)
+            Icon(Icons.Filled.Search, contentDescription = null, tint = FrostedUi.textSoft)
             Spacer(Modifier.size(8.dp))
             Box(Modifier.weight(1f)) {
-                if (value.isEmpty()) Text(RhymeStrings.searchHint(), color = RhymeUi.textSoft.copy(alpha = 0.6f))
+                if (value.isEmpty()) Text(RhymeStrings.searchHint(), color = FrostedUi.textSoft.copy(alpha = 0.6f))
                 BasicTextField(
                     value = value,
                     onValueChange = { onChange(it.take(60)) },
@@ -198,11 +210,11 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
 }
 
 @Composable
-private fun RhymeCard(rhyme: RhymeSummary, coverUrl: String?, onClick: () -> Unit) {
-    RhymeSurface(
-        Modifier.fillMaxWidth().semantics { contentDescription = rhyme.title },
+private fun RhymeCard(rhyme: RhymeSummary, coverUrl: String?, onPlay: () -> Unit, onListen: () -> Unit) {
+    FrostedSurface(
+        Modifier.fillMaxWidth().semantics { contentDescription = "${rhyme.title}. ${com.tamixa.ui.strings.RhymeCatcherStrings.title()}" },
         corner = 22.dp,
-        onClick = onClick,
+        onClick = onPlay,
     ) {
         Column {
             RhymeArt(
@@ -214,7 +226,7 @@ private fun RhymeCard(rhyme: RhymeSummary, coverUrl: String?, onClick: () -> Uni
                 Text(
                     rhyme.title,
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = RhymeUi.text,
+                    color = FrostedUi.text,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -222,7 +234,7 @@ private fun RhymeCard(rhyme: RhymeSummary, coverUrl: String?, onClick: () -> Uni
                 Text(
                     rhyme.firstLine,
                     style = MaterialTheme.typography.bodySmall,
-                    color = RhymeUi.textSoft,
+                    color = FrostedUi.textSoft,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -234,8 +246,21 @@ private fun RhymeCard(rhyme: RhymeSummary, coverUrl: String?, onClick: () -> Uni
                     maxLines = 1,
                     modifier = Modifier
                         .background(Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
-                        .border(1.dp, RhymeUi.border, RoundedCornerShape(50))
+                        .border(1.dp, FrostedUi.border, RoundedCornerShape(50))
                         .padding(horizontal = 10.dp, vertical = 3.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+                // The card plays the sing-along game; this keeps plain listening one tap away.
+                Text(
+                    "🎧 ${com.tamixa.ui.strings.RhymeCatcherStrings.justListen()}",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                    color = FrostedUi.textSoft,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable(onClick = onListen)
+                        .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(50))
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                        .semantics { contentDescription = "${com.tamixa.ui.strings.RhymeCatcherStrings.justListen()} ${rhyme.title}" },
                 )
             }
         }

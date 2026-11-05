@@ -78,11 +78,29 @@ sealed class Screen(val route: String) {
     data object ShortContent : Screen("short-content")
     /** Categories → Rhymes: rhyme library. */
     data object RhymesLibrary : Screen("rhymes")
+    /** Rhymes → Rhymes Catcher: every published rhyme as a singing game. */
+    data object RhymeCatcher : Screen("rhyme-catcher")
+    /** One Rhymes Catcher session for an existing rhyme ID. */
+    data object RhymeCatcherSession : Screen("rhyme-catcher/{rhymeId}") {
+        fun withId(rhymeId: Long) = "rhyme-catcher/$rhymeId"
+    }
     /** One rhyme: lyrics + narration player. */
     data object RhymePlayer : Screen("rhymes/{rhymeId}") {
         fun withId(rhymeId: Long) = "rhymes/$rhymeId"
     }
-    /** Categories → Puzzle: Tangram level grid. */
+    /** Fun & Learn → Games → Memory Match: 20-level grid. */
+    data object MemoryMatchLevels : Screen("puzzle/memory")
+    /** One Memory Match level; [level] is 1-based. */
+    data object MemoryMatchGame : Screen("puzzle/memory/{level}") {
+        fun withLevel(level: Int) = "puzzle/memory/$level"
+    }
+    /** Puzzle → Word Detective home (language, mode, world, level, album, progress). */
+    data object WordDetective : Screen("puzzle/word-detective")
+    /** One Word Detective puzzle. */
+    data object WordDetectiveGame : Screen("puzzle/word-detective/{lang}/{mode}/{category}/{level}") {
+        fun with(lang: String, mode: String, category: String, level: Int) = "puzzle/word-detective/$lang/$mode/$category/$level"
+    }
+    /** Puzzle → Tangram level grid. */
     data object TangramLevels : Screen("puzzle/tangram")
     /** One Tangram level; [level] is 1-based. */
     data object TangramGame : Screen("puzzle/tangram/{level}") {

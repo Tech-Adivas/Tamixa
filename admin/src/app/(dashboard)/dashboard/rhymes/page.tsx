@@ -124,6 +124,9 @@ export default function RhymesPage() {
                   <TableHead>Ages</TableHead>
                   <TableHead>Copyright</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead title="Rhymes Catcher needs word timings of the narrator audio to pause exactly before a missing word">
+                    Catcher sync
+                  </TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -147,6 +150,9 @@ export default function RhymesPage() {
                     </TableCell>
                     <TableCell>
                       {r.isPublished ? <Badge>Published</Badge> : <Badge variant="secondary">Draft</Badge>}
+                    </TableCell>
+                    <TableCell>
+                      <CatcherSyncBadge status={r.narratorTimingStatus ?? null} />
                     </TableCell>
                     <TableCell className="text-right space-x-1 whitespace-nowrap">
                       <Button
@@ -200,4 +206,40 @@ export default function RhymesPage() {
       />
     </div>
   );
+}
+
+/** Rhymes Catcher readiness: whether real word timings exist for the narrator audio. */
+function CatcherSyncBadge({ status }: { status: RhymeAdmin["narratorTimingStatus"] }) {
+  switch (status) {
+    case "READY":
+      return (
+        <Badge variant="success" title="Word timings stored: the game pauses exactly before missing words">
+          Synced
+        </Badge>
+      );
+    case "PENDING":
+      return (
+        <Badge variant="secondary" title="Word timings are being prepared; refresh in a minute">
+          Preparing
+        </Badge>
+      );
+    case "FAILED":
+      return (
+        <Badge variant="destructive" title="Alignment failed; the game uses guided mode. Preview narration to retry later">
+          Needs timings
+        </Badge>
+      );
+    case "UNAVAILABLE":
+      return (
+        <Badge variant="outline" title="Forced alignment is not configured on this server; the game uses guided mode">
+          Guided only
+        </Badge>
+      );
+    default:
+      return (
+        <Badge variant="outline" title="Not narrated yet: use Preview narration once to prepare audio and timings">
+          No audio yet
+        </Badge>
+      );
+  }
 }

@@ -215,4 +215,36 @@ class NsUserDefaultsPreferences : PreferencesPort {
         defaults.setObject(value, forKey = "${prefix}tangram_progress")
         defaults.synchronize()
     }
+
+    override suspend fun getMemoryMatchProgress(): String =
+        defaults.stringForKey("${prefix}memory_match_progress").orEmpty()
+
+    override suspend fun setMemoryMatchProgress(value: String) {
+        defaults.setObject(value, forKey = "${prefix}memory_match_progress")
+        defaults.synchronize()
+    }
+
+    override suspend fun getRhymeCatcherProgress(): String =
+        defaults.stringForKey("${prefix}rhyme_catcher_progress").orEmpty()
+
+    override suspend fun setRhymeCatcherProgress(value: String) {
+        defaults.setObject(value, forKey = "${prefix}rhyme_catcher_progress")
+        defaults.synchronize()
+    }
+
+    override suspend fun getPendingRewardEvents(): String =
+        defaults.stringForKey("${prefix}pending_reward_events").orEmpty()
+
+    override suspend fun setPendingRewardEvents(value: String) {
+        defaults.setObject(value, forKey = "${prefix}pending_reward_events")
+        defaults.synchronize()
+    }
+
+    override suspend fun getWordDetectiveProgress(): String =
+        defaults.stringForKey("${prefix}word_detective_progress").orEmpty()
+
+    override suspend fun setWordDetectiveProgress(value: String) {
+        defaults.setObject(value, forKey = "${prefix}word_detective_progress")
+        defaults.synchronize()
+    }
 }

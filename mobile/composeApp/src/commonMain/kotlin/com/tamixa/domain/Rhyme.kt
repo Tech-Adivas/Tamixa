@@ -16,6 +16,10 @@ data class RhymeSummary(
     val ageMax: Int = 18,
     val firstLine: String = "",
     val lineCount: Int = 0,
+    /** Narrator audio length once prepared; null = not narrated yet. */
+    val durationSeconds: Int? = null,
+    /** READY = real word timings (Rhymes Catcher pauses exactly at blanks); otherwise guided; null = no audio yet. */
+    val timingStatus: String? = null,
 )
 
 @Serializable
@@ -53,7 +57,36 @@ data class RhymeNarration(
     val cached: Boolean = false,
     val lyricsVersion: Int = 1,
     val style: String = "spoken",
+    /**
+     * READY: [words] are real word timings of this audio (server forced alignment). PENDING: being prepared, ask again
+     * shortly. FAILED / UNAVAILABLE: there are no timings and the audio must not be treated as synchronised.
+     */
+    val timingStatus: String = "UNAVAILABLE",
+    val words: List<RhymeWordTiming> = emptyList(),
 )
+
+/** When one lyric word is spoken in the narration audio. */
+@Serializable
+data class RhymeWordTiming(val text: String, val startMs: Long, val endMs: Long)
+
+/** One expected word of a singing attempt and whether it was heard. */
+@Serializable
+data class SungWord(val expected: String, val heard: String? = null, val matched: Boolean = false)
+
+/** Rhymes Catcher score from POST /api/v1/rhymes/{id}/sing-attempts (real transcription, word-level). */
+@Serializable
+data class SingAttemptResult(
+    val rhymeId: Long,
+    /** SCORED, or UNCLEAR when too little was heard to judge (ask the child to sing again). */
+    val status: String = "SCORED",
+    val heardText: String = "",
+    val words: List<SungWord> = emptyList(),
+    val correct: Int = 0,
+    val total: Int = 0,
+    val accuracy: Int = 0,
+) {
+    val unclear: Boolean get() = status == "UNCLEAR"
+}
 
 /**
  * Approximate read-along: which lyric line is being spoken at [positionMs]. The voice providers used for cloned

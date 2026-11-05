@@ -17,9 +17,6 @@ object TangramStrings {
 
     fun title(): String = t("டேங்க்ராம்", "ಟ್ಯಾಂಗ್ರಾಮ್", "ടാൻഗ്രാം", "టాంగ్రామ్", "टैनग्राम", "Tangram")
 
-    /** Badge on the Puzzle category tile. */
-    fun puzzleBadge(): String = t("1 விளையாட்டு", "1 ಆಟ", "1 കളി", "1 ఆట", "1 खेल", "1 game")
-
     fun levelsIntro(): String = t(
         "7 துண்டுகளால் வடிவத்தை நிரப்பு!",
         "7 ತುಂಡುಗಳಿಂದ ಆಕಾರವನ್ನು ತುಂಬು!",

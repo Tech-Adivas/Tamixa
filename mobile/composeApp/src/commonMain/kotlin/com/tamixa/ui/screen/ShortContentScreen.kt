@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -56,26 +57,28 @@ fun ShortContentScreen(
     onNavigateToHome: () -> Unit = {},
     onNavigateToLibrary: () -> Unit = {},
     onNavigateToShortContent: () -> Unit = {},
-    onNavigateToProfile: () -> Unit = {}
+    onNavigateToProfile: () -> Unit = {},
+    /** The Tamixa games (Memory Match, Tangram, Word Detective); shown as the first tab when provided. */
+    gamesContent: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val items by shortContentViewModel.items.collectAsState()
     val types by shortContentViewModel.types.collectAsState()
     val loading by shortContentViewModel.loading.collectAsState()
     val error by shortContentViewModel.error.collectAsState()
 
-    var selectedType by remember { mutableStateOf("RIDDLE") }
+    var selectedType by remember { mutableStateOf(if (gamesContent != null) GAMES_TAB else "RIDDLE") }
     val revealedIds = remember { mutableStateMapOf<Long, Boolean>() }
 
     LaunchedEffect(Unit) {
         shortContentViewModel.loadTypes()
     }
     LaunchedEffect(types) {
-        if (types.isNotEmpty() && selectedType !in types) {
+        if (types.isNotEmpty() && selectedType != GAMES_TAB && selectedType !in types) {
             selectedType = types.first()
         }
     }
     LaunchedEffect(selectedType, languageCode) {
-        shortContentViewModel.loadList(selectedType, languageCode)
+        if (selectedType != GAMES_TAB) shortContentViewModel.loadList(selectedType, languageCode)
     }
 
     Scaffold(
@@ -115,15 +118,16 @@ fun ShortContentScreen(
                         bottom = 0.dp
                     )
             ) {
-                if (types.isNotEmpty()) {
+                val tabs = listOfNotNull(GAMES_TAB.takeIf { gamesContent != null }) + types
+                if (tabs.isNotEmpty()) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        types.forEach { type ->
-                            val label = Strings.shortContentTypeLabel(type)
+                        tabs.forEach { type ->
+                            val label = if (type == GAMES_TAB) com.tamixa.ui.strings.PuzzleStrings.gamesTab() else Strings.shortContentTypeLabel(type)
                             val isSelected = type == selectedType
                             Card(
                                 onClick = { selectedType = type },
@@ -150,6 +154,17 @@ fun ShortContentScreen(
                 }
 
                 when {
+                    selectedType == GAMES_TAB && gamesContent != null -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(bottom = TamixaDesignTokens.screenPaddingBottomWithNav),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            gamesContent(Modifier.padding(top = 8.dp))
+                        }
+                    }
                     loading && items.isEmpty() -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -230,6 +245,9 @@ fun ShortContentScreen(
         }
     }
 }
+
+/** Fun & Learn tab key for the games (not a short-content type from the server). */
+private const val GAMES_TAB = "GAMES"
 
 @Composable
 private fun ShortContentItemCard(

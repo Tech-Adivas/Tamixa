@@ -121,7 +121,7 @@ internal fun DrawScope.drawLevelThumbnail(level: TangramLevel, rect: Rect, fill:
     val map = { v: Vec2 -> Offset(ox + v.x.toFloat() * unit, oy + (level.height.toFloat() - v.y.toFloat()) * unit) }
     level.slots.forEachIndexed { i, slot ->
         val path = slot.polygon.map(map).toPath()
-        val color = if (pieces) StorybookPieceColors[i % StorybookPieceColors.size] else fill
+        val color = if (pieces) TangramPieceColors[i % TangramPieceColors.size] else fill
         drawPath(path, color)
         drawPath(path, if (pieces) Color.White.copy(alpha = 0.75f) else fill, style = Stroke(width = if (pieces) 2f else 1f))
     }

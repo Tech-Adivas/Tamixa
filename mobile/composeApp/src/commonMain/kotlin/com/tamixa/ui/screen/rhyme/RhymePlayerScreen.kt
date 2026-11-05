@@ -1,5 +1,9 @@
 package com.tamixa.ui.screen.rhyme
 
+import com.tamixa.ui.components.FrostedChip
+import com.tamixa.ui.components.FrostedControlButton
+import com.tamixa.ui.components.FrostedSurface
+import com.tamixa.ui.components.FrostedUi
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -171,7 +175,7 @@ fun RhymePlayerScreen(
                     CircularProgressIndicator(color = TamixaColors.terracotta)
                 }
                 r == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    RhymeControlButton(
+                    FrostedControlButton(
                         Icons.Filled.Replay, RhymeStrings.retry(), onClick = { reload++ },
                         modifier = Modifier.fillMaxWidth(0.6f), primary = true,
                     )
@@ -253,14 +257,14 @@ private fun PlayerContent(
                 Text(
                     rhyme.title,
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = RhymeUi.text,
+                    color = FrostedUi.text,
                 )
                 Text(
                     "${RhymeStrings.category(rhyme.category)} · ${RhymeStrings.ages(rhyme.ageMin, rhyme.ageMax)}",
                     style = MaterialTheme.typography.labelLarge,
                     color = TamixaColors.cream,
                 )
-                Text(RhymeStrings.spokenNote(), style = MaterialTheme.typography.labelSmall, color = RhymeUi.textSoft)
+                Text(RhymeStrings.spokenNote(), style = MaterialTheme.typography.labelSmall, color = FrostedUi.textSoft)
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -268,28 +272,28 @@ private fun PlayerContent(
         // Voice choice: narrator + the parent's saved voices.
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 2.dp)) {
             item {
-                RhymeChip(RhymeStrings.narrator(), selectedVoice == NARRATOR, { onSelectVoice(NARRATOR) })
+                FrostedChip(RhymeStrings.narrator(), selectedVoice == NARRATOR, { onSelectVoice(NARRATOR) })
             }
             items(voices.size) { i ->
                 val v = voices[i]
-                RhymeChip(RhymeStrings.myVoice(i + 1, voices.size), selectedVoice == v.id, { onSelectVoice(v.id) })
+                FrostedChip(RhymeStrings.myVoice(i + 1, voices.size), selectedVoice == v.id, { onSelectVoice(v.id) })
             }
         }
         Spacer(Modifier.height(10.dp))
 
         // Lyrics with read-along highlight.
-        RhymeSurface(Modifier.fillMaxWidth().weight(1f), corner = 24.dp) {
+        FrostedSurface(Modifier.fillMaxWidth().weight(1f), corner = 24.dp) {
             LazyColumn(state = listState, contentPadding = PaddingValues(vertical = 14.dp), modifier = Modifier.fillMaxSize()) {
                 itemsIndexed(rhyme.lines) { i, line ->
                     val verseGap = i > 0 && rhyme.lines[i - 1].verse != line.verse
                     val active = i == current
-                    val bg by animateColorAsState(if (active) RhymeUi.highlight else Color.Transparent)
+                    val bg by animateColorAsState(if (active) FrostedUi.highlight else Color.Transparent)
                     Text(
                         line.text,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = if (active) FontWeight.ExtraBold else FontWeight.SemiBold,
                         ),
-                        color = if (active) Color.White else RhymeUi.textSoft,
+                        color = if (active) Color.White else FrostedUi.textSoft,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -302,7 +306,7 @@ private fun PlayerContent(
                     Text(
                         "${RhymeStrings.source()}: ${rhyme.copyrightSource}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = RhymeUi.textSoft.copy(alpha = 0.7f),
+                        color = FrostedUi.textSoft.copy(alpha = 0.7f),
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(top = 18.dp, start = 16.dp, end = 16.dp),
                     )
@@ -326,7 +330,7 @@ private fun PlayerContent(
         }
 
         // Progress
-        RhymeSurface(Modifier.fillMaxWidth().padding(top = 6.dp), corner = 18.dp) {
+        FrostedSurface(Modifier.fillMaxWidth().padding(top = 6.dp), corner = 18.dp) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) {
         Slider(
             value = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f,
@@ -349,16 +353,16 @@ private fun PlayerContent(
 
         // Controls
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RhymeControlButton(
+            FrostedControlButton(
                 Icons.Filled.Replay, RhymeStrings.replay(), onClick = onReplay,
                 modifier = Modifier.weight(1f), enabled = !preparing,
             )
-            RhymeControlButton(
+            FrostedControlButton(
                 if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                 if (isPlaying) RhymeStrings.pause() else RhymeStrings.play(),
                 onClick = onPlayPause, modifier = Modifier.weight(1.3f), primary = true, enabled = !preparing,
             )
-            RhymeControlButton(
+            FrostedControlButton(
                 if (repeat) Icons.Filled.RepeatOn else Icons.Filled.Repeat, RhymeStrings.repeat(),
                 onClick = onToggleRepeat, modifier = Modifier.weight(1f), active = repeat,
             )
@@ -371,7 +375,7 @@ private fun PlayerContent(
             Text(RhymeStrings.speed(), color = TamixaColors.cream, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
             Spacer(Modifier.width(8.dp))
             SPEEDS.forEach { s ->
-                RhymeChip("${s}x".replace(".0x", "x"), speed == s, { onSpeed(s) }, compact = true)
+                FrostedChip("${s}x".replace(".0x", "x"), speed == s, { onSpeed(s) }, compact = true)
                 Spacer(Modifier.width(6.dp))
             }
         }

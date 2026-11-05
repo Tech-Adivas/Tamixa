@@ -55,8 +55,8 @@ import com.tamixa.ui.theme.TamixaDesignTokens
 /** Category screens inside the library (used by [LibraryScreen]). */
 enum class LibraryCategory { Stories, Play, Series }
 
-/** The six story categories shown in the Categories tab grid (3 rows × 2 columns), in display order. */
-enum class StoryCategory { Moral, Pov, Series, LearnWithTamixa, Rhymes, Puzzle }
+/** The story categories shown in the Categories tab grid (2 columns), in display order. Games live in Fun & Learn. */
+enum class StoryCategory { Moral, Pov, Series, LearnWithTamixa, Rhymes }
 
 private data class CategoryTileStyle(
     val title: () -> String,
@@ -80,14 +80,11 @@ private fun StoryCategory.style(): CategoryTileStyle = when (this) {
     StoryCategory.Rhymes -> CategoryTileStyle(
         Strings::categoryRhymes, Icons.Filled.MusicNote, listOf(TamixaColors.purple, TamixaColors.terracotta),
     )
-    StoryCategory.Puzzle -> CategoryTileStyle(
-        Strings::categoryPuzzle, Icons.Filled.Extension, listOf(TamixaColors.warmOrange, TamixaColors.mintGreen),
-    )
 }
 
 /**
- * Categories tab landing: a 3 × 2 grid of category tiles (Moral, POV, Series, Learn with Tamixa, Rhymes, Puzzle).
- * Moral Stories opens the regular (non-interactive) story list; Puzzle opens the Tangram game; the other tiles show "Coming soon" until
+ * Categories tab landing: a 2-column grid of category tiles (Moral, POV, Series, Learn with Tamixa, Rhymes).
+ * Moral Stories opens the regular (non-interactive) story list; Rhymes opens the rhymes library; the other tiles show "Coming soon" until
  * their screens are wired in [onOpenCategory].
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -149,7 +146,6 @@ fun LibraryCategoriesScreen(
                                 category = category,
                                 badge = when (category) {
                                     StoryCategory.Moral -> moralStoriesCount?.let { Strings.libraryCategoryStoryCount(it) }
-                                    StoryCategory.Puzzle -> com.tamixa.ui.strings.TangramStrings.puzzleBadge()
                                     StoryCategory.Rhymes -> null
                                     else -> Strings.libraryCategoryComingSoon()
                                 },
@@ -157,6 +153,8 @@ fun LibraryCategoriesScreen(
                                 modifier = Modifier.weight(1f),
                             )
                         }
+                        // Odd count: keep the last tile the same size as the others.
+                        if (rowCategories.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }

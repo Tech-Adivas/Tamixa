@@ -2,12 +2,28 @@ package com.tamixa.game.tangram
 
 import com.tamixa.application.port.PreferencesPort
 
-/** In-memory [PreferencesPort]; only the Tangram value is stored, everything else returns defaults. */
+/** In-memory [PreferencesPort]; only the puzzle-game values (Tangram, Memory Match) are stored, everything else returns defaults. */
 class FakeTangramPreferences : PreferencesPort {
     var tangram: String = ""
 
     override suspend fun getTangramProgress(): String = tangram
     override suspend fun setTangramProgress(value: String) { tangram = value }
+
+    var memoryMatch: String = ""
+    override suspend fun getMemoryMatchProgress(): String = memoryMatch
+    override suspend fun setMemoryMatchProgress(value: String) { memoryMatch = value }
+
+    var rhymeCatcher: String = ""
+    override suspend fun getRhymeCatcherProgress(): String = rhymeCatcher
+    override suspend fun setRhymeCatcherProgress(value: String) { rhymeCatcher = value }
+
+    var pendingRewards: String = ""
+    override suspend fun getPendingRewardEvents(): String = pendingRewards
+    override suspend fun setPendingRewardEvents(value: String) { pendingRewards = value }
+
+    var wordDetective: String = ""
+    override suspend fun getWordDetectiveProgress(): String = wordDetective
+    override suspend fun setWordDetectiveProgress(value: String) { wordDetective = value }
 
     override suspend fun getUseSystemTheme(): Boolean = false
     override suspend fun setUseSystemTheme(use: Boolean) {}

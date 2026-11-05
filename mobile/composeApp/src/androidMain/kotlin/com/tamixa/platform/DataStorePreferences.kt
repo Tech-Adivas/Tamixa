@@ -215,8 +215,40 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         context.dataStore.edit { prefs -> prefs[TANGRAM_PROGRESS_KEY] = value }
     }
 
+    override suspend fun getMemoryMatchProgress(): String =
+        context.dataStore.data.first()[MEMORY_MATCH_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setMemoryMatchProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[MEMORY_MATCH_PROGRESS_KEY] = value }
+    }
+
+    override suspend fun getRhymeCatcherProgress(): String =
+        context.dataStore.data.first()[RHYME_CATCHER_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setRhymeCatcherProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[RHYME_CATCHER_PROGRESS_KEY] = value }
+    }
+
+    override suspend fun getPendingRewardEvents(): String =
+        context.dataStore.data.first()[PENDING_REWARD_EVENTS_KEY].orEmpty()
+
+    override suspend fun setPendingRewardEvents(value: String) {
+        context.dataStore.edit { prefs -> prefs[PENDING_REWARD_EVENTS_KEY] = value }
+    }
+
+    override suspend fun getWordDetectiveProgress(): String =
+        context.dataStore.data.first()[WORD_DETECTIVE_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setWordDetectiveProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[WORD_DETECTIVE_PROGRESS_KEY] = value }
+    }
+
     companion object {
         private val TANGRAM_PROGRESS_KEY = stringPreferencesKey("tangram_progress")
+        private val MEMORY_MATCH_PROGRESS_KEY = stringPreferencesKey("memory_match_progress")
+        private val RHYME_CATCHER_PROGRESS_KEY = stringPreferencesKey("rhyme_catcher_progress")
+        private val PENDING_REWARD_EVENTS_KEY = stringPreferencesKey("pending_reward_events")
+        private val WORD_DETECTIVE_PROGRESS_KEY = stringPreferencesKey("word_detective_progress")
         private val USE_SYSTEM_THEME_KEY = booleanPreferencesKey("use_system_theme")
         private val DARK_MODE_KEY = booleanPreferencesKey("dark_mode")
         private val VOICE_ANSWERS_ENABLED_KEY = booleanPreferencesKey("voice_answers_enabled")

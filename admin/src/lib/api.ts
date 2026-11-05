@@ -530,6 +530,11 @@ export interface RhymeAdmin {
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
+  /**
+   * Rhymes Catcher sync of the narrator audio: null = never narrated (preview it once),
+   * READY = word timings stored, PENDING / FAILED / UNAVAILABLE = the game uses guided (unsynchronised) mode.
+   */
+  narratorTimingStatus?: "READY" | "PENDING" | "FAILED" | "UNAVAILABLE" | null;
 }
 
 export interface RhymeUpsert {

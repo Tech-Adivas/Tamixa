@@ -35,6 +35,9 @@ data class RhymeNarration(
     /** True when existing audio was reused (no provider call). */
     val cached: Boolean,
     val lyricsVersion: Int,
+    /** Real word timings for this exact audio (see [RhymeWordTimingService]); empty unless [timingStatus] is READY. */
+    val timingStatus: RhymeTimingStatus = RhymeTimingStatus.UNAVAILABLE,
+    val words: List<com.tamixa.application.port.narration.AlignedWord> = emptyList(),
 )
 
 /**
@@ -60,6 +63,7 @@ class RhymeNarrationService(
     @Value("\${app.narration.tts-provider:tamixa}") private val narratorProvider: String = "tamixa",
     @Value("\${app.narration.elevenlabs-voice-id:}") private val narratorVoiceId: String = "",
     @Value("\${app.voice-cloning.eleven-labs-model:eleven_multilingual_v2}") private val clonedModel: String = "eleven_multilingual_v2",
+    @Autowired(required = false) private val wordTimings: RhymeWordTimingService? = null,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
     private val locks = ConcurrentHashMap<String, Any>()
@@ -139,6 +143,24 @@ class RhymeNarrationService(
         return saved
     }
 
+    /**
+     * Word-timing status of the stock narrator's cached audio for [rhyme] (admin list): null when it was never
+     * narrated. Does not start narration or alignment.
+     */
+    fun narratorTimingStatus(rhyme: Rhyme): RhymeTimingStatus? {
+        val audio = narratorAudio(rhyme) ?: return null
+        return wordTimings?.storedStatus(audio) ?: RhymeTimingStatus.UNAVAILABLE
+    }
+
+    /** Duration of the stock narrator's cached audio (library cards); null when it was never narrated. */
+    fun narratorDurationSeconds(rhyme: Rhyme): Int? = narratorAudio(rhyme)?.durationSeconds?.takeIf { it > 0 }
+
+    private fun narratorAudio(rhyme: Rhyme): RhymeAudio? {
+        val (provider, model) = providerAndModel(DEFAULT_VOICE)
+        return audios.find(rhyme.id, DEFAULT_VOICE, rhyme.lyricsVersion, NARRATION_CONFIG, provider, model)
+            ?.takeIf { it.status == RhymeAudioStatus.READY }
+    }
+
     /** "default", or "cloned:{id}" after checking the profile belongs to [parentId] and has a provider voice. */
     private fun resolveVoiceKey(parentId: Long?, voiceProfileId: Long?): String {
         if (voiceProfileId == null) return DEFAULT_VOICE
@@ -163,14 +185,19 @@ class RhymeNarrationService(
         return "stories/rhymes/${rhyme.id}/$lang/v${rhyme.lyricsVersion}-$variant/$file.mp3"
     }
 
-    private fun RhymeAudio.toNarration(rhyme: Rhyme, cached: Boolean) = RhymeNarration(
-        rhymeId = rhyme.id,
-        voiceKey = voiceKey,
-        audioUrl = playableUrl(storagePath),
-        durationSeconds = durationSeconds,
-        cached = cached,
-        lyricsVersion = lyricsVersion,
-    )
+    private fun RhymeAudio.toNarration(rhyme: Rhyme, cached: Boolean): RhymeNarration {
+        val timings = wordTimings?.timingsFor(rhyme, this) ?: RhymeTimings(RhymeTimingStatus.UNAVAILABLE)
+        return RhymeNarration(
+            rhymeId = rhyme.id,
+            voiceKey = voiceKey,
+            audioUrl = playableUrl(storagePath),
+            durationSeconds = durationSeconds,
+            cached = cached,
+            lyricsVersion = lyricsVersion,
+            timingStatus = timings.status,
+            words = timings.words,
+        )
+    }
 
     /** Short-lived link: presigned S3 in production, signed /audio proxy link on local / emulator setups. */
     private fun playableUrl(key: String): String {

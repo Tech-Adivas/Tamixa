@@ -40,6 +40,10 @@ data class RhymeSummaryResponse(
     val ageMax: Int,
     val firstLine: String,
     val lineCount: Int,
+    /** Narrator audio length when it has been prepared; null = not narrated yet. */
+    val durationSeconds: Int? = null,
+    /** Word-timing status of the narrator audio (READY = Rhymes Catcher pauses exactly at blanks); null = no audio yet. */
+    val timingStatus: String? = null,
 )
 
 data class RhymeLineResponse(val text: String, /** 0-based verse number (blank lines separate verses). */ val verse: Int)
@@ -75,7 +79,15 @@ data class RhymeNarrationResponse(
     val lyricsVersion: Int,
     /** Always "spoken": voices read the rhyme rhythmically; they do not sing it. */
     val style: String = "spoken",
+    /**
+     * READY: [words] are real word timings of this audio (forced alignment). PENDING: being prepared, ask again in a
+     * few seconds. FAILED / UNAVAILABLE: no timings — clients must not pretend the audio is synchronised.
+     */
+    val timingStatus: String = "UNAVAILABLE",
+    val words: List<RhymeWordTimingResponse> = emptyList(),
 )
+
+data class RhymeWordTimingResponse(val text: String, val startMs: Long, val endMs: Long)
 
 data class RhymeUpsertRequest(
     val title: String = "",
@@ -113,9 +125,18 @@ data class RhymeAdminResponse(
     val sortOrder: Int,
     val createdAt: Instant,
     val updatedAt: Instant,
+    /**
+     * Rhymes Catcher readiness of the narrator audio: null = never narrated yet (narrate/preview it once),
+     * READY = word timings stored, PENDING / FAILED / UNAVAILABLE = the game uses guided (unsynchronised) mode.
+     */
+    val narratorTimingStatus: String? = null,
 )
 
-private fun RhymeNarration.toResponse() = RhymeNarrationResponse(rhymeId, voiceKey, audioUrl, durationSeconds, cached, lyricsVersion)
+private fun RhymeNarration.toResponse() = RhymeNarrationResponse(
+    rhymeId, voiceKey, audioUrl, durationSeconds, cached, lyricsVersion,
+    timingStatus = timingStatus.name,
+    words = words.map { RhymeWordTimingResponse(it.text, (it.startSec * 1000).toLong(), (it.endSec * 1000).toLong()) },
+)
 
 private fun versesOf(lyrics: String): List<RhymeLineResponse> =
     RhymeService.normalizeLyrics(lyrics).split(Regex("\n\\s*\n")).flatMapIndexed { verse, block ->
@@ -156,6 +177,8 @@ class RhymeController(
     private fun Rhyme.toSummary() = RhymeSummaryResponse(
         id, title, slug, language, category, description, rhymeService.coverUrl(this), ageMin, ageMax,
         lines.firstOrNull().orEmpty(), lines.size,
+        durationSeconds = narrationService.narratorDurationSeconds(this),
+        timingStatus = narrationService.narratorTimingStatus(this)?.name,
     )
 
     private fun Rhyme.toDetail() = RhymeDetailResponse(
@@ -228,5 +251,6 @@ class RhymeAdminController(
     private fun Rhyme.toAdmin() = RhymeAdminResponse(
         id, title, slug, lyrics, lyricsVersion, language, category, description, coverImage, rhymeService.coverUrl(this),
         ageMin, ageMax, copyrightStatus, copyrightSource, isPublished, sortOrder, createdAt, updatedAt,
+        narratorTimingStatus = narrationService.narratorTimingStatus(this)?.name,
     )
 }

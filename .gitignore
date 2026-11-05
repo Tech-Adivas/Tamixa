@@ -76,3 +76,7 @@ admin.zip
 mobile.zip
 
 .env.bak
+
+# Python bytecode
+__pycache__/
+*.pyc
