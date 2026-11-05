@@ -626,6 +626,10 @@ fun TamixaNavHost(
                             // Moral Stories = the regular listen-through stories (interactive ones excluded).
                             com.tamixa.ui.screen.StoryCategory.Moral ->
                                 navController.navigate(Screen.Library.withHub(Screen.Library.HUB_BROWSE))
+                            com.tamixa.ui.screen.StoryCategory.Puzzle ->
+                                navController.navigate(Screen.TangramLevels.route)
+                            com.tamixa.ui.screen.StoryCategory.Rhymes ->
+                                navController.navigate(Screen.RhymesLibrary.route)
                             // Other categories are "Coming soon" — wire each to its screen here later.
                             else -> Unit
                         }
@@ -679,6 +683,63 @@ fun TamixaNavHost(
                 },
                 ageBand = libraryAgeBand,
                 onAgeBandChange = { storyViewModel.setAgeBand(it) },
+            )
+        }
+        composable(Screen.RhymesLibrary.route) {
+            val rhymeApi: com.tamixa.network.RhymeApi = koinInject()
+            val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
+            com.tamixa.ui.screen.rhyme.RhymesLibraryScreen(
+                rhymeApi = rhymeApi,
+                apiBaseUrl = apiBaseUrl,
+                preferredLanguage = com.tamixa.ui.strings.Strings.languageCode,
+                onBack = { navController.popBackStack() },
+                onOpenRhyme = { id -> navController.navigate(Screen.RhymePlayer.withId(id)) },
+                onNavigateToHome = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } },
+                onNavigateToLibrary = { navController.navigate(Screen.Library.withHub()) { popUpTo(Screen.Library.route) { inclusive = true } } },
+                onNavigateToShortContent = { navController.navigate(Screen.ShortContent.route) },
+                onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
+            )
+        }
+        composable(
+            Screen.RhymePlayer.route,
+            arguments = listOf(navArgument("rhymeId") { type = NavType.LongType }),
+        ) { entry ->
+            val rhymeApi: com.tamixa.network.RhymeApi = koinInject()
+            val voiceApi: com.tamixa.network.VoiceApi = koinInject()
+            val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
+            com.tamixa.ui.screen.rhyme.RhymePlayerScreen(
+                rhymeId = entry.arguments?.getLong("rhymeId") ?: 0L,
+                rhymeApi = rhymeApi,
+                voiceApi = voiceApi,
+                apiBaseUrl = apiBaseUrl,
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Screen.TangramLevels.route) {
+            val tangramProgress: com.tamixa.game.tangram.TangramProgressStore = koinInject()
+            com.tamixa.ui.screen.tangram.TangramLevelSelectScreen(
+                progressStore = tangramProgress,
+                onBack = { navController.popBackStack() },
+                onOpenLevel = { level -> navController.navigate(Screen.TangramGame.withLevel(level)) },
+            )
+        }
+        composable(
+            Screen.TangramGame.route,
+            arguments = listOf(navArgument("level") { type = NavType.IntType }),
+        ) { entry ->
+            val tangramProgress: com.tamixa.game.tangram.TangramProgressStore = koinInject()
+            val levelNumber = entry.arguments?.getInt("level") ?: 1
+            com.tamixa.ui.screen.tangram.TangramGameScreen(
+                levelNumber = levelNumber,
+                progressStore = tangramProgress,
+                onBack = { navController.popBackStack() },
+                // Next level replaces this one so Back still returns to the level grid.
+                onOpenLevel = { next ->
+                    navController.navigate(Screen.TangramGame.withLevel(next)) {
+                        popUpTo(Screen.TangramLevels.route)
+                    }
+                },
+                onShowLevels = { navController.popBackStack(Screen.TangramLevels.route, inclusive = false) },
             )
         }
         composable(Screen.Profile.route) {

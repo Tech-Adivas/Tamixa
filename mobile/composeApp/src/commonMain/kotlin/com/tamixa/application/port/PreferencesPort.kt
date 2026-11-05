@@ -111,4 +111,9 @@ interface PreferencesPort {
     suspend fun getCrisisSafetyVaultText(): String
 
     suspend fun setCrisisSafetyVaultText(text: String)
+
+    /** Tangram puzzle progress ([com.tamixa.game.tangram.TangramProgress.encode]); empty when none. On-device only. */
+    suspend fun getTangramProgress(): String
+
+    suspend fun setTangramProgress(value: String)
 }

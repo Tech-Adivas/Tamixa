@@ -87,7 +87,7 @@ private fun StoryCategory.style(): CategoryTileStyle = when (this) {
 
 /**
  * Categories tab landing: a 3 × 2 grid of category tiles (Moral, POV, Series, Learn with Tamixa, Rhymes, Puzzle).
- * Moral Stories opens the regular (non-interactive) story list; the other tiles show "Coming soon" until
+ * Moral Stories opens the regular (non-interactive) story list; Puzzle opens the Tangram game; the other tiles show "Coming soon" until
  * their screens are wired in [onOpenCategory].
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -149,6 +149,8 @@ fun LibraryCategoriesScreen(
                                 category = category,
                                 badge = when (category) {
                                     StoryCategory.Moral -> moralStoriesCount?.let { Strings.libraryCategoryStoryCount(it) }
+                                    StoryCategory.Puzzle -> com.tamixa.ui.strings.TangramStrings.puzzleBadge()
+                                    StoryCategory.Rhymes -> null
                                     else -> Strings.libraryCategoryComingSoon()
                                 },
                                 onClick = { onOpenCategory(category) },

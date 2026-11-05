@@ -36,4 +36,10 @@ interface ImageStoragePort {
      * null if disabled. [name] should change on regeneration so apps don't show a cached older picture.
      */
     fun storeStoryVisualImage(libraryStoryId: Long, name: String, jpegBytes: ByteArray): String? = null
+
+    /**
+     * Upload a rhyme cover illustration ([extension] = png | jpg | webp). Returns the storage key
+     * (covers/rhymes/{rhymeId}-{timestamp}.{ext}, served by the /api/v1/covers proxy), or null if disabled.
+     */
+    fun storeRhymeCoverImage(rhymeId: Long, imageBytes: ByteArray, extension: String): String? = null
 }

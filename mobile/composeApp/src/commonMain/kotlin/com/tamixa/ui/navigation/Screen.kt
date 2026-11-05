@@ -76,6 +76,18 @@ sealed class Screen(val route: String) {
     data object OnboardingVoiceInvitation : Screen("onboarding/voice-invitation")
     data object OnboardingAvatarInvitation : Screen("onboarding/avatar-invitation")
     data object ShortContent : Screen("short-content")
+    /** Categories → Rhymes: rhyme library. */
+    data object RhymesLibrary : Screen("rhymes")
+    /** One rhyme: lyrics + narration player. */
+    data object RhymePlayer : Screen("rhymes/{rhymeId}") {
+        fun withId(rhymeId: Long) = "rhymes/$rhymeId"
+    }
+    /** Categories → Puzzle: Tangram level grid. */
+    data object TangramLevels : Screen("puzzle/tangram")
+    /** One Tangram level; [level] is 1-based. */
+    data object TangramGame : Screen("puzzle/tangram/{level}") {
+        fun withLevel(level: Int) = "puzzle/tangram/$level"
+    }
     data object ReadingLevel : Screen("reading-level/{childId}") {
         fun withId(childId: Long) = "reading-level/$childId"
     }

@@ -128,4 +128,26 @@ class S3ImageStorageAdapter(
             null
         }
     }
+
+    override fun storeRhymeCoverImage(rhymeId: Long, imageBytes: ByteArray, extension: String): String? {
+        val ext = extension.lowercase().takeIf { it in setOf("png", "jpg", "webp") } ?: return null
+        // Timestamped name so apps never show a cached older picture after a re-upload.
+        val key = "covers/rhymes/$rhymeId-${System.currentTimeMillis()}.$ext"
+        val contentType = when (ext) {
+            "png" -> "image/png"
+            "webp" -> "image/webp"
+            else -> "image/jpeg"
+        }
+        return try {
+            s3Client.putObject(
+                PutObjectRequest.builder().bucket(bucket).key(key).contentType(contentType).build(),
+                RequestBody.fromBytes(imageBytes),
+            )
+            log.info("Stored rhyme cover for rhyme {} at {} bytes={}", rhymeId, key, imageBytes.size)
+            key
+        } catch (e: Exception) {
+            log.warn("Failed to store rhyme cover for rhyme {}: {}", rhymeId, e.message)
+            null
+        }
+    }
 }

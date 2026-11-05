@@ -55,6 +55,7 @@ fun sharedModule(
     }
     single { AchievementApi(get()) }
     single { VoiceApi(get()) }
+    single { com.tamixa.network.RhymeApi(get()) }
     single { AvatarApi(get()) }
     single { SubscriptionApi(get()) }
     single { SettingsApi(get()) }
@@ -70,4 +71,5 @@ fun sharedModule(
     single { com.tamixa.repository.LocalMediaSyncRepository(get(), get(), get()) }
     single { SubscriptionRepository(get()) }
     single { AppMessageNotifier() }
+    single { com.tamixa.game.tangram.TangramProgressStore(get()) }
 }

@@ -208,7 +208,15 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         }
     }
 
+    override suspend fun getTangramProgress(): String =
+        context.dataStore.data.first()[TANGRAM_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setTangramProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[TANGRAM_PROGRESS_KEY] = value }
+    }
+
     companion object {
+        private val TANGRAM_PROGRESS_KEY = stringPreferencesKey("tangram_progress")
         private val USE_SYSTEM_THEME_KEY = booleanPreferencesKey("use_system_theme")
         private val DARK_MODE_KEY = booleanPreferencesKey("dark_mode")
         private val VOICE_ANSWERS_ENABLED_KEY = booleanPreferencesKey("voice_answers_enabled")

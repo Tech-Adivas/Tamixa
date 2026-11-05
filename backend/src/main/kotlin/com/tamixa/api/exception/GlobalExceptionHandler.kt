@@ -214,6 +214,24 @@ class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorBody(e.message ?: "Voice already cloned", HttpStatus.CONFLICT))
     }
 
+    @ExceptionHandler(com.tamixa.application.rhyme.RhymeNotFoundException::class)
+    fun handleRhymeNotFound(e: com.tamixa.application.rhyme.RhymeNotFoundException): ResponseEntity<Map<String, Any>> =
+        ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBody(e.message ?: "Rhyme not found", HttpStatus.NOT_FOUND))
+
+    /** Rhymes: the chosen saved voice is not this parent's, or is not ready yet. */
+    @ExceptionHandler(com.tamixa.application.rhyme.RhymeVoiceNotAvailableException::class)
+    fun handleRhymeVoice(e: com.tamixa.application.rhyme.RhymeVoiceNotAvailableException): ResponseEntity<Map<String, Any>> =
+        ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+            .body(errorBody(e.message ?: "Voice not available", HttpStatus.UNPROCESSABLE_ENTITY))
+
+    /** Rhymes: voice provider / storage failed; nothing was cached, so the client may retry. */
+    @ExceptionHandler(com.tamixa.application.rhyme.RhymeNarrationUnavailableException::class)
+    fun handleRhymeNarrationUnavailable(e: com.tamixa.application.rhyme.RhymeNarrationUnavailableException): ResponseEntity<Map<String, Any>> {
+        log.warn("Rhyme narration unavailable: {}", e.message)
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+            .body(errorBody(e.message ?: "Narration unavailable", HttpStatus.SERVICE_UNAVAILABLE))
+    }
+
     @ExceptionHandler(IllegalArgumentException::class)
     fun handleIllegalArgument(e: IllegalArgumentException): ResponseEntity<Map<String, Any>> {
         log.debug("Invalid request: {}", e.message)

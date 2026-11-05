@@ -207,4 +207,12 @@ class NsUserDefaultsPreferences : PreferencesPort {
         }
         defaults.synchronize()
     }
+
+    override suspend fun getTangramProgress(): String =
+        defaults.stringForKey("${prefix}tangram_progress").orEmpty()
+
+    override suspend fun setTangramProgress(value: String) {
+        defaults.setObject(value, forKey = "${prefix}tangram_progress")
+        defaults.synchronize()
+    }
 }
