@@ -825,6 +825,109 @@ fun TamixaNavHost(
                 onShowLevels = { navController.popBackStack(Screen.MemoryMatchLevels.route, inclusive = false) },
             )
         }
+        composable(Screen.AbacusHome.route) {
+            val store: com.tamixa.game.abacus.AbacusProgressStore = koinInject()
+            com.tamixa.ui.screen.abacus.AbacusHomeScreen(
+                store = store,
+                actions = com.tamixa.ui.screen.abacus.AbacusHomeActions(
+                    onBack = { navController.popBackStack() },
+                    onOpenLevel = { level -> navController.openAbacusLevel(store, level) },
+                    onLearn = { navController.navigate(Screen.AbacusLearn.route) },
+                    onLevels = { navController.navigate(Screen.AbacusLevels.route) },
+                    onModes = { navController.navigate(Screen.AbacusModes.route) },
+                    onStartMode = { kind -> navController.navigate(Screen.AbacusPlay.with(kind.key, "0")) },
+                    onDaily = { navController.navigate(Screen.AbacusDaily.route) },
+                    onProgress = { navController.navigate(Screen.AbacusProgress.route) },
+                    onHowToPlay = { navController.navigate(Screen.AbacusHowTo.route) },
+                    onSettings = { navController.navigate(Screen.AbacusSettings.route) },
+                ),
+            )
+        }
+        composable(Screen.AbacusHowTo.route) {
+            com.tamixa.ui.screen.abacus.AbacusHowToPlayScreen(
+                onBack = { navController.popBackStack() },
+                onLearn = { navController.navigate(Screen.AbacusLearn.route) },
+            )
+        }
+        composable(Screen.AbacusLearn.route) {
+            com.tamixa.ui.screen.abacus.AbacusLearnScreen(
+                store = koinInject(),
+                onBack = { navController.popBackStack() },
+                onOpenTutorial = { id -> navController.navigate(Screen.AbacusTutorial.with(id)) },
+            )
+        }
+        composable(
+            Screen.AbacusTutorial.route,
+            arguments = listOf(navArgument("topic") { type = NavType.StringType }, navArgument("next") { type = NavType.IntType }),
+        ) { entry ->
+            val store: com.tamixa.game.abacus.AbacusProgressStore = koinInject()
+            val topic = entry.arguments?.getString("topic")?.takeIf { it in com.tamixa.game.abacus.AbacusTutorials.all }
+                ?: com.tamixa.game.abacus.AbacusTutorials.BASICS
+            val next = (entry.arguments?.getInt("next") ?: 0).takeIf { it in 1..com.tamixa.game.abacus.AbacusLevels.COUNT }
+            com.tamixa.ui.screen.abacus.AbacusTutorialScreen(
+                store = store,
+                tutorialId = topic,
+                nextLevel = next,
+                onBack = { navController.popBackStack() },
+                onDone = {
+                    // Straight on to the level (or the next lesson it needs); the lesson leaves the back stack.
+                    if (next != null) navController.openAbacusLevel(store, next, replaceCurrent = true)
+                    else navController.popBackStack()
+                },
+            )
+        }
+        composable(Screen.AbacusLevels.route) {
+            val store: com.tamixa.game.abacus.AbacusProgressStore = koinInject()
+            com.tamixa.ui.screen.abacus.AbacusLevelsScreen(
+                store = store,
+                onBack = { navController.popBackStack() },
+                onOpenLevel = { level -> navController.openAbacusLevel(store, level) },
+            )
+        }
+        composable(Screen.AbacusModes.route) {
+            com.tamixa.ui.screen.abacus.AbacusModesScreen(
+                store = koinInject(),
+                onBack = { navController.popBackStack() },
+                onStartTimeAttack = { navController.navigate(Screen.AbacusPlay.with("time-attack", "0")) },
+                onStartAccuracy = { d, timed -> navController.navigate(Screen.AbacusPlay.with("accuracy", "${d.key}-${if (timed) 1 else 0}")) },
+                onStartEndless = { navController.navigate(Screen.AbacusPlay.with("endless", "0")) },
+                onDaily = { navController.navigate(Screen.AbacusDaily.route) },
+            )
+        }
+        composable(Screen.AbacusDaily.route) {
+            com.tamixa.ui.screen.abacus.AbacusDailyScreen(
+                store = koinInject(),
+                onBack = { navController.popBackStack() },
+                onPlay = { practice -> navController.navigate(Screen.AbacusPlay.with("daily", if (practice) "practice" else "official")) },
+            )
+        }
+        composable(Screen.AbacusProgress.route) {
+            com.tamixa.ui.screen.abacus.AbacusProgressScreen(store = koinInject(), onBack = { navController.popBackStack() })
+        }
+        composable(Screen.AbacusSettings.route) {
+            com.tamixa.ui.screen.abacus.AbacusSettingsScreen(store = koinInject(), onBack = { navController.popBackStack() })
+        }
+        composable(
+            Screen.AbacusPlay.route,
+            arguments = listOf(navArgument("mode") { type = NavType.StringType }, navArgument("arg") { type = NavType.StringType }),
+        ) { entry ->
+            val store: com.tamixa.game.abacus.AbacusProgressStore = koinInject()
+            val mode = entry.arguments?.getString("mode").orEmpty()
+            val arg = entry.arguments?.getString("arg").orEmpty()
+            val setup = com.tamixa.ui.screen.abacus.AbacusSetup.parse(mode, arg)
+            // Each play is its own entry: a replay or the next level replaces this one, so Back leads to the menu.
+            com.tamixa.ui.screen.abacus.AbacusPlayScreen(
+                store = store,
+                rewards = koinInject(),
+                setup = setup,
+                onExit = { navController.popBackStack() },
+                onOpenLevel = { level -> navController.openAbacusLevel(store, level, replaceCurrent = true) },
+                onReplay = {
+                    val (m, a) = com.tamixa.ui.screen.abacus.AbacusSetup.route(setup)
+                    navController.navigate(Screen.AbacusPlay.with(m, a)) { popUpTo(Screen.AbacusPlay.route) { inclusive = true } }
+                },
+            )
+        }
         composable(Screen.KindoraHome.route) {
             com.tamixa.ui.screen.kindora.KindoraHomeScreen(
                 store = koinInject(),
@@ -1239,6 +1342,8 @@ fun TamixaNavHost(
                         wordDetectiveProgressStore = koinInject(),
                         kindoraProgressStore = koinInject(),
                         onOpenKindora = { navController.navigate(Screen.KindoraHome.route) },
+                        abacusProgressStore = koinInject(),
+                        onOpenAbacus = { navController.navigate(Screen.AbacusHome.route) },
                         onOpenMemoryMatch = { navController.navigate(Screen.MemoryMatchLevels.route) },
                         onOpenTangram = { navController.navigate(Screen.TangramLevels.route) },
                         onOpenWordDetective = { navController.navigate(Screen.WordDetective.route) },
@@ -2775,4 +2880,16 @@ private fun androidx.navigation.NavController.openStory(story: com.tamixa.domain
     val source = if (library) TamixaConstants.STORY_SOURCE_LIBRARY else TamixaConstants.STORY_SOURCE_GENERATED
     val pointOfView = library && com.tamixa.ui.edu.parseInteractiveStoryGraph(story.interactiveGraph)?.hasCharacters == true
     navigate(if (pointOfView) Screen.StoryIntro.withId(story.id) else Screen.AudioPlayer.withId(story.id, source))
+}
+
+/** Opens an Abacus Speed Maths level, first showing any lesson the player has not seen yet (basics, then the operation's). */
+private fun androidx.navigation.NavController.openAbacusLevel(
+    store: com.tamixa.game.abacus.AbacusProgressStore,
+    level: Int,
+    replaceCurrent: Boolean = false,
+) {
+    val tutorial = com.tamixa.game.abacus.AbacusTutorials.requiredBefore(level, store.save.value.tutorialsSeen)
+    val route = if (tutorial != null) Screen.AbacusTutorial.with(tutorial, level) else Screen.AbacusPlay.with("level", "$level")
+    val current = currentBackStackEntry?.destination?.route
+    navigate(route) { if (replaceCurrent && current != null) popUpTo(current) { inclusive = true } }
 }

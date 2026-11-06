@@ -25,6 +25,8 @@ object TamixaGames {
     const val WORD_DETECTIVE = "word-detective"
     /** Kindora: Bot's Better World; level key "level-<1..20>". */
     const val KINDORA = "kindora"
+    /** Abacus Speed Maths; level key "level-<1..20>". */
+    const val ABACUS_SPEED_MATHS = "abacus-speed-maths"
     /** Daily Discovery quizzes; level key "item-<daily item id>". */
     const val DAILY_DISCOVERY = "daily-discovery"
 }

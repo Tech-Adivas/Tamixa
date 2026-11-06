@@ -104,6 +104,23 @@ sealed class Screen(val route: String) {
     data object WordDetectiveGame : Screen("puzzle/word-detective/{lang}/{mode}/{category}/{level}") {
         fun with(lang: String, mode: String, category: String, level: Int) = "puzzle/word-detective/$lang/$mode/$category/$level"
     }
+    /** Abacus Speed Maths: home, lessons, levels, modes, play, progress, daily challenge, settings. */
+    data object AbacusHome : Screen("puzzle/abacus")
+    data object AbacusHowTo : Screen("puzzle/abacus/how-to-play")
+    data object AbacusLearn : Screen("puzzle/abacus/learn")
+    data object AbacusTutorial : Screen("puzzle/abacus/tutorial/{topic}/{next}") {
+        /** [next] = the level to open after the lesson, or 0. */
+        fun with(topic: String, next: Int = 0) = "puzzle/abacus/tutorial/$topic/$next"
+    }
+    data object AbacusLevels : Screen("puzzle/abacus/levels")
+    data object AbacusModes : Screen("puzzle/abacus/modes")
+    data object AbacusPlay : Screen("puzzle/abacus/play/{mode}/{arg}") {
+        fun with(mode: String, arg: String) = "puzzle/abacus/play/$mode/$arg"
+    }
+    data object AbacusProgress : Screen("puzzle/abacus/progress")
+    data object AbacusDaily : Screen("puzzle/abacus/daily")
+    data object AbacusSettings : Screen("puzzle/abacus/settings")
+
     /** Kindora: Bot's Better World — home (dashboard), worlds, levels and one level (preview → play → complete). */
     data object KindoraHome : Screen("puzzle/kindora")
     data object KindoraWorlds : Screen("puzzle/kindora/worlds")

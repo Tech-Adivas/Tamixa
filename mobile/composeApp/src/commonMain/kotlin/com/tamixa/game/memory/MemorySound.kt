@@ -5,7 +5,11 @@ import kotlin.math.exp
 import kotlin.math.sin
 
 /** The gentle sounds of Memory Match. There is no "wrong" sound: a mismatch is silent. */
-enum class MemoryTone { Tap, Flip, Match, Complete }
+enum class MemoryTone {
+    Tap, Flip, Match, Complete,
+    /** Abacus Speed Maths: a soft wooden click for a bead, a gentle low "try again" and a timer tick. */
+    Bead, TryAgain, TimerTick,
+}
 
 /**
  * Soft tones synthesised in code (no audio assets), like [com.tamixa.game.tangram.TangramChime]:
@@ -24,6 +28,10 @@ object MemoryTones {
         MemoryTone.Flip -> Spec(140, 0.20, listOf(Note(660.0, 0.0, 0.04), Note(990.0, 0.03, 0.04)))
         // Bright rising fifth (C6 → G6) for a pair.
         MemoryTone.Match -> Spec(450, 0.30, listOf(Note(1046.5, 0.0, 0.12), Note(1568.0, 0.08, 0.14)))
+        MemoryTone.Bead -> Spec(70, 0.16, listOf(Note(520.0, 0.0, 0.012), Note(1560.0, 0.0, 0.006)))
+        // Two soft falling notes: never a harsh buzzer.
+        MemoryTone.TryAgain -> Spec(380, 0.20, listOf(Note(440.0, 0.0, 0.10), Note(349.23, 0.12, 0.14)))
+        MemoryTone.TimerTick -> Spec(80, 0.14, listOf(Note(1318.5, 0.0, 0.015)))
         // Little arpeggio (C5 E5 G5 C6) for finishing a level.
         MemoryTone.Complete -> Spec(
             1_100, 0.30,

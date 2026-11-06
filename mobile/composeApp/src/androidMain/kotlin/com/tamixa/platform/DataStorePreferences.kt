@@ -250,7 +250,15 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         context.dataStore.edit { prefs -> prefs[KINDORA_PROGRESS_KEY] = value }
     }
 
+    override suspend fun getAbacusProgress(): String =
+        context.dataStore.data.first()[ABACUS_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setAbacusProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[ABACUS_PROGRESS_KEY] = value }
+    }
+
     companion object {
+        private val ABACUS_PROGRESS_KEY = stringPreferencesKey("abacus_progress")
         private val TANGRAM_PROGRESS_KEY = stringPreferencesKey("tangram_progress")
         private val MEMORY_MATCH_PROGRESS_KEY = stringPreferencesKey("memory_match_progress")
         private val RHYME_CATCHER_PROGRESS_KEY = stringPreferencesKey("rhyme_catcher_progress")

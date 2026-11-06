@@ -144,6 +144,7 @@ class GameRewardService(
             TamixaGame.MEMORY_MATCH -> levelNumber(key)?.let { it in 1..MEMORY_MATCH_LEVELS } == true
             TamixaGame.TANGRAM -> levelNumber(key)?.let { it in 1..TANGRAM_LEVELS } == true
             TamixaGame.KINDORA -> levelNumber(key)?.let { it in 1..KINDORA_LEVELS } == true
+            TamixaGame.ABACUS_SPEED_MATHS -> levelNumber(key)?.let { it in 1..ABACUS_LEVELS } == true
             TamixaGame.RHYME_CATCHER -> key.removePrefix("rhyme-").toLongOrNull()
                 ?.takeIf { key.startsWith("rhyme-") }
                 ?.let { id -> rhymes.findById(id)?.isPublished == true } == true
@@ -177,6 +178,8 @@ class GameRewardService(
         const val TANGRAM_LEVELS = 60
         /** Kindora: Bot's Better World — 5 worlds × 4 levels. */
         const val KINDORA_LEVELS = 20
+        /** Abacus Speed Maths — 4 operations × 5 levels. */
+        const val ABACUS_LEVELS = 20
         const val WORD_DETECTIVE_LEVELS = 12
         val WORD_DETECTIVE_LANGUAGES = setOf("en", "ta")
         val WORD_DETECTIVE_CATEGORIES = setOf(

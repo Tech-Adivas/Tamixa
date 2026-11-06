@@ -141,4 +141,9 @@ interface PreferencesPort {
     suspend fun getKindoraProgress(): String
 
     suspend fun setKindoraProgress(value: String)
+
+    /** Abacus Speed Maths: progress, records, daily challenges, settings and a paused level (JSON). On-device only. */
+    suspend fun getAbacusProgress(): String
+
+    suspend fun setAbacusProgress(value: String)
 }
