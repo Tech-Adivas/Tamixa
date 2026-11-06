@@ -79,7 +79,9 @@ import kotlinx.coroutines.launch
 /**
  * One Daily Discovery item. Thirukkural: the verified couplet (never AI-written), its meaning, an explanation for the
  * child's age, moral, example and today's small activity. Proverb: the sourced proverb, its meanings and a quick
- * question (rewards through the shared Tamixa wallet). Listen plays server narration (Tamil or English).
+ * question. Riddle: hint, reveal, then "did you guess it?". Brain teaser: multiple choice with hint and solution
+ * steps. Tongue twister: pronunciation and practice. Correct answers earn shared Tamixa rewards; Listen plays
+ * server narration (Tamil or English).
  */
 @Composable
 fun DailyItemScreen(
@@ -167,6 +169,25 @@ fun DailyItemScreen(
             onTrack("completed", it.category, lang)
         }
     }
+    /** Shared Tamixa rewards for a solved item: first try 3 stars, second 2, later 1. */
+    fun reward(attempts: Int) {
+        val it = item ?: return
+        val stars = when (attempts) { 1 -> 3; 2 -> 2; else -> 1 }
+        scope.launch { rewardOutcome = rewards.reportCompletion(TamixaGames.DAILY_DISCOVERY, "item-${it.id}", stars) }
+    }
+    fun answerQuiz(correct: Boolean, attempts: Int) {
+        val it = item ?: return
+        onTrack(if (correct) "answer_correct" else "answer_wrong", it.category, lang)
+        if (correct) {
+            complete(correct = attempts == 1, attempts = attempts)
+            reward(attempts)
+        }
+    }
+    fun revealQuiz() {
+        val it = item ?: return
+        onTrack("revealed", it.category, lang)
+        complete(correct = false, attempts = 3)
+    }
 
     Box(Modifier.fillMaxSize().statusBarsPadding()) {
         FantasyBackground(animate = animate, lowEnd = lowEnd)
@@ -209,16 +230,30 @@ fun DailyItemScreen(
                     it.category == DailyCategories.PROVERB -> ProverbBody(
                         it, lang, band, s, completed, audioLoading, playingKey, audioError, rewardOutcome,
                         onListen = ::listen,
-                        onAnswer = { correct, attempts ->
-                            onTrack(if (correct) "answer_correct" else "answer_wrong", it.category, lang)
-                            if (correct) {
-                                complete(correct = attempts == 1, attempts = attempts)
-                                // Shared Tamixa rewards: first try 3 stars, second 2, later 1.
-                                val stars = when (attempts) { 1 -> 3; 2 -> 2; else -> 1 }
-                                scope.launch { rewardOutcome = rewards.reportCompletion(TamixaGames.DAILY_DISCOVERY, "item-${it.id}", stars) }
-                            }
+                        onAnswer = ::answerQuiz,
+                        onRevealed = ::revealQuiz,
+                    )
+                    it.category == DailyCategories.RIDDLE -> RiddleBody(
+                        it, lang, band, s, completed, audioLoading, playingKey, audioError, rewardOutcome,
+                        onListen = ::listen,
+                        onHint = { onTrack("hint", it.category, lang) },
+                        onResult = { guessed ->
+                            onTrack(if (guessed) "answer_correct" else "revealed", it.category, lang)
+                            complete(correct = guessed, attempts = 1)
+                            if (guessed) reward(1)
                         },
-                        onRevealed = { onTrack("revealed", it.category, lang); complete(correct = false, attempts = 3) },
+                    )
+                    it.category == DailyCategories.BRAIN_TEASER -> BrainTeaserBody(
+                        it, lang, band, s, completed, audioLoading, playingKey, audioError, rewardOutcome,
+                        onListen = ::listen,
+                        onHint = { onTrack("hint", it.category, lang) },
+                        onAnswer = ::answerQuiz,
+                        onRevealed = ::revealQuiz,
+                    )
+                    it.category == DailyCategories.TONGUE_TWISTER -> TongueTwisterBody(
+                        it, lang, band, s, completed, audioLoading, playingKey, audioError,
+                        onListen = ::listen,
+                        onDone = { complete(correct = null, attempts = 0) },
                     )
                     else -> GlassPanel(Modifier.fillMaxWidth()) {
                         Text(s.preparing(), color = Color.White, modifier = Modifier.padding(20.dp))
@@ -382,6 +417,138 @@ private fun ProverbBody(
     Note(s.proverbNote(p?.source ?: ""))
 }
 
+/** The item's main text in a large glowing card, with a Listen button for the "main" narration. */
+@Composable
+private fun HeroCard(
+    emoji: String, text: String?, glow: Color, lang: String, s: DailyStrings, style: HubCardStyle,
+    audioLoading: String?, playing: String?, audioError: Boolean, onListen: (part: String, language: String) -> Unit,
+    below: @Composable () -> Unit = {},
+) {
+    GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 28.dp) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            EmojiBadge(emoji, glow, 64)
+            if (!text.isNullOrBlank()) {
+                Box(
+                    Modifier.fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(glow.copy(alpha = 0.2f), glow.copy(alpha = 0.04f))), RoundedCornerShape(20.dp))
+                        .padding(vertical = 18.dp, horizontal = 12.dp),
+                ) {
+                    Text(text, color = Color.White, textAlign = TextAlign.Center, style = TextStyle(fontSize = 21.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.fillMaxWidth())
+                }
+            }
+            below()
+            ListenButton(s.listen(), "main|$lang", audioLoading, playing, s, style) { onListen("main", lang) }
+            if (audioError) Text(s.audioFailed(), color = HubPalette.textSoft, style = TextStyle(fontSize = 13.sp))
+        }
+    }
+}
+
+/** A hint kept hidden until the child asks for it. */
+@Composable
+private fun HintPanel(itemId: Long, hint: String?, s: DailyStrings, glow: Color, onHint: () -> Unit) {
+    if (hint.isNullOrBlank()) return
+    var shown by remember(itemId) { mutableStateOf(false) }
+    if (shown) Section("💡 ${s.hint()}", hint, glow)
+    else Play3DButton(s.showHint(), CatcherHeroStyle, { shown = true; onHint() })
+}
+
+@Composable
+private fun RiddleBody(
+    item: DailyItem, lang: String, band: DailyAgeBand, s: DailyStrings, completed: Boolean,
+    audioLoading: String?, playing: String?, audioError: Boolean, rewardOutcome: RewardOutcome?,
+    onListen: (part: String, language: String) -> Unit,
+    onHint: () -> Unit,
+    onResult: (guessed: Boolean) -> Unit,
+) {
+    val glow = DailyStyle.riddleGlow
+    var revealed by remember(item.id) { mutableStateOf(completed) }
+    var answered by remember(item.id) { mutableStateOf<Boolean?>(null) }
+    HeroCard("❓", item.text("question", lang), glow, lang, s, riddleButton, audioLoading, playing, audioError, onListen) {
+        if (!revealed) Text(s.riddleThink(), color = glow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold))
+    }
+    if (!revealed) {
+        HintPanel(item.id, item.text("hint", lang), s, glow, onHint)
+        Play3DButton(s.revealAnswer(), riddleButton, { revealed = true })
+    } else {
+        Section(s.answer(), item.text("answer", lang), DailyStyle.done, emphasize = true)
+        Section(s.whyAnswer(), item.text("explanation", lang), glow)
+        Section("${s.forYourAge()} · ${s.age(band)}", item.text("ageNotes.${band.key}", lang), Color(0xFF93C5FD))
+        GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 22.dp) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                when {
+                    answered == true -> {
+                        Text(s.correct(), color = DailyStyle.done, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                        RewardEarnedPanel(rewardOutcome)
+                    }
+                    answered == false || completed -> Text(s.riddleWellDone(), color = DailyStyle.done, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    else -> {
+                        Text(s.didYouGuess(), color = Color.White, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
+                        Play3DButton(s.guessedIt(), riddleButton, { answered = true; onResult(true) })
+                        Play3DButton(s.notThisTime(), CatcherHeroStyle, { answered = false; onResult(false) })
+                    }
+                }
+            }
+        }
+    }
+    Note(s.aiNote())
+}
+
+@Composable
+private fun BrainTeaserBody(
+    item: DailyItem, lang: String, band: DailyAgeBand, s: DailyStrings, completed: Boolean,
+    audioLoading: String?, playing: String?, audioError: Boolean, rewardOutcome: RewardOutcome?,
+    onListen: (part: String, language: String) -> Unit,
+    onHint: () -> Unit,
+    onAnswer: (correct: Boolean, attempts: Int) -> Unit,
+    onRevealed: () -> Unit,
+) {
+    val glow = DailyStyle.teaserGlow
+    var finished by remember(item.id) { mutableStateOf(completed) }
+    HeroCard(item.plain("emoji") ?: "🧠", item.text("title", lang), glow, lang, s, teaserButton, audioLoading, playing, audioError, onListen)
+    if (!finished) HintPanel(item.id, item.text("hint", lang), s, glow, onHint)
+    item.choice("", lang)?.let {
+        QuizPanel(
+            it, item.id, s, glow, completed, rewardOutcome,
+            onAnswer = { correct, attempts -> if (correct) finished = true; onAnswer(correct, attempts) },
+            onRevealed = { finished = true; onRevealed() },
+            buttonStyle = teaserButton,
+            title = "🧠 ${s.category(DailyCategories.BRAIN_TEASER)}",
+        )
+    }
+    if (finished) {
+        val steps = item.texts("steps", lang)
+        if (steps.isNotEmpty()) Section(s.howToSolve(), steps.mapIndexed { i, step -> "${i + 1}. $step" }.joinToString("\n"), glow)
+        Section("${s.forYourAge()} · ${s.age(band)}", item.text("ageNotes.${band.key}", lang), Color(0xFF93C5FD))
+    }
+    Note(s.aiNote())
+}
+
+@Composable
+private fun TongueTwisterBody(
+    item: DailyItem, lang: String, band: DailyAgeBand, s: DailyStrings, completed: Boolean,
+    audioLoading: String?, playing: String?, audioError: Boolean,
+    onListen: (part: String, language: String) -> Unit, onDone: () -> Unit,
+) {
+    val glow = DailyStyle.twisterGlow
+    HeroCard("👅", item.text("twister", lang), glow, lang, s, twisterButton, audioLoading, playing, audioError, onListen) {
+        Text(s.practiceSteps(), color = glow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
+    }
+    Section(s.pronunciation(), item.text("pronunciation", lang), glow)
+    Section("${s.forYourAge()} · ${s.age(band)}", item.text("ageNotes.${band.key}", lang), Color(0xFF93C5FD))
+    GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 22.dp) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("🎯 ${s.practice()}", color = glow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
+            item.text("practice", lang)?.let { Text(it, color = Color.White, style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)) }
+            if (completed) {
+                Text(s.twisterWellDone(), color = DailyStyle.done, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            } else {
+                Play3DButton(s.saidIt(), twisterButton, onDone)
+            }
+        }
+    }
+    Note(s.aiNote())
+}
+
 @Composable
 private fun QuizPanel(
     choice: com.tamixa.domain.DailyChoice,
@@ -392,6 +559,8 @@ private fun QuizPanel(
     rewardOutcome: RewardOutcome?,
     onAnswer: (correct: Boolean, attempts: Int) -> Unit,
     onRevealed: () -> Unit,
+    buttonStyle: HubCardStyle = proverbButton,
+    title: String = "❓ ${s.quiz()}",
 ) {
     var picked by remember(itemId) { mutableStateOf<Int?>(null) }
     var attempts by remember(itemId) { mutableIntStateOf(0) }
@@ -400,7 +569,7 @@ private fun QuizPanel(
     var lastWrong by remember(itemId) { mutableStateOf(false) }
     GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 24.dp) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("❓ ${s.quiz()}", color = glow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
+            Text(title, color = glow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
             Text(choice.question, color = Color.White, style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold))
             choice.options.forEachIndexed { i, option ->
                 val isAnswer = (solved || revealed) && i == choice.correctIndex
@@ -414,7 +583,7 @@ private fun QuizPanel(
                 revealed -> Text(s.answerWas(choice.options[choice.correctIndex]), color = DailyStyle.kuralGlow, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold))
                 else -> {
                     if (lastWrong) Text(s.tryAgain(), color = DailyStyle.kuralGlow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                    Play3DButton(s.check(), proverbButton, {
+                    Play3DButton(s.check(), buttonStyle, {
                         val choiceIndex = picked ?: return@Play3DButton
                         attempts++
                         val correct = choiceIndex == choice.correctIndex

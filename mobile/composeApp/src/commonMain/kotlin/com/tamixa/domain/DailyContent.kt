@@ -75,15 +75,19 @@ data class DailyItem(
 
     fun plain(path: String): String? = (DailyJson.at(payload, path) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 
-    /** Multiple-choice block at [path] (question, options, correctIndex), or null. */
+    /** Multiple-choice block at [path] (question, options, correctIndex), or null. An empty [path] reads the payload root. */
     fun choice(path: String, lang: String): DailyChoice? {
-        val block = DailyJson.at(payload, path) as? JsonObject ?: return null
+        val block = (if (path.isEmpty()) payload else DailyJson.at(payload, path)) as? JsonObject ?: return null
         val options = (block["options"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.let { o -> o.str(lang) ?: o.str("en") } } ?: return null
         val correct = (block["correctIndex"] as? JsonPrimitive)?.intOrNull ?: return null
-        val question = text("$path.question", lang) ?: return null
+        val question = text(if (path.isEmpty()) "question" else "$path.question", lang) ?: return null
         if (options.size < 2 || correct !in options.indices) return null
         return DailyChoice(question, options, correct)
     }
+
+    /** Bilingual texts of the array at [path] (e.g. brain-teaser "steps"), in [lang] with fallback. */
+    fun texts(path: String, lang: String): List<String> =
+        (DailyJson.at(payload, path) as? JsonArray)?.mapNotNull { (it as? JsonObject)?.let { o -> o.str(lang) ?: o.str(if (lang == "ta") "en" else "ta") } }.orEmpty()
 
     private fun JsonObject.str(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 }

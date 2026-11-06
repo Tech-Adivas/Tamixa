@@ -81,11 +81,17 @@ class DailyDiscoverySettings {
 internal object DailyStyle {
     val kuralGlow = Color(0xFFFBBF24)
     val proverbGlow = Color(0xFF34D399)
+    val riddleGlow = Color(0xFF60A5FA)
+    val teaserGlow = Color(0xFFC084FC)
+    val twisterGlow = Color(0xFFF472B6)
     val done = Color(0xFF86EFAC)
 
     fun glow(category: String) = when (category) {
         DailyCategories.THIRUKKURAL -> kuralGlow
         DailyCategories.PROVERB -> proverbGlow
+        DailyCategories.RIDDLE -> riddleGlow
+        DailyCategories.BRAIN_TEASER -> teaserGlow
+        DailyCategories.TONGUE_TWISTER -> twisterGlow
         else -> HubPalette.glowPurple
     }
 
@@ -265,6 +271,8 @@ private fun CategoryCard(item: DailyItem, s: DailyStrings, lang: String, onOpen:
     val glow = DailyStyle.glow(item.category)
     val preview = when (item.category) {
         DailyCategories.PROVERB -> item.proverb?.text
+        DailyCategories.RIDDLE, DailyCategories.BRAIN_TEASER -> item.text("question", lang) ?: item.text("title", lang)
+        DailyCategories.TONGUE_TWISTER -> item.text("twister", lang) ?: item.text("title", lang)
         else -> item.text("title", lang)
     }
     GlassPanel(Modifier.fillMaxWidth().clickable(onClick = onOpen).semantics { contentDescription = s.category(item.category) }, glow = glow, corner = 24.dp) {
@@ -298,6 +306,27 @@ internal val kuralButton = CatcherHeroStyle.copy(
     button = listOf(Color(0xFFFDE68A), Color(0xFFF59E0B), Color(0xFFB45309)),
     buttonDepth = Color(0xFF78350F),
     accentText = Color(0xFFFDE68A),
+)
+
+internal val riddleButton = CatcherHeroStyle.copy(
+    glow = DailyStyle.riddleGlow,
+    button = listOf(Color(0xFFBFDBFE), Color(0xFF3B82F6), Color(0xFF1D4ED8)),
+    buttonDepth = Color(0xFF1E3A8A),
+    accentText = Color(0xFFBFDBFE),
+)
+
+internal val teaserButton = CatcherHeroStyle.copy(
+    glow = DailyStyle.teaserGlow,
+    button = listOf(Color(0xFFE9D5FF), Color(0xFFA855F7), Color(0xFF7E22CE)),
+    buttonDepth = Color(0xFF581C87),
+    accentText = Color(0xFFE9D5FF),
+)
+
+internal val twisterButton = CatcherHeroStyle.copy(
+    glow = DailyStyle.twisterGlow,
+    button = listOf(Color(0xFFFBCFE8), Color(0xFFEC4899), Color(0xFFBE185D)),
+    buttonDepth = Color(0xFF831843),
+    accentText = Color(0xFFFBCFE8),
 )
 
 internal val proverbButton = CatcherHeroStyle.copy(

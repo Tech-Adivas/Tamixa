@@ -82,6 +82,30 @@ class DailyStrings(private val lang: String) {
         "Proverb from $source. The explanations are written by AI.",
     )
 
+    // Riddle
+    fun riddleThink() = t("யோசித்துப் பார்! பதில் என்ன?", "Have a think! What is it?")
+    fun hint() = t("குறிப்பு", "Hint")
+    fun showHint() = t("💡 குறிப்பு", "💡 Give me a hint")
+    fun revealAnswer() = t("பதிலைப் பார்", "See the answer")
+    fun answer() = t("பதில்", "Answer")
+    fun whyAnswer() = t("ஏன் இந்தப் பதில்?", "Why this answer?")
+    fun didYouGuess() = t("நீ சரியாகக் கண்டுபிடித்தாயா?", "Did you guess it?")
+    fun guessedIt() = t("கண்டுபிடித்தேன்!", "Yes, I got it!")
+    fun notThisTime() = t("இந்த முறை இல்லை", "Not this time")
+    fun riddleWellDone() = t("அருமை! நாளை இன்னொரு விடுகதை காத்திருக்கிறது!", "Great thinking! Another riddle is waiting tomorrow!")
+
+    // Brain teaser
+    fun howToSolve() = t("எப்படித் தீர்ப்பது", "How to solve it")
+
+    // Tongue twister
+    fun pronunciation() = t("எப்படிச் சொல்வது", "How to say it")
+    fun practice() = t("பயிற்சி", "Practice")
+    fun practiceSteps() = t("🐢 மெதுவாக → 🚶 சாதாரணமாக → 🚀 வேகமாக", "🐢 Slowly → 🚶 Normally → 🚀 Fast")
+    fun saidIt() = t("3 முறை சொன்னேன்!", "I said it 3 times!")
+    fun twisterWellDone() = t("சூப்பர்! உன் நாக்கு இப்போது ஒரு சாம்பியன்!", "Super! Your tongue is a champion now!")
+
+    fun aiNote() = t("இது AI மூலம் எழுதப்பட்டு, குழந்தைகளுக்கான பாதுகாப்பு விதிகளால் சரிபார்க்கப்பட்டது.", "Written by AI and checked against our child-safety rules.")
+
     fun favorite() = t("பிடித்தது", "Favourite")
     fun favorited() = t("பிடித்தவையில் சேர்ந்தது ♥", "Saved to favourites ♥")
 }
