@@ -136,4 +136,9 @@ interface PreferencesPort {
     suspend fun getWordDetectiveProgress(): String
 
     suspend fun setWordDetectiveProgress(value: String)
+
+    /** Kindora (Bot's Better World): progress, settings and a paused level (JSON). On-device only. */
+    suspend fun getKindoraProgress(): String
+
+    suspend fun setKindoraProgress(value: String)
 }

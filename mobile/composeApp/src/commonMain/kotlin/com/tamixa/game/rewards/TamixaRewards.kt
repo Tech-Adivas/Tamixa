@@ -23,6 +23,8 @@ object TamixaGames {
     const val TANGRAM = "tangram"
     const val RHYME_CATCHER = "rhyme-catcher"
     const val WORD_DETECTIVE = "word-detective"
+    /** Kindora: Bot's Better World; level key "level-<1..20>". */
+    const val KINDORA = "kindora"
     /** Daily Discovery quizzes; level key "item-<daily item id>". */
     const val DAILY_DISCOVERY = "daily-discovery"
 }

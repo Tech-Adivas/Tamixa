@@ -25,6 +25,10 @@ class FakeTangramPreferences : PreferencesPort {
     override suspend fun getWordDetectiveProgress(): String = wordDetective
     override suspend fun setWordDetectiveProgress(value: String) { wordDetective = value }
 
+    var kindora: String = ""
+    override suspend fun getKindoraProgress(): String = kindora
+    override suspend fun setKindoraProgress(value: String) { kindora = value }
+
     override suspend fun getUseSystemTheme(): Boolean = false
     override suspend fun setUseSystemTheme(use: Boolean) {}
     override suspend fun getDarkMode(): Boolean = false

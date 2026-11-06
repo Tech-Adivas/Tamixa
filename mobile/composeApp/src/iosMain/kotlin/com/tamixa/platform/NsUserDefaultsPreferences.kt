@@ -247,4 +247,12 @@ class NsUserDefaultsPreferences : PreferencesPort {
         defaults.setObject(value, forKey = "${prefix}word_detective_progress")
         defaults.synchronize()
     }
+
+    override suspend fun getKindoraProgress(): String =
+        defaults.stringForKey("${prefix}kindora_progress").orEmpty()
+
+    override suspend fun setKindoraProgress(value: String) {
+        defaults.setObject(value, forKey = "${prefix}kindora_progress")
+        defaults.synchronize()
+    }
 }

@@ -286,6 +286,8 @@ internal fun Play3DButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentDescription: String = label,
+    /** The ▶ icon; off for buttons that are not "play" actions (hint, replay, menus). */
+    showIcon: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -333,8 +335,10 @@ internal fun Play3DButton(
                     .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.5f), Color.White.copy(alpha = 0.06f))), RoundedCornerShape(50)),
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
-                Spacer(Modifier.size(6.dp))
+                if (showIcon) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
+                    Spacer(Modifier.size(6.dp))
+                }
                 Text(
                     label,
                     style = TextStyle(

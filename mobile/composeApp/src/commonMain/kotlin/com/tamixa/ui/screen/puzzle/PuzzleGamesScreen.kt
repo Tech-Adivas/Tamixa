@@ -74,6 +74,8 @@ fun PuzzleGameCards(
     memoryProgressStore: MemoryProgressStore,
     tangramProgressStore: TangramProgressStore,
     wordDetectiveProgressStore: com.tamixa.game.worddetective.WordDetectiveProgressStore,
+    kindoraProgressStore: com.tamixa.game.kindora.KindoraProgressStore,
+    onOpenKindora: () -> Unit,
     onOpenMemoryMatch: () -> Unit,
     onOpenTangram: () -> Unit,
     onOpenWordDetective: () -> Unit,
@@ -82,7 +84,9 @@ fun PuzzleGameCards(
     val memory by memoryProgressStore.progress.collectAsState()
     val tangram by tangramProgressStore.progress.collectAsState()
     val detective by wordDetectiveProgressStore.progress.collectAsState()
+    val kindora by kindoraProgressStore.save.collectAsState()
     LaunchedEffect(Unit) {
+        kindoraProgressStore.load()
         memoryProgressStore.loadProgress()
         tangramProgressStore.load()
         wordDetectiveProgressStore.load()
@@ -93,6 +97,24 @@ fun PuzzleGameCards(
         modifier.widthIn(max = 560.dp).fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(26.dp),
     ) {
+        // Kindora: Bot's Better World — 5 worlds, 20 levels, 60 stars.
+        PremiumGameCard(
+            style = com.tamixa.ui.screen.kindora.KindoraPlayStyle.copy(
+                glass = listOf(Color(0xFF22D3EE).copy(alpha = 0.26f), Color(0xFF8B5CF6).copy(alpha = 0.30f), Color(0xFF0B1033).copy(alpha = 0.6f)),
+            ),
+            title = "Kindora",
+            subtitle = "Bot's Better World",
+            description = "Help Pip the robot make the world wonderful across 5 worlds and 20 adventures.",
+            levelCount = com.tamixa.game.kindora.KindoraCatalog.LEVEL_COUNT,
+            completed = kindora.completedLevels,
+            stars = kindora.totalStars,
+            entranceDelayMs = 0,
+            animate = animate,
+            onPlay = onOpenKindora,
+            illustration = { _, _, size ->
+                com.tamixa.ui.screen.kindora.Pip(com.tamixa.ui.screen.kindora.PipMood.Happy, size, animate, cosmetics = kindora.cosmetics)
+            },
+        )
         PremiumGameCard(
             style = MemoryHubStyle,
             title = MemoryMatchStrings.title(),
