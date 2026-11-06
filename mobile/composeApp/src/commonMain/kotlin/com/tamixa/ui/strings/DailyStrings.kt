@@ -45,6 +45,10 @@ class DailyStrings(private val lang: String) {
     }
 
     fun inEnglish() = t("ஆங்கிலத்தில்", "In English")
+    fun originalTamil() = t("தமிழ் மூலம்", "Original Tamil")
+    fun typeAnswer() = t("உன் பதிலை இங்கே எழுது", "Type your answer here")
+    fun notQuite() = t("சரியில்லை! குறிப்பைப் பார்த்து மீண்டும் முயற்சி செய்.", "Not quite! Check the hint and try again.")
+    fun yourAnswer(answer: String) = t("உன் பதில்: $answer", "Your answer: $answer")
 
     fun open() = t("திற", "Open")
     fun done() = t("முடிந்தது ✓", "Done ✓")
@@ -98,12 +102,8 @@ class DailyStrings(private val lang: String) {
     fun riddleThink() = t("யோசித்துப் பார்! பதில் என்ன?", "Have a think! What is it?")
     fun hint() = t("குறிப்பு", "Hint")
     fun showHint() = t("💡 குறிப்பு", "💡 Give me a hint")
-    fun revealAnswer() = t("பதிலைப் பார்", "See the answer")
     fun answer() = t("பதில்", "Answer")
     fun whyAnswer() = t("ஏன் இந்தப் பதில்?", "Why this answer?")
-    fun didYouGuess() = t("நீ சரியாகக் கண்டுபிடித்தாயா?", "Did you guess it?")
-    fun guessedIt() = t("கண்டுபிடித்தேன்!", "Yes, I got it!")
-    fun notThisTime() = t("இந்த முறை இல்லை", "Not this time")
     fun riddleWellDone() = t("அருமை! நாளை இன்னொரு விடுகதை காத்திருக்கிறது!", "Great thinking! Another riddle is waiting tomorrow!")
 
     // Brain teaser

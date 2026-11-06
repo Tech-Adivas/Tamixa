@@ -85,6 +85,15 @@ data class DailyItem(
         return DailyChoice(question, options, correct)
     }
 
+    /** Every accepted riddle answer in both languages: the answer pair plus "acceptedAnswers" ta/en lists. */
+    fun acceptedAnswers(): List<String> {
+        val lists = listOf("ta", "en").flatMap { lang ->
+            (DailyJson.at(payload, "acceptedAnswers.$lang") as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+        }
+        val answer = listOf("ta", "en").mapNotNull { text("answer", it) }
+        return (answer + lists).filter { it.isNotBlank() }.distinct()
+    }
+
     /** Bilingual texts of the array at [path] (e.g. brain-teaser "steps"), in [lang] with fallback. */
     fun texts(path: String, lang: String): List<String> =
         (DailyJson.at(payload, path) as? JsonArray)?.mapNotNull { (it as? JsonObject)?.let { o -> o.str(lang) ?: o.str(if (lang == "ta") "en" else "ta") } }.orEmpty()
@@ -93,6 +102,26 @@ data class DailyItem(
 }
 
 data class DailyChoice(val question: String, val options: List<String>, val correctIndex: Int)
+
+/** Lenient matching of a child's typed answer (case, punctuation, spaces and English articles are ignored). */
+object DailyAnswer {
+    private val articles = setOf("a", "an", "the")
+
+    fun normalize(value: String): String =
+        value.lowercase()
+            .map { if (it.isLetterOrDigit() || it.isWhitespace() || it.category == CharCategory.NON_SPACING_MARK || it.category == CharCategory.COMBINING_SPACING_MARK) it else ' ' }
+            .joinToString("")
+            .split(Regex("\\s+"))
+            .filter { it.isNotEmpty() && it !in articles }
+            .joinToString(" ")
+
+    /** True when [input] equals an accepted answer, or contains one as whole words ("it is the sun" → "sun"). */
+    fun matches(input: String, accepted: List<String>): Boolean {
+        val given = normalize(input)
+        if (given.isEmpty()) return false
+        return accepted.map { normalize(it) }.filter { it.isNotEmpty() }.any { a -> given == a || " $given ".contains(" $a ") }
+    }
+}
 
 object DailyJson {
     fun at(root: JsonElement, path: String): JsonElement? {

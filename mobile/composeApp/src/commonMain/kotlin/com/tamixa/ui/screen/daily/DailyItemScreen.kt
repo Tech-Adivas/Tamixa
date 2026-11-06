@@ -26,6 +26,8 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tamixa.domain.AgeBand
 import com.tamixa.domain.DailyAgeBand
+import com.tamixa.domain.DailyAnswer
 import com.tamixa.domain.DailyCategories
 import com.tamixa.domain.DailyItem
 import com.tamixa.domain.DailyProgressRequest
@@ -237,11 +240,8 @@ fun DailyItemScreen(
                         it, lang, band, s, completed, audioLoading, playingKey, audioError, rewardOutcome,
                         onListen = ::listen,
                         onHint = { onTrack("hint", it.category, lang) },
-                        onResult = { guessed ->
-                            onTrack(if (guessed) "answer_correct" else "revealed", it.category, lang)
-                            complete(correct = guessed, attempts = 1)
-                            if (guessed) reward(1)
-                        },
+                        onAnswer = ::answerQuiz,
+                        onRevealed = ::revealQuiz,
                     )
                     it.category == DailyCategories.BRAIN_TEASER -> BrainTeaserBody(
                         it, lang, band, s, completed, audioLoading, playingKey, audioError, rewardOutcome,
@@ -328,6 +328,7 @@ private fun KuralBody(
 ) {
     val k = item.kural
     val glow = DailyStyle.kuralGlow
+    val kuralEnglish = if (lang == "en") item.plain("translationEn") else null
     GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 28.dp) {
         Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             EmojiBadge("📜", glow, 64)
@@ -342,14 +343,14 @@ private fun KuralBody(
                         .background(Brush.verticalGradient(listOf(glow.copy(alpha = 0.2f), glow.copy(alpha = 0.04f))), RoundedCornerShape(20.dp))
                         .padding(vertical = 18.dp, horizontal = 12.dp),
                 ) {
-                    // The original couplet, exactly as verified; always in Tamil.
+                    // English mode shows the translation; the verified Tamil couplet stays right below it.
                     Text(
-                        "${k.line1}\n${k.line2}", color = Color.White, textAlign = TextAlign.Center,
+                        kuralEnglish ?: "${k.line1}\n${k.line2}", color = Color.White, textAlign = TextAlign.Center,
                         style = TextStyle(fontSize = 22.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                if (lang == "en") TranslationBlock(s, glow, item.plain("transliteration"), item.plain("translationEn"))
+                if (kuralEnglish != null) OriginalBlock(s, glow, "${k.line1}\n${k.line2}", item.plain("transliteration"))
                 ListenButton(s.listenCouplet(), "couplet|ta", audioLoading, playing, s, kuralButton) { onListen("couplet", "ta") }
             }
             if (audioError) Text(s.audioFailed(), color = HubPalette.textSoft, style = TextStyle(fontSize = 13.sp))
@@ -385,6 +386,7 @@ private fun ProverbBody(
 ) {
     val glow = DailyStyle.proverbGlow
     val p = item.proverb
+    val proverbEnglish = if (lang == "en") item.text("literal", "en") else null
     GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 28.dp) {
         Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             EmojiBadge("🌳", glow, 64)
@@ -395,12 +397,12 @@ private fun ProverbBody(
                         .padding(vertical = 18.dp, horizontal = 12.dp),
                 ) {
                     Text(
-                        p.text, color = Color.White, textAlign = TextAlign.Center,
+                        proverbEnglish ?: p.text, color = Color.White, textAlign = TextAlign.Center,
                         style = TextStyle(fontSize = 23.sp, lineHeight = 33.sp, fontWeight = FontWeight.ExtraBold),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                if (lang == "en") TranslationBlock(s, glow, item.plain("transliteration"), item.text("literal", "en"))
+                if (proverbEnglish != null) OriginalBlock(s, glow, p.text, item.plain("transliteration"))
                 else item.plain("transliteration")?.let { Text(it, color = HubPalette.textSoft, style = TextStyle(fontSize = 14.sp), textAlign = TextAlign.Center) }
                 p.note?.let { Text("${s.glossary()}: $it", color = glow, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center) }
             }
@@ -419,15 +421,13 @@ private fun ProverbBody(
     Note(s.proverbNote(p?.source ?: ""))
 }
 
-/** Romanised Tamil and the English translation, shown under an original Tamil text in English mode. */
+/** English mode: the original Tamil text (and its romanised form) under the English translation. */
 @Composable
-private fun TranslationBlock(s: DailyStrings, glow: Color, transliteration: String?, translation: String?) {
-    transliteration?.let { Text(it, color = HubPalette.textSoft, style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp), textAlign = TextAlign.Center) }
-    if (!translation.isNullOrBlank()) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(s.inEnglish(), color = glow, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold))
-            Text(translation, color = Color.White, textAlign = TextAlign.Center, style = TextStyle(fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic))
-        }
+private fun OriginalBlock(s: DailyStrings, glow: Color, tamil: String, transliteration: String?) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(s.originalTamil(), color = glow, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold))
+        Text(tamil, color = Color.White, textAlign = TextAlign.Center, style = TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold))
+        transliteration?.let { Text(it, color = HubPalette.textSoft, style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic), textAlign = TextAlign.Center) }
     }
 }
 
@@ -466,43 +466,73 @@ private fun HintPanel(itemId: Long, hint: String?, s: DailyStrings, glow: Color,
     else Play3DButton(s.showHint(), CatcherHeroStyle, { shown = true; onHint() })
 }
 
+/**
+ * The child types an answer first; the answer and explanation appear only after a correct guess, or when they ask to
+ * see it after at least one try. Re-opening a finished riddle starts from the question again.
+ */
 @Composable
 private fun RiddleBody(
     item: DailyItem, lang: String, band: DailyAgeBand, s: DailyStrings, completed: Boolean,
     audioLoading: String?, playing: String?, audioError: Boolean, rewardOutcome: RewardOutcome?,
     onListen: (part: String, language: String) -> Unit,
     onHint: () -> Unit,
-    onResult: (guessed: Boolean) -> Unit,
+    onAnswer: (correct: Boolean, attempts: Int) -> Unit,
+    onRevealed: () -> Unit,
 ) {
     val glow = DailyStyle.riddleGlow
-    var revealed by remember(item.id) { mutableStateOf(completed) }
-    var answered by remember(item.id) { mutableStateOf<Boolean?>(null) }
+    var input by remember(item.id) { mutableStateOf("") }
+    var attempts by remember(item.id) { mutableIntStateOf(0) }
+    var solved by remember(item.id) { mutableStateOf(false) }
+    var revealed by remember(item.id) { mutableStateOf(false) }
+    var lastWrong by remember(item.id) { mutableStateOf(false) }
+    val accepted = remember(item.id) { item.acceptedAnswers() }
+    val finished = solved || revealed
     HeroCard("❓", item.text("question", lang), glow, lang, s, riddleButton, audioLoading, playing, audioError, onListen) {
-        if (!revealed) Text(s.riddleThink(), color = glow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold))
+        if (!finished) Text(s.riddleThink(), color = glow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold))
     }
-    if (!revealed) {
-        HintPanel(item.id, item.text("hint", lang), s, glow, onHint)
-        Play3DButton(s.revealAnswer(), riddleButton, { revealed = true })
-    } else {
-        Section(s.answer(), item.text("answer", lang), DailyStyle.done, emphasize = true)
-        Section(s.whyAnswer(), item.text("explanation", lang), glow)
-        Section("${s.forYourAge()} · ${s.age(band)}", item.text("ageNotes.${band.key}", lang), Color(0xFF93C5FD))
-        GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 22.dp) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                when {
-                    answered == true -> {
-                        Text(s.correct(), color = DailyStyle.done, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                        RewardEarnedPanel(rewardOutcome)
-                    }
-                    answered == false || completed -> Text(s.riddleWellDone(), color = DailyStyle.done, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                    else -> {
-                        Text(s.didYouGuess(), color = Color.White, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
-                        Play3DButton(s.guessedIt(), riddleButton, { answered = true; onResult(true) })
-                        Play3DButton(s.notThisTime(), CatcherHeroStyle, { answered = false; onResult(false) })
-                    }
+    if (!finished) HintPanel(item.id, item.text("hint", lang), s, glow, onHint)
+    GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 22.dp) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (!finished) {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { input = it.take(60); lastWrong = false },
+                    singleLine = true,
+                    placeholder = { Text(s.typeAnswer(), color = HubPalette.textSoft) },
+                    textStyle = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = glow, unfocusedBorderColor = Color.White.copy(alpha = 0.35f),
+                        cursorColor = glow, focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (lastWrong) Text(s.notQuite(), color = DailyStyle.kuralGlow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Play3DButton(s.check(), riddleButton, {
+                    if (input.isBlank()) return@Play3DButton
+                    attempts++
+                    val correct = DailyAnswer.matches(input, accepted)
+                    if (correct) solved = true else lastWrong = true
+                    onAnswer(correct, attempts)
+                })
+                // The answer can be revealed only after the child has tried at least once.
+                if (attempts >= 1) Play3DButton(s.showAnswer(), CatcherHeroStyle, { revealed = true; onRevealed() })
+                if (completed && attempts == 0) Text(s.done(), color = DailyStyle.done, style = TextStyle(fontSize = 13.sp))
+            } else {
+                if (input.isNotBlank()) Text(s.yourAnswer(input.trim()), color = HubPalette.textSoft, style = TextStyle(fontSize = 15.sp))
+                if (solved) {
+                    Text(s.correct(), color = DailyStyle.done, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    RewardEarnedPanel(rewardOutcome)
+                } else {
+                    Text(s.riddleWellDone(), color = DailyStyle.done, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
             }
         }
+    }
+    if (finished) {
+        Section(s.answer(), item.text("answer", lang), DailyStyle.done, emphasize = true)
+        Section(s.whyAnswer(), item.text("explanation", lang), glow)
+        Section("${s.forYourAge()} · ${s.age(band)}", item.text("ageNotes.${band.key}", lang), Color(0xFF93C5FD))
     }
     Note(s.aiNote())
 }
@@ -517,7 +547,8 @@ private fun BrainTeaserBody(
     onRevealed: () -> Unit,
 ) {
     val glow = DailyStyle.teaserGlow
-    var finished by remember(item.id) { mutableStateOf(completed) }
+    // Steps (which give the answer away) appear only after this visit's correct answer or "show the answer".
+    var finished by remember(item.id) { mutableStateOf(false) }
     HeroCard(item.plain("emoji") ?: "🧠", item.text("title", lang), glow, lang, s, teaserButton, audioLoading, playing, audioError, onListen)
     if (!finished) HintPanel(item.id, item.text("hint", lang), s, glow, onHint)
     item.choice("", lang)?.let {

@@ -192,10 +192,13 @@ private fun Header(p: DailyPackage?, s: DailyStrings, lang: String) {
                     Text(s.title(), color = Color.White, style = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { heading() })
                     if (p != null) Text(DailyStyle.date(p.date, lang), color = HubPalette.textSoft, style = TextStyle(fontSize = 14.sp))
                 }
-                if (p != null && p.streakDays > 0) GlassChip(s.streak(p.streakDays), accent = DailyStyle.kuralGlow)
             }
             if (p != null && p.total > 0) {
-                Text(s.progress(p.completed, p.total), color = Color.White, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                // The streak sits beside the progress so the title keeps the full width (long Tamil titles).
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.progress(p.completed, p.total), color = Color.White, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
+                    if (p.streakDays > 0) GlassChip(s.streak(p.streakDays), accent = DailyStyle.kuralGlow)
+                }
                 GlowProgressBar(p.completed / p.total.toFloat(), listOf(Color(0xFFFDE68A), DailyStyle.kuralGlow), DailyStyle.kuralGlow)
             }
         }
@@ -241,23 +244,29 @@ private fun KuralHero(item: DailyItem, s: DailyStrings, lang: String, onOpen: ()
                         "${s.kuralNumber(k.number)} · ${if (lang == "ta") k.chapterNameTa else k.chapterNameEn}",
                         color = DailyStyle.kuralGlow, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold),
                     )
+                    // Under the title (not beside it) so long Tamil titles keep the full width.
+                    StatusChip(item, s)
                 }
-                StatusChip(item, s)
             }
             if (k != null) {
+                val english = if (lang == "en") item.plain("translationEn") else null
                 Box(
                     Modifier.fillMaxWidth()
                         .background(Brush.verticalGradient(listOf(DailyStyle.kuralGlow.copy(alpha = 0.16f), Color.Transparent)), RoundedCornerShape(18.dp))
                         .padding(14.dp),
                 ) {
                     Text(
-                        "${k.line1}\n${k.line2}",
+                        english ?: "${k.line1}\n${k.line2}",
                         color = Color.White,
                         style = TextStyle(fontSize = 19.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold),
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                if (english != null) Text(
+                    "${k.line1}\n${k.line2}", color = HubPalette.textSoft, textAlign = TextAlign.Center,
+                    style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.fillMaxWidth(),
+                )
             }
             item.text("meaning", lang)?.let { Text(it, color = HubPalette.textSoft, style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp), maxLines = 3) }
             if (item.fromEarlierDay) Text(s.fromEarlierDay(), color = HubPalette.textSoft, style = TextStyle(fontSize = 12.sp))
