@@ -66,6 +66,8 @@ import com.tamixa.game.kindora.KindoraAge
 import com.tamixa.game.kindora.KindoraCatalog
 import com.tamixa.game.kindora.KindoraCompletion
 import com.tamixa.game.kindora.KindoraFeedback
+import com.tamixa.game.kindora.KindoraGame
+import com.tamixa.game.kindora.KindoraState
 import com.tamixa.game.kindora.KindoraLevels
 import com.tamixa.game.kindora.KindoraProgressStore
 import com.tamixa.game.kindora.KindoraPuzzle
@@ -120,7 +122,7 @@ fun KindoraLevelScreen(
 
     var phase by remember(level) { mutableStateOf(Phase.Preview) }
     var paused by remember { mutableStateOf(false) }
-    var sortState by remember(level, age) { mutableStateOf(SortState()) }
+    var gameState by remember(level, age) { mutableStateOf(KindoraGame.initial(puzzle)) }
     var mood by remember(level) { mutableStateOf(PipMood.Happy) }
     var line by remember(level) { mutableStateOf(info.pipLine) }
     var completion by remember { mutableStateOf<KindoraCompletion?>(null) }
@@ -128,13 +130,14 @@ fun KindoraLevelScreen(
     var reward by remember { mutableStateOf<RewardOutcome?>(null) }
     var showWorld by remember { mutableStateOf(false) }
 
-    val resumable = save.suspended?.takeIf { it.level == level && it.age == age.key && it.sort != null }
+    val resumable = save.suspended?.takeIf { it.level == level && it.age == age.key }?.puzzleState?.takeIf { KindoraGame.fits(puzzle, it) }
 
-    fun persist(state: SortState) {
-        scope.launch { store.suspend(KindoraSuspended(level, age.key, sort = state)) }
+    fun persist(state: KindoraState) {
+        scope.launch { store.suspend(KindoraSuspended(level, age.key, state = state)) }
     }
 
     fun react(feedback: KindoraFeedback) {
+        if (feedback.message.isBlank()) return
         line = feedback.message
         mood = when (feedback) {
             is KindoraFeedback.Correct -> PipMood.Happy
@@ -158,7 +161,7 @@ fun KindoraLevelScreen(
     }
 
     fun start(fresh: Boolean) {
-        sortState = if (!fresh && resumable?.sort != null) resumable.sort else SortState()
+        gameState = if (!fresh && resumable != null) resumable else KindoraGame.initial(puzzle)
         if (fresh) scope.launch { store.clearSuspended(level) }
         mood = PipMood.Helping
         line = info.challenge
@@ -177,18 +180,17 @@ fun KindoraLevelScreen(
     KindoraFrame(settings, info.world) {
         when (phase) {
             Phase.Preview -> Preview(level, age, puzzle, resumable != null, settings, animate, save.cosmetics, onBack, onStart = ::start)
-            Phase.Play -> when (puzzle) {
-                is KindoraPuzzle.Sort -> PlayLayout(
+            Phase.Play -> PlayLayout(
                     level = level,
-                    progress = SortEngine.progress(puzzle.spec, sortState),
-                    starsNow = KindoraScoring.stars(sortState.score, age),
+                    progress = KindoraGame.progress(puzzle, gameState),
+                    starsNow = KindoraScoring.stars(gameState.score, age),
                     mood = mood, line = line, animate = animate, cosmetics = save.cosmetics,
                     instruction = info.challenge,
                     settings = settings,
                     onPause = { paused = true },
                     onHint = {
-                        val (s, text) = SortEngine.hint(puzzle.spec, sortState)
-                        sortState = s
+                        val (s, text) = KindoraGame.hint(puzzle, gameState)
+                        gameState = s
                         mood = PipMood.Teaching
                         line = text
                         playSfx(settings, MemoryTone.Flip)
@@ -196,16 +198,12 @@ fun KindoraLevelScreen(
                         persist(s)
                     },
                 ) {
-                    SortBoard(puzzle.spec, puzzle.scene, sortState, age, animate) { tokenId, binId ->
-                        val (next, feedback) = SortEngine.drop(puzzle.spec, sortState, tokenId, binId)
-                        sortState = next
+                    PuzzleBoard(puzzle, gameState, age, animate) { next, feedback ->
+                        gameState = next
                         react(feedback)
                         if (feedback is KindoraFeedback.Solved) finish(next.score) else persist(next)
-                        feedback
                     }
                 }
-                KindoraPuzzle.NotBuilt -> Unit
-            }
             Phase.Complete -> completion?.let { c ->
                 CompleteScreen(level, c, finalScore, reward, animate, save.cosmetics, settings,
                     onReplay = { completion = null; reward = null; start(fresh = true) },
@@ -222,7 +220,7 @@ fun KindoraLevelScreen(
             onResume = { paused = false },
             onRestart = { paused = false; start(fresh = true) },
             onSettings = { scope.launch { store.setSettings(it) } },
-            onLevels = { paused = false; persist(sortState); onShowLevels(info.world) },
+            onLevels = { paused = false; persist(gameState); onShowLevels(info.world) },
         )
         if (showWorld) completion?.worldJustCompleted?.let { w ->
             WorldCompleteOverlay(w, save.worldStars(w), animate, save.cosmetics) { showWorld = false }
@@ -263,11 +261,7 @@ private fun Preview(
                 }
             }
             Box(Modifier.widthIn(max = 560.dp)) {
-                if (puzzle is KindoraPuzzle.NotBuilt) {
-                    GlassPanel(Modifier.fillMaxWidth(), glow = KindoraPalette.orange) {
-                        Text("Pip is still building this level's puzzle. It will be playable soon!", color = Color.White, modifier = Modifier.padding(14.dp))
-                    }
-                } else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (canResume) {
                         Play3DButton("Resume where I stopped", KindoraCyanStyle, { onStart(false) })
                         Play3DButton("Start over", KindoraVioletStyle, { onStart(true) }, showIcon = false)
@@ -322,7 +316,7 @@ private fun PlayLayout(
  * Right: it snaps into the bin with a sparkle. Wrong: it shakes and stays so the child can try again.
  */
 @Composable
-private fun SortBoard(
+internal fun SortBoard(
     spec: SortSpec, scene: SortScene, state: SortState, age: KindoraAge, animate: Boolean,
     onDrop: (tokenId: String, binId: String) -> KindoraFeedback,
 ) {

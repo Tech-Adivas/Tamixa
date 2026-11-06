@@ -22,9 +22,11 @@ data class KindoraSettings(
     val largeText: Boolean = false,
 )
 
-/** A level left part-way; resumed exactly where it stopped. */
+/** A level left part-way; resumed exactly where it stopped. ([sort] is the older Level-1-only form.) */
 @Serializable
-data class KindoraSuspended(val level: Int, val age: String, val sort: SortState? = null)
+data class KindoraSuspended(val level: Int, val age: String, val sort: SortState? = null, val state: KindoraState? = null) {
+    val puzzleState: KindoraState? get() = state ?: sort
+}
 
 @Serializable
 data class KindoraSave(

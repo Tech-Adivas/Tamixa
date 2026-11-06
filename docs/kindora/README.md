@@ -31,23 +31,28 @@ Rewards go to the shared Tamixa economy as game `kindora`, level key `level-1` �
 | Item | Status |
 |---|---|
 | Home, worlds, level map, settings, pause, completion, world completion | Built and tested on the emulator |
-| Level 1: Pip's First Clean Park (sorting, all 4 ages) | Built. Played end to end on the emulator (wrong drop → explanation → fix → complete → reward → replay with no double reward), and resume after an app restart verified |
-| Levels 2–20 | Catalogue entries exist (story, objective, takeaway). The puzzles still need to be built; until then their preview honestly says "still building" |
+| All 20 levels, each in 4 age versions | Built. An automatic solver completes all 80 versions with 3 stars (`KindoraLevelsTest`). On the emulator: Level 1 was played end to end, Level 5 too, and the boards of Levels 2, 3, 11, 17 and 20 were checked |
+| Difficulty | Older ages are never easier, and the last world is bigger than the first for every age (unit-tested) |
 | Pip's Daily Discovery (4 activities) | Not built |
 | Background music | Not built. There is no music track in the app, so there is no music toggle yet |
 | Tamil translation of Kindora | Not built (English only so far) |
 
-### Engines planned for levels 2–20
+### Engines and levels
 
-These reuse the shared state, scoring and UI shell:
+These puzzle engines, in `game/kindora/KindoraEngines.kt`, share the same state, scoring and UI shell:
 
-- **Sort**: built (L1). Will be reused for L6 Ocean Rescue as a drag-out rescue.
-- **Find**: tap hotspots in a scene (L2 exploration, L9 tap-to-select).
-- **Budget**: choose items under a limit (L3 supplies, L13 energy).
-- **Sequence**: order steps (L4).
-- **Simulation**: controls feeding meters with target ranges (L5 garden, L19 planet).
-- **Choice**: scenes with clues and branching options (L7 café, L10 and L16 deduction, L18 and L20 multi-step).
-- **Grid**: placement, routes and paths (L8 habitat, L11 route, L15 path, L17 city).
+| Engine | Mechanic → levels |
+|---|---|
+| Sort | Sorting → L1. Drag-and-drop rescue → L6. Matching (two-column board) → L12, L14 |
+| Find | Interactive exploration → L2. Tap to select → L9 |
+| Budget | Resource management → L3 (supplies budget), L13 (energy target) |
+| Sequence | Sequence ordering → L4 |
+| Simulation | Environmental simulation → L5 (garden), L19 (planet) |
+| Choice | Branching choices → L7. Deduction → L10, L16. Multi-step reasoning → L18 |
+| Route | Route planning → L11 (zebra crossing, signals with waiting, dead ends) |
+| Path | Path building → L15 (channel piece limits for older ages) |
+| Place | Habitat construction → L8 (habitats), L17 (city: needs, neighbours, keep-apart rules) |
+| Multi | Multi-step finale → L20 (sort → plant a tree in order → council choices) |
 
 ## Release size baseline
 

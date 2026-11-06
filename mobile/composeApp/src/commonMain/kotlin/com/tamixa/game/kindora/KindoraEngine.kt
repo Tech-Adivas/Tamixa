@@ -1,5 +1,6 @@
 package com.tamixa.game.kindora
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -22,6 +23,12 @@ sealed interface KindoraFeedback {
 
     /** The puzzle is solved. */
     data class Solved(override val message: String) : KindoraFeedback
+}
+
+/** The saved, resumable state of any Kindora puzzle. */
+@Serializable
+sealed interface KindoraState {
+    val score: KindoraScore
 }
 
 /** How one play went; drives stars and the Kindness & Knowledge score. Never negative. */
@@ -100,12 +107,13 @@ data class SortSpec(
 )
 
 @Serializable
+@SerialName("sort")
 data class SortState(
     val placed: Map<String, String> = emptyMap(),
     /** Tokens the child got wrong at least once (a later right answer counts as a correction). */
     val missed: Set<String> = emptySet(),
-    val score: KindoraScore = KindoraScore(),
-)
+    override val score: KindoraScore = KindoraScore(),
+) : KindoraState
 
 object SortEngine {
     fun required(spec: SortSpec): List<SortToken> = spec.tokens.filter { it.target != null }
