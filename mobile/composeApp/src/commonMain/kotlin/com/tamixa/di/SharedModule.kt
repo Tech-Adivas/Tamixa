@@ -74,7 +74,6 @@ fun sharedModule(
     single { SubscriptionRepository(get()) }
     single { AppMessageNotifier() }
     single { com.tamixa.game.tangram.TangramProgressStore(get()) }
-    single { com.tamixa.game.kindora.KindoraProgressStore(get()) }
     single { com.tamixa.game.abacus.AbacusProgressStore(get()) }
     single { com.tamixa.game.memory.MemoryProgressStore(get()) }
     single { com.tamixa.game.rhymecatcher.RhymeCatcherProgressStore(get()) }

@@ -43,8 +43,8 @@ import com.tamixa.game.abacus.Soroban
 import com.tamixa.game.abacus.TutorialPage
 import com.tamixa.game.memory.MemoryTone
 import com.tamixa.platform.PlatformBackHandler
-import com.tamixa.ui.screen.kindora.Pip
-import com.tamixa.ui.screen.kindora.PipMood
+import com.tamixa.ui.components.Pip
+import com.tamixa.ui.components.PipMood
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

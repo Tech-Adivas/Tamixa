@@ -1,6 +1,6 @@
 # Abacus Speed Maths
 
-A standalone Soroban game in Fun & Learn → Games, next to Tangram and Kindora. It has 20 levels in 4 operations (60 stars) and 4 game modes. The player answers every question by moving abacus beads. There is no typed input.
+A standalone Soroban game in Fun & Learn → Games, next to Tangram. It has 20 levels in 4 operations (60 stars) and 4 game modes. The player answers every question by moving abacus beads. There is no typed input.
 
 ## Where the code lives
 
@@ -41,9 +41,9 @@ The timer counts with `TimeSource.Monotonic` only while playing. It stops on Pau
 
 ## Size (release, `assembleProdRelease` / `bundleProdRelease`)
 
-| | Before Kindora (`30eebf5`) | With Kindora and Abacus | Change |
-|---|---|---|---|
-| APK | 32,286,844 B | 32,648,216 B | +361 KB |
-| AAB | 38,555,407 B | 39,374,478 B | +819 KB |
+| | Before Kindora and Abacus (`30eebf5`) | With Kindora and Abacus (`12350b6`) | Abacus only, Kindora removed | Abacus vs `30eebf5` |
+|---|---|---|---|---|
+| APK | 32,286,844 B | 32,648,216 B | 32,435,176 B | +148 KB |
+| AAB | 38,555,407 B | 39,374,478 B | 38,908,780 B | +353 KB |
 
-Abacus was not measured on its own, and it adds no image or audio files. Device-specific download size and installed size were not measured, because `bundletool` is not installed.
+Abacus adds no image or audio files. Device-specific download size and installed size were not measured, because `bundletool` is not installed.

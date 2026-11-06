@@ -243,13 +243,6 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         context.dataStore.edit { prefs -> prefs[WORD_DETECTIVE_PROGRESS_KEY] = value }
     }
 
-    override suspend fun getKindoraProgress(): String =
-        context.dataStore.data.first()[KINDORA_PROGRESS_KEY].orEmpty()
-
-    override suspend fun setKindoraProgress(value: String) {
-        context.dataStore.edit { prefs -> prefs[KINDORA_PROGRESS_KEY] = value }
-    }
-
     override suspend fun getAbacusProgress(): String =
         context.dataStore.data.first()[ABACUS_PROGRESS_KEY].orEmpty()
 
@@ -264,7 +257,6 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         private val RHYME_CATCHER_PROGRESS_KEY = stringPreferencesKey("rhyme_catcher_progress")
         private val PENDING_REWARD_EVENTS_KEY = stringPreferencesKey("pending_reward_events")
         private val WORD_DETECTIVE_PROGRESS_KEY = stringPreferencesKey("word_detective_progress")
-        private val KINDORA_PROGRESS_KEY = stringPreferencesKey("kindora_progress")
         private val USE_SYSTEM_THEME_KEY = booleanPreferencesKey("use_system_theme")
         private val DARK_MODE_KEY = booleanPreferencesKey("dark_mode")
         private val VOICE_ANSWERS_ENABLED_KEY = booleanPreferencesKey("voice_answers_enabled")

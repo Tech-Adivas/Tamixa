@@ -928,54 +928,6 @@ fun TamixaNavHost(
                 },
             )
         }
-        composable(Screen.KindoraHome.route) {
-            com.tamixa.ui.screen.kindora.KindoraHomeScreen(
-                store = koinInject(),
-                onBack = { navController.popBackStack() },
-                onPlay = { navController.navigate(Screen.KindoraWorlds.route) },
-                onContinueLevel = { level -> navController.navigate(Screen.KindoraLevel.withLevel(level)) },
-                onSettings = { navController.navigate(Screen.KindoraSettings.route) },
-            )
-        }
-        composable(Screen.KindoraWorlds.route) {
-            com.tamixa.ui.screen.kindora.KindoraWorldsScreen(
-                store = koinInject(),
-                onBack = { navController.popBackStack() },
-                onOpenWorld = { world -> navController.navigate(Screen.KindoraLevels.withWorld(world)) },
-            )
-        }
-        composable(Screen.KindoraSettings.route) {
-            com.tamixa.ui.screen.kindora.KindoraSettingsScreen(store = koinInject(), onBack = { navController.popBackStack() })
-        }
-        composable(Screen.KindoraLevels.route, arguments = listOf(navArgument("world") { type = NavType.IntType })) { entry ->
-            val world = (entry.arguments?.getInt("world") ?: 1).coerceIn(1, com.tamixa.game.kindora.KindoraCatalog.WORLD_COUNT)
-            com.tamixa.ui.screen.kindora.KindoraLevelsScreen(
-                store = koinInject(),
-                world = world,
-                onBack = { navController.popBackStack() },
-                onOpenLevel = { level -> navController.navigate(Screen.KindoraLevel.withLevel(level)) },
-            )
-        }
-        composable(Screen.KindoraLevel.route, arguments = listOf(navArgument("level") { type = NavType.IntType })) { entry ->
-            val level = (entry.arguments?.getInt("level") ?: 1).coerceIn(1, com.tamixa.game.kindora.KindoraCatalog.LEVEL_COUNT)
-            com.tamixa.ui.screen.kindora.KindoraLevelScreen(
-                level = level,
-                store = koinInject(),
-                rewards = koinInject(),
-                onBack = { navController.popBackStack() },
-                // Back from the level map returns to the worlds, so the map is shown fresh (not stacked).
-                onShowLevels = { world ->
-                    navController.navigate(Screen.KindoraLevels.withWorld(world)) {
-                        popUpTo(Screen.KindoraWorlds.route)
-                    }
-                },
-                onOpenLevel = { next ->
-                    navController.navigate(Screen.KindoraLevel.withLevel(next)) {
-                        popUpTo(Screen.KindoraLevel.route) { inclusive = true }
-                    }
-                },
-            )
-        }
         composable(Screen.TangramLevels.route) {
             val tangramProgress: com.tamixa.game.tangram.TangramProgressStore = koinInject()
             com.tamixa.ui.screen.tangram.TangramLevelSelectScreen(
@@ -1340,8 +1292,6 @@ fun TamixaNavHost(
                         memoryProgressStore = koinInject(),
                         tangramProgressStore = koinInject(),
                         wordDetectiveProgressStore = koinInject(),
-                        kindoraProgressStore = koinInject(),
-                        onOpenKindora = { navController.navigate(Screen.KindoraHome.route) },
                         abacusProgressStore = koinInject(),
                         onOpenAbacus = { navController.navigate(Screen.AbacusHome.route) },
                         onOpenMemoryMatch = { navController.navigate(Screen.MemoryMatchLevels.route) },

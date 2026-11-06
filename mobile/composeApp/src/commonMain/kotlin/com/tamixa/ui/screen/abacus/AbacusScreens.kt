@@ -50,8 +50,8 @@ import com.tamixa.game.abacus.AbacusTutorials
 import com.tamixa.game.abacus.AccuracyDifficulty
 import com.tamixa.game.abacus.Soroban
 import com.tamixa.platform.PlatformBackHandler
-import com.tamixa.ui.screen.kindora.Pip
-import com.tamixa.ui.screen.kindora.PipMood
+import com.tamixa.ui.components.Pip
+import com.tamixa.ui.components.PipMood
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock

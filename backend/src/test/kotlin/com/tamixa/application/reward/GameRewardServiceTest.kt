@@ -106,23 +106,12 @@ class GameRewardServiceTest {
         service.recordCompletion(1, "memory-match", "level-1", 1, req())
         service.recordCompletion(1, "tangram", "level-1", 1, req())
         service.recordCompletion(1, "rhyme-catcher", "rhyme-5", 1, req())
-        service.recordCompletion(1, "kindora", "level-1", 1, req())
         service.recordCompletion(1, "abacus-speed-maths", "level-1", 1, req())
         val last = service.recordCompletion(1, "word-detective", "en:fruits:2", 1, req())
-        assertEquals(6, last.balance.stars)
-        assertEquals(6 * (GameRewardService.FIRST_COMPLETION_COINS + GameRewardService.COINS_PER_NEW_STAR), last.balance.coins)
+        assertEquals(5, last.balance.stars)
+        assertEquals(5 * (GameRewardService.FIRST_COMPLETION_COINS + GameRewardService.COINS_PER_NEW_STAR), last.balance.coins)
         assertTrue(GameAchievementType.ALL_GAMES in last.newAchievements)
         assertEquals(RewardBalance(0, 0), service.summary(2).balance, "other accounts are separate")
-    }
-
-    @Test
-    fun `kindora pays once per level for levels 1 to 20`() {
-        val first = service.recordCompletion(1, "kindora", "level-20", 3, req())
-        assertTrue(first.firstCompletion)
-        val replay = service.recordCompletion(1, "kindora", "level-20", 3, req())
-        assertEquals(RewardReason.REPLAY, replay.reason)
-        assertEquals(0, replay.coinsEarned)
-        assertEquals(3, replay.balance.stars)
     }
 
     @Test
@@ -141,7 +130,7 @@ class GameRewardServiceTest {
             "memory-match" to "level-21", "memory-match" to "level-0", "tangram" to "level-61", "tangram" to "bonus",
             "rhyme-catcher" to "rhyme-6", "rhyme-catcher" to "rhyme-x", "word-detective" to "fr:animals:1",
             "word-detective" to "en:dragons:1", "word-detective" to "en:animals:13", "chess" to "level-1",
-            "kindora" to "level-0", "kindora" to "level-21", "kindora" to "world-1",
+            "kindora" to "level-1", // Kindora was removed: its id is no longer a game
             "abacus-speed-maths" to "level-0", "abacus-speed-maths" to "level-21", "abacus-speed-maths" to "daily",
         )) {
             assertThrows<InvalidGameCompletionException>("$game $key") { service.recordCompletion(1, game, key, 2, req()) }

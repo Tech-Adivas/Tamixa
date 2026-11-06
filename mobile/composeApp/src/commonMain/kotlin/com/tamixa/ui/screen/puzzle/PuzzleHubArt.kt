@@ -100,6 +100,17 @@ internal data class HubCardStyle(
     val progress: List<Color>,
 )
 
+/** Abacus Speed Maths: warm orange and turquoise glass with a green Play button. */
+internal val AbacusHubStyle = HubCardStyle(
+    glass = listOf(Color(0xFFFF9F1C).copy(alpha = 0.26f), Color(0xFF2EC4B6).copy(alpha = 0.28f), Color(0xFF14213D).copy(alpha = 0.6f)),
+    glow = Color(0xFF4ADE80),
+    accentText = Color(0xFFBBF7D0),
+    button = listOf(Color(0xFFA7F3B5), Color(0xFF22C55E), Color(0xFF15803D)),
+    buttonDepth = Color(0xFF14532D),
+    platform = Color(0xFF4ADE80),
+    progress = listOf(Color(0xFFBBF7D0), Color(0xFF22C55E)),
+)
+
 internal val MemoryHubStyle = HubCardStyle(
     glass = listOf(Color(0xFF22D3EE).copy(alpha = 0.30f), Color(0xFF1D4ED8).copy(alpha = 0.34f), Color(0xFF172554).copy(alpha = 0.55f)),
     glow = Color(0xFF22D3EE),

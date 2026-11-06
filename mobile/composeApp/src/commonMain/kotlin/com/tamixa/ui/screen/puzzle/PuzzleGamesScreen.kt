@@ -74,8 +74,6 @@ fun PuzzleGameCards(
     memoryProgressStore: MemoryProgressStore,
     tangramProgressStore: TangramProgressStore,
     wordDetectiveProgressStore: com.tamixa.game.worddetective.WordDetectiveProgressStore,
-    kindoraProgressStore: com.tamixa.game.kindora.KindoraProgressStore,
-    onOpenKindora: () -> Unit,
     abacusProgressStore: com.tamixa.game.abacus.AbacusProgressStore,
     onOpenAbacus: () -> Unit,
     onOpenMemoryMatch: () -> Unit,
@@ -86,10 +84,8 @@ fun PuzzleGameCards(
     val memory by memoryProgressStore.progress.collectAsState()
     val tangram by tangramProgressStore.progress.collectAsState()
     val detective by wordDetectiveProgressStore.progress.collectAsState()
-    val kindora by kindoraProgressStore.save.collectAsState()
     val abacus by abacusProgressStore.save.collectAsState()
     LaunchedEffect(Unit) {
-        kindoraProgressStore.load()
         abacusProgressStore.load()
         memoryProgressStore.loadProgress()
         tangramProgressStore.load()
@@ -101,36 +97,16 @@ fun PuzzleGameCards(
         modifier.widthIn(max = 560.dp).fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(26.dp),
     ) {
-        // Kindora: Bot's Better World — 5 worlds, 20 levels, 60 stars.
-        PremiumGameCard(
-            style = com.tamixa.ui.screen.kindora.KindoraPlayStyle.copy(
-                glass = listOf(Color(0xFF22D3EE).copy(alpha = 0.26f), Color(0xFF8B5CF6).copy(alpha = 0.30f), Color(0xFF0B1033).copy(alpha = 0.6f)),
-            ),
-            title = "Kindora",
-            subtitle = "Bot's Better World",
-            description = "Help Pip the robot make the world wonderful across 5 worlds and 20 adventures.",
-            levelCount = com.tamixa.game.kindora.KindoraCatalog.LEVEL_COUNT,
-            completed = kindora.completedLevels,
-            stars = kindora.totalStars,
-            entranceDelayMs = 0,
-            animate = animate,
-            onPlay = onOpenKindora,
-            illustration = { _, _, size ->
-                com.tamixa.ui.screen.kindora.Pip(com.tamixa.ui.screen.kindora.PipMood.Happy, size, animate, cosmetics = kindora.cosmetics)
-            },
-        )
         // Abacus Speed Maths: a Soroban game, 4 operations x 5 levels, 60 stars.
         PremiumGameCard(
-            style = com.tamixa.ui.screen.kindora.KindoraPlayStyle.copy(
-                glass = listOf(Color(0xFFFF9F1C).copy(alpha = 0.26f), Color(0xFF2EC4B6).copy(alpha = 0.28f), Color(0xFF14213D).copy(alpha = 0.6f)),
-            ),
+            style = AbacusHubStyle,
             title = "Abacus Speed Maths",
             subtitle = "Think Fast. Move Beads. Master Maths!",
             description = "Learn the Soroban and solve every question by moving its beads: 20 levels and 4 game modes.",
             levelCount = com.tamixa.game.abacus.AbacusLevels.COUNT,
             completed = abacus.completedLevels,
             stars = abacus.totalStars,
-            entranceDelayMs = 40,
+            entranceDelayMs = 0,
             animate = animate,
             onPlay = onOpenAbacus,
             illustration = { _, _, size ->

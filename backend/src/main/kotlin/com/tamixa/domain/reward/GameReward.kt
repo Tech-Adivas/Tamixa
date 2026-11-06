@@ -9,7 +9,6 @@ enum class TamixaGame(val id: String) {
     RHYME_CATCHER("rhyme-catcher"),
     WORD_DETECTIVE("word-detective"),
     DAILY_DISCOVERY("daily-discovery"),
-    KINDORA("kindora"),
     ABACUS_SPEED_MATHS("abacus-speed-maths");
 
     companion object {

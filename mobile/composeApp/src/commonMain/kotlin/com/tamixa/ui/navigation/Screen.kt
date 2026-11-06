@@ -121,16 +121,6 @@ sealed class Screen(val route: String) {
     data object AbacusDaily : Screen("puzzle/abacus/daily")
     data object AbacusSettings : Screen("puzzle/abacus/settings")
 
-    /** Kindora: Bot's Better World — home (dashboard), worlds, levels and one level (preview → play → complete). */
-    data object KindoraHome : Screen("puzzle/kindora")
-    data object KindoraWorlds : Screen("puzzle/kindora/worlds")
-    data object KindoraSettings : Screen("puzzle/kindora/settings")
-    data object KindoraLevels : Screen("puzzle/kindora/world/{world}") {
-        fun withWorld(world: Int) = "puzzle/kindora/world/$world"
-    }
-    data object KindoraLevel : Screen("puzzle/kindora/level/{level}") {
-        fun withLevel(level: Int) = "puzzle/kindora/level/$level"
-    }
     /** Puzzle → Tangram level grid. */
     data object TangramLevels : Screen("puzzle/tangram")
     /** One Tangram level; [level] is 1-based. */

@@ -67,8 +67,8 @@ import com.tamixa.game.rewards.TamixaRewardRepository
 import com.tamixa.platform.PlatformBackHandler
 import com.tamixa.ui.components.OnAppBackground
 import com.tamixa.ui.components.RewardEarnedPanel
-import com.tamixa.ui.screen.kindora.Pip
-import com.tamixa.ui.screen.kindora.PipMood
+import com.tamixa.ui.components.Pip
+import com.tamixa.ui.components.PipMood
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

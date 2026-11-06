@@ -254,12 +254,4 @@ class NsUserDefaultsPreferences : PreferencesPort {
     override suspend fun setAbacusProgress(value: String) {
         defaults.setObject(value, forKey = "${prefix}abacus_progress")
     }
-
-    override suspend fun getKindoraProgress(): String =
-        defaults.stringForKey("${prefix}kindora_progress").orEmpty()
-
-    override suspend fun setKindoraProgress(value: String) {
-        defaults.setObject(value, forKey = "${prefix}kindora_progress")
-        defaults.synchronize()
-    }
 }
