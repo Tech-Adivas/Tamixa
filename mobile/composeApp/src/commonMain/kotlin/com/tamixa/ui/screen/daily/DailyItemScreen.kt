@@ -193,7 +193,7 @@ fun DailyItemScreen(
         FantasyBackground(animate = animate, lowEnd = lowEnd)
         Column(Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 16.dp)) {
             TopBar(
-                title = item?.let { s.category(it.category) } ?: s.title(),
+                title = item?.let { s.shortCategory(it.category) } ?: s.title(),
                 lang = lang,
                 favorite = favorite,
                 showFavorite = item != null,
@@ -349,6 +349,7 @@ private fun KuralBody(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                if (lang == "en") TranslationBlock(s, glow, item.plain("transliteration"), item.plain("translationEn"))
                 ListenButton(s.listenCouplet(), "couplet|ta", audioLoading, playing, s, kuralButton) { onListen("couplet", "ta") }
             }
             if (audioError) Text(s.audioFailed(), color = HubPalette.textSoft, style = TextStyle(fontSize = 13.sp))
@@ -399,7 +400,8 @@ private fun ProverbBody(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                item.plain("transliteration")?.let { Text(it, color = HubPalette.textSoft, style = TextStyle(fontSize = 14.sp), textAlign = TextAlign.Center) }
+                if (lang == "en") TranslationBlock(s, glow, item.plain("transliteration"), item.text("literal", "en"))
+                else item.plain("transliteration")?.let { Text(it, color = HubPalette.textSoft, style = TextStyle(fontSize = 14.sp), textAlign = TextAlign.Center) }
                 p.note?.let { Text("${s.glossary()}: $it", color = glow, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center) }
             }
             ListenButton(s.listen(), "main|$lang", audioLoading, playing, s, proverbButton) { onListen("main", lang) }
@@ -408,13 +410,25 @@ private fun ProverbBody(
     }
     Section(s.meaning(), item.text("meaning", lang), glow, emphasize = true)
     Section("${s.forYourAge()} · ${s.age(band)}", item.text("ageNotes.${band.key}", lang), Color(0xFF93C5FD))
-    Section(s.literal(), item.text("literal", lang), Color(0xFFC4B5FD))
+    if (lang != "en") Section(s.literal(), item.text("literal", lang), Color(0xFFC4B5FD))
     Section(s.englishEquivalent(), item.plain("englishEquivalent"), Color(0xFF93C5FD))
     Section(s.moral(), item.text("moral", lang), DailyStyle.kuralGlow)
     Section(s.example(), item.text("example", lang), Color(0xFFF9A8D4))
     Section(s.culturalContext(), item.text("culturalContext", lang), Color(0xFFFDBA74))
     item.choice("quiz", lang)?.let { QuizPanel(it, item.id, s, glow, completed, rewardOutcome, onAnswer, onRevealed) }
     Note(s.proverbNote(p?.source ?: ""))
+}
+
+/** Romanised Tamil and the English translation, shown under an original Tamil text in English mode. */
+@Composable
+private fun TranslationBlock(s: DailyStrings, glow: Color, transliteration: String?, translation: String?) {
+    transliteration?.let { Text(it, color = HubPalette.textSoft, style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp), textAlign = TextAlign.Center) }
+    if (!translation.isNullOrBlank()) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(s.inEnglish(), color = glow, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold))
+            Text(translation, color = Color.White, textAlign = TextAlign.Center, style = TextStyle(fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic))
+        }
+    }
 }
 
 /** The item's main text in a large glowing card, with a Listen button for the "main" narration. */

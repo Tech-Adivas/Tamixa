@@ -84,6 +84,16 @@ class DailyCategorySpecsTest {
     }
 
     @Test
+    fun `Thirukkural needs an English translation and a romanised transliteration`() {
+        val p = DailyFixtures.payload(DailyCategory.THIRUKKURAL)
+        p.remove("translationEn")
+        p.put("transliteration", "அகர முதல")
+        val found = problems(DailyCategory.THIRUKKURAL, p)
+        assertTrue(found.any { it.contains("missing translationEn") })
+        assertTrue(found.any { it.contains("transliteration must be in English letters") })
+    }
+
+    @Test
     fun `blocked words in English are rejected`() {
         val p = DailyFixtures.payload(DailyCategory.AFFIRMATION)
         (p.get("explanation") as ObjectNode).put("en", "Nobody is stupid when they try.")

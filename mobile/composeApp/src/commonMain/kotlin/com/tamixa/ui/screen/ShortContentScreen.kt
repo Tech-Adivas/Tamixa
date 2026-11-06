@@ -75,7 +75,7 @@ fun ShortContentScreen(
     val revealedIds = remember { mutableStateMapOf<Long, Boolean>() }
 
     LaunchedEffect(Unit) {
-        shortContentViewModel.loadTypes()
+        if (todayContent == null) shortContentViewModel.loadTypes()
     }
     LaunchedEffect(types) {
         if (types.isNotEmpty() && selectedType != GAMES_TAB && selectedType != TODAY_TAB && selectedType !in types) {
@@ -123,8 +123,8 @@ fun ShortContentScreen(
                         bottom = 0.dp
                     )
             ) {
-                // Categories served daily under Today are not repeated as separate list tabs.
-                val listTypes = if (todayContent != null) types.filterNot { it in DAILY_COVERED_TYPES } else types
+                // With Daily Discovery, Fun & Learn is Today + Games only; the old list tabs are not shown.
+                val listTypes = if (todayContent != null) emptyList() else types
                 val tabs = listOfNotNull(TODAY_TAB.takeIf { todayContent != null }, GAMES_TAB.takeIf { gamesContent != null }) + listTypes
                 if (tabs.isNotEmpty()) {
                     Row(
@@ -273,9 +273,6 @@ private const val GAMES_TAB = "GAMES"
 
 /** Fun & Learn tab key for Daily Discovery. */
 private const val TODAY_TAB = "TODAY"
-
-/** Short-content types now delivered by Daily Discovery (Today); hidden from the Fun & Learn list tabs. */
-private val DAILY_COVERED_TYPES = setOf("RIDDLE", "PROVERB", "BRAIN_TEASER", "TONGUE_TWISTER")
 
 @Composable
 private fun ShortContentItemCard(

@@ -81,6 +81,8 @@ object DailyFixtures {
             "culturalContext": {"ta": "தமிழ் வீடுகளில் அடிக்கடி சொல்லப்படும் பழமொழி.", "en": "A saying often heard in Tamil homes."},
             "quiz": $choice }""",
         DailyCategory.THIRUKKURAL to """{ $common,
+            "translationEn": "As the letter A is the first of all letters,\nso the eternal God is first in the world.",
+            "transliteration": "Akara mudhala ezhuththellaam aadhi\nbhagavan mudhatre ulagu.",
             "meaning": {"ta": "எழுத்துகளுக்கு அகரம் முதல்; உலகுக்கு இறைவன் முதல்.", "en": "As A is first among letters, God is first for the world."},
             "explanation": {"ta": "எல்லாவற்றுக்கும் ஒரு தொடக்கம் உண்டு என்று வள்ளுவர் சொல்கிறார்.", "en": "Valluvar says everything has a beginning."},
             "moral": {"ta": "அடிப்படைகளை மதிப்போம்.", "en": "Respect the foundations of learning."},

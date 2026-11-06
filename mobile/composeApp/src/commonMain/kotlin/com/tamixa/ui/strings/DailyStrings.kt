@@ -34,6 +34,18 @@ class DailyStrings(private val lang: String) {
         else -> code
     }
 
+    /** Short form for the detail screen's top bar. */
+    fun shortCategory(code: String) = when (code) {
+        DailyCategories.THIRUKKURAL -> t("திருக்குறள்", "Thirukkural")
+        DailyCategories.PROVERB -> t("பழமொழி", "Proverb")
+        DailyCategories.RIDDLE -> t("விடுகதை", "Riddle")
+        DailyCategories.TONGUE_TWISTER -> t("நா பயிற்சி", "Tongue Twister")
+        DailyCategories.BRAIN_TEASER -> t("மூளைக்கு வேலை", "Brain Teaser")
+        else -> category(code)
+    }
+
+    fun inEnglish() = t("ஆங்கிலத்தில்", "In English")
+
     fun open() = t("திற", "Open")
     fun done() = t("முடிந்தது ✓", "Done ✓")
     fun notDone() = t("இன்னும் இல்லை", "Not done yet")
@@ -62,8 +74,8 @@ class DailyStrings(private val lang: String) {
     fun didActivity() = t("செய்து முடித்தேன்!", "I did it!")
     fun wellDone() = t("அருமை! இன்றைய குறளைக் கற்றுக்கொண்டாய்!", "Wonderful! You learned today's kural!")
     fun kuralNote() = t(
-        "குறளின் மூலப் பாடம் இரண்டு தனித்தனி மூலங்களுடன் ஒப்பிட்டுச் சரிபார்க்கப்பட்டது. விளக்கங்கள் AI மூலம் எழுதப்பட்டவை.",
-        "The kural's original text is checked against two independent sources. The explanations are written by AI.",
+        "குறளின் மூலப் பாடம் இரண்டு தனித்தனி மூலங்களுடன் ஒப்பிட்டுச் சரிபார்க்கப்பட்டது. ஆங்கில மொழிபெயர்ப்பும் விளக்கங்களும் AI மூலம் எழுதப்பட்டவை.",
+        "The kural's original text is checked against two independent sources. The English translation and explanations are written by AI.",
     )
 
     fun transliteration() = t("ஆங்கில எழுத்துகளில்", "In English letters")

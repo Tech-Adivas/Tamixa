@@ -330,15 +330,19 @@ object DailyCategorySpecs {
     object ThirukkuralSpec : DailyCategorySpec(DailyCategory.THIRUKKURAL) {
         override val topics = listOf("thirukkural")
         override val schema = """
+            "translationEn": "a faithful English translation of the couplet itself, two short lines separated by a newline",
+            "transliteration": "the couplet in English letters (romanised Tamil), two lines separated by a newline",
             "meaning": {"ta": "simple Tamil meaning (பொருள்)", "en": "English meaning"},
             "explanation": {"ta": "detailed explanation in simple Tamil", "en": "explanation in simple English"},
             "moral": {"ta": "...", "en": "..."},
             "example": {"ta": "a real-life example for children", "en": "..."},
             "activity": {"ta": "a small thing to do today", "en": "..."}
         """.trimIndent()
-        override val rules = "Explain ONLY the given couplet, faithfully to its traditional meaning (as in the classical commentaries), in warm, natural Tamil a parent would use — not translated English. Do NOT rewrite, quote differently or invent any couplet, and do not include the couplet text in your answer — it is shown separately from the verified source. Families have different beliefs: explain religious ideas respectfully as what Valluvar teaches, and make the activity a practical, everyday thing any child can do (never an instruction to pray or worship)."
+        override val rules = "Explain ONLY the given couplet, faithfully to its traditional meaning (as in the classical commentaries), in warm, natural Tamil a parent would use — not translated English. Do NOT rewrite, quote differently or invent any couplet, and do not repeat the Tamil couplet text in your answer — it is shown separately from the verified source. translationEn translates exactly this couplet line by line, close to the original words (not a loose paraphrase, no added ideas). Families have different beliefs: explain religious ideas respectfully as what Valluvar teaches, and make the activity a practical, everyday thing any child can do (never an instruction to pray or worship)."
 
         override fun validate(c: PayloadCheck) {
+            c.text("translationEn", 320)?.let { c.english("translationEn", it) }
+            c.text("transliteration", 320)?.let { if (DailyContentText.latinRatio(it) < 0.85) c.problems += "transliteration must be in English letters" }
             c.pair("meaning", 500)
             c.pair("explanation", 900)
             c.pair("moral", 300)
