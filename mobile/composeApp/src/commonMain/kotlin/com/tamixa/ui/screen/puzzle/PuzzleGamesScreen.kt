@@ -1,5 +1,6 @@
 package com.tamixa.ui.screen.puzzle
 
+import com.tamixa.ui.theme.TamixaPastel
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -205,9 +206,9 @@ private fun PremiumGameCard(
             }
             .drawBehind { drawNeonBorder(style.glow, corner.toPx(), pulse.value) }
             .clip(shape)
-            .background(Brush.linearGradient(style.glass))
-            // Glass sheen across the top.
-            .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.16f), 0.35f to Color.Transparent))
+            // Pastel Sky: frosted white tinted with the game's own colours (was dark glass).
+            .background(Color.White.copy(alpha = 0.86f))
+            .background(Brush.linearGradient(listOf(style.glow.copy(alpha = 0.20f), Color.White.copy(alpha = 0.3f), style.platform.copy(alpha = 0.16f))))
             .border(1.5.dp, Brush.linearGradient(listOf(style.glow, style.glow.copy(alpha = 0.35f), style.glow)), shape),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -235,7 +236,7 @@ private fun PremiumGameCard(
                     Text(
                         MemoryMatchStrings.levelsCompleted(completed, levelCount),
                         style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-                        color = HubPalette.textSoft,
+                        color = TamixaPastel.inkSoft,
                         textAlign = TextAlign.End,
                         maxLines = 2,
                         modifier = Modifier.weight(1f),
@@ -261,17 +262,13 @@ private fun CardText(title: String, subtitle: String, description: String, style
     Column {
         Text(
             title,
-            style = TextStyle(
-                fontSize = 23.sp,
-                fontWeight = FontWeight.ExtraBold,
-                shadow = Shadow(style.glow.copy(alpha = 0.6f), Offset(0f, 0f), 14f),
-            ),
-            color = HubPalette.text,
+            style = TextStyle(fontSize = 23.sp, fontWeight = FontWeight.ExtraBold),
+            color = TamixaPastel.ink,
         )
         Spacer(Modifier.height(2.dp))
-        Text(subtitle, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 19.sp), color = style.accentText)
+        Text(subtitle, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 19.sp), color = style.buttonDepth)
         Spacer(Modifier.height(6.dp))
-        Text(description, style = TextStyle(fontSize = 14.sp, lineHeight = 19.sp), color = HubPalette.textSoft)
+        Text(description, style = TextStyle(fontSize = 14.sp, lineHeight = 19.sp), color = TamixaPastel.inkSoft)
     }
 }
 
@@ -280,11 +277,11 @@ private fun StatChip(text: String) {
     Text(
         text,
         style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold),
-        color = HubPalette.text,
+        color = TamixaPastel.ink,
         maxLines = 1,
         modifier = Modifier
-            .background(Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
-            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(50))
+            .background(Color.White.copy(alpha = 0.9f), RoundedCornerShape(50))
+            .border(1.dp, TamixaPastel.violet.copy(alpha = 0.2f), RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 5.dp),
     )
 }

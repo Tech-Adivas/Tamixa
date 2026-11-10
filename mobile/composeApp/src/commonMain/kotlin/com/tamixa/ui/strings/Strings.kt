@@ -1963,13 +1963,13 @@ object Strings {
         else -> "Categories"
     }
 
-    fun categoryMoralStories(): String = when (languageCode) {
+    fun categoryTales(): String = when (languageCode) {
         "ta" -> "நீதிக் கதைகள்"
         "ka" -> "ನೀತಿ ಕಥೆಗಳು"
         "ml" -> "ഗുണപാഠ കഥകൾ"
         "te" -> "నీతి కథలు"
         "hi" -> "नैतिक कहानियाँ"
-        else -> "Moral Stories"
+        else -> "Tales"
     }
 
     /** Same story told from different characters' points of view. */

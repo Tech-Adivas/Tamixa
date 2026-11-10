@@ -1,545 +1,111 @@
 package com.tamixa.ui.screen
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
-import androidx.compose.foundation.gestures.snapping.SnapPosition
-import androidx.compose.foundation.gestures.FlingBehavior
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tamixa.composeapp.generated.resources.Res
+import com.tamixa.composeapp.generated.resources.az_activities
+import com.tamixa.composeapp.generated.resources.az_learn_tamixa
+import com.tamixa.composeapp.generated.resources.az_pov
+import com.tamixa.composeapp.generated.resources.az_rhymes
+import com.tamixa.composeapp.generated.resources.az_series
+import com.tamixa.composeapp.generated.resources.az_tales
+import com.tamixa.composeapp.generated.resources.cat_brain_teasers
+import com.tamixa.composeapp.generated.resources.cat_did_you_know
+import com.tamixa.composeapp.generated.resources.cat_proverbs
+import com.tamixa.composeapp.generated.resources.cat_riddles
+import com.tamixa.composeapp.generated.resources.cat_thirukkural
+import com.tamixa.composeapp.generated.resources.cat_tongue_twisters
+import com.tamixa.composeapp.generated.resources.challenge_trophy
+import com.tamixa.composeapp.generated.resources.discovery_octopus
+import com.tamixa.composeapp.generated.resources.game_abacus
+import com.tamixa.composeapp.generated.resources.game_tangram
+import com.tamixa.composeapp.generated.resources.home_avatar_default
+import com.tamixa.composeapp.generated.resources.home_gift_box
+import com.tamixa.composeapp.generated.resources.home_mascot_pointing
+import com.tamixa.composeapp.generated.resources.home_logo_tamixa
+import com.tamixa.composeapp.generated.resources.icon_flame
+import com.tamixa.composeapp.generated.resources.icon_star
 import com.tamixa.domain.Story
-import com.tamixa.domain.StoryStatus
 import com.tamixa.platform.currentTimeMillis
-import com.tamixa.ui.components.TamixaBottomBar
-import com.tamixa.ui.components.AppScreenBackground
+import com.tamixa.ui.components.PastelCircleButton
+import com.tamixa.ui.components.PastelSectionHeader
+import com.tamixa.ui.components.PastelSkyBackground
+import com.tamixa.ui.components.pastelCard
 import com.tamixa.ui.components.StoryCoverImage
-import com.tamixa.ui.components.TamixaHeroBanner
-import com.tamixa.ui.components.TamixaMascot
-import com.tamixa.ui.components.TamixaPrimaryButton
-import com.tamixa.ui.components.TamixaLanguageLogo
-import com.tamixa.ui.isFunStory
+import com.tamixa.ui.components.TamixaBottomBar
+import com.tamixa.ui.components.TamixaTab
+import com.tamixa.ui.strings.HomeStrings
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaColors
-import com.tamixa.ui.theme.TamixaDesignTokens
-import com.tamixa.ui.theme.TamixaGradients
+import com.tamixa.ui.theme.TamixaPastel
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
-/**
- * Parent-facing home: vertical feed, soft sections, hub discovery chips — not a dense admin-style grid.
- * Background: [AppScreenBackground] Storybook Dusk.
- */
-private val DashboardHeroHeight = 316.dp
-/** Extra top inset after [statusBarsPadding]; 0 = flush with safe area. */
-private val DashboardHeroOverlayTopPadding = 0.dp
-/** Trailing space so the next poster peeks in carousel rows. */
-private val DashboardCarouselPeekEnd = 52.dp
-private val DashboardGridGutter = 12.dp
-private val DashboardPosterRadius = 24.dp
-private val DashboardBottomPadding = TamixaDesignTokens.screenPaddingBottomWithNav
-private val DashboardCarouselPosterWidth = 142.dp
-
-/** Snap-to-card + trailing peek for fixed-width poster carousels (continue / spotlight / picks). */
-@Composable
-private fun rememberDashboardPosterCarouselRowState(): Triple<LazyListState, FlingBehavior, PaddingValues> {
-    val listState = rememberLazyListState()
-    val snapProvider = remember(listState) {
-        SnapLayoutInfoProvider(listState, SnapPosition.Start)
-    }
-    val flingBehavior = rememberSnapFlingBehavior(snapProvider)
-    return Triple(listState, flingBehavior, PaddingValues(end = DashboardCarouselPeekEnd))
-}
-
-@Composable
-private fun DashboardHomeSectionHeader(
-    title: String,
-    subtitle: String? = null,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.35).sp,
-            ),
-            color = Color(0xFFFFF4EC),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (!subtitle.isNullOrBlank()) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.74f),
-                modifier = Modifier.padding(top = 5.dp),
-                lineHeight = 20.sp,
-            )
-        }
-    }
-}
-
-@Composable
-private fun DashboardSpotlightPill(
-    label: String,
-    containerColor: Color,
-    borderColor: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(50),
-        color = containerColor,
-        border = BorderStroke(1.dp, borderColor),
-    ) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = Color.White,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-/**
- * Poster tile: full-bleed cover, strong bottom scrim, centered title (reference mock).
- * Flat container (no card shadow); depth comes from the page background.
- */
-@Composable
-private fun DashboardPosterCard(
-    story: Story,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    apiBaseUrl: String? = null,
-    progress: Float? = null,
-    showFunCornerChip: Boolean = false
-) {
-    val shape = RoundedCornerShape(DashboardPosterRadius)
-    val ready = story.status == StoryStatus.READY
-    Card(
-        onClick = { if (ready) onClick() },
-        enabled = ready,
-        modifier = modifier
-            .shadow(
-                elevation = 6.dp,
-                shape = shape,
-                ambientColor = Color.Black.copy(alpha = 0.2f),
-                spotColor = TamixaColors.goldAccent.copy(alpha = 0.15f),
-            )
-            .clip(shape),
-        shape = shape,
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            StoryCoverImage(
-                story = story,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-                apiBaseUrl = apiBaseUrl
-            )
-            if (!ready) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.5f))
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colorStops = arrayOf(
-                                0f to Color.Transparent,
-                                0.45f to Color.Transparent,
-                                0.78f to Color.Black.copy(alpha = 0.55f),
-                                1f to Color.Black.copy(alpha = 0.88f)
-                            )
-                        )
-                    )
-            )
-            if (showFunCornerChip) {
-                Text(
-                    text = Strings.storyFunCornerBadge(),
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp)
-                        .zIndex(2f)
-                        .shadow(
-                            4.dp,
-                            RoundedCornerShape(10.dp),
-                            ambientColor = Color.Black.copy(alpha = 0.12f),
-                            spotColor = Color.Black.copy(alpha = 0.08f),
-                        )
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(
-                            Brush.horizontalGradient(
-                                colors = listOf(
-                                    TamixaColors.terracotta,
-                                    TamixaColors.deepTeal.copy(alpha = 0.9f),
-                                ),
-                            ),
-                        )
-                        .border(1.dp, Color.White.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
-                        .padding(horizontal = 8.dp, vertical = 5.dp),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
-                    color = Color.White,
-                )
-            }
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                if (progress != null && progress in 0f..1f) {
-                    LinearProgressIndicator(
-                        progress = { progress.coerceIn(0f, 1f) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(3.dp)
-                            .clip(RoundedCornerShape(2.dp)),
-                        color = TamixaColors.goldAccent,
-                        trackColor = Color.White.copy(alpha = 0.22f)
-                    )
-                    Spacer(Modifier.height(6.dp))
-                }
-                Text(
-                    text = story.title?.takeIf { it.isNotBlank() } ?: story.theme,
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.1.sp
-                    ),
-                    color = Color.White,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-    }
-}
-
-/**
- * Logo, greeting, and actions — drawn above the hero cover ([zIndex] applied by caller).
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DashboardHeroTopBar(
-    greetingText: String,
-    languageCode: String,
-    usageStoriesUsed: Int,
-    usageStoriesLimit: Int?,
-    isRefreshing: Boolean,
-    onRefresh: () -> Unit,
-    onNavigateToSearch: () -> Unit,
-    onNavigateToSettings: () -> Unit,
-    onNavigateToMyVoiceAndAvatar: () -> Unit,
-) {
-    var menuExpanded by remember { mutableStateOf(false) }
-    val topBarIconSize = 48.dp
-    val logoSlot = 72.dp
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier.size(logoSlot),
-            contentAlignment = Alignment.Center,
-        ) {
-            TamixaLanguageLogo(
-                languageCode = languageCode,
-                size = logoSlot,
-            )
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = greetingText,
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = (-0.25).sp,
-                    lineHeight = 28.sp,
-                ),
-                color = Color(0xFFFFF4EC),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (usageStoriesLimit != null || usageStoriesUsed > 0) {
-                Text(
-                    text = Strings.usageStoriesSummary(usageStoriesUsed, usageStoriesLimit),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.82f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        Row(
-            modifier = Modifier.height(logoSlot),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Surface(
-                onClick = onNavigateToSearch,
-                shape = CircleShape,
-                color = Color.White.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                modifier = Modifier.size(topBarIconSize),
-            ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.Outlined.Search,
-                        contentDescription = Strings.search(),
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-            Box {
-                Surface(
-                    onClick = { menuExpanded = true },
-                    shape = CircleShape,
-                    color = Color.White.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                    modifier = Modifier.size(topBarIconSize),
-                ) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Default.MoreVert,
-                            contentDescription = Strings.dashboardMenu(),
-                            tint = Color.White,
-                            modifier = Modifier.size(25.dp),
-                        )
-                    }
-                }
-                DropdownMenu(
-                    expanded = menuExpanded,
-                    onDismissRequest = { menuExpanded = false },
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(Strings.tabMyVoiceAndAvatar()) },
-                        onClick = {
-                            menuExpanded = false
-                            onNavigateToMyVoiceAndAvatar()
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Outlined.Mic, contentDescription = null)
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(Strings.settings()) },
-                        onClick = {
-                            menuExpanded = false
-                            onNavigateToSettings()
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Outlined.Settings, contentDescription = null)
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(Strings.refresh()) },
-                        onClick = {
-                            menuExpanded = false
-                            onRefresh()
-                        },
-                        enabled = !isRefreshing,
-                        leadingIcon = {
-                            Icon(Icons.Default.Refresh, contentDescription = null)
-                        },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DashboardHeroStreakAndSpark(listeningStreakDays: Int?) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        when {
-            listeningStreakDays != null && listeningStreakDays > 0 ->
-                StreakBadge(days = listeningStreakDays, modifier = Modifier.padding(top = 4.dp))
-            listeningStreakDays == null ->
-                Text(
-                    text = Strings.buildYourStreak(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color.White.copy(alpha = 0.72f),
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-        }
-        val dayBucket = (currentTimeMillis() / 86_400_000L).toInt()
-        val dailySpark = remember(dayBucket) { Strings.dashboardDailySparkAtIndex(dayBucket) }
-        Text(
-            text = dailySpark,
-            style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-            color = Color.White.copy(alpha = 0.66f),
-            modifier = Modifier.padding(top = 8.dp),
-            lineHeight = 18.sp,
-        )
-    }
-}
-
-/** Home entry to story generation (StoryGenerationScreen): labelled, full width, right under the hero. */
-@Composable
-private fun GenerateStoryCard(onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        color = TamixaColors.goldAccent,
-        shadowElevation = 6.dp,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "✨",
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(end = 12.dp),
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = Strings.generateStory(),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White,
-                )
-                Text(
-                    text = Strings.generateStoryHint(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.88f),
-                    lineHeight = 18.sp,
-                )
-            }
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.padding(start = 8.dp).size(28.dp),
-            )
-        }
-    }
-}
-
-/** Streak module — chunky reward strip (Duolingo-like energy, Tamixa warm gradient). */
-@Composable
-private fun StreakBadge(days: Int, modifier: Modifier = Modifier) {
-    val infinite = rememberInfiniteTransition(label = "streakGlow")
-    val glow by infinite.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "glow"
-    )
-    Box(
-        modifier = modifier
-            .shadow(
-                elevation = (8f * glow).dp,
-                shape = RoundedCornerShape(22.dp),
-                ambientColor = Color(0xFFFFB020).copy(alpha = 0.35f),
-                spotColor = TamixaColors.goldAccent.copy(alpha = 0.3f)
-            )
-            .clip(RoundedCornerShape(22.dp))
-            .background(TamixaGradients.yellowOrangeButtonBrush())
-            .padding(horizontal = 18.dp, vertical = 12.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = "🔥",
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(end = 10.dp)
-            )
-            Text(
-                text = Strings.listeningStreak(days),
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 0.2.sp
-                ),
-                color = Color(0xFF2A1A0A)
-            )
-        }
-    }
+/** Everything a Home tile or button can open; the nav host maps each one to a screen (or "Coming soon"). */
+enum class HomeDestination {
+    Riddles, TongueTwisters, DidYouKnow, BrainTeasers, Proverbs, Thirukkural,
+    Tales, Rhymes, Series, Pov, LearnWithTamixa, Activities,
+    Tangram, Abacus,
+    DailyDiscovery, DailyChallenge, Notifications, ListeningHistory, AllCategories, AllGames,
 }
 
 data class RecentPlaybackItem(
@@ -548,6 +114,18 @@ data class RecentPlaybackItem(
     val storySource: String,
     /** From server enriched playback (0..1); falls back to estimate from reading time when null. */
     val progressFraction: Float? = null
+)
+
+/** Today's Thirukkural for the Home banner (from Daily Discovery). */
+data class HomeKural(
+    val itemId: Long,
+    val number: Int,
+    val chapter: String,
+    val line1: String,
+    val line2: String,
+    /** Short meaning (English translation in English mode); may be null. */
+    val meaning: String?,
+    val completed: Boolean,
 )
 
 data class RecommendedItem(
@@ -559,461 +137,165 @@ data class RecommendedItem(
     val storySource: String
 )
 
+private val ScreenGutter = 16.dp
+private val TileGap = 10.dp
+private val DailyChallengeStars = 20
+
+private data class HomeTile(
+    val label: () -> String,
+    val image: DrawableResource,
+    val tint: List<Color>,
+    val destination: HomeDestination,
+)
+
+private val exploreCategoryTiles = listOf(
+    HomeTile(HomeStrings::riddles, Res.drawable.cat_riddles, TamixaPastel.tintYellow, HomeDestination.Riddles),
+    HomeTile(HomeStrings::tongueTwisters, Res.drawable.cat_tongue_twisters, TamixaPastel.tintLavender, HomeDestination.TongueTwisters),
+    HomeTile(HomeStrings::didYouKnow, Res.drawable.cat_did_you_know, TamixaPastel.tintSky, HomeDestination.DidYouKnow),
+    HomeTile(HomeStrings::brainTeasers, Res.drawable.cat_brain_teasers, TamixaPastel.tintPink, HomeDestination.BrainTeasers),
+    HomeTile(HomeStrings::proverbs, Res.drawable.cat_proverbs, TamixaPastel.tintPeach, HomeDestination.Proverbs),
+    HomeTile(HomeStrings::thirukkural, Res.drawable.cat_thirukkural, TamixaPastel.tintMint, HomeDestination.Thirukkural),
+)
+
+private val azTiles = listOf(
+    HomeTile(Strings::categoryTales, Res.drawable.az_tales, TamixaPastel.tintPink, HomeDestination.Tales),
+    HomeTile(Strings::categoryRhymes, Res.drawable.az_rhymes, TamixaPastel.tintLavender, HomeDestination.Rhymes),
+    HomeTile(HomeStrings::series, Res.drawable.az_series, TamixaPastel.tintYellow, HomeDestination.Series),
+    HomeTile(HomeStrings::pov, Res.drawable.az_pov, TamixaPastel.tintMint, HomeDestination.Pov),
+    HomeTile(Strings::categoryLearnWithTamixa, Res.drawable.az_learn_tamixa, TamixaPastel.tintSky, HomeDestination.LearnWithTamixa),
+    HomeTile(HomeStrings::activities, Res.drawable.az_activities, TamixaPastel.tintPeach, HomeDestination.Activities),
+)
+
+private data class HomeGame(
+    val label: () -> String,
+    val image: DrawableResource,
+    val tint: List<Color>,
+    val destination: HomeDestination,
+)
+
+private val homeGames = listOf(
+    HomeGame(HomeStrings::tangram, Res.drawable.game_tangram, TamixaPastel.tintSky, HomeDestination.Tangram),
+    HomeGame(HomeStrings::abacusSpeedMaths, Res.drawable.game_abacus, TamixaPastel.tintMint, HomeDestination.Abacus),
+)
+
+/**
+ * Kid home in the Pastel Sky design: greeting + mascot, streak/stars card, Today's Discovery carousel,
+ * Explore Categories and A–Z tile grids, continue story, educational games and the Daily Challenge.
+ * Tiles report a [HomeDestination]; the nav host decides where it goes (or shows "Coming soon").
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     greeting: String,
     childName: String?,
-    stories: List<Story>,
-    selectedCategory: String,
-    categories: List<String>,
-    onCategorySelect: (String) -> Unit,
     onStoryClick: (Story) -> Unit,
     onNewStory: () -> Unit,
     onRefresh: () -> Unit,
     isRefreshing: Boolean,
-    onNavigateToMyVoiceAndAvatar: () -> Unit = {},
-    onNavigateToSettings: () -> Unit = {},
+    onHomeDestination: (HomeDestination) -> Unit = {},
     onNavigateToSearch: () -> Unit = {},
     onNavigateToLibrary: () -> Unit = {},
-    /** Opens Library with Fun corner filter (library?hub=fun). */
-    onNavigateToLibraryFunCorner: () -> Unit = {},
-    /** Opens Library on Learn & digital safety lane. */
-    onNavigateToLibraryLearnSafety: () -> Unit = {},
-    /** Opens Library Practice hub (Learn · Simulator / interactive graph). */
-    onNavigateToLibrarySimulator: () -> Unit = {},
-    /** Opens Life readiness snapshot (radar + suggestions). */
-    onNavigateToLifeReadiness: () -> Unit = {},
     onNavigateToProfile: () -> Unit = {},
     onNavigateToShortContent: () -> Unit = {},
     recentPlayback: List<RecentPlaybackItem> = emptyList(),
-    recommended: List<RecommendedItem> = emptyList(),
     apiBaseUrl: String? = null,
-    languageCode: String = com.tamixa.util.TamixaConstants.DEFAULT_LANGUAGE,
-    favoriteStoryIds: Set<Long> = emptySet(),
-    onFavoriteToggle: (Story, Boolean) -> Unit = { _, _ -> },
-    onRecommendedStoryClick: (Long, String) -> Unit = { _, _ -> },
-    usageStoriesUsed: Int = 0,
-    usageStoriesLimit: Int? = null,
     listeningStreakDays: Int? = null,
-    /** Featured library listens (first slice of the full catalog—every story is learning-forward). */
-    spotlightPreview: List<Story> = emptyList(),
-    /** True while library list is loading and spotlight is still empty. */
-    spotlightSectionLoading: Boolean = false,
-    onSpotlightStoryClick: (Story) -> Unit = {},
-    /** Child's age filter; library rows and recommendations arrive already narrowed to it. */
-    ageBand: com.tamixa.domain.AgeBand? = null,
-    onAgeBandChange: (com.tamixa.domain.AgeBand?) -> Unit = {},
+    /** Shared reward balance (all games); null while unknown. */
+    starsCount: Int? = null,
+    /** Today's Thirukkural; the banner is hidden while null (loading or unavailable). */
+    kural: HomeKural? = null,
+    onOpenKural: (Long) -> Unit = {},
 ) {
-    val baseStories = if (stories.isEmpty()) com.tamixa.ui.data.SampleData.sampleStories() else stories
-    val displayStories = baseStories
-    val greetingText = if (childName != null) "$greeting, $childName!" else "$greeting!"
-    val dedupedRecommended = recommended.distinctBy { it.storyId }
-    val featuredStories = displayStories.sortedByDescending { it.createdAt }.take(5)
-    val gridStories = displayStories.sortedByDescending { it.createdAt }
-
-    Scaffold(
-        containerColor = Color.Transparent,
-        bottomBar = {
-            TamixaBottomBar(
-                selectedTab = com.tamixa.ui.components.TamixaTab.Home,
-                onHome = { },
-                onLibrary = onNavigateToLibrary,
-                onFunAndLearn = onNavigateToShortContent,
-                onProfile = onNavigateToProfile
-            )
-        }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            AppScreenBackground(
-                modifier = Modifier.fillMaxSize(),
-                showStars = true,
-                showClouds = true,
-                animateStars = true,
-                ambientPresence = true
-            )
-            when {
-                baseStories.isEmpty() -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(TamixaDesignTokens.screenPadding),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        TamixaMascot(size = 120.dp)
-                        Spacer(Modifier.height(TamixaDesignTokens.sectionSpacing))
-                        Text(
-                            text = Strings.noStoriesYet(),
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = (-0.2).sp
-                            ),
-                            color = Color.White.copy(alpha = 0.95f)
-                        )
-                        Spacer(Modifier.height(TamixaDesignTokens.smallSpacing))
-                        Text(
-                            text = Strings.browseLibraryForStories(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.72f)
-                        )
-                        Spacer(Modifier.height(TamixaDesignTokens.sectionSpacing))
-                        TamixaPrimaryButton(
-                            onClick = onNavigateToLibrary,
-                            text = Strings.library(),
-                            modifier = Modifier.fillMaxWidth()
+    Box(Modifier.fillMaxSize()) {
+        PastelSkyBackground()
+        Scaffold(
+            containerColor = Color.Transparent,
+            bottomBar = {
+                TamixaBottomBar(
+                    selectedTab = TamixaTab.Home,
+                    onHome = { },
+                    onLibrary = onNavigateToLibrary,
+                    onFunAndLearn = onNavigateToShortContent,
+                    onProfile = onNavigateToProfile,
+                )
+            },
+        ) { padding ->
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxSize().padding(padding),
+            ) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                ) {
+                    item(key = "header") {
+                        HomeHeader(
+                            greeting = greeting,
+                            childName = childName,
+                            onSearch = onNavigateToSearch,
+                            onNotifications = { onHomeDestination(HomeDestination.Notifications) },
+                            onAvatar = onNavigateToProfile,
                         )
                     }
-                }
-                else -> {
-                    val storyRows = remember(gridStories) { gridStories.chunked(2) }
-                    PullToRefreshBox(
-                        isRefreshing = isRefreshing,
-                        onRefresh = onRefresh,
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(
-                                bottom = DashboardBottomPadding + 20.dp
-                            ),
+                    item(key = "stats") {
+                        HomeStatsCard(streakDays = listeningStreakDays ?: 0, stars = starsCount)
+                        KeepLearningPill()
+                    }
+                    item(key = "discovery") {
+                        DiscoveryCarousel(
+                            kural = kural,
+                            onOpenKural = onOpenKural,
+                            onExplore = { onHomeDestination(HomeDestination.DailyDiscovery) },
+                            onCreateStory = onNewStory,
+                        )
+                    }
+                    item(key = "a_to_z") {
+                        SectionHeader(
+                            title = HomeStrings.exploreSection(),
+                            leading = { Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = TamixaPastel.violet, modifier = Modifier.size(28.dp)) },
+                        )
+                        TileGrid(azTiles, onHomeDestination, tileHeight = 66.dp)
+                    }
+                    item(key = "explore_categories") {
+                        SectionHeader(
+                            title = HomeStrings.curiosityCorner(),
+                            leading = { Icon(Icons.Filled.Star, null, tint = TamixaPastel.violet, modifier = Modifier.size(28.dp)) },
+                            actionLabel = HomeStrings.seeAll(),
+                            onAction = { onHomeDestination(HomeDestination.AllCategories) },
+                        )
+                        TileGrid(exploreCategoryTiles, onHomeDestination)
+                    }
+                    val latest = recentPlayback.firstOrNull()
+                    if (latest != null) {
+                        item(key = "continue") {
+                            SectionHeader(
+                                title = HomeStrings.continueYourStory(),
+                                leading = { Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = TamixaPastel.violet, modifier = Modifier.size(28.dp)) },
+                                actionLabel = HomeStrings.viewAll(),
+                                onAction = { onHomeDestination(HomeDestination.ListeningHistory) },
+                            )
+                            ContinueStoryCard(latest, apiBaseUrl, onClick = { onStoryClick(latest.story) })
+                        }
+                    }
+                    item(key = "games") {
+                        SectionHeader(
+                            title = HomeStrings.skillQuest(),
+                            leading = { Icon(Icons.Filled.SportsEsports, null, tint = TamixaPastel.violet, modifier = Modifier.size(28.dp)) },
+                            actionLabel = HomeStrings.seeAll(),
+                            onAction = { onHomeDestination(HomeDestination.AllGames) },
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenGutter),
+                            horizontalArrangement = Arrangement.spacedBy(TileGap),
                         ) {
-                            item(key = "hero") {
-                                val heroStories = remember(featuredStories, dedupedRecommended, spotlightPreview) {
-                                    val fromSpotlight = spotlightPreview.take(4)
-                                    (fromSpotlight + featuredStories + dedupedRecommended.mapNotNull { it.story })
-                                        .distinctBy { it.id }
-                                        .filter { it.status == StoryStatus.READY }
-                                        .take(10)
-                                        .ifEmpty {
-                                            if (featuredStories.isNotEmpty()) featuredStories
-                                            else spotlightPreview.filter { it.status == StoryStatus.READY }.take(5)
-                                        }
-                                }
-                                val heroChromeBrush = remember {
-                                    Brush.verticalGradient(
-                                        colorStops = arrayOf(
-                                            0f to Color(0xFF120F0C).copy(alpha = 0.78f),
-                                            0.22f to Color(0xFF120F0C).copy(alpha = 0.5f),
-                                            0.45f to Color(0xFF120F0C).copy(alpha = 0.2f),
-                                            0.62f to TamixaColors.goldAccent.copy(alpha = 0.06f),
-                                            1f to Color.Transparent,
-                                        ),
-                                    )
-                                }
-                                Column(modifier = Modifier.fillMaxWidth()) {
-                                    Box(modifier = Modifier.fillMaxWidth()) {
-                                        TamixaHeroBanner(
-                                            stories = heroStories,
-                                            onStoryClick = onStoryClick,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .zIndex(0f),
-                                            apiBaseUrl = apiBaseUrl,
-                                            bannerHeight = DashboardHeroHeight,
-                                            postContentOverlayBrush = heroChromeBrush,
-                                            postContentFrameBorder = true,
-                                        )
-                                        Column(
-                                            modifier = Modifier
-                                                .align(Alignment.TopStart)
-                                                .fillMaxWidth()
-                                                .zIndex(1f)
-                                                .statusBarsPadding()
-                                                .padding(
-                                                    start = TamixaDesignTokens.headerPaddingHorizontal,
-                                                    end = TamixaDesignTokens.headerPaddingHorizontal,
-                                                    top = DashboardHeroOverlayTopPadding,
-                                                )
-                                        ) {
-                                            DashboardHeroTopBar(
-                                                greetingText = greetingText,
-                                                languageCode = languageCode,
-                                                usageStoriesUsed = usageStoriesUsed,
-                                                usageStoriesLimit = usageStoriesLimit,
-                                                isRefreshing = isRefreshing,
-                                                onRefresh = onRefresh,
-                                                onNavigateToSearch = onNavigateToSearch,
-                                                onNavigateToSettings = onNavigateToSettings,
-                                                onNavigateToMyVoiceAndAvatar = onNavigateToMyVoiceAndAvatar,
-                                            )
-                                        }
-                                    }
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal)
-                                            .padding(top = 12.dp, bottom = 4.dp)
-                                    ) {
-                                        GenerateStoryCard(onClick = onNewStory)
-                                        Spacer(Modifier.height(12.dp))
-                                        DashboardHeroStreakAndSpark(listeningStreakDays = listeningStreakDays)
-                                    }
-                                }
-                            }
-                            item(key = "post_hero_spacer") {
-                                Spacer(Modifier.height(4.dp))
-                            }
-                            if (recentPlayback.isNotEmpty()) {
-                                item(key = "continue_row") {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal)
-                                    ) {
-                                        val (continueState, continueFling, continuePad) =
-                                            rememberDashboardPosterCarouselRowState()
-                                        Spacer(Modifier.height(28.dp))
-                                        DashboardHomeSectionHeader(
-                                            title = Strings.continueListening(),
-                                            subtitle = Strings.latestListeningSubtitle(),
-                                        )
-                                        Spacer(Modifier.height(12.dp))
-                                        LazyRow(
-                                            state = continueState,
-                                            flingBehavior = continueFling,
-                                            horizontalArrangement = Arrangement.spacedBy(DashboardGridGutter),
-                                            contentPadding = continuePad,
-                                        ) {
-                                            items(
-                                                recentPlayback,
-                                                key = { "${it.story.id}-${it.storySource}" },
-                                            ) { item ->
-                                                val progress = item.progressFraction?.takeIf { it in 0f..1f }
-                                                    ?: if (item.story.readingTimeMinutes > 0) {
-                                                        (item.positionSeconds / 60.0 / item.story.readingTimeMinutes)
-                                                            .toFloat()
-                                                            .coerceIn(0f, 1f)
-                                                    } else {
-                                                        null
-                                                    }
-                                                DashboardPosterCard(
-                                                    story = item.story,
-                                                    onClick = { onStoryClick(item.story) },
-                                                    modifier = Modifier
-                                                        .width(DashboardCarouselPosterWidth)
-                                                        .aspectRatio(3f / 4f),
-                                                    apiBaseUrl = apiBaseUrl,
-                                                    progress = progress,
-                                                    showFunCornerChip = isFunStory(item.story),
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            item(key = "age_filter") {
-                                AgeBandPicker(
-                                    selected = ageBand,
-                                    onSelect = onAgeBandChange,
-                                    modifier = Modifier
-                                        .padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal)
-                                        .padding(top = 20.dp),
-                                )
-                            }
-                            item(key = "spotlight_block") {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal)
-                                ) {
-                                Spacer(Modifier.height(14.dp))
-                                DashboardHomeSectionHeader(
-                                    title = Strings.dashboardSpotlightTitle(),
-                                    subtitle = Strings.dashboardSpotlightSubtitle(),
-                                )
-                                Spacer(Modifier.height(12.dp))
-                                LazyRow(
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    contentPadding = PaddingValues(end = 28.dp),
-                                ) {
-                                    item {
-                                        DashboardSpotlightPill(
-                                            label = Strings.openLibraryForMore(),
-                                            containerColor = TamixaColors.goldAccent.copy(alpha = 0.24f),
-                                            borderColor = TamixaColors.goldAccent.copy(alpha = 0.5f),
-                                            onClick = onNavigateToLibrary,
-                                        )
-                                    }
-                                    item {
-                                        DashboardSpotlightPill(
-                                            label = Strings.openFunCorner(),
-                                            containerColor = TamixaColors.skyBlue.copy(alpha = 0.2f),
-                                            borderColor = TamixaColors.skyBlue.copy(alpha = 0.52f),
-                                            onClick = onNavigateToLibraryFunCorner,
-                                        )
-                                    }
-                                    item {
-                                        DashboardSpotlightPill(
-                                            label = Strings.openLearnSafety(),
-                                            containerColor = TamixaColors.deepTeal.copy(alpha = 0.26f),
-                                            borderColor = Color.White.copy(alpha = 0.3f),
-                                            onClick = onNavigateToLibraryLearnSafety,
-                                        )
-                                    }
-                                    item {
-                                        DashboardSpotlightPill(
-                                            label = Strings.openPracticeHub(),
-                                            containerColor = Color(0xFF2D6A4F).copy(alpha = 0.35f),
-                                            borderColor = Color.White.copy(alpha = 0.28f),
-                                            onClick = onNavigateToLibrarySimulator,
-                                        )
-                                    }
-                                    item {
-                                        DashboardSpotlightPill(
-                                            label = Strings.lifeReadinessPillLabel(),
-                                            containerColor = TamixaColors.goldAccent.copy(alpha = 0.18f),
-                                            borderColor = TamixaColors.goldAccent.copy(alpha = 0.45f),
-                                            onClick = onNavigateToLifeReadiness,
-                                        )
-                                    }
-                                }
-                                Spacer(Modifier.height(14.dp))
-                                when {
-                                    spotlightSectionLoading -> {
-                                        LinearProgressIndicator(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(5.dp)
-                                                .clip(RoundedCornerShape(4.dp)),
-                                            color = TamixaColors.goldAccent,
-                                            trackColor = Color.White.copy(alpha = 0.12f),
-                                        )
-                                    }
-                                    spotlightPreview.isEmpty() -> {
-                                        Text(
-                                            text = Strings.spotlightEmptyHint(),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = Color.White.copy(alpha = 0.68f),
-                                            modifier = Modifier.padding(end = 8.dp),
-                                        )
-                                    }
-                                    else -> {
-                                        val (spotlightState, spotlightFling, spotlightPad) =
-                                            rememberDashboardPosterCarouselRowState()
-                                        LazyRow(
-                                            state = spotlightState,
-                                            flingBehavior = spotlightFling,
-                                            horizontalArrangement = Arrangement.spacedBy(DashboardGridGutter),
-                                            contentPadding = spotlightPad,
-                                        ) {
-                                            items(spotlightPreview, key = { it.id }) { s ->
-                                                DashboardPosterCard(
-                                                    story = s,
-                                                    onClick = { onSpotlightStoryClick(s) },
-                                                    modifier = Modifier
-                                                        .width(DashboardCarouselPosterWidth)
-                                                        .aspectRatio(3f / 4f),
-                                                    apiBaseUrl = apiBaseUrl,
-                                                    showFunCornerChip = isFunStory(s),
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                                }
-                            }
-                            if (dedupedRecommended.isNotEmpty()) {
-                                item(key = "recommended") {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal)
-                                    ) {
-                                        val (recState, recFling, recPad) = rememberDashboardPosterCarouselRowState()
-                                        Spacer(Modifier.height(28.dp))
-                                        DashboardHomeSectionHeader(
-                                            title = Strings.recommendedForYou(),
-                                            subtitle = null,
-                                        )
-                                        Spacer(Modifier.height(12.dp))
-                                        LazyRow(
-                                            state = recState,
-                                            flingBehavior = recFling,
-                                            horizontalArrangement = Arrangement.spacedBy(DashboardGridGutter),
-                                            contentPadding = recPad,
-                                        ) {
-                                            items(dedupedRecommended, key = { it.storyId }) { item ->
-                                                val story = item.story
-                                                val displayStory = story ?: Story(
-                                                    id = item.storyId,
-                                                    parentId = 0L,
-                                                    childId = 0L,
-                                                    content = "",
-                                                    theme = item.theme,
-                                                    title = item.title,
-                                                    language = languageCode,
-                                                    age = 5,
-                                                    childName = "",
-                                                    wordCount = 0,
-                                                    readingTimeMinutes = 0.0,
-                                                    status = StoryStatus.READY,
-                                                    moral = null,
-                                                    audioFileUrl = null,
-                                                    coverImageUrl = null,
-                                                    createdAt = "",
-                                                )
-                                                DashboardPosterCard(
-                                                    story = displayStory,
-                                                    onClick = {
-                                                        onRecommendedStoryClick(item.storyId, item.storySource)
-                                                    },
-                                                    modifier = Modifier
-                                                        .width(DashboardCarouselPosterWidth)
-                                                        .aspectRatio(3f / 4f),
-                                                    apiBaseUrl = apiBaseUrl,
-                                                    showFunCornerChip = isFunStory(displayStory),
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            item(key = "your_stories_header") {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal)
-                                ) {
-                                    Spacer(Modifier.height(28.dp))
-                                    DashboardHomeSectionHeader(
-                                        title = Strings.dashboardYourStoriesTitle(),
-                                        subtitle = Strings.dashboardYourStoriesSubtitle(),
-                                    )
-                                }
-                            }
-                            itemsIndexed(
-                                items = storyRows,
-                                key = { _, row -> row.first().id },
-                            ) { index, row ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal)
-                                        .padding(top = if (index == 0) 12.dp else DashboardGridGutter),
-                                    horizontalArrangement = Arrangement.spacedBy(DashboardGridGutter),
-                                ) {
-                                    row.forEach { story ->
-                                        DashboardPosterCard(
-                                            story = story,
-                                            onClick = { onStoryClick(story) },
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .aspectRatio(3f / 4f),
-                                            apiBaseUrl = apiBaseUrl,
-                                            showFunCornerChip = isFunStory(story),
-                                        )
-                                    }
-                                    if (row.size == 1) {
-                                        Spacer(modifier = Modifier.weight(1f))
-                                    }
-                                }
+                            homeGames.forEach { game ->
+                                GameCard(game, Modifier.weight(1f)) { onHomeDestination(game.destination) }
                             }
                         }
+                    }
+                    item(key = "daily_challenge") {
+                        DailyChallengeBar(onStart = { onHomeDestination(HomeDestination.DailyChallenge) })
                     }
                 }
             }
@@ -1021,31 +303,687 @@ fun DashboardScreen(
     }
 }
 
+// ---------- Header ----------
+
+@Composable
+private fun HomeHeader(
+    greeting: String,
+    childName: String?,
+    onSearch: () -> Unit,
+    onNotifications: () -> Unit,
+    onAvatar: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .height(196.dp),
+    ) {
+        Image(
+            painter = painterResource(Res.drawable.home_mascot_pointing),
+            contentDescription = null,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 14.dp, y = 40.dp)
+                .size(168.dp),
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = ScreenGutter, end = ScreenGutter, top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(
+                painter = painterResource(Res.drawable.home_logo_tamixa),
+                contentDescription = "Tamixa",
+                modifier = Modifier.height(60.dp).aspectRatio(900f / 390f),
+            )
+            Spacer(Modifier.weight(1f))
+            PastelCircleButton(Icons.Outlined.Search, Strings.search(), onSearch)
+            Spacer(Modifier.width(12.dp))
+            Box {
+                PastelCircleButton(Icons.Outlined.Notifications, HomeStrings.notifications(), onNotifications)
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = (-4).dp, y = 4.dp)
+                        .size(10.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFFFF3B5C)),
+                )
+            }
+        }
+        // Greeting pill
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = ScreenGutter, bottom = 6.dp)
+                .fillMaxWidth(0.66f)
+                .pastelCard(RoundedCornerShape(48.dp))
+                .padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(
+                painter = painterResource(Res.drawable.home_avatar_default),
+                contentDescription = HomeStrings.openProfile(),
+                modifier = Modifier
+                    .size(78.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onAvatar),
+            )
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = "$greeting,",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = TamixaPastel.ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!childName.isNullOrBlank()) {
+                    Text(
+                        text = "$childName! 👋",
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        color = TamixaPastel.violet,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    text = HomeStrings.readyForAdventure(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TamixaPastel.inkSoft,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+// ---------- Stats ----------
+
+@Composable
+private fun HomeStatsCard(streakDays: Int, stars: Int?) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ScreenGutter)
+            .padding(top = 4.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(76.dp)
+                .pastelCard(RoundedCornerShape(36.dp))
+                .padding(start = 12.dp, end = 58.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            StatItem(Res.drawable.icon_flame, "$streakDays", HomeStrings.dayStreak(), Modifier.weight(1.1f))
+            StatDivider()
+            StatItem(Res.drawable.icon_star, stars?.toString() ?: "–", HomeStrings.stars(), Modifier.weight(0.95f))
+            StatDivider()
+            Column(Modifier.weight(1.15f).padding(start = 6.dp)) {
+                Text(
+                    HomeStrings.thisWeek(),
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp),
+                    color = TamixaPastel.ink,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    val filled = streakDays.coerceIn(0, 5)
+                    repeat(5) { i ->
+                        Box(
+                            Modifier
+                                .size(15.dp)
+                                .clip(CircleShape)
+                                .background(if (i < filled) TamixaPastel.violet else TamixaPastel.violetSoft),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Filled.Star,
+                                contentDescription = null,
+                                tint = if (i < filled) Color.White else TamixaPastel.violet.copy(alpha = 0.45f),
+                                modifier = Modifier.size(10.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        Image(
+            painter = painterResource(Res.drawable.home_gift_box),
+            contentDescription = null,
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .offset(x = 4.dp, y = (-10).dp)
+                .size(76.dp),
+        )
+    }
+}
+
+@Composable
+private fun StatItem(icon: DrawableResource, value: String, label: String, modifier: Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.width(4.dp))
+        Column {
+            Text(
+                value,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                color = TamixaPastel.ink,
+                maxLines = 1,
+            )
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.sp),
+                color = TamixaPastel.inkSoft,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatDivider() {
+    Box(
+        Modifier
+            .padding(horizontal = 4.dp)
+            .width(1.dp)
+            .height(40.dp)
+            .background(TamixaPastel.ink.copy(alpha = 0.12f)),
+    )
+}
+
+@Composable
+private fun KeepLearningPill() {
+    Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
+        Row(
+            modifier = Modifier
+                .pastelCard(RoundedCornerShape(50))
+                .padding(horizontal = 18.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(painterResource(Res.drawable.icon_star), contentDescription = null, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                HomeStrings.keepLearning(),
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = TamixaPastel.ink,
+            )
+        }
+    }
+}
+
+// ---------- Today's Discovery ----------
+
+private data class DiscoverySlide(
+    val title: String,
+    val body: String,
+    val button: String,
+    val background: List<Color>,
+    val onClick: () -> Unit,
+    val chipEmoji: String = "❓",
+    val chipLabel: String = HomeStrings.todaysDiscovery(),
+    val art: DrawableResource = Res.drawable.discovery_octopus,
+    /** Thirukkural slide: small temple icon, wider text column for the couplet, gold button. */
+    val isKural: Boolean = false,
+)
+
+@Composable
+private fun DiscoveryCarousel(
+    kural: HomeKural?,
+    onOpenKural: (Long) -> Unit,
+    onExplore: () -> Unit,
+    onCreateStory: () -> Unit,
+) {
+    val dayIndex = remember { (currentTimeMillis() / 86_400_000L).toInt() }
+    val kuralSlide = kural?.let { k ->
+        DiscoverySlide(
+            title = "${HomeStrings.kuralNumber(k.number)} · ${k.chapter}",
+            body = "${k.line1}\n${k.line2}",
+            button = if (k.completed) HomeStrings.kuralDone() else HomeStrings.read(),
+            background = listOf(Color(0xFFFFF7E0), Color(0xFFFFE2A0)),
+            onClick = { onOpenKural(k.itemId) },
+            chipEmoji = "📜",
+            chipLabel = HomeStrings.kuralOfTheDay(),
+            art = Res.drawable.cat_thirukkural,
+            isKural = true,
+        )
+    }
+    val slides = listOfNotNull(kuralSlide) + listOf(
+        DiscoverySlide(
+            HomeStrings.didYouKnowTitle(), HomeStrings.factAt(dayIndex), HomeStrings.explore(),
+            listOf(Color(0xFFE8F6FF), Color(0xFFB9E6FA)), onExplore,
+        ),
+        DiscoverySlide(
+            HomeStrings.createStoryTitle(), HomeStrings.createStoryBody(), HomeStrings.create(),
+            listOf(Color(0xFFF3EAFF), Color(0xFFDCC8FF)), onCreateStory,
+        ),
+        DiscoverySlide(
+            HomeStrings.riddleSlideTitle(), HomeStrings.riddleSlideBody(), HomeStrings.play(),
+            listOf(Color(0xFFFFF4DA), Color(0xFFFFDFA8)), onExplore,
+        ),
+    )
+    val pagerState = rememberPagerState(pageCount = { slides.size })
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+        HorizontalPager(
+            state = pagerState,
+            contentPadding = PaddingValues(horizontal = ScreenGutter),
+            pageSpacing = 12.dp,
+        ) { page ->
+            DiscoveryCard(slides[page])
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 10.dp),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            repeat(slides.size) { i ->
+                val active = i == pagerState.currentPage
+                Box(
+                    Modifier
+                        .padding(horizontal = 3.dp)
+                        .height(7.dp)
+                        .width(if (active) 22.dp else 18.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(if (active) TamixaPastel.violet else TamixaPastel.violet.copy(alpha = 0.25f)),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiscoveryCard(slide: DiscoverySlide) {
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(196.dp)
+            .shadow(10.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+            .clip(shape)
+            .background(Brush.linearGradient(slide.background))
+            .border(2.dp, Color.White, shape)
+            .clickable(onClick = slide.onClick),
+    ) {
+        if (slide.isKural) {
+            // Soft glow behind the temple icon.
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 24.dp, y = (-24).dp)
+                    .size(140.dp)
+                    .background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.8f), Color.Transparent)), CircleShape),
+            )
+            Image(
+                painter = painterResource(slide.art),
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 14.dp, end = 14.dp)
+                    .size(72.dp),
+            )
+        } else {
+            Image(
+                painter = painterResource(slide.art),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = 6.dp, y = 4.dp)
+                    .fillMaxWidth(0.5f)
+                    .aspectRatio(1.2f),
+            )
+        }
+        Column(
+            Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(if (slide.isKural) 0.78f else 0.54f)
+                .padding(start = 16.dp, top = 14.dp, bottom = 14.dp),
+        ) {
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0xFFFFE7A3))
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(slide.chipEmoji, fontSize = 13.sp)
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    slide.chipLabel,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                    color = TamixaPastel.ink,
+                    maxLines = 1,
+                )
+            }
+            Spacer(Modifier.height(if (slide.isKural) 6.dp else 8.dp))
+            if (slide.isKural) {
+                Text(
+                    slide.title,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+                    color = Color(0xFFB45309),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    slide.body,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp),
+                    color = TamixaPastel.ink,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                Text(
+                    slide.title,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp),
+                    color = TamixaPastel.ink,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    slide.body,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium, lineHeight = 19.sp),
+                    color = TamixaPastel.ink,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(
+                        if (slide.isKural) Brush.verticalGradient(listOf(Color(0xFFFBBF24), Color(0xFFF59E0B)))
+                        else TamixaPastel.violetButtonBrush(),
+                    )
+                    .clickable(onClick = slide.onClick)
+                    .padding(horizontal = 18.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val onButton = if (slide.isKural) TamixaPastel.ink else Color.White
+                Text(
+                    slide.button,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = onButton,
+                )
+                Spacer(Modifier.width(6.dp))
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = onButton, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+}
+
+// ---------- Sections & tiles ----------
+
+@Composable
+private fun SectionHeader(
+    title: String,
+    leading: @Composable () -> Unit,
+    actionLabel: String? = null,
+    onAction: () -> Unit = {},
+) {
+    PastelSectionHeader(
+        title = title,
+        leading = leading,
+        actionLabel = actionLabel,
+        onAction = onAction,
+        modifier = Modifier.padding(start = ScreenGutter, end = ScreenGutter, top = 20.dp, bottom = 10.dp),
+    )
+}
+
+@Composable
+private fun TileGrid(tiles: List<HomeTile>, onOpen: (HomeDestination) -> Unit, tileHeight: Dp = 64.dp) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = ScreenGutter),
+        verticalArrangement = Arrangement.spacedBy(TileGap),
+    ) {
+        tiles.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(TileGap)) {
+                row.forEach { tile ->
+                    CategoryTile(tile, Modifier.weight(1f).height(tileHeight)) { onOpen(tile.destination) }
+                }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryTile(tile: HomeTile, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        modifier = modifier
+            .shadow(4.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+            .clip(shape)
+            .background(Brush.verticalGradient(tile.tint))
+            .border(1.5.dp, Color.White, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(painterResource(tile.image), contentDescription = null, modifier = Modifier.size(34.dp))
+        Spacer(Modifier.width(5.dp))
+        FittedTileLabel(tile.label(), Modifier.weight(1f))
+    }
+}
+
+/**
+ * Tile label that never breaks inside a word: shrinks from 13sp (down to 10sp) until its longest word fits the width.
+ */
+@Composable
+private fun FittedTileLabel(text: String, modifier: Modifier) {
+    val measurer = rememberTextMeasurer()
+    val base = MaterialTheme.typography.labelLarge.copy(
+        fontWeight = FontWeight.Bold,
+        lineHeight = 16.sp,
+        letterSpacing = 0.sp,
+        color = TamixaPastel.ink,
+    )
+    BoxWithConstraints(modifier) {
+        val maxPx = constraints.maxWidth
+        val longestWord = remember(text) { text.split(' ').maxByOrNull { it.length } ?: text }
+        val fontSize = remember(text, maxPx) {
+            var size = 13f
+            while (size > 10f &&
+                measurer.measure(longestWord, base.copy(fontSize = size.sp)).size.width > maxPx
+            ) {
+                size -= 0.5f
+            }
+            size.sp
+        }
+        Text(
+            text,
+            style = base.copy(fontSize = fontSize, lineHeight = (fontSize.value + 3f).sp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+// ---------- Continue story ----------
+
+@Composable
+private fun ContinueStoryCard(item: RecentPlaybackItem, apiBaseUrl: String?, onClick: () -> Unit) {
+    val progress = item.progressFraction?.takeIf { it in 0f..1f }
+        ?: if (item.story.readingTimeMinutes > 0) {
+            (item.positionSeconds / 60.0 / item.story.readingTimeMinutes).toFloat().coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ScreenGutter)
+            .pastelCard(RoundedCornerShape(28.dp))
+            .clickable(onClick = onClick)
+            .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        StoryCoverImage(
+            story = item.story,
+            modifier = Modifier.width(118.dp).height(68.dp).clip(RoundedCornerShape(18.dp)),
+            contentScale = ContentScale.Crop,
+            apiBaseUrl = apiBaseUrl,
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                item.story.title?.takeIf { it.isNotBlank() } ?: item.story.theme,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = TamixaPastel.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                HomeStrings.percentCompleted((progress * 100).toInt()),
+                style = MaterialTheme.typography.labelSmall,
+                color = TamixaPastel.inkSoft,
+            )
+            Spacer(Modifier.height(6.dp))
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
+                color = TamixaPastel.violet,
+                trackColor = TamixaPastel.violetSoft,
+                drawStopIndicator = {},
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Box(
+            Modifier
+                .size(52.dp)
+                .shadow(6.dp, CircleShape, spotColor = TamixaPastel.violet)
+                .clip(CircleShape)
+                .background(TamixaPastel.violetButtonBrush()),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
+        }
+    }
+}
+
+// ---------- Games ----------
+
+@Composable
+private fun GameCard(game: HomeGame, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        modifier = modifier
+            .shadow(4.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+            .clip(shape)
+            .background(Brush.verticalGradient(game.tint))
+            .border(1.5.dp, Color.White, shape)
+            .clickable(onClick = onClick),
+    ) {
+        Image(
+            painter = painterResource(game.image),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.Center,
+            modifier = Modifier.fillMaxWidth().height(96.dp).padding(vertical = 6.dp),
+        )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(Color.White.copy(alpha = 0.9f))
+                .height(38.dp)
+                .padding(start = 8.dp, end = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FittedTileLabel(game.label(), Modifier.weight(1f))
+            Box(
+                Modifier.size(22.dp).clip(CircleShape).background(TamixaPastel.violet),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(15.dp))
+            }
+        }
+    }
+}
+
+// ---------- Daily Challenge ----------
+
+@Composable
+private fun DailyChallengeBar(onStart: () -> Unit) {
+    val shape = RoundedCornerShape(30.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ScreenGutter)
+            .padding(top = 18.dp)
+            .shadow(10.dp, shape, spotColor = TamixaPastel.violet, ambientColor = TamixaPastel.violet)
+            .clip(shape)
+            .background(TamixaPastel.challengeBrush())
+            .clickable(onClick = onStart)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(painterResource(Res.drawable.challenge_trophy), contentDescription = null, modifier = Modifier.size(44.dp))
+        Spacer(Modifier.width(4.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                HomeStrings.dailyChallenge(),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, letterSpacing = 0.sp),
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                HomeStrings.dailyChallengeHint(),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 13.sp, letterSpacing = 0.sp),
+                color = Color.White.copy(alpha = 0.9f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 4.dp)) {
+            Image(painterResource(Res.drawable.icon_star), contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(
+                HomeStrings.starsReward(DailyChallengeStars),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 10.sp),
+                color = Color.White,
+                maxLines = 1,
+            )
+        }
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(50))
+                .background(TamixaPastel.sunshineBrush())
+                .clickable(onClick = onStart)
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                HomeStrings.startChallenge(),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, letterSpacing = 0.sp),
+                color = TamixaPastel.ink,
+                maxLines = 1,
+            )
+            Spacer(Modifier.width(4.dp))
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = TamixaPastel.ink, modifier = Modifier.size(14.dp))
+        }
+    }
+}
+
+// ---------- Shared ----------
+
 @Composable
 fun DashboardScreenPreview() {
     com.tamixa.ui.theme.TamixaTheme {
         DashboardScreen(
-            greeting = com.tamixa.ui.strings.Strings.goodEvening(),
-            childName = null,
-            stories = com.tamixa.ui.data.SampleData.sampleStories(),
-            selectedCategory = "All",
-            categories = com.tamixa.ui.data.SampleData.categories,
-            onCategorySelect = {},
+            greeting = Strings.goodMorning(),
+            childName = "Arjun",
             onStoryClick = {},
             onNewStory = {},
             onRefresh = {},
             isRefreshing = false,
-            onNavigateToMyVoiceAndAvatar = {},
-            onNavigateToSettings = {},
-            onNavigateToSearch = {},
-            recommended = emptyList(),
-            languageCode = com.tamixa.util.TamixaConstants.DEFAULT_LANGUAGE,
-            favoriteStoryIds = emptySet(),
-            onRecommendedStoryClick = { _, _ -> },
-            onFavoriteToggle = { _, _ -> },
-            usageStoriesUsed = 2,
-            usageStoriesLimit = 5,
-            listeningStreakDays = null
+            listeningStreakDays = 5,
+            starsCount = 120,
         )
     }
 }

@@ -105,6 +105,8 @@ sealed class Screen(val route: String) {
         fun with(lang: String, mode: String, category: String, level: Int) = "puzzle/word-detective/$lang/$mode/$category/$level"
     }
     /** Abacus Speed Maths: home, lessons, levels, modes, play, progress, daily challenge, settings. */
+    /** Home → Explore Educational Games → See all: every Tamixa game. */
+    data object AllGames : Screen("puzzle/all")
     data object AbacusHome : Screen("puzzle/abacus")
     data object AbacusHowTo : Screen("puzzle/abacus/how-to-play")
     data object AbacusLearn : Screen("puzzle/abacus/learn")

@@ -332,8 +332,8 @@ fun LibraryScreen(
         onStoryClick = onStoryClick,
         onBack = onBack,
         title = when (category) {
-            // Opened from the "Moral Stories" tile of the Categories grid.
-            LibraryCategory.Stories -> Strings.categoryMoralStories()
+            // Opened from the "Tales" tile of the Categories grid.
+            LibraryCategory.Stories -> Strings.categoryTales()
             LibraryCategory.Play -> Strings.libraryCategoryPlay()
             LibraryCategory.Series -> Strings.libraryCategorySeries()
         },

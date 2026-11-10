@@ -37,15 +37,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tamixa.network.ShortContentResponseDto
-import com.tamixa.ui.components.AppScreenBackground
+import com.tamixa.ui.components.PastelChip
+import com.tamixa.ui.components.PastelPageHeader
+import com.tamixa.ui.components.PastelPillTabs
+import com.tamixa.ui.components.PastelSkyBackground
 import com.tamixa.ui.components.TamixaBottomBar
-import com.tamixa.ui.components.TamixaScreenTopBar
 import com.tamixa.ui.components.TamixaTab
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.theme.TamixaCardColors
 import com.tamixa.ui.theme.TamixaColors
 import com.tamixa.ui.theme.TamixaContentColors
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaPastel
 import com.tamixa.ui.viewmodel.ShortContentViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,178 +89,157 @@ fun ShortContentScreen(
         if (selectedType != GAMES_TAB && selectedType != TODAY_TAB) shortContentViewModel.loadList(selectedType, languageCode)
     }
 
-    Scaffold(
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        topBar = {
-            TamixaScreenTopBar(
-                title = Strings.funAndLearn(),
-                onBack = onBack,
-                useTransparentBackground = true
-            )
-        },
-        bottomBar = {
-            TamixaBottomBar(
-                selectedTab = TamixaTab.FunAndLearn,
-                onHome = onNavigateToHome,
-                onLibrary = onNavigateToLibrary,
-                onFunAndLearn = onNavigateToShortContent,
-                onProfile = onNavigateToProfile
-            )
-        }
-    ) { padding ->
-        val colorScheme = MaterialTheme.colorScheme
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-            AppScreenBackground(
-                showStars = true,
-                showClouds = true,
-                animateStars = true,
-                ambientPresence = true
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        start = TamixaDesignTokens.screenPadding,
-                        top = TamixaDesignTokens.screenPadding,
-                        end = TamixaDesignTokens.screenPadding,
-                        bottom = 0.dp
-                    )
-            ) {
-                // With Daily Discovery, Fun & Learn is Today + Games only; the old list tabs are not shown.
-                val listTypes = if (todayContent != null) emptyList() else types
-                val tabs = listOfNotNull(TODAY_TAB.takeIf { todayContent != null }, GAMES_TAB.takeIf { gamesContent != null }) + listTypes
-                if (tabs.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        tabs.forEach { type ->
-                            val label = when (type) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        PastelSkyBackground()
+        Scaffold(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            topBar = {
+                PastelPageHeader(
+                    title = Strings.funAndLearn(),
+                    onBack = onBack,
+                )
+            },
+            bottomBar = {
+                TamixaBottomBar(
+                    selectedTab = TamixaTab.FunAndLearn,
+                    onHome = onNavigateToHome,
+                    onLibrary = onNavigateToLibrary,
+                    onFunAndLearn = onNavigateToShortContent,
+                    onProfile = onNavigateToProfile
+                )
+            }
+        ) { padding ->
+            Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(start = 16.dp, top = 8.dp, end = 16.dp)
+                ) {
+                    // With Daily Discovery, Fun & Learn is Today + Games only; the old list tabs are not shown.
+                    val listTypes = if (todayContent != null) emptyList() else types
+                    val tabs = listOfNotNull(TODAY_TAB.takeIf { todayContent != null }, GAMES_TAB.takeIf { gamesContent != null }) + listTypes
+                    if (tabs.isNotEmpty()) {
+                        val labels = tabs.map { type ->
+                            when (type) {
                                 TODAY_TAB -> todayLabel
                                 GAMES_TAB -> com.tamixa.ui.strings.PuzzleStrings.gamesTab()
                                 else -> Strings.shortContentTypeLabel(type)
                             }
-                            val isSelected = type == selectedType
-                            Card(
-                                onClick = { selectedType = type },
-                                modifier = Modifier.padding(vertical = 4.dp),
-                                shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
-                                colors = if (isSelected) {
-                                    CardDefaults.cardColors(
-                                        containerColor = TamixaColors.goldAccent,
-                                        contentColor = colorScheme.onSecondary
-                                    )
-                                } else {
-                                    TamixaCardColors.surface()
+                        }
+                        if (tabs.size <= 3) {
+                            PastelPillTabs(
+                                tabs = labels,
+                                selectedIndex = tabs.indexOf(selectedType).coerceAtLeast(0),
+                                onSelect = { selectedType = tabs[it] },
+                            )
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                tabs.forEachIndexed { i, type ->
+                                    PastelChip(labels[i], selected = type == selectedType, onClick = { selectedType = type })
                                 }
+                            }
+                        }
+                        Spacer(Modifier.height(14.dp))
+                    }
+
+                    when {
+                        selectedType == TODAY_TAB && todayContent != null -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(bottom = 16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                todayContent(Modifier.padding(top = 8.dp))
+                            }
+                        }
+                        selectedType == GAMES_TAB && gamesContent != null -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(bottom = 16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                gamesContent(Modifier.padding(top = 8.dp))
+                            }
+                        }
+                        loading && items.isEmpty() -> {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(color = TamixaColors.goldAccent)
+                            }
+                        }
+                        error != null && items.isEmpty() -> {
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
                             ) {
                                 Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                                    text = error.orEmpty(),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = TamixaPastel.inkSoft
+                                )
+                                Spacer(Modifier.height(16.dp))
+                                TextButton(onClick = { shortContentViewModel.loadList(selectedType, languageCode) }) {
+                                    Text(Strings.retry(), color = TamixaColors.goldAccent)
+                                }
+                            }
+                        }
+                        items.isEmpty() -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = TamixaDesignTokens.screenPadding),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = Strings.noShortContentYet(),
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                                    ),
+                                    color = TamixaPastel.ink,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
+                                Spacer(Modifier.height(10.dp))
+                                Text(
+                                    text = Strings.noShortContentHint(),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = TamixaPastel.inkSoft,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
                             }
                         }
-                    }
-                    Spacer(Modifier.height(16.dp))
-                }
-
-                when {
-                    selectedType == TODAY_TAB && todayContent != null -> {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
-                                .padding(bottom = TamixaDesignTokens.screenPaddingBottomWithNav),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            todayContent(Modifier.padding(top = 8.dp))
-                        }
-                    }
-                    selectedType == GAMES_TAB && gamesContent != null -> {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
-                                .padding(bottom = TamixaDesignTokens.screenPaddingBottomWithNav),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            gamesContent(Modifier.padding(top = 8.dp))
-                        }
-                    }
-                    loading && items.isEmpty() -> {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(color = TamixaColors.goldAccent)
-                        }
-                    }
-                    error != null && items.isEmpty() -> {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = error.orEmpty(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = TamixaColors.cream.copy(alpha = 0.9f)
-                            )
-                            Spacer(Modifier.height(16.dp))
-                            TextButton(onClick = { shortContentViewModel.loadList(selectedType, languageCode) }) {
-                                Text(Strings.retry(), color = TamixaColors.goldAccent)
-                            }
-                        }
-                    }
-                    items.isEmpty() -> {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = TamixaDesignTokens.screenPadding),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = Strings.noShortContentYet(),
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
-                                ),
-                                color = TamixaColors.cream,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                            )
-                            Spacer(Modifier.height(10.dp))
-                            Text(
-                                text = Strings.noShortContentHint(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = TamixaColors.cream.copy(alpha = 0.88f),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                            )
-                        }
-                    }
-                    else -> {
-                        @OptIn(ExperimentalMaterial3Api::class)
-                        PullToRefreshBox(
-                            isRefreshing = loading,
-                            onRefresh = { shortContentViewModel.loadList(selectedType, languageCode) }
-                        ) {
-                            LazyColumn(
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(bottom = TamixaDesignTokens.screenPaddingBottomWithNav),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                        else -> {
+                            @OptIn(ExperimentalMaterial3Api::class)
+                            PullToRefreshBox(
+                                isRefreshing = loading,
+                                onRefresh = { shortContentViewModel.loadList(selectedType, languageCode) }
                             ) {
-                                items(items) { item ->
-                                    ShortContentItemCard(
-                                        item = item,
-                                        isRevealed = revealedIds[item.id] == true,
-                                        onTap = {
-                                            if (item.answer != null) {
-                                                revealedIds[item.id] = !(revealedIds[item.id] ?: false)
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = PaddingValues(bottom = TamixaDesignTokens.screenPaddingBottomWithNav),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    items(items) { item ->
+                                        ShortContentItemCard(
+                                            item = item,
+                                            isRevealed = revealedIds[item.id] == true,
+                                            onTap = {
+                                                if (item.answer != null) {
+                                                    revealedIds[item.id] = !(revealedIds[item.id] ?: false)
+                                                }
                                             }
-                                        }
-                                    )
+                                        )
+                                    }
                                 }
                             }
                         }

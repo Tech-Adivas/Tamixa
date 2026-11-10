@@ -835,3 +835,51 @@ object TamixaDesignColors {
     val softBlue = TamixaBlue
     val softGold = Terracotta
 }
+
+/**
+ * Pastel Sky — the light kid-friendly design system (Home redesign, Phase 1). Lavender/sky background,
+ * frosted white cards, violet primary, soft per-tile tints. New screens adopt these tokens as they are migrated.
+ */
+object TamixaPastel {
+    // Sampled from the approved mock: saturated sky blue at the top, soft sky blue below, lavender corner.
+    val skyTop = Color(0xFFB4D6FD)
+    val skyMid = Color(0xFFD3E9FE)
+    val skyBottom = Color(0xFFC7E4FE)
+    val lavenderCorner = Color(0xFFEAD8FE)
+    val cloud = Color(0xFFFFFFFF)
+
+    /** Primary violet (buttons, links, selected tab). */
+    val violet = Color(0xFF7C3AED)
+    val violetDeep = Color(0xFF5B21B6)
+    val violetSoft = Color(0xFFE9DDFF)
+
+    /** Headline / body text on pastel surfaces. */
+    val ink = Color(0xFF1E1B4B)
+    val inkSoft = Color(0xFF4B4870)
+
+    val cardFill = Color.White.copy(alpha = 0.78f)
+    val cardBorder = Color.White.copy(alpha = 0.95f)
+    val cardShadow = Color(0xFF6D5BD0).copy(alpha = 0.18f)
+
+    /** Bottom nav: day = white bar + Tamixa blue bubble; night = black bar + lavender bubble. */
+    val navBarDay = Color.White
+    val navBubbleDay = Color(0xFF3B82F6)
+    val navBarNight = Color(0xFF0E0E12)
+    val navBubbleNight = Color(0xFFC4B5FD)
+
+    val sunshine = Color(0xFFFFD43B)
+    val sunshineDeep = Color(0xFFF5B400)
+
+    /** Tile tints (Explore Categories / A–Z), top → bottom of each soft gradient. */
+    val tintYellow = listOf(Color(0xFFFFF4D6), Color(0xFFFFE9B8))
+    val tintPink = listOf(Color(0xFFFFE6F0), Color(0xFFFFD6E6))
+    val tintLavender = listOf(Color(0xFFF0EBFF), Color(0xFFE3DAFF))
+    val tintMint = listOf(Color(0xFFE3F8EF), Color(0xFFCDEFE1))
+    val tintSky = listOf(Color(0xFFE5F1FF), Color(0xFFD3E6FF))
+    val tintPeach = listOf(Color(0xFFFFEEE3), Color(0xFFFFE0CC))
+
+    fun skyBrush(): Brush = Brush.verticalGradient(0f to skyTop, 0.18f to skyMid, 0.55f to Color(0xFFCCE6FD), 1f to skyBottom)
+    fun violetButtonBrush(): Brush = Brush.horizontalGradient(listOf(Color(0xFF8B5CF6), violet))
+    fun challengeBrush(): Brush = Brush.horizontalGradient(listOf(Color(0xFF7C3AED), Color(0xFF9F67FF), Color(0xFFB794FF)))
+    fun sunshineBrush(): Brush = Brush.verticalGradient(listOf(sunshine, sunshineDeep))
+}

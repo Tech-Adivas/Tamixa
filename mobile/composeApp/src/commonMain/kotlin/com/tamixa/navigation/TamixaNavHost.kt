@@ -456,17 +456,11 @@ fun TamixaNavHost(
             )
         }
         composable(Screen.Dashboard.route) {
-            var selectedCategory by remember { mutableStateOf(SampleData.categories.first()) }
             val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
             val appAnalytics: AppAnalytics = koinInject()
             LaunchedEffect(Unit) { appAnalytics.trackScreenView("dashboard") }
-            val curated by storyViewModel.libraryStories.collectAsState()
-            val myStories by storyViewModel.myStories.collectAsState()
             val recentPlaybackWithStories by storyViewModel.recentPlaybackWithStories.collectAsState()
-            val recommendedWithStories by storyViewModel.recommendedWithStories.collectAsState()
-            val libraryLoading by storyViewModel.libraryLoading.collectAsState()
             val dashboardRefreshing by storyViewModel.dashboardRefreshing.collectAsState()
-            val dashboardAgeBand by storyViewModel.ageBand.collectAsState()
             val prefLang = settingsState.languageCode.ifEmpty { TamixaConstants.DEFAULT_LANGUAGE }
             LaunchedEffect(prefLang) {
                 storyViewModel.loadLibraryStories(prefLang)
@@ -475,26 +469,12 @@ fun TamixaNavHost(
                 storyViewModel.loadRecommended(null, prefLang, TamixaConstants.RECOMMENDED_LIMIT)
             }
             LaunchedEffect(Unit) { storyViewModel.loadMyStories() }
-            val favorites by storyViewModel.favorites.collectAsState()
-            val favoriteIds = favorites.map { it.id }.toSet()
-            val vmStories = storyViewModel.allStories()
-            val stories = if (vmStories.isEmpty()) SampleData.sampleStories() else vmStories
             val recentPlayback = recentPlaybackWithStories.map { row ->
                 com.tamixa.ui.screen.RecentPlaybackItem(
                     story = row.story,
                     positionSeconds = row.dto.positionSeconds,
                     storySource = row.dto.storySource,
                     progressFraction = row.progressFraction
-                )
-            }
-            val recommended = recommendedWithStories.map { (dto, story) ->
-                com.tamixa.ui.screen.RecommendedItem(
-                    story = story,
-                    title = dto.title,
-                    theme = dto.theme,
-                    reason = dto.reason,
-                    storyId = dto.storyId,
-                    storySource = dto.storySource
                 )
             }
             LaunchedEffect(Screen.Dashboard.route) {
@@ -512,26 +492,42 @@ fun TamixaNavHost(
                 is UiState.Success -> (u.data as? CurrentUser)?.displayNameOrFallback("")
                 else -> null
             }?.takeIf { it.isNotBlank() }
-            val spotlightPreviewRows = remember(curated) {
-                val practice =
-                    curated.filter { isInteractivePracticeLibraryStory(it) }
-                        .sortedByDescending { it.createdAt }
-                val learnOnly =
-                    curated.filter { isLearnOrDigitalSafetyStory(it) && !isInteractivePracticeLibraryStory(it) }
-                        .sortedByDescending { it.createdAt }
-                val rest =
-                    curated.filter { !isLearnOrDigitalSafetyStory(it) }
-                        .sortedByDescending { it.createdAt }
-                (practice + learnOnly + rest).distinctBy { it.id }.take(8)
+            val rewardRepository: com.tamixa.game.rewards.TamixaRewardRepository = koinInject()
+            val rewardBalance by rewardRepository.balance.collectAsState()
+            LaunchedEffect(Unit) { rewardRepository.refresh() }
+            // Thirukkural banner: today's kural from Daily Discovery, in the Today tab's Tamil / English choice.
+            val dailyApi: com.tamixa.network.DailyContentApi = koinInject()
+            val dailySettingsHome: com.tamixa.ui.screen.daily.DailyDiscoverySettings = koinInject()
+            val dailyLangSetting by dailySettingsHome.language.collectAsState()
+            val dailyVersion by dailySettingsHome.version.collectAsState()
+            val kuralLang = dailyLangSetting ?: com.tamixa.ui.screen.daily.DailyDiscoverySettings.defaultLanguage(prefLang)
+            var kuralItem by remember { mutableStateOf<com.tamixa.domain.DailyItem?>(null) }
+            LaunchedEffect(dailyVersion) {
+                kuralItem = runCatching { dailyApi.today() }
+                    .onFailure { println("Home: Thirukkural banner load failed (${it::class.simpleName})") }
+                    .getOrNull()
+                    ?.items
+                    ?.firstOrNull { it.category == com.tamixa.domain.DailyCategories.THIRUKKURAL }
             }
-            val spotlightSectionLoading = libraryLoading && curated.isEmpty()
+            val homeKural = kuralItem?.let { item ->
+                item.kural?.let { k ->
+                    com.tamixa.ui.screen.HomeKural(
+                        itemId = item.id,
+                        number = k.number,
+                        chapter = if (kuralLang == "ta") k.chapterNameTa else k.chapterNameEn,
+                        line1 = k.line1,
+                        line2 = k.line2,
+                        meaning = if (kuralLang == "en") item.plain("translationEn") ?: item.text("meaning", "en")
+                        else item.text("meaning", "ta"),
+                        completed = item.completed,
+                    )
+                }
+            }
+            val openFunAndLearn = { navController.navigate(Screen.ShortContent.route) }
+            val showComingSoon = { appMessageNotifier.show(Strings.comingSoon(), tag = "home_coming_soon") }
             DashboardScreen(
                 greeting = timeBasedGreeting,
                 childName = dashboardChildName,
-                stories = stories,
-                selectedCategory = selectedCategory,
-                categories = SampleData.categories,
-                onCategorySelect = { selectedCategory = it },
                 onStoryClick = { story -> navController.openStory(story) },
                 onNewStory = { navController.navigate(Screen.StoryGeneration.route) },
                 onRefresh = {
@@ -539,40 +535,38 @@ fun TamixaNavHost(
                     settingsViewModel.loadListeningStreak()
                 },
                 isRefreshing = dashboardRefreshing,
-                onNavigateToMyVoiceAndAvatar = { navController.navigate(Screen.MyVoiceAndAvatar.route) },
-                onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
-                onNavigateToSearch = { navController.navigate(Screen.Search.route) },
-                onNavigateToLibrary = { navController.navigate(Screen.Library.withHub()) },
-                onNavigateToLibraryFunCorner = { navController.navigate(Screen.Library.withHub(Screen.Library.HUB_FUN)) },
-                onNavigateToLibraryLearnSafety = { navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_SAFETY)) },
-                onNavigateToLibrarySimulator = { navController.navigate(Screen.Library.withHub(Screen.Library.HUB_SIMULATOR)) },
-                onNavigateToLifeReadiness = { navController.navigate(Screen.LifeReadiness.route) },
-                onNavigateToShortContent = { navController.navigate(Screen.ShortContent.route) },
-                onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
-                recentPlayback = recentPlayback,
-                recommended = recommended,
-                apiBaseUrl = apiBaseUrl,
-                languageCode = prefLang,
-                favoriteStoryIds = favoriteIds,
-                onRecommendedStoryClick = { id, source -> navController.navigate(Screen.AudioPlayer.withId(id, source)) },
-                onFavoriteToggle = { story, add ->
-                    if (add) {
-                        storyViewModel.addFavorite(story.id, if (story.parentId == 0L) TamixaConstants.STORY_SOURCE_LIBRARY else TamixaConstants.STORY_SOURCE_GENERATED)
-                        appAnalytics.trackFavoriteAdd(story.id, if (story.parentId == 0L) TamixaConstants.STORY_SOURCE_LIBRARY else TamixaConstants.STORY_SOURCE_GENERATED)
-                    } else {
-                        storyViewModel.removeFavorite(story.id)
+                onHomeDestination = { destination ->
+                    when (destination) {
+                        // Live in Fun & Learn → Today (Daily Discovery).
+                        HomeDestination.Riddles, HomeDestination.TongueTwisters, HomeDestination.BrainTeasers,
+                        HomeDestination.Proverbs, HomeDestination.Thirukkural, HomeDestination.DailyDiscovery,
+                        HomeDestination.DailyChallenge, HomeDestination.Activities,
+                        -> openFunAndLearn()
+                        HomeDestination.Tales -> navController.navigate(Screen.Library.withHub(Screen.Library.HUB_BROWSE))
+                        HomeDestination.Rhymes -> navController.navigate(Screen.RhymesLibrary.route)
+                        HomeDestination.AllCategories -> navController.navigate(Screen.Library.withHub())
+                        HomeDestination.AllGames -> navController.navigate(Screen.AllGames.route)
+                        HomeDestination.Tangram -> navController.navigate(Screen.TangramLevels.route)
+                        HomeDestination.Abacus -> navController.navigate(Screen.AbacusHome.route)
+                        HomeDestination.ListeningHistory -> navController.navigate(Screen.ListeningHistory.route)
+                        // Not built yet.
+                        HomeDestination.DidYouKnow,
+                        HomeDestination.Series, HomeDestination.Pov,
+                        HomeDestination.LearnWithTamixa,
+                        HomeDestination.Notifications,
+                        -> showComingSoon()
                     }
                 },
-                usageStoriesUsed = usage?.storiesUsed ?: 0,
-                usageStoriesLimit = usage?.storiesLimit,
+                onNavigateToSearch = { navController.navigate(Screen.Search.route) },
+                onNavigateToLibrary = { navController.navigate(Screen.Library.withHub()) },
+                onNavigateToShortContent = openFunAndLearn,
+                onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
+                recentPlayback = recentPlayback,
+                apiBaseUrl = apiBaseUrl,
                 listeningStreakDays = settingsState.listeningStreakDays,
-                spotlightPreview = spotlightPreviewRows,
-                spotlightSectionLoading = spotlightSectionLoading,
-                onSpotlightStoryClick = { s ->
-                    navController.navigate(Screen.AudioPlayer.withId(s.id, TamixaConstants.STORY_SOURCE_LIBRARY))
-                },
-                ageBand = dashboardAgeBand,
-                onAgeBandChange = { storyViewModel.setAgeBand(it) },
+                starsCount = rewardBalance?.stars,
+                kural = homeKural,
+                onOpenKural = { id -> navController.navigate(Screen.DailyItem.withId(id)) },
             )
         }
         composable(
@@ -623,7 +617,7 @@ fun TamixaNavHost(
                     moralStoriesCount = plainStoriesCount.takeIf { countsKnown },
                     onOpenCategory = { category ->
                         when (category) {
-                            // Moral Stories = the regular listen-through stories (interactive ones excluded).
+                            // Tales (the Categories tile) = the regular listen-through stories (interactive ones excluded).
                             com.tamixa.ui.screen.StoryCategory.Moral ->
                                 navController.navigate(Screen.Library.withHub(Screen.Library.HUB_BROWSE))
                             com.tamixa.ui.screen.StoryCategory.Rhymes ->
@@ -1287,6 +1281,24 @@ fun TamixaNavHost(
                         modifier = modifier,
                     )
                 },
+                gamesContent = { modifier ->
+                    com.tamixa.ui.screen.puzzle.PuzzleGameCards(
+                        memoryProgressStore = koinInject(),
+                        tangramProgressStore = koinInject(),
+                        wordDetectiveProgressStore = koinInject(),
+                        abacusProgressStore = koinInject(),
+                        onOpenAbacus = { navController.navigate(Screen.AbacusHome.route) },
+                        onOpenMemoryMatch = { navController.navigate(Screen.MemoryMatchLevels.route) },
+                        onOpenTangram = { navController.navigate(Screen.TangramLevels.route) },
+                        onOpenWordDetective = { navController.navigate(Screen.WordDetective.route) },
+                        modifier = modifier,
+                    )
+                },
+            )
+        }
+        composable(Screen.AllGames.route) {
+            com.tamixa.ui.screen.puzzle.AllGamesScreen(
+                onBack = { navController.popBackStack() },
                 gamesContent = { modifier ->
                     com.tamixa.ui.screen.puzzle.PuzzleGameCards(
                         memoryProgressStore = koinInject(),

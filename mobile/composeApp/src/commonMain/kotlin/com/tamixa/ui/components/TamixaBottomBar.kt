@@ -1,18 +1,23 @@
 package com.tamixa.ui.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Home
@@ -21,19 +26,30 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaChrome
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaPastel
 import com.tamixa.ui.theme.luminance
 
 enum class TamixaTab {
@@ -47,11 +63,31 @@ enum class TamixaTab {
     Settings
 }
 
-private val FloatingBarShape = RoundedCornerShape(34.dp)
+/** Bar geometry (approved reference: curved notch that slides to the selected tab). */
+private val BarHeight = 66.dp
+private val BarCorner = 24.dp
+private val BubbleSize = 50.dp
+/** How far the bubble rises above the bar's top edge. */
+private val BubbleRise = 6.dp
+/** Gap between the bubble and the notch wall. */
+private val NotchGap = 7.dp
+/** Half-width of the notch where it meets the bar's top edge. */
+private val NotchHalfWidth = 46.dp
+private val RowInset = 10.dp
 
 /**
- * Floating “island” nav — frosted pill dock over the starfield (modern app chrome). Same four
- * destinations as before; selected tab gets a soft terracotta pill behind the icon.
+ * Each tab screen draws its own bar, so the last selected index is remembered here; a new bar starts from it
+ * and slides the notch to the new tab (the hand-off animation in the reference).
+ */
+private object BottomBarMemory {
+    var lastIndex by mutableIntStateOf(0)
+}
+
+private data class NavItem(val icon: ImageVector, val label: () -> String, val onClick: () -> Unit)
+
+/**
+ * Floating notched nav: a rounded bar with a curved cut-out under the selected tab, which sits in a raised
+ * circle. Day = white bar + Tamixa blue circle; night = black bar + lavender circle (follows the app theme).
  */
 @Composable
 fun TamixaBottomBar(
@@ -62,161 +98,125 @@ fun TamixaBottomBar(
     onProfile: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val accent = TamixaColors.goldAccent
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val muted =
-        if (isDark) TamixaColors.cream.copy(alpha = 0.58f)
-        else TamixaColors.appTextSecondary.copy(alpha = 0.88f)
-    val barFill = TamixaChrome.bottomBarContainerColor()
-    val barBorder = TamixaChrome.chromeOutlineColor()
+    val night = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val barColor = if (night) TamixaPastel.navBarNight else TamixaPastel.navBarDay
+    val bubbleColor = if (night) TamixaPastel.navBubbleNight else TamixaPastel.navBubbleDay
+    val bubbleIcon = if (night) TamixaPastel.navBarNight else Color.White
+    val idleIcon = if (night) Color.White.copy(alpha = 0.86f) else TamixaPastel.ink
 
-    Column(
+    val items = listOf(
+        NavItem(Icons.Filled.Home, Strings::home, onHome),
+        NavItem(Icons.Outlined.GridView, Strings::categoriesTab, onLibrary),
+        NavItem(Icons.Filled.AutoAwesome, Strings::funAndLearn, onFunAndLearn),
+        NavItem(Icons.Filled.Person, Strings::profile, onProfile),
+    )
+    val selectedIndex = when (selectedTab) {
+        TamixaTab.Home -> 0
+        TamixaTab.Library -> 1
+        TamixaTab.FunAndLearn -> 2
+        TamixaTab.Profile, TamixaTab.MyVoiceAndAvatar, TamixaTab.Settings -> 3
+    }
+    val position = remember { Animatable(BottomBarMemory.lastIndex.toFloat()) }
+    LaunchedEffect(selectedIndex) {
+        BottomBarMemory.lastIndex = selectedIndex
+        position.animateTo(
+            selectedIndex.toFloat(),
+            spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
+        )
+    }
+
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .height(BarHeight + BubbleRise),
     ) {
-        Box(
-            modifier = Modifier
+        val density = LocalDensity.current
+        val widthDp = maxWidth
+        val slot = (widthDp - RowInset * 2) / items.size
+        val centerX: Dp = RowInset + slot * (position.value + 0.5f)
+
+        Canvas(Modifier.fillMaxSize()) {
+            val top = BubbleRise.toPx()
+            val bar = Path().apply {
+                addRoundRect(
+                    RoundRect(0f, top, size.width, size.height, CornerRadius(BarCorner.toPx())),
+                )
+            }
+            val cx = with(density) { centerX.toPx() }
+            val half = NotchHalfWidth.toPx()
+            val depth = (BubbleSize - BubbleRise + NotchGap).toPx()
+            val bottomRound = (BubbleSize / 2 + NotchGap).toPx()
+            val notch = Path().apply {
+                moveTo(cx - half, 0f)
+                lineTo(cx - half, top)
+                cubicTo(cx - half * 0.55f, top, cx - bottomRound, top + depth, cx, top + depth)
+                cubicTo(cx + bottomRound, top + depth, cx + half * 0.55f, top, cx + half, top)
+                lineTo(cx + half, 0f)
+                close()
+            }
+            val shape = Path.combine(PathOperation.Difference, bar, notch)
+            // Soft drop shadow, then the bar.
+            translate(top = 1.5.dp.toPx()) {
+                drawPath(shape, (if (night) Color.Black else TamixaPastel.cardShadow).copy(alpha = if (night) 0.25f else 0.12f))
+            }
+            drawPath(shape, barColor)
+        }
+
+        Row(
+            Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 10.dp)
+                .height(BarHeight)
+                .align(Alignment.BottomStart)
+                .padding(horizontal = RowInset),
         ) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .shadow(
-                        elevation = 18.dp,
-                        shape = FloatingBarShape,
-                        ambientColor = Color.Black.copy(alpha = 0.38f),
-                        spotColor = accent.copy(alpha = 0.14f),
-                    )
-                    .clip(FloatingBarShape),
-                shape = FloatingBarShape,
-                color = barFill,
-                border = BorderStroke(1.dp, barBorder),
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp,
-            ) {
-                Row(
+            items.forEachIndexed { index, item ->
+                val interaction = remember { MutableInteractionSource() }
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            role = Role.Tab,
+                            onClick = { if (index != selectedIndex) item.onClick() },
+                        )
+                        .semantics {
+                            contentDescription = item.label()
+                            selected = index == selectedIndex
+                        },
+                    contentAlignment = Alignment.Center,
                 ) {
-                    TamixaNavItem(
-                        modifier = Modifier.weight(1f),
-                        selected = selectedTab == TamixaTab.Home,
-                        onClick = onHome,
-                        accent = accent,
-                        muted = muted,
-                        icon = { sel ->
-                            Icon(
-                                Icons.Filled.Home,
-                                contentDescription = Strings.home(),
-                                tint = if (sel) accent else muted,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        },
-                        label = Strings.home()
-                    )
-                    TamixaNavItem(
-                        modifier = Modifier.weight(1f),
-                        selected = selectedTab == TamixaTab.Library,
-                        onClick = onLibrary,
-                        accent = accent,
-                        muted = muted,
-                        icon = { sel ->
-                            Icon(
-                                Icons.Outlined.GridView,
-                                contentDescription = Strings.categoriesTab(),
-                                tint = if (sel) accent else muted,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        },
-                        label = Strings.categoriesTab()
-                    )
-                    TamixaNavItem(
-                        modifier = Modifier.weight(1f),
-                        selected = selectedTab == TamixaTab.FunAndLearn,
-                        onClick = onFunAndLearn,
-                        accent = accent,
-                        muted = muted,
-                        icon = { sel ->
-                            Icon(
-                                Icons.Default.AutoAwesome,
-                                contentDescription = Strings.funAndLearn(),
-                                tint = if (sel) accent else muted,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        },
-                        label = Strings.funAndLearn()
-                    )
-                    TamixaNavItem(
-                        modifier = Modifier.weight(1f),
-                        selected = selectedTab == TamixaTab.Profile ||
-                            selectedTab == TamixaTab.MyVoiceAndAvatar ||
-                            selectedTab == TamixaTab.Settings,
-                        onClick = onProfile,
-                        accent = accent,
-                        muted = muted,
-                        icon = { sel ->
-                            Icon(
-                                Icons.Default.Person,
-                                contentDescription = Strings.profile(),
-                                tint = if (sel) accent else muted,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        },
-                        label = Strings.profile()
+                    // The selected icon lives in the bubble; hide it in the row while the notch is on it.
+                    val distance = kotlin.math.abs(position.value - index)
+                    Icon(
+                        item.icon,
+                        contentDescription = null,
+                        tint = idleIcon.copy(alpha = idleIcon.alpha * distance.coerceIn(0f, 1f)),
+                        modifier = Modifier.size(26.dp),
                     )
                 }
             }
         }
-    }
-}
 
-@Composable
-private fun TamixaNavItem(
-    modifier: Modifier,
-    selected: Boolean,
-    onClick: () -> Unit,
-    accent: Color,
-    muted: Color,
-    icon: @Composable (Boolean) -> Unit,
-    label: String,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(26.dp))
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-                role = Role.Button,
-            )
-            .padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Box(
-            modifier = Modifier.size(48.dp),
-            contentAlignment = Alignment.Center,
+        Surface(
+            shape = CircleShape,
+            color = bubbleColor,
+            shadowElevation = 6.dp,
+            modifier = Modifier
+                .offset(x = centerX - BubbleSize / 2)
+                .size(BubbleSize),
         ) {
-            if (selected) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(accent.copy(alpha = 0.24f))
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    items[selectedIndex].icon,
+                    contentDescription = null,
+                    tint = bubbleIcon,
+                    modifier = Modifier.size(26.dp),
                 )
             }
-            icon(selected)
         }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (selected) accent else muted,
-            maxLines = 1,
-        )
     }
 }
