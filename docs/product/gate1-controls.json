@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "a1be054445837f094705c1c7134937d50278e7de",
+  "slice": "living-tamil-village-age-6-8",
+  "defaults": {
+    "fictionalContentOnly": true,
+    "collectChildPersonalData": false,
+    "collectChildVoiceOrPhoto": false,
+    "preciseLocation": false,
+    "runtimeGeneratedDialogue": false,
+    "thirdPartyAnalytics": false,
+    "socialSharing": false,
+    "purchasesOrAds": false,
+    "parentControlledEntryAndExit": true,
+    "resettableSessionProgress": true
+  },
+  "restrictedFeatures": [
+    "user-generated-stories",
+    "open-chat",
+    "child-voice-or-photo-upload",
+    "voice-cloning",
+    "precise-location",
+    "social-sharing",
+    "purchases",
+    "advertising",
+    "runtime-generated-dialogue"
+  ],
+  "risks": [
+    {
+      "id": "G1-01",
+      "risk": "Real child or parent data enters fixtures, demos, or logs.",
+      "ownerRole": "Engineering and Privacy",
+      "control": "Use invented fixtures; prohibit child identifiers and free text in slice analytics.",
+      "evidence": ["docs/product/GATE_1_MVP_FOUNDATION.md", "docs/product/gate1-controls.json"],
+      "releaseCheck": "CI policy validation and privacy data-flow review"
+    },
+    {
+      "id": "G1-02",
+      "risk": "Unreviewed or unsafe content appears in the village experience.",
+      "ownerRole": "Content Safety",
+      "control": "Curated authored content, graph validation, existing safety validators, and human content review.",
+      "evidence": ["story-pipeline/src/prompts/shared.ts", "backend/src/main/kotlin/com/tamixa/application/story/StoryPromptBuilder.kt"],
+      "releaseCheck": "Automated content and graph tests plus recorded content review"
+    },
+    {
+      "id": "G1-03",
+      "risk": "A child cannot pause, exit, or reset the experience.",
+      "ownerRole": "Mobile Product Engineering",
+      "control": "Persistent pause/exit affordances and ephemeral resettable session state.",
+      "evidence": ["docs/product/LIVING_TAMIL_VILLAGE_VERTICAL_SLICE.md"],
+      "releaseCheck": "Navigation and session-state tests on supported platforms"
+    },
+    {
+      "id": "G1-04",
+      "risk": "Voice, image, location, or third-party analytics is collected without an approved need and parent flow.",
+      "ownerRole": "Privacy and Security",
+      "control": "Disable these paths for this slice; require separate data-flow and consent review before enabling.",
+      "evidence": ["docs/product/GATE_1_MVP_FOUNDATION.md", "docs/VOICE_CLONING_ARCHITECTURE.md"],
+      "releaseCheck": "Privacy review and integration-specific tests before any scope change"
+    },
+    {
+      "id": "G1-05",
+      "risk": "A new graphics engine increases app size, performance cost, or maintenance burden without user benefit.",
+      "ownerRole": "Mobile Architecture",
+      "control": "Prototype with existing Compose rendering and audio first; require an ADR for a new runtime.",
+      "evidence": ["docs/product/LIVING_TAMIL_VILLAGE_VERTICAL_SLICE.md"],
+      "releaseCheck": "Target-device performance evidence and approved ADR before engine adoption"
+    }
+  ]
+}
