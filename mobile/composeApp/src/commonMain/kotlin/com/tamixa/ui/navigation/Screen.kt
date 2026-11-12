@@ -11,6 +11,8 @@ sealed class Screen(val route: String) {
     data object Register : Screen("register")
     data object LanguageSelection : Screen("language")
     data object Dashboard : Screen("dashboard")
+    /** Internal dev-only graybox for the fictional/offline Living Tamil Village slice. */
+    data object LivingVillagePrototype : Screen("internal/living-village-prototype")
     data object Profile : Screen("profile")
     /**
      * Stories tab. [HUB_CATEGORIES] (default) shows the three categories — கதைகள் ([HUB_BROWSE] and its Fun / Be Smart

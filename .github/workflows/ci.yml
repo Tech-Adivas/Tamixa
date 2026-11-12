@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, feature/tamixa-enhancements]
   workflow_dispatch:
 
 concurrency:
@@ -62,6 +62,15 @@ jobs:
           else
             gradle :backend:test -Ptamixa.backendOnly=true --no-daemon
           fi
+
+  gate1-controls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Gate 1 child-safety defaults and risk traceability
+        run: python3 .github/scripts/validate-gate1-controls.py
+      - name: Test Gate 1 control regressions
+        run: python3 .github/scripts/test-gate1-controls.py
 
   web:
     runs-on: ubuntu-latest
@@ -126,7 +135,7 @@ jobs:
           java-version: 17
           distribution: temurin
           cache: gradle
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
       - name: Compile composeApp (devDebug)
         run: |
           chmod +x gradlew

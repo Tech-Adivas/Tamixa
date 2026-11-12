@@ -86,8 +86,8 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
         assertThat(profileBootResponse.body).containsKey("subscription")
         
         val parent = profileBootResponse.body!!["parent"] as Map<*, *>
-        assertThat(parent).containsKey("id")
-        assertThat(parent).containsKey("email")
+        assertThat(parent.keys).contains("id")
+        assertThat(parent.keys).contains("email")
         
         val initialChildren = profileBootResponse.body!!["children"] as List<*>
         assertThat(initialChildren).isEmpty()
@@ -146,7 +146,7 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
         
         val child = updatedChildren[0] as Map<*, *>
         assertThat(child["name"]).isEqualTo("Maya")
-        assertThat(child).containsKeys("readingLevel", "vocabularyCount", "lifeReadinessScore")
+        assertThat(child.keys).contains("readingLevel", "vocabularyCount", "lifeReadinessScore")
         
         // Step 5: Update child profile
         val updateChildBody = """
@@ -581,7 +581,7 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
         // Subscription might be null for free users
         if (subscription != null) {
             val subMap = subscription as Map<*, *>
-            assertThat(subMap).containsKeys("plan", "status")
+            assertThat(subMap.keys).contains("plan", "status")
         }
     }
     

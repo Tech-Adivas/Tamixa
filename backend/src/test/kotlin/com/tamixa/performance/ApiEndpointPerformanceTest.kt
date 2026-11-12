@@ -12,6 +12,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.assertj.core.api.Assertions.assertThat
+import kotlin.system.measureTimeMillis
 
 /**
  * Performance tests for critical API endpoints.
@@ -46,7 +47,6 @@ class ApiEndpointPerformanceTest : PerformanceTestBase() {
         
         // P95 should be under threshold for good user experience
         assertThat(result.p95)
-            .describedAs("Home endpoint P95 response time")
             .isLessThan(Thresholds.MOBILE_INITIAL_RENDER_MS)
     }
 
@@ -71,7 +71,6 @@ class ApiEndpointPerformanceTest : PerformanceTestBase() {
         
         // Should respond quickly even with pagination
         assertThat(result.mean)
-            .describedAs("Library stories pagination mean response time")
             .isLessThan(Thresholds.ADMIN_PAGE_LOAD_MS)
     }
 
@@ -104,7 +103,6 @@ class ApiEndpointPerformanceTest : PerformanceTestBase() {
             }
             
             assertThat(result.mean)
-                .describedAs("Library stories (size=$size) mean response time")
                 .isLessThan(threshold.toLong())
         }
     }
@@ -123,7 +121,6 @@ class ApiEndpointPerformanceTest : PerformanceTestBase() {
         }
         
         assertThat(result.p95)
-            .describedAs("Health endpoint P95 response time")
             .isLessThan(100L)
     }
 
@@ -169,7 +166,6 @@ class ApiEndpointPerformanceTest : PerformanceTestBase() {
         
         // Performance should not degrade more than 3x under concurrent load
         assertThat(degradationFactor)
-            .describedAs("Performance degradation under concurrent load")
             .isLessThan(3.0)
     }
 
@@ -190,7 +186,6 @@ class ApiEndpointPerformanceTest : PerformanceTestBase() {
         }
         
         assertThat(result.mean)
-            .describedAs("Categories endpoint mean response time")
             .isLessThan(200L)
     }
 

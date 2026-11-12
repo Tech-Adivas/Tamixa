@@ -124,7 +124,7 @@ class AdminNarrationWorkflowTest : IntegrationTestBase() {
         
         val languages = narrationStatusResponse.body!!["languages"] as Map<*, *>
         // Should have status for Tamil, English, Hindi, Telugu, Kannada, Malayalam
-        assertThat(languages).containsKeys("ta", "en", "hi", "te", "kn", "ml")
+        assertThat(languages.keys).contains("ta", "en", "hi", "te", "kn", "ml")
         
         // Step 4: Generate narration for Tamil
         val generateTamilBody = """{"language": "ta"}"""
@@ -281,7 +281,7 @@ class AdminNarrationWorkflowTest : IntegrationTestBase() {
         
         // All languages should have some status
         listOf("ta", "en", "hi", "te", "kn", "ml").forEach { lang ->
-            assertThat(languages).containsKey(lang)
+            assertThat(languages.keys).contains(lang)
         }
     }
     
@@ -440,7 +440,7 @@ class AdminNarrationWorkflowTest : IntegrationTestBase() {
         
         // Should have metadata fields (if generation completed)
         if (tamilNarration["status"] == "COMPLETED") {
-            assertThat(tamilNarration).containsKeys("duration", "fileSize", "generatedAt")
+            assertThat(tamilNarration.keys).contains("duration", "fileSize", "generatedAt")
         }
     }
     

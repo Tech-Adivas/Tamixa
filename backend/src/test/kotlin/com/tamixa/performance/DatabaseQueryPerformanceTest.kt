@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.PageRequest
 import org.assertj.core.api.Assertions.assertThat
 import javax.sql.DataSource
+import kotlin.system.measureTimeMillis
 
 /**
  * Performance tests for database queries.
@@ -94,7 +95,7 @@ class DatabaseQueryPerformanceTest : PerformanceTestBase() {
                 description = "Story translation lookup by story ID",
                 iterations = 10
             ) {
-                storyTranslationRepository.findByLibraryStoryId(storyId)
+                storyTranslationRepository.findByMasterStoryId(storyId)
             }
             
             assertThat(result.mean)

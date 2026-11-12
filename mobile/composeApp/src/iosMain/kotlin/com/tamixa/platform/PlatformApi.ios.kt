@@ -40,6 +40,8 @@ actual fun getSubscriptionWebUrl(): String =
 
 actual fun isLocalVoiceRecordingTestEnabled(): Boolean = false
 
+actual fun isVillagePrototypeEnabled(): Boolean = false
+
 // Local voice recording test is Android-only (flag above is always false on iOS), so these are no-ops.
 actual suspend fun saveLocalVoiceRecording(bytes: ByteArray): LocalVoiceRecording? = null
 
