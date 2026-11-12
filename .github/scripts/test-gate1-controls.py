@@ -28,14 +28,33 @@ class Gate1ControlsTest(unittest.TestCase):
     def test_each_risk_requires_an_owner_control_evidence_and_release_check(self):
         self.policy["risks"][0]["ownerRole"] = ""
         self.assertIn(
-            "risk G1-01 must include ownerRole",
+            "risk R01 must include ownerRole",
             MODULE.validate(self.policy),
         )
 
     def test_child_voice_capture_remains_restricted(self):
-        self.policy["restrictedFeatures"].remove("child-voice-or-photo-upload")
+        self.policy["restrictedFeatures"].remove("child-voice-or-video-capture")
         self.assertIn(
-            "restrictedFeatures must include child-voice-or-photo-upload",
+            "restrictedFeatures must include child-voice-or-video-capture",
+            MODULE.validate(self.policy),
+        )
+
+    def test_all_workbook_risks_and_controls_are_traceable(self):
+        self.policy["controls"].pop()
+        self.assertTrue(
+            any("each workbook P0 control C01-C26" in error for error in MODULE.validate(self.policy))
+        )
+
+    def test_repository_policy_cannot_mark_a_control_approved(self):
+        self.policy["controls"][0]["status"] = "Approved"
+        self.assertTrue(
+            any("cannot be Approved by repository policy alone" in error for error in MODULE.validate(self.policy))
+        )
+
+    def test_release_cannot_be_marked_go_by_repository_policy(self):
+        self.policy["releasePosture"]["decision"] = "GO"
+        self.assertIn(
+            "releasePosture.decision must remain NO-GO until release approvals are evidenced",
             MODULE.validate(self.policy),
         )
 

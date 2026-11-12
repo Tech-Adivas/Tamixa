@@ -1,23 +1,23 @@
 # Gate 1 MVP Foundation
 
-**Status:** implementation baseline for review. This is a repository-derived foundation, not a substitute for the Tamixa Gate 1 MVP Charter or MVP Risk Register. Those Drive documents were not available through the connected tools in this session; reconcile this baseline with their approved wording and owners before declaring Gate 1 complete.
+**Status:** repository implementation baseline aligned to the supplied `TAMIXA — MVP Risk Register and Release Gates.xlsx` (prepared 2026-11-11). It is not an approval record: the workbook marks the release NO-GO, the Gate 1 charter draft-only, and decisions/owners/signoffs pending. The Managing Director and discipline owners must make and record those decisions before Gate 1 is complete.
 
 ## Gate 1 objective
 
-Deliver a reviewable, child-safe foundation for a single age 6–8 cinematic Living Tamil Village slice. Keep the existing Tamixa product paths working. This gate establishes product boundaries, fictional-data defaults, risk ownership, regression checks, and a staged implementation path; it does not claim visual, device, or child-user approval.
+Deliver a reviewable, child-safe foundation for one proposed 8–12-minute, age 6–8 cinematic Living Tamil Village → Pottery → Bridge → Riverbank episode. Keep the existing Tamixa product paths working. This gate establishes product boundaries, fictional-data defaults, risk/control traceability, regression checks, and a staged implementation path; it does not claim visual, device, legal, learning, or child-user approval. Scope and release target remain proposed until the accountable owners sign them.
 
 ## MVP boundary
 
-The vertical slice is a short, curated Tamil village visit with a clear beginning and ending. Children can move continuously between a small set of connected places and tap a visible in-world object to trigger a safe, authored response. Narration remains optional and can be paused or replayed. Progress is local to the session and resettable. Parent-facing controls explain the experience and provide an exit.
+The proposed vertical slice is a curated Tamil village visit with a clear beginning and ending. Children can move continuously between Village, Pottery, Bridge, and Riverbank and tap a visible in-world object to trigger a safe, authored response. The story should integrate three educator-reviewed learning activities; detached quizzes are not a substitute. Narration remains optional and can be paused or replayed. Progress is local to the session and resettable. Parent-facing controls explain the experience and provide an exit.
 
-The slice does not add user-generated stories, open chat, social sharing, location sensing, child voice/photo collection, voice cloning, purchases, advertising, or child-targeted behavioral analytics. This is a scope restriction for the slice; existing unrelated Tamixa features are not disabled by this document.
+For this slice, do not add real child identifiers, child audio/video capture, microphone/camera access, precise location, third-party tracking/analytics, user-generated content, open AI dialogue, stranger contact, social sharing, targeted advertising, or purchases. Use fictional/offline profiles until privacy and legal review. Any collected real child data requires an approved data map, counsel review, consent/notice/retention/deletion design, and applicable signoffs before pilot; a supervised child pilot and public child-facing release are separate milestones. These are proposed restrictions for this slice; this document does not disable unrelated existing Tamixa features.
 
 ## Safe defaults
 
 - Fixtures and demos use invented characters, names, stories, and village places; do not copy production child or parent records into development or tests.
 - The slice requires no child name, date of birth, contact detail, precise location, photo, or voice recording. Age band selection is parent controlled and optional for demonstration.
-- Instrument only coarse, aggregate operational events needed to understand reliability. Do not attach child identifiers, free text, audio, or precise location.
-- Third-party model, analytics, storage, and media calls are out of scope for the local demo. Any later integration requires an explicit privacy review and data-flow update.
+- Do not instrument child-facing analytics or enable third-party tracking in development. Any future operational telemetry requires a documented need, data-flow review, minimization, and approval; never attach child identifiers, free text, audio, video, or precise location.
+- Third-party model, analytics, storage, and media calls are out of scope for the fictional/offline prototype. Any later integration requires an explicit privacy/security review and data-flow update.
 - Interactive content is curated and validated before release. No runtime-generated dialogue or unmoderated external links are part of this slice.
 
 ## Existing implementation evidence
@@ -33,14 +33,15 @@ At source HEAD `a1be054445837f094705c1c7134937d50278e7de` (`feature/tamixa-enhan
 
 ## Traceability
 
-The machine-readable policy lives in [`gate1-controls.json`](gate1-controls.json). Each risk has an owner role, control, evidence path, and release check. `.github/workflows/ci.yml` validates this policy on pull requests to the enhancements branch as well as the existing default targets.
+The workbook `MVP Gate`, `Risk Register`, `MVP Controls`, `Evidence Log`, `Decision Log`, and `Gate 1 Owners` sheets are the source for the proposed boundary and gate/control traceability. The machine-readable mirror lives in [`gate1-controls.json`](gate1-controls.json): it tracks all 18 workbook risks (R01–R18), all 26 P0 controls (C01–C26), accountable roles, gates, source status, and reciprocal risk/control mappings. CI checks that required source IDs, mappings, and restrictions remain present; passing that check does not approve any control. `.github/workflows/ci.yml` runs these checks for pull requests to the enhancements branch and existing default targets.
 
 ## Gate exit checks
 
-1. Approved Charter and Risk Register have been reconciled with this baseline and named owners accept residual risks.
+1. The Managing Director approves the Charter decisions and scope; named accountable people accept ownership. The workbook currently records a draft Charter, proposed role coverage, pending approvals, and NO-GO.
 2. Fictional-only fixtures and the feature boundary are covered by CI checks.
 3. Curated story and object-interaction paths pass automated tests for safe content, reachable endings, pause/exit behavior, and resettable progress.
-4. A device matrix and performance budget are agreed; supported target devices pass hands-on review with recorded evidence.
-5. Parent privacy notice, consent language, retention/deletion behavior, and analytics data flow are reviewed before any real child data is introduced.
+4. A device matrix and performance budget are agreed; supported target devices pass hands-on review with recorded live-GPU evidence. No actual M4/Android/iOS GPU approval is recorded in the workbook.
+5. Parent privacy notice, consent language, retention/deletion behavior, and data flows are reviewed before any real child data or supervised child pilot is introduced.
+6. All release-blocking risks and P0 controls have approved evidence and specialist signoffs; the MD records the formal go/no-go decision. The workbook currently marks 14 release-blocking risks and 26 P0 controls as not approved.
 
-Passing repository checks alone does not satisfy checks 4 or 5.
+Passing repository checks alone does not satisfy these evidence and approval gates. An internal adult-only demo with fictional/offline profiles, a supervised child pilot, and a public child-facing MVP are separate release boundaries.

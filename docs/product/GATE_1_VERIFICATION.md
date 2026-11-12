@@ -4,8 +4,8 @@ Run against `feature/tamixa-mvp-foundation` based on source HEAD `a1be054445837f
 
 ## Passing checks
 
-- `python3 .github/scripts/test-gate1-controls.py` — 4 tests passed.
-- `python3 .github/scripts/validate-gate1-controls.py` — 5 traceable risks valid.
+- `python3 .github/scripts/test-gate1-controls.py` — 7 tests passed after Charter/Risk Register alignment.
+- `python3 .github/scripts/validate-gate1-controls.py` — 18 risks and 26 controls valid with reciprocal mappings.
 - Web: `npm run lint`, `npm test` (14 files, 51 tests), and `npm run build` passed.
 - Admin: `npm run lint` passed with a pre-existing React hook dependency warning; Jest passed (6 suites, 55 tests) with `--watchman=false --runInBand` because local Watchman could not set permissions under the user state directory; `npm run build` passed with network access for existing Google Font fetches.
 - Story pipeline: `npm run typecheck` and `npm run build` passed.
@@ -21,7 +21,13 @@ Run against `feature/tamixa-mvp-foundation` based on source HEAD `a1be054445837f
 - The first sandboxed admin build could not resolve `fonts.googleapis.com`; rerunning with network access passed. This is an existing build-time external font dependency.
 - Local project setup warns that `local.properties` points to an Android SDK directory that does not exist on this machine; Gradle used the available SDK environment sufficiently to compile.
 
+## Charter and risk-register alignment
+
+Reviewed the supplied `TAMIXA — MVP Risk Register and Release Gates.xlsx` (prepared 2026-11-11), including MVP Gate, Risk Register, MVP Controls, Evidence Log, Decision Log, Policy & Sources, and Gate 1 Owners. The repository foundation now reflects the proposed 8–12-minute Village → Pottery → Bridge → Riverbank episode for ages 6–8, three integrated activities, fictional/offline development default, three distinct release milestones, and the workbook’s NO-GO/pending-approval status. The JSON policy mirrors source risk IDs R01–R18 and P0 controls C01–C26 and their mappings. CI validation is structural and does not signify owner or specialist approval.
+
+Workbook entries identify 14 release-blocking risks, 26 P0 controls not yet approved, nine decisions awaiting approval, a draft-only Charter, proposed/unassigned owner nominations, and missing actual-device GPU and child-usability evidence. These remain governance/evidence items, not completed controls.
+
 ## Evidence still required
 
-- The connected Google Drive charter and risk register could not be accessed from this session. Reconcile this repository-derived scope and risk list with those approved documents before calling Gate 1 complete.
+- The workbook's Charter decisions and risk dispositions remain unapproved. MD confirmation, named owners, specialist signoffs, actual device evidence, and later-gate privacy/safeguarding/learning evidence are still required before their respective gates can pass.
 - No visual, physical-device interaction, performance, accessibility, parent privacy, or child-user approval is claimed. These require recorded evidence in later gates.
