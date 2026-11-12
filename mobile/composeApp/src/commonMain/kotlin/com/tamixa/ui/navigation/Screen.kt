@@ -31,14 +31,20 @@ sealed class Screen(val route: String) {
         const val HUB_SIMULATOR = "simulator"
         /** Tamixa உடன் கற்போம்: short interactive stories where Tamixa teaches one small skill. */
         const val HUB_LEARN_WITH_TAMIXA = "tamixa"
+        /** கதையாக மாறு: become a character, decide by tapping the picture. */
+        const val HUB_PLAY_THE_STORY = "play_story"
         fun withHub(hub: String = HUB_CATEGORIES): String = "library?hub=$hub"
     }
     data object StorySelection : Screen("stories")
     data object StoryGeneration : Screen("stories/generate")
     data object AudioPlayer : Screen("audio/{storyId}") {
-        /** [character]: point-of-view stories — the character id the child chose on [StoryIntro]. */
-        fun withId(storyId: Long, storySource: String = TamixaConstants.STORY_SOURCE_GENERATED, character: String? = null) =
-            "audio/$storyId?storySource=$storySource" + (character?.takeIf { it.isNotBlank() }?.let { "&character=$it" } ?: "")
+        /**
+         * [character]: point-of-view stories — the character id the child chose on [StoryIntro]. [asMe]: "Play the
+         * story" — the child plays as their own cartoon of [character] ("Play as me").
+         */
+        fun withId(storyId: Long, storySource: String = TamixaConstants.STORY_SOURCE_GENERATED, character: String? = null, asMe: Boolean = false) =
+            "audio/$storyId?storySource=$storySource" + (character?.takeIf { it.isNotBlank() }?.let { "&character=$it" } ?: "") +
+                (if (asMe) "&me=true" else "")
     }
     /** Point-of-view interactive story: summary + characters; the child picks who to play as, then [AudioPlayer]. */
     data object StoryIntro : Screen("story-intro/{storyId}") {

@@ -1,4 +1,13 @@
+import { ACTIVITY_TYPES, activityType, mazeProblems } from "./activity-registry";
 import {
+  changeActivityType,
+  completionSegmentIdFor,
+  emptyStoryActivity,
+  readStoryActivity,
+  retrySegmentIdFor,
+  setStoryActivity,
+  storyActivityProblems,
+  type StoryActivityEdit,
   activityProblems,
   activitySegmentIdFor,
   nextFieldId,
@@ -477,15 +486,69 @@ describe("interactive characters", () => {
       expect(nextFieldId(form.fields)).toBe("f3");
     });
 
-    it("removing the activity, or making the scene an ending, removes its segments", () => {
+    it("removing the activity removes its segments; an ending keeps its activity (played before the stars)", () => {
       const { json, s1 } = bank();
       const withForm = setActivity(json, s1, form);
-      for (const next of [setActivity(withForm, s1, null), setSceneNext(withForm, s1, "")]) {
-        const keys = Object.keys(graphOf(next).segments as object);
-        expect(keys).not.toContain(activitySegmentIdFor(s1));
-        expect(keys).not.toContain(praiseSegmentIdFor(s1));
-        expect(readActivity(graphOf(next), s1)).toBeUndefined();
-      }
+      const removed = setActivity(withForm, s1, null);
+      const keys = Object.keys(graphOf(removed).segments as object);
+      expect(keys).not.toContain(activitySegmentIdFor(s1));
+      expect(keys).not.toContain(praiseSegmentIdFor(s1));
+      expect(readActivity(graphOf(removed), s1)).toBeUndefined();
+      expect(readActivity(graphOf(setSceneNext(withForm, s1, "")), s1)?.fields).toHaveLength(2);
+    });
+  });
+
+  describe("story activities of any game type (activity registry)", () => {
+    function story() {
+      const m = monkeyStory();
+      let json = updateScene(m.json, m.s1, { question: "", choices: [] });
+      json = addCompanion(removeScene(setSceneNext(json, m.s1, m.s2), m.s3));
+      return { ...m, json };
+    }
+    const hidden = (): StoryActivityEdit => ({
+      ...emptyStoryActivity("hidden_object"),
+      title: "Golden key",
+      intro: "Can you find the golden key?",
+      success: "You found it!",
+      retry: "Not there, look again!",
+      completion: "Now Alice can open the door.",
+      imageUrl: "/img/room.jpg",
+      config: { targets: [{ id: "key", label: "Key", x: 0.6, y: 0.7, r: 0.07 }], findAll: true },
+    });
+
+    it("stores the type, its settings and Tamixa's lines, and reads them back", () => {
+      const { json, s1 } = story();
+      const g = graphOf(setStoryActivity(json, s1, hidden()));
+      const seg = (g.segments as Record<string, Record<string, unknown>>)[activitySegmentIdFor(s1)];
+      expect(seg.activity).toMatchObject({ type: "hidden_object", imageUrl: "/img/room.jpg", config: { findAll: true } });
+      expect(readStoryActivity(g, s1)).toMatchObject({ type: "hidden_object", intro: "Can you find the golden key?", retry: "Not there, look again!", completion: "Now Alice can open the door." });
+      expect(characterProblems(g, readCharacters(g)[0])).toEqual([]);
+      // Praise, retry and closing lines are spoken by Tamixa.
+      expect(companionSpokenSegmentIds(g)).toEqual(expect.arrayContaining([retrySegmentIdFor(s1), completionSegmentIdFor(s1)]));
+    });
+
+    it("changing the type keeps Tamixa's lines, resets the settings and reports what is missing", () => {
+      const { json, s1 } = story();
+      const asMemory = changeActivityType(hidden(), "memory_game");
+      expect(asMemory).toMatchObject({ type: "memory_game", intro: "Can you find the golden key?", config: { pairs: [] } });
+      const g = graphOf(setStoryActivity(json, s1, asMemory));
+      expect(characterProblems(g, readCharacters(g)[0])).toContain(`${s1}: use 2 to 8 pairs`);
+      const ready = { ...asMemory, config: { pairs: [{ id: "hat", emoji: "🎩" }, { id: "cup", emoji: "☕" }] } };
+      const g2 = graphOf(setStoryActivity(json, s1, ready));
+      expect(characterProblems(g2, readCharacters(g2)[0])).toEqual([]);
+      expect(readStoryActivity(g2, s1)?.type).toBe("memory_game");
+    });
+
+    it("every registered type has a label, defaults and checks", () => {
+      expect(ACTIVITY_TYPES.map((t) => t.type).sort()).toEqual(
+        ["choice", "color_matching", "counting", "drag_and_drop", "fill_form", "hidden_object", "jigsaw_puzzle", "logic_puzzle", "maze", "memory_game", "object_matching", "path_building", "shape_matching"],
+      );
+      expect(mazeProblems(["#####", "#S#G#", "#####"])).toEqual(["the goal can't be reached from the start"]);
+      expect(mazeProblems(["#####", "#S.G#", "#####"])).toEqual([]);
+      expect(activityType("color_matching")!.validate({ targetColor: "#E53935", palette: ["#FFFFFF", "#000000"], items: [{ id: "r" }] }, "")).toContain(
+        "the colours to choose from must include the right colour",
+      );
+      expect(storyActivityProblems("s", { ...emptyStoryActivity("some_future_game") })).toEqual(['s: unknown activity type "some_future_game"']);
     });
   });
 

@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
-  ClipboardList,
   Flag,
   MessageCircle,
   Plus,
@@ -18,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { StoryActivityEditor } from "@/components/story-activity-editor";
 import { cn } from "@/lib/utils";
 import {
   addCharacter,
@@ -27,18 +27,14 @@ import {
   hasLearningQuestions,
   isLearningQuestion,
   nextChoiceId,
-  nextFieldId,
   parseGraph,
-  readActivity,
   readFormat,
-  setActivity,
   setFormat,
   STORY_FORMAT_LEARN_WITH_TAMIXA,
+  STORY_FORMAT_PLAY_THE_STORY,
   STORY_FORMAT_POV,
   TAMIXA_POP_IMAGE_URL,
   type StoryFormat,
-  type TeachActivity,
-  type TeachField,
   readCharacters,
   readCompanion,
   readHelper,
@@ -127,6 +123,9 @@ export function CharacterStoryEditor({ graphJson, onChange, disabled, voiceOptio
           <option value={STORY_FORMAT_POV}>பார்வைக் கதைகள் — POV: the child picks a character</option>
           <option value={STORY_FORMAT_LEARN_WITH_TAMIXA}>
             Tamixa உடன் கற்போம் — short story, Tamixa teaches one small skill
+          </option>
+          <option value={STORY_FORMAT_PLAY_THE_STORY}>
+            கதையாக மாறு — Play the story: become a character, decide with picture cards
           </option>
         </select>
         <p className="text-[11px] text-muted-foreground">
@@ -593,17 +592,14 @@ function SceneCard({
               disabled={disabled}
             />
           ) : null}
-          {scene.nextSegmentId ? (
-            <TeachActivityFields
-              graphJson={graphJson}
-              scene={scene}
-              activity={parsed.ok ? readActivity(parsed.graph, scene.id) : undefined}
-              handoffAudio={helper(scene.activitySegmentId).audioUrl}
-              hasCompanion={characters.some((c) => c.companion)}
-              onJsonChange={onJsonChange}
-              disabled={disabled}
-            />
-          ) : null}
+          {/* An activity can follow any scene without a question, the last one too (before the stars). */}
+          <StoryActivityEditor
+            graphJson={graphJson}
+            scene={scene}
+            hasCompanion={characters.some((c) => c.companion)}
+            onJsonChange={onJsonChange}
+            disabled={disabled}
+          />
         </div>
       ) : null}
 
@@ -852,163 +848,6 @@ function TamixaDoubtFields({
           <p className="text-[11px] text-muted-foreground">
             {doubt.text.trim() && explain.text.trim()
               ? doubt.audioUrl && explain.audioUrl
-                ? "audio ready"
-                : "no audio yet — generate it in the segment studio below"
-              : ""}
-          </p>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-const EMPTY_ACTIVITY: TeachActivity = { handoff: "", title: "", fields: [], distractors: [], praise: "" };
-
-/**
- * Teaching activity after a scene (after Tamixa's doubt, if any): Tamixa hands over ("can you teach grandpa?"), the
- * child drags cards into the form's boxes in the app, then Tamixa praises and the story continues.
- */
-function TeachActivityFields({
-  graphJson,
-  scene,
-  activity,
-  handoffAudio,
-  hasCompanion,
-  onJsonChange,
-  disabled,
-}: {
-  graphJson: string;
-  scene: CharacterScene;
-  activity: TeachActivity | undefined;
-  handoffAudio: string;
-  hasCompanion: boolean;
-  onJsonChange: (json: string) => void;
-  disabled?: boolean;
-}) {
-  const [open, setOpen] = useState(Boolean(activity));
-  const current = activity ?? EMPTY_ACTIVITY;
-  // Wrong cards are typed one per line; kept as typed so a new (still empty) line isn't removed while typing.
-  const [wrongText, setWrongText] = useState(current.distractors.join("\n"));
-  const write = (patch: Partial<TeachActivity>) => onJsonChange(setActivity(graphJson, scene.id, { ...current, ...patch }));
-  const setField = (i: number, patch: Partial<TeachField>) =>
-    write({ fields: current.fields.map((f, j) => (j === i ? { ...f, ...patch } : f)) });
-  return (
-    <div className="space-y-2 rounded-md border border-teal-500/40 bg-teal-500/[0.05] p-2">
-      <label className="flex items-center gap-2 text-xs font-medium">
-        <input
-          type="checkbox"
-          checked={open}
-          onChange={(e) => {
-            setOpen(e.target.checked);
-            if (e.target.checked) {
-              write({ fields: current.fields.length ? current.fields : [{ id: "f1", label: "", answer: "", hint: "" }] });
-            } else {
-              setWrongText("");
-              onJsonChange(setActivity(graphJson, scene.id, null));
-            }
-          }}
-          disabled={disabled}
-        />
-        <ClipboardList className="h-4 w-4 text-teal-600" aria-hidden />
-        Teach activity after this scene — Tamixa asks the child to teach someone, the child fills a form by dragging
-        cards, then the story continues
-      </label>
-      {open ? (
-        <div className="space-y-3 pl-6">
-          {!hasCompanion ? (
-            <p className="text-[11px] text-amber-700 dark:text-amber-400">Add Tamixa (companion) above first.</p>
-          ) : null}
-          <div className="space-y-1">
-            <Label className="text-xs">Tamixa hands over (her voice)</Label>
-            <Input
-              value={current.handoff}
-              onChange={(e) => write({ handoff: e.target.value })}
-              placeholder="e.g. இப்போ எனக்குப் புரிஞ்சுது! தாத்தாவுக்கு நீ சொல்லித் தர்றியா?"
-              disabled={disabled}
-            />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-xs">Form title</Label>
-            <Input
-              value={current.title}
-              onChange={(e) => write({ title: e.target.value })}
-              placeholder="e.g. பணம் எடுக்கும் படிவம்"
-              disabled={disabled}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label className="text-xs">Form boxes — the label, the right card for it, and a hint after 2 wrong tries</Label>
-            {current.fields.map((f, i) => (
-              <div key={f.id} className="grid gap-2 sm:grid-cols-[1fr_1fr_1.4fr_auto]">
-                <Input
-                  value={f.label}
-                  onChange={(e) => setField(i, { label: e.target.value })}
-                  placeholder={`Box ${i + 1}, e.g. பெயர்`}
-                  aria-label={`Box ${i + 1} label`}
-                  disabled={disabled}
-                />
-                <Input
-                  value={f.answer}
-                  onChange={(e) => setField(i, { answer: e.target.value })}
-                  placeholder="Right card, e.g. ராமசாமி"
-                  aria-label={`Box ${i + 1} right card`}
-                  disabled={disabled}
-                />
-                <Input
-                  value={f.hint}
-                  onChange={(e) => setField(i, { hint: e.target.value })}
-                  placeholder="Hint (optional), e.g. தாத்தாவின் பெயர்!"
-                  aria-label={`Box ${i + 1} hint`}
-                  disabled={disabled}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-9 w-9 p-0 text-destructive hover:text-destructive"
-                  onClick={() => write({ fields: current.fields.filter((_, j) => j !== i) })}
-                  disabled={disabled}
-                  aria-label={`Delete box ${i + 1}`}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => write({ fields: [...current.fields, { id: nextFieldId(current.fields), label: "", answer: "", hint: "" }] })}
-              disabled={disabled}
-            >
-              <Plus className="mr-1 h-4 w-4" /> Add box
-            </Button>
-          </div>
-          <div className="space-y-1">
-            <Label className="text-xs">Wrong cards (one per line) — mixed in with the right ones</Label>
-            <Textarea
-              value={wrongText}
-              onChange={(e) => {
-                setWrongText(e.target.value);
-                write({ distractors: e.target.value.split("\n").map((d) => d.trim()).filter(Boolean) });
-              }}
-              placeholder={"e.g. ₹5000\n05-12-2026"}
-              disabled={disabled}
-              className="min-h-[64px]"
-            />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-xs">Tamixa praises when the form is done (her voice, optional)</Label>
-            <Input
-              value={current.praise}
-              onChange={(e) => write({ praise: e.target.value })}
-              placeholder="e.g. சூப்பர்! நீ தாத்தாவுக்கு அழகாகச் சொல்லிக் கொடுத்தாய்!"
-              disabled={disabled}
-            />
-          </div>
-          <p className="text-[11px] text-muted-foreground">
-            {current.handoff.trim()
-              ? handoffAudio
                 ? "audio ready"
                 : "no audio yet — generate it in the segment studio below"
               : ""}

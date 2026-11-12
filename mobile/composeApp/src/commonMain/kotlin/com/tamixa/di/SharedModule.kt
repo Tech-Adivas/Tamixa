@@ -55,6 +55,11 @@ fun sharedModule(
     }
     single { AchievementApi(get()) }
     single { VoiceApi(get()) }
+    // "Play the story": facts / endings shared by a story's characters while the app runs.
+    single { com.tamixa.ui.edu.play.PlayProgressStore() }
+    // "Play as me": the cartoon of the child as a character (kept on the phone only) and its API.
+    single { com.tamixa.ui.edu.play.PlayAsMeStore() }
+    single { com.tamixa.network.PlayTheStoryApi(get()) }
     single { AvatarApi(get()) }
     single { SubscriptionApi(get()) }
     single { SettingsApi(get()) }

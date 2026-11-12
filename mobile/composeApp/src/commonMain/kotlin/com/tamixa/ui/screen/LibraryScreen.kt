@@ -49,6 +49,7 @@ import com.tamixa.ui.components.TamixaTab
 import com.tamixa.ui.isFunStory
 import com.tamixa.ui.isInteractivePracticeLibraryStory
 import com.tamixa.ui.isLearnWithTamixaStory
+import com.tamixa.ui.isPlayTheStoryStory
 import com.tamixa.ui.isLearnOrDigitalSafetyStory
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.theme.TamixaColors
@@ -66,6 +67,8 @@ enum class LibraryHubTab {
     Interactive,
     /** Tamixa உடன் கற்போம்: short interactive stories where Tamixa teaches one small skill. */
     LearnWithTamixa,
+    /** கதையாக மாறு: become a character and decide by tapping the picture. */
+    PlayTheStory,
     Series,
 }
 
@@ -75,6 +78,7 @@ fun LibraryHubTab.toAnalyticsHubKey(): String = when (this) {
     LibraryHubTab.LearnSafety -> "learn"
     LibraryHubTab.Interactive -> "simulator"
     LibraryHubTab.LearnWithTamixa -> "tamixa"
+    LibraryHubTab.PlayTheStory -> "play_story"
     LibraryHubTab.Series -> "series"
 }
 
@@ -83,19 +87,22 @@ fun LibraryHubTab.category(): LibraryCategory = when (this) {
     LibraryHubTab.Browse, LibraryHubTab.FunCorner, LibraryHubTab.LearnSafety -> LibraryCategory.Stories
     LibraryHubTab.Interactive -> LibraryCategory.Play
     LibraryHubTab.LearnWithTamixa -> LibraryCategory.LearnWithTamixa
+    LibraryHubTab.PlayTheStory -> LibraryCategory.PlayTheStory
     LibraryHubTab.Series -> LibraryCategory.Series
 }
 
 /** Story counts for the Categories tiles; series has none yet. */
-data class LibraryCategoryCounts(val moral: Int, val pov: Int, val learnWithTamixa: Int)
+data class LibraryCategoryCounts(val moral: Int, val pov: Int, val learnWithTamixa: Int, val playTheStory: Int = 0)
 
 fun libraryCategoryCounts(stories: List<Story>): LibraryCategoryCounts {
     val interactive = stories.filter { isInteractivePracticeLibraryStory(it) }
     val learnWithTamixa = interactive.count { isLearnWithTamixaStory(it) }
+    val playTheStory = interactive.count { isPlayTheStoryStory(it) }
     return LibraryCategoryCounts(
         moral = stories.size - interactive.size,
-        pov = interactive.size - learnWithTamixa,
+        pov = interactive.size - learnWithTamixa - playTheStory,
         learnWithTamixa = learnWithTamixa,
+        playTheStory = playTheStory,
     )
 }
 
@@ -322,7 +329,8 @@ fun LibraryScreen(
         LibraryHubTab.Browse -> plainStories
         LibraryHubTab.FunCorner -> plainStories.filter { isFunStory(it) }
         LibraryHubTab.LearnSafety -> plainStories.filter { isLearnOrDigitalSafetyStory(it) }
-        LibraryHubTab.Interactive -> interactiveStories.filterNot { isLearnWithTamixaStory(it) }
+        LibraryHubTab.Interactive -> interactiveStories.filterNot { isLearnWithTamixaStory(it) || isPlayTheStoryStory(it) }
+        LibraryHubTab.PlayTheStory -> interactiveStories.filter { isPlayTheStoryStory(it) }
         LibraryHubTab.LearnWithTamixa -> interactiveStories.filter { isLearnWithTamixaStory(it) }
         // No story is marked as part of a series yet; the category shows its coming-soon state.
         LibraryHubTab.Series -> emptyList()
@@ -351,6 +359,7 @@ fun LibraryScreen(
             // Opened from the "POV Stories" tile: the interactive stories.
             LibraryCategory.Play -> Strings.categoryPovStories()
             LibraryCategory.LearnWithTamixa -> Strings.categoryLearnWithTamixa()
+            LibraryCategory.PlayTheStory -> Strings.categoryPlayTheStory()
             LibraryCategory.Series -> Strings.libraryCategorySeries()
         },
         // தொடர் கதைகள் loads nothing yet: show its coming-soon state, never loading placeholders or a load error.
@@ -365,6 +374,7 @@ fun LibraryScreen(
             hubTab == LibraryHubTab.LearnSafety -> Strings.learnSafetyEmptyHint()
             hubTab == LibraryHubTab.Interactive -> Strings.simulatorHubEmptyHint()
             hubTab == LibraryHubTab.LearnWithTamixa -> Strings.learnWithTamixaEmptyHint()
+            hubTab == LibraryHubTab.PlayTheStory -> Strings.playTheStoryEmptyHint()
             hubTab == LibraryHubTab.Series -> Strings.librarySeriesEmptyHint()
             else -> Strings.generateFirstStoryPrompt()
         },

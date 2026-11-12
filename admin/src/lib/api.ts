@@ -1088,6 +1088,42 @@ const admin = {
     return body;
   },
 
+  /**
+   * "Play the story": AI draft of the whole story (characters, scenes, decisions, facts, moments, endings) from a
+   * short idea. Returns the graph JSON for review — nothing is saved until the story is saved. Takes 1-3 minutes.
+   */
+  playTheStoryDraft: async (
+    id: number,
+    data: { idea: string; characterCount: number; decisionsPerCharacter: number; age?: number; language?: string }
+  ): Promise<{ interactiveGraph: string }> => {
+    const res = await fetchWithAuth(`/api/v1/admin/stories/${id}/play-the-story/draft`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+    const body = (await res.json().catch(() => ({}))) as { interactiveGraph?: string; message?: string };
+    if (!res.ok || !body.interactiveGraph) throw new Error(body?.message ?? "The AI draft could not be made");
+    return { interactiveGraph: body.interactiveGraph };
+  },
+
+  /** Activity Library: reusable activities (game type, settings, Tamixa's lines). */
+  listActivityTemplates: async (type?: string): Promise<ActivityTemplate[]> => {
+    const res = await fetchWithAuth(`/api/v1/admin/activity-templates${type ? `?type=${encodeURIComponent(type)}` : ""}`);
+    if (!res.ok) throw new Error("Could not load activity templates");
+    return (await res.json()) as ActivityTemplate[];
+  },
+
+  createActivityTemplate: async (data: { name: string; activityType: string; language?: string; configuration: Record<string, unknown> }): Promise<ActivityTemplate> => {
+    const res = await fetchWithAuth(`/api/v1/admin/activity-templates`, { method: "POST", body: JSON.stringify(data) });
+    const body = (await res.json().catch(() => ({}))) as ActivityTemplate & { message?: string };
+    if (!res.ok) throw new Error(body?.message ?? "Could not save the activity template");
+    return body;
+  },
+
+  deleteActivityTemplate: async (id: number): Promise<void> => {
+    const res = await fetchWithAuth(`/api/v1/admin/activity-templates/${id}`, { method: "DELETE" });
+    if (!res.ok) throw new Error("Could not delete the activity template");
+  },
+
   generateInteractiveSegmentAudio: async (
     id: number,
     data: InteractiveSegmentAudioGenerateRequest
@@ -1117,7 +1153,16 @@ const admin = {
   /** Pictures shown with each question; saved to the story right away (no Save / review needed). */
   generateInteractiveQuestionImages: async (
     id: number,
-    data: { segmentIds?: string[]; customPrompt?: string | null; allScenes?: boolean }
+    data: {
+      segmentIds?: string[];
+      customPrompt?: string | null;
+      allScenes?: boolean;
+      /** "Play the story": one picture per option (choice imageUrl). */
+      choiceImages?: boolean;
+      /** A portrait per character (or, with characterPose, a pose such as "thinking"). */
+      characterImages?: boolean;
+      characterPose?: string;
+    }
   ): Promise<{
     interactiveGraph: string;
     generated: { segmentId: string; imageUrl?: string | null; status: string; message?: string | null }[];
@@ -2050,3 +2095,13 @@ export async function checkBackendHealth(): Promise<{ ok: boolean; baseUrl: stri
 }
 
 export const api = { login, getMe, admin };
+
+/** Activity Library entry (backend activity_templates). */
+export type ActivityTemplate = {
+  id: number;
+  name: string;
+  activityType: string;
+  language: string | null;
+  configuration: Record<string, unknown>;
+  updatedAt: string;
+};

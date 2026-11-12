@@ -61,6 +61,32 @@ class S3CoverVideoStorageAdapter(
         }
     }
 
+    override fun storeUploadedCoverClip(curatedStoryId: Long, clipBytes: ByteArray, extension: String): String? {
+        val ext = extension.lowercase()
+        val contentType = when (ext) {
+            "mp4" -> "video/mp4"
+            "gif" -> "image/gif"
+            else -> throw IllegalArgumentException("Unsupported cover clip extension: $extension")
+        }
+        val suffix = java.util.UUID.randomUUID().toString().replace("-", "").take(12)
+        val key = "curated_cover_videos/${curatedStoryId}_$suffix.$ext"
+        return try {
+            s3Client.putObject(
+                PutObjectRequest.builder()
+                    .bucket(bucket)
+                    .key(key)
+                    .contentType(contentType)
+                    .build(),
+                RequestBody.fromBytes(clipBytes)
+            )
+            log.info("Stored uploaded cover clip for story {} at {} ({} bytes)", curatedStoryId, key, clipBytes.size)
+            key
+        } catch (e: Exception) {
+            log.warn("Failed to store uploaded cover clip for story {}: {}", curatedStoryId, e.message)
+            null
+        }
+    }
+
     override fun deleteCuratedCoverVideo(storageKey: String?) {
         if (storageKey.isNullOrBlank()) return
         val key = storageKey.trim()

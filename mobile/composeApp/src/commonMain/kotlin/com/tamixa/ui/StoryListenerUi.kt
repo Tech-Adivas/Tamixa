@@ -58,9 +58,13 @@ fun isInteractivePracticeLibraryStory(story: Story): Boolean {
     return !segments.isNullOrEmpty()
 }
 
+/** "Play the story": the child becomes a character and decides by tapping the scene picture (marked in Admin). */
+fun isPlayTheStoryStory(story: Story): Boolean =
+    isInteractivePracticeLibraryStory(story) && com.tamixa.ui.edu.isPlayTheStoryGraph(story.interactiveGraph)
+
 /**
  * Tamixa உடன் கற்போம்: a short interactive story where Tamixa teaches one small skill (e.g. filling a bank slip),
- * marked in Admin. Other interactive stories are பார்வைக் கதைகள் (point of view).
+ * marked in Admin. Other interactive stories are பார்வைக் கதைகள் (point of view), or "Play the story" ones.
  */
 fun isLearnWithTamixaStory(story: Story): Boolean =
     isInteractivePracticeLibraryStory(story) && com.tamixa.ui.edu.isLearnWithTamixaGraph(story.interactiveGraph)

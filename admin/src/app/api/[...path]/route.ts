@@ -76,7 +76,8 @@ function proxyTimeoutMs(pathStr: string, method: string): number {
     pathStr.includes("rebuild-narration-pipeline") ||
     pathStr.includes("bulk-generate") ||
     pathStr.includes("regenerate-cover") ||
-    pathStr.includes("interactive-segments/generate-images")
+    pathStr.includes("interactive-segments/generate-images") ||
+    pathStr.includes("play-the-story/draft")
   ) {
     return LONG_RUNNING_ADMIN_OP_TIMEOUT_MS;
   }

@@ -109,6 +109,22 @@ class S3ImageStorageAdapter(
         }
     }
 
+    override fun storeInteractiveSegmentJpeg(libraryStoryId: Long, name: String, jpegBytes: ByteArray): String? {
+        val safeName = name.replace(Regex("[^a-zA-Z0-9_-]"), "_").take(80).ifBlank { "segment" }
+        val key = "interactive_images/$libraryStoryId/$safeName.jpg"
+        return try {
+            s3Client.putObject(
+                PutObjectRequest.builder().bucket(bucket).key(key).contentType("image/jpeg").build(),
+                RequestBody.fromBytes(jpegBytes)
+            )
+            log.info("Stored interactive image for story {} at {} bytes={}", libraryStoryId, key, jpegBytes.size)
+            key
+        } catch (e: Exception) {
+            log.warn("Failed to store interactive image for story {} name {}: {}", libraryStoryId, name, e.message)
+            null
+        }
+    }
+
     override fun storeStoryVisualImage(libraryStoryId: Long, name: String, jpegBytes: ByteArray): String? {
         val safeName = name.replace(Regex("[^a-zA-Z0-9_-]"), "_").take(80).ifBlank { "image" }
         val key = "curated_covers/visuals/$libraryStoryId/$safeName.jpg"

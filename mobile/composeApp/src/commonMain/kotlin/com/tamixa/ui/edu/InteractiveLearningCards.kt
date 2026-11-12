@@ -663,6 +663,11 @@ fun InteractiveLearningOverlays(
                 completion = line(activity.completionSegmentId, tamixa),
                 apiBaseUrl = apiBaseUrl,
                 onDone = onActivityDone,
+                chapter = remember(graph, currentSegment) {
+                    val sceneId = graph.segments.entries.firstOrNull { it.value === currentSegment }?.key
+                    val total = graph.segments.values.count { it.kind == null }
+                    sceneId?.takeIf { total > 1 }?.let { (graph.scenesBefore(it).size + 1).coerceAtMost(total) to total }
+                },
             )
         } else {
             LaunchedEffect(currentSegment) { onActivityDone(com.tamixa.ui.edu.activity.ActivityResult(emptySet(), skipped = true)) }

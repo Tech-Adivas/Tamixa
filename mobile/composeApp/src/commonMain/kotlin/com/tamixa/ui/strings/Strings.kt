@@ -2068,6 +2068,46 @@ object Strings {
         else -> "Choose a character"
     }
 
+    /** Story intro, first step: button under the summary that opens the character select. */
+    fun storyIntroNext(): String = when (languageCode) {
+        "ta" -> "கதை உலகிற்கு வரவேற்கிறோம்"
+        "ka" -> "ಮುಂದೆ"
+        "ml" -> "അടുത്തത്"
+        "te" -> "తరువాత"
+        "hi" -> "आगे"
+        else -> "Next"
+    }
+
+    /** Character select: hint under the character, who can be turned all round by dragging. */
+    fun characterSelectTurnHint(): String = when (languageCode) {
+        "ta" -> "இழுத்துச் சுற்றிப் பார்"
+        "ka" -> "ಎಳೆದು ತಿರುಗಿಸು"
+        "ml" -> "വലിച്ച് തിരിക്കൂ"
+        "te" -> "లాగి తిప్పు"
+        "hi" -> "खींचकर घुमाओ"
+        else -> "Drag to spin"
+    }
+
+    /** Character select: arrow to the next character (screen readers). */
+    fun characterSelectNext(): String = when (languageCode) {
+        "ta" -> "அடுத்த கதாபாத்திரம்"
+        "ka" -> "ಮುಂದಿನ ಪಾತ್ರ"
+        "ml" -> "അടുത്ത കഥാപാത്രം"
+        "te" -> "తరువాతి పాత్ర"
+        "hi" -> "अगला किरदार"
+        else -> "Next character"
+    }
+
+    /** Character select: arrow to the previous character (screen readers). */
+    fun characterSelectPrevious(): String = when (languageCode) {
+        "ta" -> "முந்தைய கதாபாத்திரம்"
+        "ka" -> "ಹಿಂದಿನ ಪಾತ್ರ"
+        "ml" -> "മുമ്പത്തെ കഥാപാത്രം"
+        "te" -> "మునుపటి పాత్ర"
+        "hi" -> "पिछला किरदार"
+        else -> "Previous character"
+    }
+
     /** Learning question: title of the explanation box shown before the child answers. */
     fun interactiveLearnTitle(): String = when (languageCode) {
         "ta" -> "கற்றுக்கொள்ளலாம்"
@@ -2270,7 +2310,7 @@ object Strings {
 
     /** Story intro: label above the summary. */
     fun storyIntroAboutStory(): String = when (languageCode) {
-        "ta" -> "கதையைப் பற்றி"
+        "ta" -> "கதைச் சுருக்கம்"
         "ka" -> "ಕಥೆಯ ಬಗ್ಗೆ"
         "ml" -> "കഥയെക്കുറിച്ച്"
         "te" -> "కథ గురించి"
@@ -2307,6 +2347,153 @@ object Strings {
     }
 
     /** Tamixa உடன் கற்போம் list is empty. */
+    // ── Play the story (become a character, decide by tapping the picture) ──
+
+    fun categoryPlayTheStory(): String = when (languageCode) {
+        "ta" -> "கதையாக மாறு"
+        else -> "Play the Story"
+    }
+
+    fun playTheStoryTileSubtitle(): String = when (languageCode) {
+        "ta" -> "ஒரு கதாபாத்திரமாக மாறு. என்ன செய்வது என்று நீயே முடிவு செய்!"
+        else -> "Become a character. You decide what happens!"
+    }
+
+    fun playTheStoryEmptyHint(): String = when (languageCode) {
+        "ta" -> "நீயே கதாபாத்திரமாக மாறி விளையாடும் கதைகள் தயாரானதும் இங்கே தோன்றும்."
+        else -> "Stories where your child becomes a character and decides what happens will appear here when they're ready."
+    }
+
+    fun playTransformDefault(name: String): String = when (languageCode) {
+        "ta" -> "இப்போது நீ தான் $name!"
+        else -> "Now you are $name!"
+    }
+
+    fun playEndingFound(): String = when (languageCode) {
+        "ta" -> "நீ ஒரு முடிவைக் கண்டுபிடித்தாய்!"
+        else -> "You found an ending!"
+    }
+
+    fun playEndingsFound(found: Int, total: Int): String = when (languageCode) {
+        "ta" -> "கண்டுபிடித்த முடிவுகள் $found/$total"
+        else -> "Endings found $found/$total"
+    }
+
+    fun playMomentsTitle(): String = when (languageCode) {
+        "ta" -> "ஒரே நிகழ்வு, வேறு கண்கள்"
+        else -> "Same moment, other eyes"
+    }
+
+    fun playMomentSeen(): String = when (languageCode) {
+        "ta" -> "பார்த்தாய்"
+        else -> "Seen"
+    }
+
+    fun playMomentNotSeen(): String = when (languageCode) {
+        "ta" -> "இன்னும் பார்க்கவில்லை"
+        else -> "Not seen yet"
+    }
+
+    fun playAgain(): String = when (languageCode) {
+        "ta" -> "மீண்டும் விளையாடு"
+        else -> "Play again"
+    }
+
+    /** Decision dialog: the tag under the thinking character ("Arulvendhan is thinking…"). */
+    fun playIsThinking(name: String?): String = when (languageCode) {
+        "ta" -> if (name != null) "$name யோசிக்கிறார்…" else "யோசிக்கிறார்…"
+        else -> if (name != null) "$name is thinking…" else "Thinking…"
+    }
+
+    fun playStartFresh(): String = when (languageCode) {
+        "ta" -> "புதிதாகத் தொடங்கு"
+        else -> "Start fresh"
+    }
+
+    fun playAsMe(): String = when (languageCode) {
+        "ta" -> "📷 நானாக விளையாடு"
+        else -> "📷 Play as me"
+    }
+
+    fun playAsMeTitle(): String = when (languageCode) {
+        "ta" -> "நானாக விளையாடு"
+        else -> "Play as me"
+    }
+
+    fun playAsMePickHint(name: String): String = when (languageCode) {
+        "ta" -> "ஒரு படத்தைத் தேர்ந்தெடு. அதை $name ஆக கார்ட்டூனாக வரைவோம்!"
+        else -> "Choose a picture and we'll draw it as $name, in cartoon style!"
+    }
+
+    fun playAsMeChoosePicture(): String = when (languageCode) {
+        "ta" -> "படத்தைத் தேர்ந்தெடு"
+        else -> "Choose a picture"
+    }
+
+    fun playAsMeGrownUpTitle(): String = when (languageCode) {
+        "ta" -> "பெரியவர்களுக்கு மட்டும்"
+        else -> "For grown-ups"
+    }
+
+    fun playAsMeGrownUpHint(): String = when (languageCode) {
+        "ta" -> "ஒரு படத்தைப் பயன்படுத்த, பெரியவர் இந்தக் கணக்கிற்குப் பதில் சொல்லவும்:"
+        else -> "To use a picture, a grown-up please answer:"
+    }
+
+    fun playAsMeNext(): String = when (languageCode) {
+        "ta" -> "அடுத்து"
+        else -> "Next"
+    }
+
+    fun playAsMeConsentTitle(): String = when (languageCode) {
+        "ta" -> "படத்தைப் பயன்படுத்த அனுமதி"
+        else -> "Allow using a picture"
+    }
+
+    fun playAsMeConsentMessage(): String = when (languageCode) {
+        "ta" -> "கார்ட்டூனை வரைய, நீங்கள் தேர்ந்தெடுக்கும் படம் எங்கள் AI படம் வரையும் சேவைக்கு (Google) அனுப்பப்படும். " +
+            "அந்தப் படத்தையோ கார்ட்டூனையோ எங்கள் சர்வர்களில் நாங்கள் சேமிப்பதில்லை; கார்ட்டூன் இந்த போனில் மட்டும் இருக்கும். " +
+            "பயன்படுத்த உங்களுக்கு அனுமதி உள்ள படத்தை மட்டும் தேர்ந்தெடுக்கவும்."
+        else -> "To draw the cartoon, the picture you choose is sent to our AI picture service (Google). We don't keep the " +
+            "picture or the cartoon on our servers; the cartoon stays on this phone only. Please only use a picture you " +
+            "have permission to use."
+    }
+
+    fun playAsMeConsentAgree(): String = when (languageCode) {
+        "ta" -> "சம்மதிக்கிறேன்"
+        else -> "I agree"
+    }
+
+    fun playAsMeMaking(name: String): String = when (languageCode) {
+        "ta" -> "உன்னை $name ஆக வரைகிறோம்…"
+        else -> "Drawing you as $name…"
+    }
+
+    fun playAsMeMakingHint(): String = when (languageCode) {
+        "ta" -> "இதற்கு ஒரு நிமிடம் ஆகலாம்"
+        else -> "This can take about a minute"
+    }
+
+    fun playAsMePlay(): String = when (languageCode) {
+        "ta" -> "விளையாடு!"
+        else -> "Play!"
+    }
+
+    fun playAsMeAnotherPicture(): String = when (languageCode) {
+        "ta" -> "வேறு படம்"
+        else -> "Another picture"
+    }
+
+    fun playAsMeFailed(): String = when (languageCode) {
+        "ta" -> "இந்தப் படத்தை வரைய முடியவில்லை. வேறு படத்தை முயற்சிக்கவும்."
+        else -> "We couldn't draw this picture. Please try another one."
+    }
+
+    fun playDone(): String = when (languageCode) {
+        "ta" -> "முடிந்தது"
+        else -> "Done"
+    }
+
     fun learnWithTamixaEmptyHint(): String = when (languageCode) {
         "ta" -> "Tamixa-வுடன் சேர்ந்து சின்னச் சின்ன விஷயங்களைக் கற்கும் கதைகள் தயாரானதும் இங்கே தோன்றும்."
         "ka" -> "Tamixa ಜೊತೆ ಚಿಕ್ಕ ಚಿಕ್ಕ ವಿಷಯಗಳನ್ನು ಕಲಿಯುವ ಕಥೆಗಳು ಸಿದ್ಧವಾದಾಗ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ."

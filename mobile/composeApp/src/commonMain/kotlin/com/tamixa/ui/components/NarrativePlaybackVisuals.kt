@@ -178,7 +178,7 @@ private fun CameraIllustration(url: String, shot: NarrativeSceneVisual?, shotPro
  * light drifting slowly upwards, like dust in sunlight. Reduced motion keeps only the vignette.
  */
 @Composable
-private fun AmbientStoryLight(reduceMotion: Boolean) {
+internal fun AmbientStoryLight(reduceMotion: Boolean) {
     Canvas(modifier = Modifier.fillMaxSize()) {
         drawRect(
             Brush.radialGradient(

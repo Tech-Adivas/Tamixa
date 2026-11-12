@@ -32,6 +32,12 @@ interface ImageStoragePort {
     fun storeInteractiveSegmentImage(libraryStoryId: Long, segmentId: String, imageBytes: ByteArray): String?
 
     /**
+     * Same as [storeInteractiveSegmentImage] for a compressed JPEG (interactive_images/{storyId}/{name}.jpg), or null
+     * when this storage can't (callers then store the PNG).
+     */
+    fun storeInteractiveSegmentJpeg(libraryStoryId: Long, name: String, jpegBytes: ByteArray): String? = null
+
+    /**
      * Upload a story slideshow picture (JPEG). Returns path (e.g. curated_covers/visuals/{storyId}/{name}.jpg), or
      * null if disabled. [name] should change on regeneration so apps don't show a cached older picture.
      */

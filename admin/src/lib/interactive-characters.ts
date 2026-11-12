@@ -13,6 +13,8 @@
  * All functions are pure: they take graph JSON text and return new JSON text.
  */
 
+import { activityType } from "./activity-registry";
+
 export type StoryCharacter = {
   id: string;
   name: string;
@@ -93,8 +95,18 @@ export const SEGMENT_KIND_HINT = "hint";
 /** Teaching activity: Tamixa's handoff line holding the form, and her praise when it is done. */
 export const SEGMENT_KIND_ACTIVITY = "activity";
 export const SEGMENT_KIND_PRAISE = "praise";
+/** Activity: Tamixa's encouragement after a wrong try, and her optional closing line. */
+export const SEGMENT_KIND_RETRY = "retry";
+export const SEGMENT_KIND_COMPLETION = "completion";
 /** Helper kinds spoken by the companion (Tamixa) — generated with her voice. */
-export const COMPANION_SPOKEN_KINDS = [SEGMENT_KIND_DOUBT, SEGMENT_KIND_HINT, SEGMENT_KIND_ACTIVITY, SEGMENT_KIND_PRAISE];
+export const COMPANION_SPOKEN_KINDS = [
+  SEGMENT_KIND_DOUBT,
+  SEGMENT_KIND_HINT,
+  SEGMENT_KIND_ACTIVITY,
+  SEGMENT_KIND_PRAISE,
+  SEGMENT_KIND_RETRY,
+  SEGMENT_KIND_COMPLETION,
+];
 /** The only activity type the app plays so far. */
 export const ACTIVITY_TYPE_FILL_FORM = "fill_form";
 
@@ -105,6 +117,8 @@ export const explainSegmentIdFor = (sceneId: string) => `${sceneId}__explain`;
 export const hintSegmentIdFor = (sceneId: string) => `${sceneId}__hint`;
 export const activitySegmentIdFor = (sceneId: string) => `${sceneId}__activity`;
 export const praiseSegmentIdFor = (sceneId: string) => `${sceneId}__praise`;
+export const retrySegmentIdFor = (sceneId: string) => `${sceneId}__retry`;
+export const completionSegmentIdFor = (sceneId: string) => `${sceneId}__completion`;
 
 /** A learning question: at least one answer is marked correct. */
 export const isLearningQuestion = (scene: Pick<CharacterScene, "choices">) => scene.choices.some((c) => c.correct === true);
@@ -145,6 +159,8 @@ export function readCharacters(graph: Json): StoryCharacter[] {
   return list
     .filter((c): c is Json => c !== null && typeof c === "object" && !Array.isArray(c))
     .map((c) => ({
+      // Fields this editor doesn't know (appearance, poses, transformText, …) are carried through and saved back.
+      ...c,
       id: str(c.id),
       name: str(c.name),
       about: str(c.about),
@@ -190,6 +206,8 @@ export function readScenes(graph: Json, characterId: string): CharacterScene[] {
       choices: (Array.isArray(s.choices) ? s.choices : [])
         .filter((c): c is Json => c !== null && typeof c === "object")
         .map((c) => ({
+          // Unknown choice fields ("Play the story": imageUrl, area, sets, requires) are kept when choices are saved.
+          ...c,
           id: str(c.id),
           label: str(c.label),
           nextSegmentId: str(c.nextSegmentId),
@@ -212,10 +230,17 @@ export function readHelper(graph: Json, segmentId: string | undefined): { text: 
  */
 export const STORY_FORMAT_POV = "pov";
 export const STORY_FORMAT_LEARN_WITH_TAMIXA = "learn_with_tamixa";
-export type StoryFormat = typeof STORY_FORMAT_POV | typeof STORY_FORMAT_LEARN_WITH_TAMIXA;
+/** கதையாக மாறு: the child becomes a character and decides at picture-card decisions (see play-the-story.ts). */
+export const STORY_FORMAT_PLAY_THE_STORY = "play_the_story";
+export type StoryFormat =
+  | typeof STORY_FORMAT_POV
+  | typeof STORY_FORMAT_LEARN_WITH_TAMIXA
+  | typeof STORY_FORMAT_PLAY_THE_STORY;
 
 export function readFormat(graph: Json): StoryFormat {
-  return str(graph.format).trim() === STORY_FORMAT_LEARN_WITH_TAMIXA ? STORY_FORMAT_LEARN_WITH_TAMIXA : STORY_FORMAT_POV;
+  const f = str(graph.format).trim();
+  if (f === STORY_FORMAT_LEARN_WITH_TAMIXA || f === STORY_FORMAT_PLAY_THE_STORY) return f;
+  return STORY_FORMAT_POV;
 }
 
 /** Sets where the app lists the story; point of view (the default) is stored as no `format` at all. */
@@ -223,7 +248,7 @@ export function setFormat(raw: string, format: StoryFormat): string {
   const p = parseGraph(raw);
   if (!p.ok) return raw;
   const g = clone(p.graph);
-  if (format === STORY_FORMAT_LEARN_WITH_TAMIXA) g.format = format;
+  if (format === STORY_FORMAT_LEARN_WITH_TAMIXA || format === STORY_FORMAT_PLAY_THE_STORY) g.format = format;
   else delete g.format;
   return stringify(g);
 }
@@ -599,10 +624,9 @@ export function setSceneNext(raw: string, sceneId: string, nextSegmentId: string
   if (nextSegmentId) scene.nextSegmentId = nextSegmentId;
   else {
     delete scene.nextSegmentId;
-    // An ending has no "after this scene" doubt or activity.
+    // An ending has no "after this scene" doubt (an activity may still follow the last scene).
     delete scene.doubtSegmentId;
     delete scene.explainSegmentId;
-    delete scene.activitySegmentId;
     dropUnusedHelpers(g, sceneId);
   }
   return stringify(g);
@@ -674,9 +698,11 @@ function dropUnusedHelpers(g: Json, sceneId: string) {
     for (const key of ["learnSegmentId", "doubtSegmentId", "explainSegmentId", "hintSegmentId", "activitySegmentId"]) {
       if (str(scene[key])) used.add(str(scene[key]));
     }
-    // The activity's praise hangs off the activity segment, not the scene.
+    // The activity's praise / retry / closing lines hang off the activity segment, not the scene.
     const activity = segs[str(scene.activitySegmentId)]?.activity as Json | undefined;
-    if (activity && str(activity.doneSegmentId)) used.add(str(activity.doneSegmentId));
+    for (const key of ["doneSegmentId", "retrySegmentId", "completionSegmentId"]) {
+      if (activity && str(activity[key])) used.add(str(activity[key]));
+    }
     for (const c of (Array.isArray(scene.choices) ? scene.choices : []) as Json[]) if (str(c?.replySegmentId)) used.add(str(c.replySegmentId));
   }
   for (const id of Object.keys(segs)) {
@@ -757,10 +783,10 @@ export function characterProblems(graph: Json, character: StoryCharacter): strin
       if (!explain) problems.push(`${s.id}: write the narrator's explanation of Tamixa's doubt`);
       if (!readCompanion(graph)) problems.push(`${s.id}: add Tamixa (companion) so she can ask her doubt`);
     }
-    const activity = s.activitySegmentId ? readActivity(graph, s.id) : undefined;
+    const activity = s.activitySegmentId ? readStoryActivity(graph, s.id) : undefined;
     if (activity) {
-      problems.push(...activityProblems(s.id, activity));
-      if (!readCompanion(graph)) problems.push(`${s.id}: add Tamixa (companion) so she can hand over the activity`);
+      problems.push(...storyActivityProblems(s.id, activity));
+      if (!readCompanion(graph)) problems.push(`${s.id}: add Tamixa (companion) so she can introduce the activity`);
     }
   }
   /** Scenes that can follow [s]: its answers, or (no answers) the scene that follows by itself. */
@@ -811,3 +837,154 @@ export function storySceneIds(raw: string | null | undefined): string[] {
  * Keep in step with the app's switches (mobile `InteractiveFeatures`).
  */
 export const CHARACTER_FEATURES_ENABLED = true;
+
+// ---------------------------------------------------------------------------------------------------------------
+// Story activities (any game type): the generic editor's view of the activity after a scene.
+
+/** One activity as Admin edits it: its game type and settings, Tamixa's lines, and how strict it is. */
+export type StoryActivityEdit = {
+  type: string;
+  title: string;
+  /** Shown above the game; "" = the game's default instruction. */
+  instructions: string;
+  /** Start button after Tamixa's introduction; "" = default. */
+  startLabel: string;
+  required: boolean;
+  /** Wrong tries before an optional activity can be skipped (0 = never). */
+  maxTries: number;
+  imageUrl: string;
+  showTamixa: boolean;
+  /** Settings of the game type (see activity-registry.ts); unused by fill_form. */
+  config: Record<string, unknown>;
+  /** Tamixa's lines (her voice): introduction, praise, encouragement after a wrong try, optional closing line. */
+  intro: string;
+  success: string;
+  retry: string;
+  completion: string;
+  /** fill_form only: its boxes and wrong cards. */
+  form: { title: string; fields: TeachField[]; distractors: string[] };
+};
+
+export function emptyStoryActivity(type: string): StoryActivityEdit {
+  return {
+    type,
+    title: "",
+    instructions: "",
+    startLabel: "",
+    required: true,
+    maxTries: 0,
+    imageUrl: "",
+    showTamixa: true,
+    config: activityType(type)?.defaultConfig() ?? {},
+    intro: "",
+    success: "",
+    retry: "",
+    completion: "",
+    form: { title: "", fields: type === "fill_form" ? [{ id: "f1", label: "", answer: "", hint: "" }] : [], distractors: [] },
+  };
+}
+
+/** Changes the game type: Tamixa's lines and strictness stay, the settings start from the new type's defaults. */
+export function changeActivityType(a: StoryActivityEdit, type: string): StoryActivityEdit {
+  if (a.type === type) return a;
+  const fresh = emptyStoryActivity(type);
+  return { ...a, type, config: fresh.config, form: type === "fill_form" && a.form.fields.length === 0 ? fresh.form : a.form };
+}
+
+/** The activity after [sceneId] in the generic shape; undefined when the scene has none. */
+export function readStoryActivity(graph: Json, sceneId: string): StoryActivityEdit | undefined {
+  const segs = segmentsOf(graph);
+  const seg = segs[str(segs[sceneId]?.activitySegmentId)];
+  if (!seg) return undefined;
+  const a = (seg.activity && typeof seg.activity === "object" ? seg.activity : {}) as Json;
+  const type = str(a.type) || "fill_form";
+  const form = readActivity(graph, sceneId);
+  return {
+    type,
+    title: str(a.title),
+    instructions: str(a.instructions),
+    startLabel: str(a.startLabel),
+    required: a.required !== false,
+    maxTries: typeof a.maxTries === "number" ? a.maxTries : 0,
+    imageUrl: str(a.imageUrl),
+    showTamixa: a.showTamixa !== false,
+    config: a.config && typeof a.config === "object" && !Array.isArray(a.config) ? (a.config as Record<string, unknown>) : {},
+    intro: str(seg.text),
+    success: readHelper(graph, str(a.doneSegmentId)).text,
+    retry: readHelper(graph, str(a.retrySegmentId)).text,
+    completion: readHelper(graph, str(a.completionSegmentId)).text,
+    form: { title: form?.title ?? "", fields: form?.fields ?? [], distractors: form?.distractors ?? [] },
+  };
+}
+
+/**
+ * Writes the activity after a scene (null removes it). Tamixa's lines become helper segments in her voice; changed
+ * text clears that line's old audio. fill_form keeps its boxes and cards as before; other types store `config`.
+ */
+export function setStoryActivity(raw: string, sceneId: string, a: StoryActivityEdit | null): string {
+  if (!a) return setActivity(raw, sceneId, null);
+  const p = parseGraph(raw);
+  if (!p.ok) return raw;
+  const g = clone(p.graph);
+  const segs = segmentsOf(g);
+  const scene = segs[sceneId];
+  if (!scene) return raw;
+  const owner = str(scene.characterId);
+  const helper = (id: string, kind: string, text: string) => (setHelper(g, id, owner, kind, text) ? id : undefined);
+  const done = helper(praiseSegmentIdFor(sceneId), SEGMENT_KIND_PRAISE, a.success);
+  const retry = helper(retrySegmentIdFor(sceneId), SEGMENT_KIND_RETRY, a.retry);
+  const completion = helper(completionSegmentIdFor(sceneId), SEGMENT_KIND_COMPLETION, a.completion);
+  const activityId = activitySegmentIdFor(sceneId);
+  const existing = segs[activityId];
+  const keepAudio = existing && str(existing.text) === a.intro;
+  const isForm = a.type === "fill_form";
+  const distractors = a.form.distractors.filter((d) => d.trim());
+  segs[activityId] = {
+    ...(existing ?? {}),
+    characterId: owner,
+    kind: SEGMENT_KIND_ACTIVITY,
+    text: a.intro,
+    audioUrl: keepAudio ? str(existing.audioUrl) : "",
+    choices: [],
+    activity: {
+      type: a.type,
+      title: isForm ? a.form.title || a.title : a.title,
+      ...(a.instructions.trim() ? { instructions: a.instructions } : {}),
+      ...(a.startLabel.trim() ? { startLabel: a.startLabel } : {}),
+      ...(a.required ? {} : { required: false }),
+      ...(a.maxTries > 0 ? { maxTries: Math.floor(a.maxTries) } : {}),
+      ...(a.imageUrl.trim() ? { imageUrl: a.imageUrl.trim() } : {}),
+      ...(a.showTamixa ? {} : { showTamixa: false }),
+      ...(isForm
+        ? {
+            fields: a.form.fields.map((f) => ({ id: f.id, label: f.label, answer: `card_${f.id}`, ...(f.hint.trim() ? { hint: f.hint } : {}) })),
+            cards: [
+              ...a.form.fields.map((f) => ({ id: `card_${f.id}`, label: f.answer })),
+              ...distractors.map((label, i) => ({ id: `wrong_${i + 1}`, label })),
+            ],
+          }
+        : { config: a.config }),
+      ...(done ? { doneSegmentId: done } : {}),
+      ...(retry ? { retrySegmentId: retry } : {}),
+      ...(completion ? { completionSegmentId: completion } : {}),
+    },
+  };
+  scene.activitySegmentId = activityId;
+  dropUnusedHelpers(g, sceneId);
+  return stringify(g);
+}
+
+/** Problems that would make the app skip the activity or confuse the child. Empty when it is ready. */
+export function storyActivityProblems(sceneId: string, a: StoryActivityEdit): string[] {
+  const def = activityType(a.type);
+  if (!def) return [`${sceneId}: unknown activity type "${a.type}"`];
+  const out: string[] = [];
+  if (!a.intro.trim()) out.push(`${sceneId}: write Tamixa's introduction of the activity`);
+  if (a.type === "fill_form") {
+    out.push(...activityProblems(sceneId, { handoff: a.intro, title: a.form.title, fields: a.form.fields, distractors: a.form.distractors, praise: a.success }).filter((p) => !p.includes("can you teach")));
+  } else {
+    out.push(...def.validate(a.config, a.imageUrl).map((p) => `${sceneId}: ${p}`));
+  }
+  if (!a.required && a.maxTries < 0) out.push(`${sceneId}: tries before skip can't be negative`);
+  return out;
+}

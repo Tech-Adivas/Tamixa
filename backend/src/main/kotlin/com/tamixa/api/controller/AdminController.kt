@@ -1421,6 +1421,43 @@ class AdminController(
         }
     }
 
+    /**
+     * Upload a ready-made animated cover clip (MP4 or GIF, max 10 MB) for a library story — e.g. a montage of the
+     * story's moments. Replaces the story's animated cover; the static cover stays as the fallback.
+     */
+    @PostMapping("/stories/{id}/cover-clip", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    @PreAuthorize("@adminAuth.hasPermission('MANAGE_STORIES')")
+    fun uploadStoryCoverClip(
+        @PathVariable id: Long,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<*> {
+        val adminEmail = SecurityContextHolder.getContext().authentication?.name ?: "unknown"
+        log.info("Cover clip upload requested for library story id={} bytes={}", id, file.size)
+        return try {
+            val updated = libraryStoryIllustrationService.uploadCoverClip(id, file.bytes)
+                ?: return ResponseEntity.notFound().build<Unit>()
+            adminService.recordAdminAuditAction(
+                adminEmail,
+                "library_upload_cover_clip",
+                "story",
+                id.toString(),
+                "Cover clip set: ${updated.coverVideoUrl}"
+            )
+            ResponseEntity.ok(
+                updated.toResponse(
+                    coverImageUrlResolver.resolveCoverPath(updated.coverImageUrl),
+                    coverImageUrlResolver.resolveCoverVideoPath(updated.coverVideoUrl)
+                )
+            )
+        } catch (e: IllegalArgumentException) {
+            log.warn("Cover clip upload rejected for library story id={}: {}", id, e.message)
+            ResponseEntity.badRequest().body(mapOf("message" to (e.message ?: "Invalid cover clip")))
+        } catch (e: IllegalStateException) {
+            log.error("Cover clip upload failed for library story id={}: {}", id, e.message)
+            ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(mapOf("message" to (e.message ?: "Cover clip upload failed")))
+        }
+    }
+
     @PostMapping("/stories/{id}/suggest-rephrase")
     @PreAuthorize("@adminAuth.hasPermission('MANAGE_STORIES')")
     fun suggestRephrase(
@@ -2590,12 +2627,25 @@ class AdminController(
         @Valid @RequestBody(required = false) request: InteractiveQuestionImagesRequest?,
     ): ResponseEntity<Any> {
         return try {
-            val result = interactiveQuestionImageService.generateQuestionImages(
-                storyId = id,
-                segmentIds = request?.segmentIds,
-                customPrompt = request?.customPrompt,
-                allScenes = request?.allScenes == true,
-            )
+            val result = when {
+                request?.characterImages == true ->
+                    // segmentIds, when given, name the characters to draw (others keep their pictures).
+                    interactiveQuestionImageService.generateCharacterImages(
+                        id, request.customPrompt, request.characterPose, request.segmentIds,
+                    )
+                request?.choiceImages == true ->
+                    interactiveQuestionImageService.generateChoiceImages(id, request.segmentIds, request.customPrompt)
+                request?.scenePictures == true ->
+                    interactiveQuestionImageService.generateScenePictures(
+                        id, request.segmentIds, request.picturesPerScene, request.customPrompt,
+                    )
+                else -> interactiveQuestionImageService.generateQuestionImages(
+                    storyId = id,
+                    segmentIds = request?.segmentIds,
+                    customPrompt = request?.customPrompt,
+                    allScenes = request?.allScenes == true,
+                )
+            }
             ResponseEntity.ok(
                 mapOf(
                     "interactiveGraph" to result.interactiveGraph,

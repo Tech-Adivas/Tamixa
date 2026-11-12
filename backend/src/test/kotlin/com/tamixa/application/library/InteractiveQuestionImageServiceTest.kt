@@ -165,4 +165,25 @@ class InteractiveQuestionImageServiceTest {
             assertTrue(p.contains("picture-book"), "one picture-book style for every scene")
         }
     }
+
+    @Test
+    fun `narrationBeats splits a scene into moments of whole sentences with their start`() {
+        val text = "ஒன்று இரண்டு. மூன்று நான்கு. ஐந்து ஆறு. ஏழு எட்டு. ஒன்பது பத்து. பதினொன்று!"
+        val beats = InteractiveQuestionImageService.narrationBeats(text, 3)
+
+        assertEquals(3, beats.size)
+        assertEquals(0.0, beats.first().at)
+        assertTrue(beats.zipWithNext().all { (a, b) -> a.at < b.at }, "moments in narration order")
+        assertTrue(beats.all { it.at in 0.0..1.0 })
+        // No sentence is lost or cut in half.
+        assertEquals(text.replace(Regex("""\s+"""), " "), beats.joinToString(" ") { it.text })
+        beats.forEach { assertTrue(it.text.endsWith(".") || it.text.endsWith("!"), "ends on a sentence: ${it.text}") }
+    }
+
+    @Test
+    fun `narrationBeats never makes more moments than sentences`() {
+        assertEquals(2, InteractiveQuestionImageService.narrationBeats("Short one. Short two.", 4).size)
+        assertEquals(1, InteractiveQuestionImageService.narrationBeats("Just one sentence", 3).size)
+        assertTrue(InteractiveQuestionImageService.narrationBeats("  ", 3).isEmpty())
+    }
 }

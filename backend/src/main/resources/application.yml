@@ -395,6 +395,8 @@ app:
     # below). Voice ids from the ElevenLabs voice library work without adding them to the account. Calm falls back to default.
     elevenlabs-voice-id: ${NARRATION_ELEVENLABS_VOICE_ID:}
     elevenlabs-calm-voice-id: ${NARRATION_ELEVENLABS_CALM_VOICE_ID:}
+    # Tamixa, the story companion (segment audio voice profile "companion"); blank = narrator voice.
+    elevenlabs-companion-voice-id: ${NARRATION_ELEVENLABS_COMPANION_VOICE_ID:}
     # Narrator voice settings (separate from cloned voices below): steady, calm storyteller.
     elevenlabs-stability: ${NARRATION_ELEVENLABS_STABILITY:0.7}
     elevenlabs-similarity-boost: ${NARRATION_ELEVENLABS_SIMILARITY_BOOST:0.9}

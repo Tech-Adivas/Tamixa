@@ -24,7 +24,8 @@ class NarrationPremiumVoiceValidatorImpl(
     )
 
     override fun canUseVoice(voiceProfile: String, parentId: Long?): Boolean {
-        if (voiceProfile == "default") return true
+        // The story's own voices (narrator, Tamixa the companion) are free for everyone.
+        if (voiceProfile == "default" || voiceProfile == "companion") return true
         // Cloned voice: gate by plan (PREMIUM/FAMILY/VOICE_PREMIUM only; FREE/STARTER must upgrade)
         if (voiceProfile.startsWith("cloned:")) {
             return parentId != null && canCloneVoice(parentId)

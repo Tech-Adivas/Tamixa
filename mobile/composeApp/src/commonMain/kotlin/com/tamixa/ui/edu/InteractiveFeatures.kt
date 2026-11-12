@@ -13,4 +13,7 @@ object InteractiveFeatures {
 
     /** Story intro with character selection ("play as …"). Off: stories open the player straight away. */
     const val CHARACTER_SELECTION = true
+
+    /** "Play the story" tile and its tap-in-the-picture playback. Off: the tile is hidden. */
+    const val PLAY_THE_STORY = true
 }

@@ -89,6 +89,8 @@ import {
 } from "lucide-react";
 import { InteractiveGraphSchemaHint } from "@/components/interactive-graph-schema-hint";
 import { CharacterStoryEditor } from "@/components/character-story-editor";
+import { PlayTheStoryEditor } from "@/components/play-the-story-editor";
+import { isPlayTheStoryGraph } from "@/lib/play-the-story";
 import { CHARACTER_FEATURES_ENABLED, companionSpokenSegmentIds, parseGraph, readCompanion, storySceneIds } from "@/lib/interactive-characters";
 import { cn, interactiveGraphJsonRoughlyEqual } from "@/lib/utils";
 import {
@@ -1987,6 +1989,17 @@ export default function EditLibraryStoryPage() {
                     onChange={updateInteractiveGraphJson}
                     disabled={segmentStudioBusy}
                     voiceOptions={segmentVoiceOptions}
+                  />
+                ) : null}
+                {CHARACTER_FEATURES_ENABLED && id && isPlayTheStoryGraph(form.interactiveGraph) ? (
+                  <PlayTheStoryEditor
+                    storyId={id}
+                    graphJson={form.interactiveGraph ?? ""}
+                    onChange={updateInteractiveGraphJson}
+                    disabled={segmentStudioBusy}
+                    language={form.language ?? undefined}
+                    age={typeof form.age === "number" ? form.age : undefined}
+                    notify={(kind, title, message) => (kind === "success" ? showSuccess(title, message ?? "") : showError(title, message ?? ""))}
                   />
                 ) : null}
                 <div>

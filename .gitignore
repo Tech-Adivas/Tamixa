@@ -37,15 +37,16 @@ Thumbs.db
 .env.local
 *.env
 .env.backup*
+envSample
 
 # Test
 /test-output/
 
 # Local DB dumps (never commit)
 *.dump
-
 # scripts/export-local-data.sh archives (contain user data)
 /backups/
+
 # Local runs of PR governance scripts (repo root)
 /pr-governance.json
 /pr-metrics-export.json

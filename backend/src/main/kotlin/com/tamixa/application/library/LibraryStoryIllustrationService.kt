@@ -55,6 +55,8 @@ class LibraryStoryIllustrationService(
 
     companion object {
         private const val COVER_CUSTOM_PROMPT_MAX_CHARS = 8000
+        /** Same as the multipart upload limit (spring.servlet.multipart.max-file-size). */
+        private const val MAX_COVER_CLIP_BYTES = 10 * 1024 * 1024
     }
 
     /**
@@ -154,6 +156,42 @@ class LibraryStoryIllustrationService(
         repository.update(updated)
         log.info("Generated cover for library story {} (static + {})", current.id, if (coverAnimationPath != null) "GIF" else "no GIF")
         return repository.findById(current.id)
+    }
+
+    /**
+     * Sets an admin-made cover clip (MP4 or GIF, e.g. a montage of story moments) as the story's animated cover.
+     * The static cover stays as the fallback. The previous clip is not deleted: keys may be shared with other
+     * environments in the same bucket.
+     *
+     * @return the updated story, or null if the story does not exist
+     * @throws IllegalArgumentException if the file is empty, too large or not an MP4/GIF
+     * @throws IllegalStateException if cover clip storage is not configured or the upload failed
+     */
+    fun uploadCoverClip(storyId: Long, clipBytes: ByteArray): LibraryStory? {
+        val story = repository.findById(storyId) ?: return null
+        require(clipBytes.isNotEmpty()) { "Cover clip file is empty" }
+        require(clipBytes.size <= MAX_COVER_CLIP_BYTES) { "Cover clip is too large (max ${MAX_COVER_CLIP_BYTES / (1024 * 1024)} MB)" }
+        val extension = coverClipExtension(clipBytes)
+            ?: throw IllegalArgumentException("Cover clip must be an MP4 or GIF file")
+        val storage = coverVideoStorage ?: throw IllegalStateException("Cover clip storage is not configured")
+        val key = storage.storeUploadedCoverClip(storyId, clipBytes, extension)
+            ?: throw IllegalStateException("Cover clip upload failed (check storage configuration)")
+        repository.update(story.copy(coverVideoUrl = key))
+        log.info(
+            "Cover clip set for library story {}: {} ({} bytes, previous={})",
+            storyId, key, clipBytes.size, story.coverVideoUrl ?: "none"
+        )
+        return repository.findById(storyId)
+    }
+
+    /** `mp4` / `gif` from the file's own header bytes (not its name), or null for anything else. */
+    internal fun coverClipExtension(bytes: ByteArray): String? {
+        fun ascii(from: Int, to: Int) = if (bytes.size >= to) String(bytes.copyOfRange(from, to), Charsets.US_ASCII) else ""
+        return when {
+            ascii(0, 6) == "GIF87a" || ascii(0, 6) == "GIF89a" -> "gif"
+            ascii(4, 8) == "ftyp" -> "mp4"
+            else -> null
+        }
     }
 
     private fun buildAnimatedHdPrompt(text: CoverText): String {

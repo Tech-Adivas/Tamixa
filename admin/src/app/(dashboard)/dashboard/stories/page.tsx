@@ -908,19 +908,19 @@ export default function LibraryStoriesPage() {
                         <td className="px-4 py-3 text-right align-middle">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
+                              {/* Always open: View and Edit stay available while a pipeline is queued or running
+                                  (e.g. a language that was never started shows PENDING forever); only Delete waits. */}
                               <Button
                                 variant="ghost"
                                 size="sm"
                                 className="h-8 px-2 text-muted-foreground hover:text-foreground"
-                                disabled={rowDisabled}
-                                title={rowDisabled ? "Pipeline queued or running" : "Actions"}
+                                title={rowDisabled ? "Actions (pipeline queued or running)" : "Actions"}
                               >
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="min-w-[160px]">
                               <DropdownMenuItem
-                                disabled={rowDisabled}
                                 onClick={() => setViewStoryId(row.id)}
                               >
                                 <Eye className="h-4 w-4 mr-2" />
@@ -939,6 +939,7 @@ export default function LibraryStoriesPage() {
                                   <DropdownMenuSeparator />
                                   <DropdownMenuItem
                                     className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                                    disabled={rowDisabled}
                                     onClick={() => setDeleteConfirmOpen({ single: row.id, bulk: null })}
                                   >
                                     <Trash2 className="h-4 w-4 mr-2" />

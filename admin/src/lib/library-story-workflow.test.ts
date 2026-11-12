@@ -8,6 +8,7 @@ import {
   isLibraryStoryInReviewQueue,
   canSubmitLibraryStoryForReview,
   buildLibraryStoryAdminProgressSteps,
+  isLibraryStoryPipelineActivelyRunning,
 } from "./library-story-workflow";
 
 describe("library-story-workflow", () => {
@@ -119,6 +120,23 @@ describe("library-story-workflow", () => {
       expect(canSubmitLibraryStoryForReview("DRAFT", true)).toBe(true);
       expect(canSubmitLibraryStoryForReview("PUBLISHED", true)).toBe(false);
       expect(canSubmitLibraryStoryForReview("DRAFT", false)).toBe(false);
+    });
+  });
+
+  describe("isLibraryStoryPipelineActivelyRunning", () => {
+    it("is false for a partially completed idle story (progress>0, overall PENDING)", () => {
+      expect(
+        isLibraryStoryPipelineActivelyRunning({ ta: "COMPLETED", en: "PENDING", progress: "50", overallStatus: "PENDING" })
+      ).toBe(false);
+    });
+
+    it("is true while translating or generating audio", () => {
+      expect(isLibraryStoryPipelineActivelyRunning({ progress: "50", overallStatus: "TTS_PROCESSING" })).toBe(true);
+      expect(isLibraryStoryPipelineActivelyRunning({ progress: "0", overallStatus: "TRANSLATING_LANGUAGES" })).toBe(true);
+    });
+
+    it("falls back to progress when overallStatus is missing", () => {
+      expect(isLibraryStoryPipelineActivelyRunning({ progress: "50" })).toBe(true);
     });
   });
 });

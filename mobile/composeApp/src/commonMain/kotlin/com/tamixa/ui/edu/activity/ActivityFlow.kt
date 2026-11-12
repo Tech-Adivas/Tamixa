@@ -1,5 +1,12 @@
 package com.tamixa.ui.edu.activity
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,6 +67,8 @@ fun ActivityFlow(
     completion: CompanionLine?,
     apiBaseUrl: String?,
     onDone: (ActivityResult) -> Unit,
+    /** Where the child is in the story (scene number, scenes in all), for the immersive HUD; null = not shown. */
+    chapter: Pair<Int, Int>? = null,
 ) {
     val game = remember(activity.type) { ActivityRegistry.game(activity.type) }
     var stage by remember(activity) { mutableStateOf(ActivityStage.INTRO) }
@@ -75,13 +85,38 @@ fun ActivityFlow(
         LaunchedEffect(activity) { onDone(ActivityResult(emptySet(), skipped = true)) }
         return
     }
+    if (game.isImmersive(activity)) {
+        // The game is a full story environment: the companion lives inside it (no card, no dark overlay).
+        ImmersiveActivityFlow(activity, game, intro, retry, success, completion, apiBaseUrl, onDone, chapter)
+        return
+    }
+    // The story (paused by the player) fades into the background first, then the activity appears over it.
+    val dim = remember(activity) { androidx.compose.animation.core.Animatable(0f) }
+    var shown by remember(activity) { mutableStateOf(false) }
+    LaunchedEffect(activity) {
+        dim.animateTo(0.82f, androidx.compose.animation.core.tween(durationMillis = 550))
+    }
+    LaunchedEffect(activity) {
+        delay(320)
+        shown = true
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.78f))
+            .drawBehind { drawRect(Color.Black.copy(alpha = dim.value)) }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { },
     ) {
-        when (stage) {
+        AnimatedVisibility(
+            visible = shown,
+            enter = fadeIn(tween(450)) + scaleIn(initialScale = 0.9f, animationSpec = tween(450)),
+        ) {
+        // Each step (Tamixa's intro → the game → praise) cross-fades into the next.
+        AnimatedContent(
+            targetState = stage,
+            transitionSpec = { (fadeIn(tween(380)) + scaleIn(initialScale = 0.96f, animationSpec = tween(380))) togetherWith fadeOut(tween(220)) },
+            label = "activityStage",
+        ) { shownStage ->
+        when (shownStage) {
             ActivityStage.INTRO -> {
                 PlayClip(intro.audioUrl)
                 CompanionSays(
@@ -119,7 +154,14 @@ fun ActivityFlow(
                             color = TamixaColors.yellow,
                         )
                     }
-                    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    // The bank-slip form sits as a smaller card in the middle, with the story dimmed around it.
+                    val isForm = activity.type == com.tamixa.ui.edu.StoryActivityType.FILL_FORM
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(if (isForm) 0.92f else 1f)
+                            .align(Alignment.CenterHorizontally)
+                            .weight(1f),
+                    ) {
                         // Built once per activity: the game keeps its own state until it is solved.
                         val callbacks = remember(activity) {
                             ActivityCallbacks(
@@ -162,7 +204,7 @@ fun ActivityFlow(
                 )
             }
             ActivityStage.COMPLETION -> {
-                val line = completion ?: return@Box
+                val line = completion ?: return@AnimatedContent
                 PlayClip(line.audioUrl)
                 CompanionSays(
                     line = line,
@@ -171,6 +213,8 @@ fun ActivityFlow(
                     onButton = { onDone(ActivityResult(stars, skipped = false)) },
                 )
             }
+        }
+        }
         }
     }
 }

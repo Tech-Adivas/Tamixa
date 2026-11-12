@@ -21,7 +21,22 @@ data class InteractiveStoryGraph(
     val reward: StoryReward? = null,
     /** Which Categories tile lists the story ([StoryFormat]); null = point-of-view (பார்வைக் கதைகள்). */
     val format: String? = null,
+    /** Play the story: facts a choice can remember (story-wide, shared by all characters). */
+    val facts: List<StoryFact> = emptyList(),
+    /** Play the story: events seen by several characters, each from their own side (Rashomon). */
+    val moments: List<StoryMoment> = emptyList(),
+    /** Play the story: the endings a child can find. */
+    val endings: List<StoryEnding> = emptyList(),
 )
+
+@Serializable
+data class StoryFact(val id: String, val label: String = "")
+
+@Serializable
+data class StoryMoment(val id: String, val title: String = "")
+
+@Serializable
+data class StoryEnding(val id: String, val title: String = "")
 
 /** Where an interactive story is listed (written in Admin as the graph's `format`). */
 object StoryFormat {
@@ -29,11 +44,22 @@ object StoryFormat {
     const val POV = "pov"
     /** Tamixa உடன் கற்போம்: a short story where Tamixa teaches one small real-life skill (e.g. a bank slip). */
     const val LEARN_WITH_TAMIXA = "learn_with_tamixa"
+    /**
+     * Play the story: the child becomes a character and decides by tapping things in the scene picture (no question,
+     * no hint, no companion); choices are remembered and change other characters' stories too.
+     */
+    const val PLAY_THE_STORY = "play_the_story"
 }
 
+private fun graphFormat(graph: JsonObject?): String? = (graph?.get("format") as? JsonPrimitive)?.contentOrNull?.trim()
+
 /** True for a "Learn with Tamixa" story, read straight from the graph JSON (the library lists need no full parse). */
-fun isLearnWithTamixaGraph(graph: JsonObject?): Boolean =
-    (graph?.get("format") as? JsonPrimitive)?.contentOrNull?.trim() == StoryFormat.LEARN_WITH_TAMIXA
+fun isLearnWithTamixaGraph(graph: JsonObject?): Boolean = graphFormat(graph) == StoryFormat.LEARN_WITH_TAMIXA
+
+/** True for a "Play the story" story, read straight from the graph JSON. */
+fun isPlayTheStoryGraph(graph: JsonObject?): Boolean = graphFormat(graph) == StoryFormat.PLAY_THE_STORY
+
+val InteractiveStoryGraph.isPlayTheStory: Boolean get() = format?.trim() == StoryFormat.PLAY_THE_STORY
 
 /** End-of-story reward for learning questions; `{count}` / `{total}` are replaced in [message]. */
 @Serializable
@@ -171,7 +197,8 @@ fun InteractiveStoryGraph.scenesBefore(segmentId: String): List<String> {
     while (queue.isNotEmpty()) {
         val id = queue.removeFirst()
         val seg = segments[id] ?: continue
-        val next = seg.choices.map { it.nextSegmentId } + listOfNotNull(seg.autoNextSegmentId)
+        val next = seg.choices.map { it.nextSegmentId } + seg.branches.map { it.nextSegmentId } +
+            listOfNotNull(seg.autoNextSegmentId)
         for (n in next) {
             if (n.isBlank() || !seen.add(n) || !segments.containsKey(n)) continue
             previous[n] = id
@@ -218,6 +245,14 @@ data class StoryCharacter(
     val playable: Boolean = true,
     /** Tamixa, the companion who pops up between scenes with doubts and gives hints (never played). */
     val companion: Boolean = false,
+    /**
+     * Companion poses for living-character scenes: pose name → picture (see
+     * [com.tamixa.ui.edu.companion.CompanionPose]). Empty = the pop-up picture for every pose.
+     */
+    val poses: Map<String, String> = emptyMap(),
+    /** Play the story: the narrator's "now you are …" line while the child turns into this character. */
+    val transformText: String = "",
+    val transformAudioUrl: String = "",
 )
 
 /** Characters offered on the story intro: playable, named, with a starting scene. */
@@ -292,7 +327,35 @@ data class InteractiveSegment(
     val imageUrl: String? = null,
     /** Question shown in the popup; when absent it is the narration's last question sentence. */
     val question: String? = null,
+    /**
+     * Play the story, scene that continues by itself: the first branch whose facts match picks the next scene;
+     * none matches → [nextSegmentId].
+     */
+    val branches: List<SceneBranch> = emptyList(),
+    /** Play the story: this scene is this character's view of a shared [StoryMoment] (its id). */
+    val moment: String? = null,
+    /** Play the story: this scene is an ending ([StoryEnding] id). */
+    val ending: String? = null,
+    /**
+     * Play the story, decision scene: the character's inner thought in their own words ("shall I go and search for
+     * the rain bell?"), shown in a thought bubble with the options. Falls back to [question].
+     */
+    val thought: String? = null,
 )
+
+/** Play the story: go to [nextSegmentId] when every fact in [whenFacts] has the given value. */
+@Serializable
+data class SceneBranch(
+    @kotlinx.serialization.SerialName("when")
+    val whenFacts: Map<String, Boolean> = emptyMap(),
+    val nextSegmentId: String = "",
+)
+
+/** Play the story: where a choice's object is in the decision picture, as fractions (0..1) of its size. */
+@Serializable
+data class TapArea(val x: Float = 0f, val y: Float = 0f, val w: Float = 0f, val h: Float = 0f) {
+    val isValid: Boolean get() = w > 0f && h > 0f && x >= 0f && y >= 0f && x + w <= 1.001f && y + h <= 1.001f
+}
 
 private val sentenceEnd = Regex("""(?<=[.!?।])\s+""")
 
@@ -314,6 +377,14 @@ data class InteractiveChoice(
     val correct: Boolean? = null,
     /** The character's spoken reply to this answer: a [InteractiveSegmentKind.REPLY] segment. */
     val replySegmentId: String? = null,
+    /** Play the story: the object to tap in the scene picture ([label] is then only read by screen readers). */
+    val area: TapArea? = null,
+    /** Play the story: this option's own picture (a small cover card the child taps); see `DecisionCards`. */
+    val imageUrl: String? = null,
+    /** Play the story: facts this choice remembers (true / false), for this and the other characters' stories. */
+    val sets: Map<String, Boolean> = emptyMap(),
+    /** Play the story: shown only when these facts have these values. */
+    val requires: Map<String, Boolean> = emptyMap(),
 )
 
 fun parseInteractiveStoryGraph(obj: JsonObject?): InteractiveStoryGraph? =

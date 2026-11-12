@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.TheaterComedy
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,7 +54,7 @@ import com.tamixa.ui.theme.TamixaColors
 import com.tamixa.ui.theme.TamixaDesignTokens
 
 /** Category screens inside the library (used by [LibraryScreen]). */
-enum class LibraryCategory { Stories, Play, LearnWithTamixa, Series }
+enum class LibraryCategory { Stories, Play, LearnWithTamixa, PlayTheStory, Series }
 
 /** The six story categories shown in the Categories tab grid (3 rows × 2 columns), in display order. */
 enum class StoryCategory { Moral, Pov, Series, LearnWithTamixa, Rhymes, Puzzle }
@@ -101,6 +102,10 @@ fun LibraryCategoriesScreen(
     /** Short "Learn with Tamixa" stories after the age filter; null hides the count. */
     learnWithTamixaCount: Int?,
     onOpenCategory: (StoryCategory) -> Unit,
+    /** "Play the story" stories after the age filter; null hides the count. */
+    playTheStoryCount: Int? = null,
+    /** Opens "Play the story"; null hides its featured tile. */
+    onOpenPlayTheStory: (() -> Unit)? = null,
     onNavigateToHome: () -> Unit,
     onNavigateToLibrary: () -> Unit,
     onNavigateToShortContent: () -> Unit,
@@ -144,6 +149,12 @@ fun LibraryCategoriesScreen(
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, lineHeight = 26.sp),
                     color = TamixaColors.cream,
                 )
+                if (onOpenPlayTheStory != null) {
+                    PlayTheStoryTile(
+                        badge = playTheStoryCount?.let { Strings.libraryCategoryStoryCount(it) },
+                        onClick = onOpenPlayTheStory,
+                    )
+                }
                 StoryCategory.entries.chunked(2).forEach { rowCategories ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -164,6 +175,69 @@ fun LibraryCategoriesScreen(
                             )
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** Full-width featured tile above the grid: "Play the story" (become a character, you decide). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PlayTheStoryTile(badge: String?, onClick: () -> Unit) {
+    val title = Strings.categoryPlayTheStory()
+    val subtitle = Strings.playTheStoryTileSubtitle()
+    val shape = RoundedCornerShape(24.dp)
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.32f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = listOfNotNull(title, subtitle, badge).joinToString(". ") }
+            .shadow(elevation = 12.dp, shape = shape, ambientColor = Color.Black.copy(alpha = 0.3f)),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Brush.linearGradient(listOf(TamixaColors.warmOrange, TamixaColors.purple)))
+                .padding(horizontal = 18.dp, vertical = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier.size(64.dp).background(Color.White.copy(alpha = 0.22f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.TheaterComedy, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
+            }
+            Spacer(Modifier.size(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
+                    color = Color.White.copy(alpha = 0.92f),
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (badge != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = badge,
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = Color.White,
+                        modifier = Modifier
+                            .background(Color.White.copy(alpha = 0.22f), RoundedCornerShape(50))
+                            .padding(horizontal = 10.dp, vertical = 3.dp),
+                    )
                 }
             }
         }

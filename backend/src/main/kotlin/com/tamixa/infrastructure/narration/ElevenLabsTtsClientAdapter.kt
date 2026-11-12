@@ -31,11 +31,14 @@ class ElevenLabsTtsClientAdapter(
     @Value("\${app.narration.elevenlabs-stability:0.7}") stability: Double = 0.7,
     @Value("\${app.narration.elevenlabs-similarity-boost:0.9}") similarityBoost: Double = 0.9,
     @Value("\${app.narration.elevenlabs-speed:0.9}") speed: Double = 0.9,
+    /** Tamixa, the story companion (voice profile "companion"); blank = the narrator voice. */
+    @Value("\${app.narration.elevenlabs-companion-voice-id:}") companionVoiceIdRaw: String = "",
 ) : TtsClientPort {
 
     private val log = LoggerFactory.getLogger(javaClass)
     private val defaultVoiceId = defaultVoiceIdRaw.trim()
     private val calmVoiceId = calmVoiceIdRaw.trim().ifBlank { defaultVoiceId }
+    private val companionVoiceId = companionVoiceIdRaw.trim().ifBlank { defaultVoiceId }
 
     /** Narrator voice settings, separate from cloned voices (a steady, calm storyteller pace suits library voices). */
     internal val settings = ElevenLabsVoiceSettings(stability = stability, similarityBoost = similarityBoost, speed = speed)
@@ -44,7 +47,10 @@ class ElevenLabsTtsClientAdapter(
         when {
             elevenLabs == null -> log.warn("Narration TTS provider is elevenlabs but ELEVENLABS_API_KEY is not set; narration will fail")
             defaultVoiceId.isBlank() -> log.warn("Narration TTS provider is elevenlabs but NARRATION_ELEVENLABS_VOICE_ID is not set; narration will fail")
-            else -> log.info("Narration TTS: ElevenLabs narrator voice={} calmVoice={}", defaultVoiceId.take(8), calmVoiceId.take(8))
+            else -> log.info(
+                "Narration TTS: ElevenLabs narrator voice={} calmVoice={} companionVoice={}",
+                defaultVoiceId.take(8), calmVoiceId.take(8), companionVoiceId.take(8),
+            )
         }
     }
 
@@ -62,5 +68,9 @@ class ElevenLabsTtsClientAdapter(
     }
 
     internal fun voiceIdFor(voiceProfile: String): String =
-        if (voiceProfile.trim().equals("calm", ignoreCase = true)) calmVoiceId else defaultVoiceId
+        when (voiceProfile.trim().lowercase()) {
+            "calm" -> calmVoiceId
+            "companion" -> companionVoiceId
+            else -> defaultVoiceId
+        }
 }

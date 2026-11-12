@@ -22,6 +22,18 @@ interface ActivityGame {
     fun defaultInstruction(): String
 
     /**
+     * True when this activity is a full-screen story environment (the game draws the world itself and the companion
+     * lives inside it) rather than a game on a card. The flow then runs [ImmersiveActivityFlow].
+     */
+    fun isImmersive(activity: StoryActivity): Boolean = false
+
+    /**
+     * What the child has to find or do, shown as a tray in the immersive player's HUD (e.g. the hidden objects).
+     * Empty = no tray. The game reports which are done through [ActivityCallbacks.onProgress].
+     */
+    fun goals(activity: StoryActivity): List<ActivityGoal> = emptyList()
+
+    /**
      * The game itself, filling the space it is given. Calls [ActivityCallbacks.onWrongTry] for every wrong try (Tamixa
      * encourages) and [ActivityCallbacks.onSolved] exactly once when the child has solved it.
      */
@@ -36,13 +48,21 @@ interface ActivityGame {
 class ActivityCallbacks(
     val onWrongTry: () -> Unit,
     val onSolved: (stars: Set<String>?) -> Unit,
+    /**
+     * A step towards the answer (e.g. one of several hidden things found): the ids of the [ActivityGame.goals] done
+     * so far. The companion reacts and the HUD tray ticks them off.
+     */
+    val onProgress: (done: Set<String>) -> Unit = {},
+    /** How much help to show now (0 = none, 1 = glow, 2 = also point the camera); games read it during composition. */
+    val hintLevel: () -> Int = { 0 },
 )
+
+/** One thing to find or do, for the HUD tray: [imageUrl] is resolved like other activity pictures. */
+data class ActivityGoal(val id: String, val label: String, val imageUrl: String?)
 
 object ActivityRegistry {
     private val games: Map<String, ActivityGame> by lazy {
-        listOf<ActivityGame>(
-            FillFormGame,
-        ).associateBy { it.type }
+        (listOf<ActivityGame>(FillFormGame) + slotBoardGames + pictureGames + puzzleGames).associateBy { it.type }
     }
 
     /** The game for [type], or null when this app version doesn't have it. */

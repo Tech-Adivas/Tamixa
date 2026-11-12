@@ -1213,7 +1213,16 @@ Before responding: confirm no prohibited content; confirm language and grammar; 
         }
         if (resolveAudioFileUrl(id, story.language) == null) return "Story #$id has no narration audio yet."
         interactiveGraphLanguageProblem(story)?.let { return it }
+        interactiveActivityProblem(story)?.let { return it }
         return null
+    }
+
+    /** Message when an activity (game) of the story can't be played by the app, else null. */
+    private fun interactiveActivityProblem(story: LibraryStory): String? {
+        val problems = InteractiveActivityValidator.problems(story.interactiveGraphJson)
+        if (problems.isEmpty()) return null
+        return "Story #${story.id} has activities the app can't play: " + problems.take(5).joinToString("; ") +
+            (if (problems.size > 5) " (and ${problems.size - 5} more)" else "") + ". Fix them in the story editor before publishing."
     }
 
     /** Message when the story's own interactive part is written in another language than the story, else null. */
@@ -3764,7 +3773,11 @@ Before responding: confirm no prohibited content; confirm language and grammar; 
             log.warn("Cannot publish story id={}: {}", id, it)
             return false
         }
-        
+        interactiveActivityProblem(story)?.let {
+            log.warn("Cannot publish story id={}: {}", id, it)
+            return false
+        }
+
         // Update status to PUBLISHED
         repository.updateStatus(id, com.tamixa.domain.LibraryStoryStatus.PUBLISHED)
         repository.updateNarrationApprovedAt(id, java.time.Instant.now())

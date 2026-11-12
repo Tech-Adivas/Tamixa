@@ -44,22 +44,17 @@ class CoverImageUrlResolver(
     }
 
     /**
-     * Resolves cover video path. Curated cover videos are stored as GIF only;
-     * legacy DB may have .mp4 — rewrite to .gif so clients get the correct URL.
+     * Resolves cover video path. Generated cover animations (`{id}.mp4` from the old image-to-video flow) were
+     * converted and stored as GIF, so a legacy `{id}.mp4` row is rewritten to `.gif`. Uploaded cover clips
+     * (`{id}_{suffix}.mp4`, see [CoverVideoStoragePort.storeUploadedCoverClip]) really are MP4 and are kept as is.
      */
     fun resolveCoverVideoPath(path: String?): String? {
         if (path.isNullOrBlank()) return null
-        val normalized = when {
-            path.startsWith("curated_cover_videos/") && path.lowercase().endsWith(".mp4") ->
-                path.substring(0, path.length - 4) + ".gif"
-            path.startsWith("generated_cover_videos/") && path.lowercase().endsWith(".mp4") ->
-                path.substring(0, path.length - 4) + ".gif"
-            else -> path
-        }
+        val normalized = if (LEGACY_MP4_COVER_VIDEO.matches(path)) path.substring(0, path.length - 4) + ".gif" else path
         return resolveCoverPath(normalized)
     }
 
-    /** Resolves a cover path (covers/ or curated_covers/) to a loadable URL. */
+    /** Resolves a cover path (covers/, curated_covers/ or interactive_images/) to a loadable URL. */
     fun resolveCoverPath(path: String?): String? {
         log.debug("🔍 resolveCoverPath called with path={}", path)
         
@@ -80,7 +75,10 @@ class CoverImageUrlResolver(
             return path
         }
         
-        if (!path.startsWith("covers/") && !path.startsWith("curated_covers/") && !path.startsWith("curated_cover_videos/") && !path.startsWith("generated_cover_videos/")) {
+        // interactive_images/: a story picture used as the cover (e.g. a "Play the story" scene); the proxy serves it.
+        if (!path.startsWith("covers/") && !path.startsWith("curated_covers/") && !path.startsWith("curated_cover_videos/") &&
+            !path.startsWith("generated_cover_videos/") && !path.startsWith("interactive_images/")
+        ) {
             log.warn("⚠️ Path does not start with valid prefix: {}", path)
             return null
         }
@@ -104,5 +102,10 @@ class CoverImageUrlResolver(
             log.debug("extractS3KeyFromUrl failed for url: {}", e.message)
             null
         }
+    }
+
+    private companion object {
+        /** Old generated cover animations: `curated_cover_videos/42.mp4` / `generated_cover_videos/42.mp4` (stored as GIF). */
+        val LEGACY_MP4_COVER_VIDEO = Regex("""^(curated|generated)_cover_videos/\d+\.mp4$""", RegexOption.IGNORE_CASE)
     }
 }

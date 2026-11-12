@@ -25,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.tamixa.ui.edu.questionText
@@ -34,6 +35,8 @@ import com.tamixa.ui.edu.playableCharacters
 import com.tamixa.ui.edu.autoNextSegmentId
 import com.tamixa.ui.edu.pictureBookShots
 import com.tamixa.ui.edu.isLearningQuestion
+import com.tamixa.ui.edu.isPlayTheStory
+import com.tamixa.ui.edu.play.allEndings
 import com.tamixa.ui.edu.activitySegmentOf
 import com.tamixa.ui.edu.resumeSegmentId
 import com.tamixa.ui.edu.scenesBefore
@@ -535,7 +538,7 @@ fun TamixaNavHost(
                 selectedCategory = selectedCategory,
                 categories = SampleData.categories,
                 onCategorySelect = { selectedCategory = it },
-                onStoryClick = { story -> navController.openStory(story) },
+                onStoryClick = { story -> navController.openHomeStory(story.id, story.parentId == 0L, curated, story) },
                 onNewStory = { navController.navigate(Screen.StoryGeneration.route) },
                 onRefresh = {
                     storyViewModel.refreshDashboard(prefLang)
@@ -557,7 +560,11 @@ fun TamixaNavHost(
                 apiBaseUrl = apiBaseUrl,
                 languageCode = prefLang,
                 favoriteStoryIds = favoriteIds,
-                onRecommendedStoryClick = { id, source -> navController.navigate(Screen.AudioPlayer.withId(id, source)) },
+                onRecommendedStoryClick = { id, source ->
+                    val isLibrary = source.equals(TamixaConstants.STORY_SOURCE_LIBRARY, ignoreCase = true)
+                    if (isLibrary) navController.openHomeStory(id, true, curated, null)
+                    else navController.navigate(Screen.AudioPlayer.withId(id, source))
+                },
                 onFavoriteToggle = { story, add ->
                     if (add) {
                         storyViewModel.addFavorite(story.id, if (story.parentId == 0L) TamixaConstants.STORY_SOURCE_LIBRARY else TamixaConstants.STORY_SOURCE_GENERATED)
@@ -571,9 +578,7 @@ fun TamixaNavHost(
                 listeningStreakDays = settingsState.listeningStreakDays,
                 spotlightPreview = spotlightPreviewRows,
                 spotlightSectionLoading = spotlightSectionLoading,
-                onSpotlightStoryClick = { s ->
-                    navController.navigate(Screen.AudioPlayer.withId(s.id, TamixaConstants.STORY_SOURCE_LIBRARY))
-                },
+                onSpotlightStoryClick = { s -> navController.openHomeStory(s.id, true, curated, s) },
                 ageBand = dashboardAgeBand,
                 onAgeBandChange = { storyViewModel.setAgeBand(it) },
             )
@@ -600,6 +605,7 @@ fun TamixaNavHost(
                 Screen.Library.HUB_LEARN, Screen.Library.HUB_LEARN_SAFETY -> com.tamixa.ui.screen.LibraryHubTab.LearnSafety
                 Screen.Library.HUB_SIMULATOR -> com.tamixa.ui.screen.LibraryHubTab.Interactive
                 Screen.Library.HUB_LEARN_WITH_TAMIXA -> com.tamixa.ui.screen.LibraryHubTab.LearnWithTamixa
+                Screen.Library.HUB_PLAY_THE_STORY -> com.tamixa.ui.screen.LibraryHubTab.PlayTheStory
                 Screen.Library.HUB_SERIES -> com.tamixa.ui.screen.LibraryHubTab.Series
                 else -> com.tamixa.ui.screen.LibraryHubTab.Browse
             }
@@ -626,6 +632,10 @@ fun TamixaNavHost(
                     moralStoriesCount = counts.moral.takeIf { countsKnown },
                     povStoriesCount = counts.pov.takeIf { countsKnown },
                     learnWithTamixaCount = counts.learnWithTamixa.takeIf { countsKnown },
+                    playTheStoryCount = counts.playTheStory.takeIf { countsKnown },
+                    onOpenPlayTheStory = if (com.tamixa.ui.edu.InteractiveFeatures.PLAY_THE_STORY) {
+                        { navController.navigate(Screen.Library.withHub(Screen.Library.HUB_PLAY_THE_STORY)) }
+                    } else null,
                     onOpenCategory = { category ->
                         when (category) {
                             // Moral Stories = the regular listen-through stories (interactive ones excluded).
@@ -1066,6 +1076,17 @@ fun TamixaNavHost(
                 }
                 return@composable
             }
+            // "Play the story": endings found so far, and "Start fresh" once something is remembered.
+            val introIsPlay = introGraph.isPlayTheStory
+            val introPlayStore: com.tamixa.ui.edu.play.PlayProgressStore = koinInject()
+            val introPlayAll by introPlayStore.all.collectAsState()
+            val introPlayProgress = introPlayAll[introStory.id]
+            var playAsMeFor by remember(introStory.id) { mutableStateOf<String?>(null) }
+            val introPlayProgressLine = if (introIsPlay) {
+                val endings = introGraph.allEndings
+                val found = introPlayProgress?.endingsFound.orEmpty().count { f -> endings.any { it.id == f } }
+                if (endings.isNotEmpty() && found > 0) Strings.playEndingsFound(found, endings.size) else null
+            } else null
             com.tamixa.ui.screen.StoryIntroScreen(
                 story = introStory,
                 summary = introGraph.summary,
@@ -1078,20 +1099,43 @@ fun TamixaNavHost(
                     )
                 },
                 onBack = { navController.popBackStack() },
+                progressLine = introPlayProgressLine,
+                onStartFresh = if (introIsPlay && introPlayProgress != null) {
+                    { introPlayStore.reset(introStory.id) }
+                } else null,
+                // Every character story (point of view and "Play the story"): play as the child's own cartoon.
+                onPlayAsMe = { characterId -> playAsMeFor = characterId },
             )
+            // "Play as me": grown-up check, consent, picture, cartoon preview, then the story as the child's cartoon.
+            introGraph.playableCharacters.firstOrNull { it.id == playAsMeFor }?.let { character ->
+                com.tamixa.ui.edu.play.PlayAsMeFlow(
+                    storyId = introStory.id,
+                    character = character,
+                    onReady = {
+                        playAsMeFor = null
+                        navController.navigate(
+                            Screen.AudioPlayer.withId(introStory.id, TamixaConstants.STORY_SOURCE_LIBRARY, character.id, asMe = true)
+                        )
+                    },
+                    onClose = { playAsMeFor = null },
+                )
+            }
         }
         composable(
-            "audio/{storyId}?storySource={storySource}&character={character}",
+            "audio/{storyId}?storySource={storySource}&character={character}&me={me}",
             arguments = listOf(
                 navArgument("storyId") { type = NavType.LongType },
                 navArgument("storySource") { defaultValue = TamixaConstants.STORY_SOURCE_GENERATED },
                 // Point-of-view stories: the character chosen on the story intro ("" → the first character).
                 navArgument("character") { type = NavType.StringType; defaultValue = "" },
+                // "Play the story": play as the child's own cartoon of that character ("Play as me").
+                navArgument("me") { type = NavType.BoolType; defaultValue = false },
             )
         ) { backStackEntry ->
             val storyId = backStackEntry.arguments?.getLong("storyId") ?: 0L
             val storySource = backStackEntry.arguments?.getString("storySource") ?: TamixaConstants.STORY_SOURCE_GENERATED
             val playAsCharacter = backStackEntry.arguments?.getString("character")?.takeIf { it.isNotBlank() }
+            val playAsMe = backStackEntry.arguments?.getBoolean("me") == true
             val scope = rememberCoroutineScope()
             val storyApi: StoryApi = koinInject()
             val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
@@ -1138,6 +1182,9 @@ fun TamixaNavHost(
                     ?.takeIf { com.tamixa.ui.edu.InteractiveFeatures.INTERACTIVE_PLAYBACK }
                     ?.forCharacter(playAsCharacter)
             }
+            // "Play the story": the child becomes the character (transformation first), decides by tapping the scene
+            // picture, and the choices (facts) are shared with the story's other characters (see PlayTheStorySession).
+            val play = com.tamixa.ui.edu.play.rememberPlayTheStorySession(story?.id, story?.interactiveGraph, interactiveStoryGraph, playAsCharacter, playAsMe)
             var currentSegmentId by remember(story?.id) { mutableStateOf<String?>(null) }
             var interactiveSegmentEpoch by remember(story?.id) { mutableIntStateOf(0) }
             var choiceOverlayVisible by remember(story?.id) { mutableStateOf(false) }
@@ -1159,7 +1206,9 @@ fun TamixaNavHost(
                 val graph = interactiveStoryGraph
                 val s = story
                 var start = graph?.startSegmentId
-                if (graph != null && s != null && storySource == TamixaConstants.STORY_SOURCE_LIBRARY) {
+                // Play the story: every run starts at the chosen character's first scene (the facts the child chose
+                // are kept by PlayProgressStore); a saved mid-story scene may belong to another character or run.
+                if (graph != null && s != null && storySource == TamixaConstants.STORY_SOURCE_LIBRARY && !graph.isPlayTheStory) {
                     // Resume where the child left off; a finished story starts over (and its saved progress resets).
                     val saved = storyApi.getInteractiveProgress(s.id, storySource)
                     val finished = saved?.completed == true
@@ -1274,10 +1323,11 @@ fun TamixaNavHost(
                 currentSegmentId,
                 voicePreferenceLoaded,
                 resumeChecked,
+                play.holdsPlayback,
             ) {
                 val s = story ?: return@LaunchedEffect
                 streamUrlError = null
-                if (!voicePreferenceLoaded || (effectiveInteractiveMode && !resumeChecked)) {
+                if (!voicePreferenceLoaded || (effectiveInteractiveMode && !resumeChecked) || play.holdsPlayback) {
                     streamUrlLoading = true
                     return@LaunchedEffect
                 }
@@ -1613,6 +1663,7 @@ fun TamixaNavHost(
             val continueToNextScene: (String) -> Unit = { next ->
                 learning.doubtVisible = false
                 learning.activityVisible = false
+                play.sceneHeard(interactiveStoryGraph?.segments?.get((currentSegmentId ?: interactiveStoryGraph?.startSegmentId).orEmpty()))
                 playedSegmentIds = playedSegmentIds + (currentSegmentId ?: interactiveStoryGraph?.startSegmentId).orEmpty()
                 playedSegmentSeconds += playbackDurationSeconds
                 currentSegmentId = next
@@ -1665,9 +1716,9 @@ fun TamixaNavHost(
                             }
                             if (sceneController.isPlaying) sceneController.playPause()
                         }
-                    } else if (seg.autoNextSegmentId?.let { interactiveStoryGraph.segments.containsKey(it) } == true) {
+                    } else if (play.nextSceneOf(seg) != null) {
                         if (clipEnded && !learning.doubtVisible && !learning.activityVisible) {
-                            if (seg.doubtSegmentId != null && learning.doubtShownFor != segId) {
+                            if (seg.doubtSegmentId != null && play.allowsCompanion && learning.doubtShownFor != segId) {
                                 // Tamixa pops up with her doubt; the narrator explains; then the activity (if any)
                                 // or the next scene.
                                 learning.doubtShownFor = segId
@@ -1678,7 +1729,7 @@ fun TamixaNavHost(
                                 learning.openActivity(segId)
                                 if (sceneController.isPlaying) sceneController.playPause()
                             } else {
-                                continueToNextScene(seg.autoNextSegmentId!!)
+                                play.nextSceneOf(seg)?.let(continueToNextScene)
                             }
                         }
                     } else if (clipEnded && !learning.activityVisible && activityPending(seg, segId)) {
@@ -1693,6 +1744,9 @@ fun TamixaNavHost(
                         learning.starsShown = true
                         learning.starsVisible = true
                         if (sceneController.isPlaying) sceneController.playPause()
+                    } else if (clipEnded && play.isPlay && !learning.activityVisible && play.nextSceneOf(seg) == null) {
+                        // "Play the story" ending: the ending card (endings found, shared moments, play as …).
+                        if (play.reachedEnd(segId, seg) && sceneController.isPlaying) sceneController.playPause()
                     } else if (
                         clipEnded && !learning.activityVisible && !learning.starsVisible && hasMissionContent && !missionOverlayVisible
                     ) {
@@ -1704,7 +1758,7 @@ fun TamixaNavHost(
                     }
                     // The last scene (and its activity) is done: the story is finished; next time it starts over.
                     val ending = seg.choices.isEmpty() &&
-                        seg.autoNextSegmentId?.let { interactiveStoryGraph.segments.containsKey(it) } != true
+                        play.nextSceneOf(seg) == null
                     if (!endSaved && clipEnded && ending && !learning.activityVisible && !activityPending(seg, segId)) {
                         endSaved = true
                         com.tamixa.util.TamixaLog.i("InteractivePlayer", "story finished at $segId")
@@ -1752,6 +1806,7 @@ fun TamixaNavHost(
                 )
             }
             com.tamixa.platform.PlatformBackHandler {
+                    com.tamixa.util.TamixaLog.w("InteractivePlayer", "leaving player: system back", Throwable("player leave trace"))
                 scope.launch {
                     val s = story
                     if (s != null) {
@@ -1803,6 +1858,8 @@ fun TamixaNavHost(
                 )
             }
             Box(modifier = Modifier.fillMaxSize()) {
+            // "Play the story" decision: the story stays visible behind the choices, softly blurred.
+            Box(modifier = Modifier.fillMaxSize().blur(if (play.isPlay && choiceOverlayVisible) 10.dp else 0.dp)) {
             AudioPlayerScreen(
                 story = story,
                 playbackSubtitle = playbackSubtitle,
@@ -1845,6 +1902,7 @@ fun TamixaNavHost(
                 isPremiumForVoice = subscription?.isActive == true,
                 onNavigateToSubscription = { navController.navigate(Screen.Subscription.route) },
                 onBack = {
+                    com.tamixa.util.TamixaLog.w("InteractivePlayer", "leaving player: back arrow", Throwable("player leave trace"))
                     scope.launch {
                         val s = story
                         if (s != null) {
@@ -1871,6 +1929,7 @@ fun TamixaNavHost(
                 onShare = { controller.share() },
                 bottomNavSelectedTab = if (storySource == TamixaConstants.STORY_SOURCE_LIBRARY) TamixaTab.Library else TamixaTab.Home,
                 onBottomNavHome = {
+                    com.tamixa.util.TamixaLog.w("InteractivePlayer", "leaving player: bottom nav home", Throwable("player leave trace"))
                     scope.launch {
                         story?.let { s ->
                             val pos = (overallProgress * overallDurationSeconds).toInt().coerceAtLeast(0)
@@ -1881,6 +1940,7 @@ fun TamixaNavHost(
                     }
                 },
                 onBottomNavLibrary = {
+                    com.tamixa.util.TamixaLog.w("InteractivePlayer", "leaving player: bottom nav categories", Throwable("player leave trace"))
                     scope.launch {
                         story?.let { s ->
                             val pos = (overallProgress * overallDurationSeconds).toInt().coerceAtLeast(0)
@@ -1893,6 +1953,7 @@ fun TamixaNavHost(
                     }
                 },
                 onBottomNavFunAndLearn = {
+                    com.tamixa.util.TamixaLog.w("InteractivePlayer", "leaving player: bottom nav fun", Throwable("player leave trace"))
                     scope.launch {
                         story?.let { s ->
                             val pos = (overallProgress * overallDurationSeconds).toInt().coerceAtLeast(0)
@@ -1905,6 +1966,7 @@ fun TamixaNavHost(
                     }
                 },
                 onBottomNavProfile = {
+                    com.tamixa.util.TamixaLog.w("InteractivePlayer", "leaving player: bottom nav profile", Throwable("player leave trace"))
                     scope.launch {
                         story?.let { s ->
                             val pos = (overallProgress * overallDurationSeconds).toInt().coerceAtLeast(0)
@@ -1999,7 +2061,9 @@ fun TamixaNavHost(
                     }
                 }
             )
-            val segmentChoices = currentInteractiveSegment?.choices
+            }
+            // "Play the story": only the choices the remembered facts allow.
+            val segmentChoices = play.choicesOf(currentInteractiveSegment)
             // While a part plays, have the server make the possible next parts in the parent's voice, so a choice
             // doesn't wait for them. Parts already made are reused by the server, so this costs nothing on replay.
             LaunchedEffect(effectiveInteractiveMode, interactiveStoryGraph, currentSegmentId, ownVoiceForSegments) {
@@ -2070,6 +2134,7 @@ fun TamixaNavHost(
                             if (ok) storyViewModel.bumpLifeSkillCountersRefresh()
                         }
                     }
+                    play.choiceMade(currentInteractiveSegment, segKey, ch)
                     playedSegmentIds = playedSegmentIds + segKey
                     playedSegmentSeconds += playbackDurationSeconds
                     currentSegmentId = ch.nextSegmentId
@@ -2117,7 +2182,7 @@ fun TamixaNavHost(
                         // After the explanation: "now I understand — can you help?"
                         learning.openActivity(sceneId)
                     } else {
-                        currentInteractiveSegment?.autoNextSegmentId?.let(continueToNextScene)
+                        currentInteractiveSegment?.let(play::nextSceneOf)?.let(continueToNextScene)
                             ?: run { learning.doubtVisible = false }
                     }
                 },
@@ -2126,11 +2191,32 @@ fun TamixaNavHost(
                 onActivityDone = { result ->
                     learning.activityDone(effectiveSegmentId.orEmpty(), currentInteractiveSegment?.activitySegmentId, result)
                     // Next scene (saves progress); after the last scene the loop goes on to the stars / end.
-                    currentInteractiveSegment?.autoNextSegmentId?.let(continueToNextScene)
+                    currentInteractiveSegment?.let(play::nextSceneOf)?.let(continueToNextScene)
                         ?: saveInteractiveProgress(effectiveSegmentId, null)
                 },
             )
-            if (choiceOverlayVisible && !segmentChoices.isNullOrEmpty() && currentInteractiveSegment?.isLearningQuestion != true) {
+            // "Play the story": decision picture (tap an object — no question, no hint), ending card, transformation.
+            val pictureShowsChoices = com.tamixa.ui.edu.play.PlayTheStoryOverlays(
+                session = play,
+                segmentId = effectiveSegmentId,
+                currentSegment = currentInteractiveSegment,
+                choicesOpen = choiceOverlayVisible,
+                choices = segmentChoices,
+                pictureUrl = questionImageUrl,
+                apiBaseUrl = apiBaseUrl,
+                onChoice = onInteractiveChoice,
+                onPlayAs = { characterId ->
+                    story?.id?.let { sid ->
+                        // Playing again as the same character keeps "Play as me"; another character is played as drawn.
+                        val asMe = playAsMe && characterId == play.character?.id
+                        navController.navigate(Screen.AudioPlayer.withId(sid, TamixaConstants.STORY_SOURCE_LIBRARY, characterId, asMe)) {
+                            popUpTo("audio/{storyId}?storySource={storySource}&character={character}&me={me}") { inclusive = true }
+                        }
+                    }
+                },
+                onDone = { navController.popBackStack() },
+            )
+            if (!pictureShowsChoices && choiceOverlayVisible && !segmentChoices.isNullOrEmpty() && currentInteractiveSegment?.isLearningQuestion != true) {
                 if (questionImageUrl != null) {
                     com.tamixa.ui.edu.InteractiveQuestionCard(
                         question = currentInteractiveSegment?.questionText(),
@@ -2598,4 +2684,28 @@ private fun androidx.navigation.NavController.openStory(story: com.tamixa.domain
         library && !com.tamixa.ui.edu.isLearnWithTamixaGraph(story.interactiveGraph) &&
         com.tamixa.ui.edu.parseInteractiveStoryGraph(story.interactiveGraph)?.hasCharacters == true
     navigate(if (pointOfView) Screen.StoryIntro.withId(story.id) else Screen.AudioPlayer.withId(story.id, source))
+}
+
+/**
+ * Opens a story tapped on the home screen. Home rows (continue listening, spotlight, recommended) carry slim stories
+ * without the interactive graph, so a library story is first swapped for the full copy from the loaded library list —
+ * that way a point-of-view story shows the character picker, same as from Categories.
+ */
+private fun androidx.navigation.NavController.openHomeStory(
+    storyId: Long,
+    isLibrary: Boolean,
+    library: List<com.tamixa.domain.Story>,
+    fallback: com.tamixa.domain.Story?,
+) {
+    val full = if (isLibrary) library.firstOrNull { it.id == storyId } else null
+    when {
+        full != null -> openStory(full)
+        fallback != null -> openStory(fallback)
+        else -> navigate(
+            Screen.AudioPlayer.withId(
+                storyId,
+                if (isLibrary) TamixaConstants.STORY_SOURCE_LIBRARY else TamixaConstants.STORY_SOURCE_GENERATED,
+            )
+        )
+    }
 }
