@@ -1,7 +1,11 @@
 package com.tamixa.ui.screen
 
-import androidx.compose.foundation.BorderStroke
+import com.tamixa.ui.components.HeritageHeaderStyle
+import com.tamixa.ui.theme.TamixaTheme
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,27 +21,23 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.TheaterComedy
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -45,54 +45,49 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tamixa.ui.components.AppScreenBackground
+import com.tamixa.composeapp.generated.resources.Res
+import com.tamixa.composeapp.generated.resources.az_learn_tamixa
+import com.tamixa.composeapp.generated.resources.az_pov
+import com.tamixa.composeapp.generated.resources.az_rhymes
+import com.tamixa.composeapp.generated.resources.az_series
+import com.tamixa.composeapp.generated.resources.az_tales
+import com.tamixa.ui.components.ThemedChip
+import com.tamixa.ui.components.ThemedPageHeader
+import com.tamixa.ui.components.ThemedScreenBackground
 import com.tamixa.ui.components.TamixaBottomBar
-import com.tamixa.ui.components.TamixaScreenTopBar
 import com.tamixa.ui.components.TamixaTab
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaColors
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaPastel
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 /** Category screens inside the library (used by [LibraryScreen]). */
 enum class LibraryCategory { Stories, Play, LearnWithTamixa, PlayTheStory, Series }
 
-/** The six story categories shown in the Categories tab grid (3 rows × 2 columns), in display order. */
-enum class StoryCategory { Moral, Pov, Series, LearnWithTamixa, Rhymes, Puzzle }
+/** The story categories shown in the Categories tab grid (2 columns), in display order. Games live in Fun & Learn. */
+enum class StoryCategory { Moral, Pov, Series, LearnWithTamixa, Rhymes }
 
 private data class CategoryTileStyle(
     val title: () -> String,
-    val icon: ImageVector,
-    val gradient: List<Color>,
+    val art: DrawableResource,
+    val tint: List<Color>,
 )
 
 private fun StoryCategory.style(): CategoryTileStyle = when (this) {
-    StoryCategory.Moral -> CategoryTileStyle(
-        Strings::categoryMoralStories, Icons.Filled.VolunteerActivism, listOf(TamixaColors.terracotta, TamixaColors.warmOrange),
-    )
-    StoryCategory.Pov -> CategoryTileStyle(
-        Strings::categoryPovStories, Icons.Filled.Visibility, listOf(TamixaColors.purple, TamixaColors.blue),
-    )
-    StoryCategory.Series -> CategoryTileStyle(
-        Strings::categorySeriesStories, Icons.Filled.AutoStories, listOf(TamixaColors.deepTeal, TamixaColors.mintGreen),
-    )
-    StoryCategory.LearnWithTamixa -> CategoryTileStyle(
-        Strings::categoryLearnWithTamixa, Icons.Filled.School, listOf(TamixaColors.blue, TamixaColors.deepTeal),
-    )
-    StoryCategory.Rhymes -> CategoryTileStyle(
-        Strings::categoryRhymes, Icons.Filled.MusicNote, listOf(TamixaColors.purple, TamixaColors.terracotta),
-    )
-    StoryCategory.Puzzle -> CategoryTileStyle(
-        Strings::categoryPuzzle, Icons.Filled.Extension, listOf(TamixaColors.warmOrange, TamixaColors.mintGreen),
-    )
+    StoryCategory.Moral -> CategoryTileStyle(Strings::categoryTales, Res.drawable.az_tales, TamixaPastel.tintPink)
+    StoryCategory.Pov -> CategoryTileStyle(Strings::categoryPovStories, Res.drawable.az_pov, TamixaPastel.tintMint)
+    StoryCategory.Series -> CategoryTileStyle(Strings::categorySeriesStories, Res.drawable.az_series, TamixaPastel.tintYellow)
+    StoryCategory.LearnWithTamixa -> CategoryTileStyle(Strings::categoryLearnWithTamixa, Res.drawable.az_learn_tamixa, TamixaPastel.tintLavender)
+    StoryCategory.Rhymes -> CategoryTileStyle(Strings::categoryRhymes, Res.drawable.az_rhymes, TamixaPastel.tintSky)
 }
 
 /**
- * Categories tab landing: a 3 × 2 grid of category tiles (Moral, POV, Series, Learn with Tamixa, Rhymes, Puzzle).
- * Moral Stories opens the regular (non-interactive) story list, POV Stories the point-of-view interactive ones and
- * Learn with Tamixa the short teach-a-skill ones; the other tiles show "Coming soon" until their screens are wired
- * in [onOpenCategory].
+ * Categories tab landing (Pastel Sky): an optional featured "Play the story" tile, then a 2-column grid of pastel
+ * category tiles (Tales, POV, Series, Learn with Tamixa, Rhymes). Tales opens the regular (non-interactive) story
+ * list, POV the point-of-view interactive ones, Learn with Tamixa the short teach-a-skill ones and Rhymes the rhymes
+ * library; empty or unwired tiles show "Coming soon" (see [onOpenCategory]).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryCategoriesScreen(
     /** Regular (non-interactive) stories after the age filter; null hides the count (e.g. still loading). */
@@ -111,49 +106,80 @@ fun LibraryCategoriesScreen(
     onNavigateToShortContent: () -> Unit,
     onNavigateToProfile: () -> Unit,
 ) {
-    Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            TamixaScreenTopBar(
-                title = Strings.categoriesTab(),
-                onBack = onNavigateToHome,
-                useTransparentBackground = true,
-            )
-        },
-        bottomBar = {
-            TamixaBottomBar(
-                selectedTab = TamixaTab.Library,
-                onHome = onNavigateToHome,
-                onLibrary = onNavigateToLibrary,
-                onFunAndLearn = onNavigateToShortContent,
-                onProfile = onNavigateToProfile,
-            )
-        },
-    ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-            AppScreenBackground(showStars = true, showClouds = true, animateStars = false)
+    Box(Modifier.fillMaxSize()) {
+        ThemedScreenBackground()
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                ThemedPageHeader(
+                    title = Strings.categoriesTab(),
+                    subtitle = Strings.libraryCategoriesPrompt(),
+                    onBack = onNavigateToHome,
+                    heritageStyle = HeritageHeaderStyle.Banner,
+                )
+            },
+            bottomBar = {
+                TamixaBottomBar(
+                    selectedTab = TamixaTab.Library,
+                    onHome = onNavigateToHome,
+                    onLibrary = onNavigateToLibrary,
+                    onFunAndLearn = onNavigateToShortContent,
+                    onProfile = onNavigateToProfile,
+                )
+            },
+        ) { padding ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(padding)
                     .verticalScroll(rememberScrollState())
-                    .padding(
-                        start = TamixaDesignTokens.screenPadding,
-                        end = TamixaDesignTokens.screenPadding,
-                        top = TamixaDesignTokens.smallSpacing,
-                        bottom = TamixaDesignTokens.screenPaddingBottomWithNav,
-                    ),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = TamixaDesignTokens.smallSpacing),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text(
-                    text = Strings.libraryCategoriesPrompt(),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, lineHeight = 26.sp),
-                    color = TamixaColors.cream,
-                )
                 if (onOpenPlayTheStory != null) {
                     PlayTheStoryTile(
                         badge = playTheStoryCount?.let { Strings.libraryCategoryStoryCount(it) },
                         onClick = onOpenPlayTheStory,
                     )
+                }
+                // A category with stories shows its count; one known to be empty (or not wired yet) is "Coming soon".
+                fun countFor(category: StoryCategory): Int? = when (category) {
+                    StoryCategory.Moral -> moralStoriesCount
+                    StoryCategory.Pov -> povStoriesCount
+                    StoryCategory.LearnWithTamixa -> learnWithTamixaCount
+                    else -> null
+                }
+                fun lockedFor(category: StoryCategory): Boolean = when (category) {
+                    StoryCategory.Moral, StoryCategory.Rhymes -> false
+                    StoryCategory.Pov, StoryCategory.LearnWithTamixa -> countFor(category) == 0
+                    else -> true
+                }
+                fun badgeFor(category: StoryCategory): String? = when {
+                    category == StoryCategory.Rhymes -> null
+                    lockedFor(category) -> Strings.libraryCategoryComingSoon()
+                    else -> countFor(category)?.let { Strings.libraryCategoryStoryCount(it) }
+                }
+                if (TamixaTheme.isAncient) {
+                    val assets = TamixaTheme.assets
+                    HeritageCategoryGrid(
+                        cards = StoryCategory.entries.map { category ->
+                            HeritageCategoryCard(
+                                title = category.style().title(),
+                                badge = badgeFor(category),
+                                locked = lockedFor(category),
+                                scene = when (category) {
+                                    StoryCategory.Moral -> assets.categoryTalesScene
+                                    StoryCategory.Pov -> assets.categoryPovScene
+                                    StoryCategory.Series -> assets.categorySeriesScene
+                                    StoryCategory.LearnWithTamixa -> assets.categoryLearnScene
+                                    StoryCategory.Rhymes -> assets.categoryRhymesScene
+                                },
+                                placeholderIcon = category.style().art,
+                                onClick = { onOpenCategory(category) },
+                            )
+                        },
+                    )
+                    return@Column
                 }
                 StoryCategory.entries.chunked(2).forEach { rowCategories ->
                     Row(
@@ -163,17 +189,13 @@ fun LibraryCategoriesScreen(
                         rowCategories.forEach { category ->
                             CategoryTile(
                                 category = category,
-                                badge = when (category) {
-                                    StoryCategory.Moral -> moralStoriesCount?.let { Strings.libraryCategoryStoryCount(it) }
-                                    StoryCategory.Pov -> povStoriesCount?.let { Strings.libraryCategoryStoryCount(it) }
-                                    StoryCategory.LearnWithTamixa ->
-                                        learnWithTamixaCount?.let { Strings.libraryCategoryStoryCount(it) }
-                                    else -> Strings.libraryCategoryComingSoon()
-                                },
+                                badge = badgeFor(category),
                                 onClick = { onOpenCategory(category) },
                                 modifier = Modifier.weight(1f),
                             )
                         }
+                        // Odd count: keep the last tile the same size as the others.
+                        if (rowCategories.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
@@ -187,21 +209,21 @@ fun LibraryCategoriesScreen(
 private fun PlayTheStoryTile(badge: String?, onClick: () -> Unit) {
     val title = Strings.categoryPlayTheStory()
     val subtitle = Strings.playTheStoryTileSubtitle()
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(28.dp)
     Surface(
         onClick = onClick,
         shape = shape,
         color = Color.Transparent,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.32f)),
+        border = BorderStroke(2.dp, Color.White),
         modifier = Modifier
             .fillMaxWidth()
             .semantics { contentDescription = listOfNotNull(title, subtitle, badge).joinToString(". ") }
-            .shadow(elevation = 12.dp, shape = shape, ambientColor = Color.Black.copy(alpha = 0.3f)),
+            .shadow(8.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.linearGradient(listOf(TamixaColors.warmOrange, TamixaColors.purple)))
+                .background(Brush.linearGradient(listOf(TamixaPastel.violet, TamixaPastel.violetDeep)))
                 .padding(horizontal = 18.dp, vertical = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -243,8 +265,6 @@ private fun PlayTheStoryTile(badge: String?, onClick: () -> Unit) {
         }
     }
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CategoryTile(
     category: StoryCategory,
@@ -254,54 +274,41 @@ private fun CategoryTile(
 ) {
     val style = category.style()
     val title = style.title()
-    val shape = RoundedCornerShape(24.dp)
-    Surface(
-        onClick = onClick,
-        shape = shape,
-        color = Color.Transparent,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
+    val shape = RoundedCornerShape(28.dp)
+    Column(
         modifier = modifier
-            .aspectRatio(0.92f)
+            .aspectRatio(0.82f)
+            .shadow(8.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+            .clip(shape)
+            .background(Brush.verticalGradient(style.tint))
+            .border(2.dp, Color.White, shape)
+            .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = listOfNotNull(title, badge).joinToString(". ") }
-            .shadow(elevation = 10.dp, shape = shape, ambientColor = Color.Black.copy(alpha = 0.25f)),
+            .padding(14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Column(
+        Box(
             modifier = Modifier
-                .fillMaxSize()
-                .background(Brush.linearGradient(style.gradient.map { it.copy(alpha = 0.92f) }))
-                .padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+                .size(80.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.7f)),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(60.dp)
-                    .background(Color.White.copy(alpha = 0.22f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(style.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, lineHeight = 22.sp),
-                color = Color.White,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (badge != null) {
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = badge,
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .background(Color.White.copy(alpha = 0.22f), RoundedCornerShape(50))
-                        .padding(horizontal = 10.dp, vertical = 3.dp),
-                )
-            }
+            Image(painterResource(style.art), contentDescription = null, modifier = Modifier.size(60.dp))
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 21.sp),
+            color = TamixaPastel.ink,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (badge != null) {
+            Spacer(Modifier.height(8.dp))
+            ThemedChip(badge)
         }
     }
 }

@@ -63,6 +63,11 @@ interface PreferencesPort {
 
     suspend fun setVoiceAnswersEnabled(enabled: Boolean)
 
+    /** App visual theme key ([com.tamixa.ui.theme.TamixaThemeMode.storageKey]); empty when never chosen. */
+    suspend fun getThemeMode(): String
+
+    suspend fun setThemeMode(key: String)
+
     /** Library age filter: [com.tamixa.domain.AgeBand.key] (e.g. "7-8"), or empty for all ages. */
     suspend fun getStoryAgeBand(): String
 
@@ -111,4 +116,44 @@ interface PreferencesPort {
     suspend fun getCrisisSafetyVaultText(): String
 
     suspend fun setCrisisSafetyVaultText(text: String)
+
+    /** Tangram puzzle progress ([com.tamixa.game.tangram.TangramProgress.encode]); empty when none. On-device only. */
+    suspend fun getTangramProgress(): String
+
+    suspend fun setTangramProgress(value: String)
+
+    /** Memory Match progress + sound setting ([com.tamixa.game.memory.MemoryMatchProgress.encode]); empty when none. On-device only. */
+    suspend fun getMemoryMatchProgress(): String
+
+    suspend fun setMemoryMatchProgress(value: String)
+
+    /** Rhymes Catcher progress per rhyme ID (JSON, [com.tamixa.game.rhymecatcher.RhymeCatcherProgress]); empty when none. On-device only. */
+    suspend fun getRhymeCatcherProgress(): String
+
+    suspend fun setRhymeCatcherProgress(value: String)
+
+    /** Game completions not yet confirmed by the shared reward service (JSON list); empty when none. On-device only. */
+    suspend fun getPendingRewardEvents(): String
+
+    suspend fun setPendingRewardEvents(value: String)
+
+    /** Word Detective: last chosen language ("en" / "ta") and progress / Discovery Album (JSON). On-device only. */
+    suspend fun getWordDetectiveProgress(): String
+
+    suspend fun setWordDetectiveProgress(value: String)
+
+    /** Abacus Speed Maths: progress, records, daily challenges, settings and a paused level (JSON). On-device only. */
+    suspend fun getAbacusProgress(): String
+
+    suspend fun setAbacusProgress(value: String)
+
+    /** Explore → Activities: tutorial progress, creations, badges and parent settings (JSON). On-device only. */
+    suspend fun getActivitiesData(): String
+
+    suspend fun setActivitiesData(value: String)
+
+    /** "Do You Know?": per-profile daily assignment, history, reviews, queue and cached content (JSON). On-device only. */
+    suspend fun getDiscoveryData(): String
+
+    suspend fun setDiscoveryData(value: String)
 }

@@ -29,7 +29,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -60,10 +59,11 @@ import com.tamixa.ui.components.TamixaChildrenListeningIllustration
 import com.tamixa.ui.isFunStory
 import com.tamixa.ui.isInteractivePracticeLibraryStory
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaCardColors
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaDesignTokens
-import com.tamixa.ui.theme.TamixaGradients
+import com.tamixa.ui.theme.TamixaTheme
+import com.tamixa.ui.theme.verticalBrush
 import kotlin.math.roundToInt
 
 /** Row list (categories / combined picker) vs poster grid (library). */
@@ -74,45 +74,18 @@ enum class StorySelectionListLayout {
 
 private val LibraryPosterRadius = 18.dp
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** "Generate story" call to action (empty library). Themed pill: violet (Modern) or emerald + gold rim (Ancient). */
 @Composable
-private fun LibraryGenerateCta(onClick: () -> Unit) {
-    Surface(
+private fun LibraryGenerateCta(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    ThemedPrimaryButton(
+        text = Strings.generateStory(),
         onClick = onClick,
-        shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
-        color = Color.Transparent,
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(
-                elevation = TamixaDesignTokens.buttonShadowElevation,
-                shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
-                ambientColor = Color(0xFF2C2520).copy(alpha = 0.22f),
-                spotColor = TamixaColors.goldAccent.copy(alpha = 0.18f),
-            )
-            .clip(RoundedCornerShape(TamixaDesignTokens.buttonRadius)),
-    ) {
-        Row(
-            modifier = Modifier
-                .background(TamixaGradients.yellowOrangeButtonBrush())
-                .fillMaxWidth()
-                .padding(vertical = 14.dp, horizontal = 20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            Icon(
-                Icons.AutoMirrored.Filled.MenuBook,
-                contentDescription = Strings.generateStory(),
-                modifier = Modifier.size(22.dp),
-                tint = Color(0xFF2A1A0A),
-            )
-            Spacer(Modifier.width(12.dp))
-            Text(
-                text = Strings.generateStory(),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = Color(0xFF2A1A0A),
-            )
-        }
-    }
+        icon = Icons.AutoMirrored.Filled.MenuBook,
+        textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+        contentPadding = 20.dp,
+        minHeight = 52.dp,
+        modifier = modifier.fillMaxWidth(),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -123,6 +96,7 @@ private fun LibraryPosterCard(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(LibraryPosterRadius)
+    val c = TamixaTheme.colors
     val ready = story.status == StoryStatus.READY
     val titleText = story.title?.takeIf { it.isNotBlank() } ?: story.theme
     val mins = story.readingTimeMinutes.roundToInt().coerceAtLeast(1)
@@ -145,7 +119,8 @@ private fun LibraryPosterCard(
                 ambientColor = Color.Black.copy(alpha = 0.28f),
                 spotColor = Color.Black.copy(alpha = 0.12f),
             )
-            .clip(shape),
+            .clip(shape)
+            .border(TamixaTheme.shapes.tileBorderWidth, c.cardBorder, shape),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -192,20 +167,13 @@ private fun LibraryPosterCard(
                             spotColor = Color.Black.copy(alpha = 0.08f),
                         )
                         .clip(RoundedCornerShape(10.dp))
-                        .background(
-                            Brush.horizontalGradient(
-                                colors = listOf(
-                                    TamixaColors.terracotta,
-                                    TamixaColors.deepTeal.copy(alpha = 0.88f),
-                                ),
-                            ),
-                        )
+                        .background(c.primaryButton.verticalBrush())
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.4.sp,
                     ),
-                    color = Color.White,
+                    color = c.primaryButtonText,
                 )
             }
             if (isInteractivePracticeLibraryStory(story)) {
@@ -222,20 +190,14 @@ private fun LibraryPosterCard(
                             spotColor = Color.Black.copy(alpha = 0.08f),
                         )
                         .clip(RoundedCornerShape(10.dp))
-                        .background(
-                            Brush.horizontalGradient(
-                                colors = listOf(
-                                    TamixaColors.deepTeal,
-                                    TamixaColors.goldAccent.copy(alpha = 0.92f),
-                                ),
-                            ),
-                        )
+                        .background(c.chipFill)
+                        .border(1.dp, c.chipBorder, RoundedCornerShape(10.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.4.sp,
                     ),
-                    color = Color.White,
+                    color = c.chipText,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -272,13 +234,14 @@ private fun LibraryPosterCard(
 @Composable
 private fun LibraryPosterSkeletonCard() {
     val shape = RoundedCornerShape(LibraryPosterRadius)
+    val c = TamixaTheme.colors
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(3f / 4f)
             .clip(shape)
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), shape),
+            .background(c.cardFill)
+            .border(TamixaTheme.shapes.tileBorderWidth, c.cardBorder, shape),
     )
 }
 
@@ -303,6 +266,8 @@ fun StorySelectionScreen(
     listLayout: StorySelectionListLayout = StorySelectionListLayout.CompactRows,
     /** Resolved API origin for library cover URLs (library poster grid). */
     apiBaseUrl: String? = null,
+    /** Empty state shows the "Generate story" button (calls [onGenerateStory]) under [emptyStateSubtitle]. */
+    emptyStateShowsGenerate: Boolean = true,
 ) {
     Scaffold(
         containerColor = Color.Transparent,
@@ -315,11 +280,13 @@ fun StorySelectionScreen(
         },
         bottomBar = bottomBar,
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+        val c = TamixaTheme.colors
+        Box(modifier = Modifier.fillMaxSize()) {
             AppScreenBackground(showStars = true, showClouds = true, animateStars = false)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(padding)
                     .padding(
                         start = TamixaDesignTokens.screenPadding,
                         top = TamixaDesignTokens.screenPadding,
@@ -351,8 +318,9 @@ fun StorySelectionScreen(
                         Spacer(Modifier.height(20.dp))
                         Text(
                             Strings.noStoriesYet(),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = TamixaColors.cream,
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            fontFamily = TamixaTheme.fonts.display,
+                            color = c.textOnBackground,
                             textAlign = TextAlign.Center,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -361,11 +329,15 @@ fun StorySelectionScreen(
                         Text(
                             emptyStateSubtitle,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = TamixaColors.cream.copy(alpha = 0.88f),
+                            color = c.textOnBackgroundSoft,
                             textAlign = TextAlign.Center,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        if (emptyStateShowsGenerate) {
+                            Spacer(Modifier.height(20.dp))
+                            LibraryGenerateCta(onClick = onGenerateStory)
+                        }
                     }
                 }
                 if (!headerScrollsWithList) header()
@@ -400,7 +372,7 @@ fun StorySelectionScreen(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            CircularProgressIndicator(color = TamixaColors.goldAccent)
+                            CircularProgressIndicator(color = c.brand)
                         }
                     }
                     loadError != null -> {
@@ -415,21 +387,22 @@ fun StorySelectionScreen(
                                 Text(
                                     loadError,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TamixaColors.cream.copy(alpha = 0.9f),
+                                    color = c.textOnBackground,
+                                    textAlign = TextAlign.Center,
                                 )
                                 if (!loadErrorHint.isNullOrBlank()) {
                                     Spacer(Modifier.height(10.dp))
                                     Text(
                                         loadErrorHint,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TamixaColors.cream.copy(alpha = 0.72f),
+                                        color = c.textOnBackgroundSoft,
                                         textAlign = TextAlign.Center,
                                     )
                                 }
                                 if (onRetry != null) {
                                     Spacer(Modifier.height(16.dp))
                                     TextButton(onClick = onRetry) {
-                                        Text(Strings.retry(), color = TamixaColors.goldAccent)
+                                        Text(Strings.retry(), color = c.link, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -467,12 +440,13 @@ fun StorySelectionScreen(
                                         append(" words")
                                     }
                                 }
+                                val rowShape = RoundedCornerShape(TamixaTheme.shapes.tileRadius)
                                 Card(
                                     onClick = { onStoryClick(story) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                                    colors = TamixaCardColors.surface(),
+                                    modifier = Modifier.fillMaxWidth().themedCard(rowShape),
+                                    shape = rowShape,
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -493,13 +467,13 @@ fun StorySelectionScreen(
                                             Text(
                                                 headline,
                                                 style = MaterialTheme.typography.titleMedium,
-                                                color = MaterialTheme.colorScheme.onSurface,
+                                                color = c.textPrimary,
                                             )
                                             Spacer(Modifier.height(2.dp))
                                             Text(
                                                 sub,
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                color = c.textSecondary,
                                                 maxLines = 2,
                                                 overflow = TextOverflow.Ellipsis,
                                             )
@@ -507,7 +481,7 @@ fun StorySelectionScreen(
                                         Icon(
                                             Icons.Filled.PlayArrow,
                                             contentDescription = Strings.play(),
-                                            tint = TamixaColors.goldAccent,
+                                            tint = c.brand,
                                             modifier = Modifier.size(24.dp),
                                         )
                                     }
@@ -526,7 +500,7 @@ private fun LibraryStoryThumbnail(theme: String) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         shape = RoundedCornerShape(8.dp),
-        color = TamixaColors.goldAccent.copy(alpha = 0.12f),
+        color = TamixaTheme.colors.iconBadgeFill,
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),

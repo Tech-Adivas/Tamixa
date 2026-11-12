@@ -84,6 +84,95 @@ sealed class Screen(val route: String) {
     data object OnboardingVoiceInvitation : Screen("onboarding/voice-invitation")
     data object OnboardingAvatarInvitation : Screen("onboarding/avatar-invitation")
     data object ShortContent : Screen("short-content")
+    /** Categories → Rhymes: rhyme library. */
+    data object RhymesLibrary : Screen("rhymes")
+    /** Rhymes → Rhymes Catcher: every published rhyme as a singing game. */
+    data object RhymeCatcher : Screen("rhyme-catcher")
+    /** One Rhymes Catcher session for an existing rhyme ID. */
+    data object RhymeCatcherSession : Screen("rhyme-catcher/{rhymeId}") {
+        fun withId(rhymeId: Long) = "rhyme-catcher/$rhymeId"
+    }
+    /** One rhyme: lyrics + narration player. */
+    data object RhymePlayer : Screen("rhymes/{rhymeId}") {
+        fun withId(rhymeId: Long) = "rhymes/$rhymeId"
+    }
+    /** Fun & Learn → Today → one daily item (Thirukkural, proverb, …). */
+    data object DailyItem : Screen("daily/{itemId}") {
+        fun withId(itemId: Long) = "daily/$itemId"
+    }
+    /** Fun & Learn → Games → Memory Match: 20-level grid. */
+    data object MemoryMatchLevels : Screen("puzzle/memory")
+    /** One Memory Match level; [level] is 1-based. */
+    data object MemoryMatchGame : Screen("puzzle/memory/{level}") {
+        fun withLevel(level: Int) = "puzzle/memory/$level"
+    }
+    /** Puzzle → Word Detective home (language, mode, world, level, album, progress). */
+    data object WordDetective : Screen("puzzle/word-detective")
+    /** One Word Detective puzzle. */
+    data object WordDetectiveGame : Screen("puzzle/word-detective/{lang}/{mode}/{category}/{level}") {
+        fun with(lang: String, mode: String, category: String, level: Int) = "puzzle/word-detective/$lang/$mode/$category/$level"
+    }
+    /** Abacus Speed Maths: home, lessons, levels, modes, play, progress, daily challenge, settings. */
+    /** Home → Explore Educational Games → See all: every Tamixa game. */
+    data object AllGames : Screen("puzzle/all")
+    data object AbacusHome : Screen("puzzle/abacus")
+    data object AbacusHowTo : Screen("puzzle/abacus/how-to-play")
+    data object AbacusLearn : Screen("puzzle/abacus/learn")
+    data object AbacusTutorial : Screen("puzzle/abacus/tutorial/{topic}/{next}") {
+        /** [next] = the level to open after the lesson, or 0. */
+        fun with(topic: String, next: Int = 0) = "puzzle/abacus/tutorial/$topic/$next"
+    }
+    data object AbacusLevels : Screen("puzzle/abacus/levels")
+    data object AbacusModes : Screen("puzzle/abacus/modes")
+    data object AbacusPlay : Screen("puzzle/abacus/play/{mode}/{arg}") {
+        fun with(mode: String, arg: String) = "puzzle/abacus/play/$mode/$arg"
+    }
+    data object AbacusProgress : Screen("puzzle/abacus/progress")
+    data object AbacusDaily : Screen("puzzle/abacus/daily")
+    data object AbacusSettings : Screen("puzzle/abacus/settings")
+
+    // ---------- Home → Do You Know? (daily discovery banner) ----------
+    data object DoYouKnow : Screen("do-you-know/{discoveryId}") {
+        fun with(discoveryId: String) = "do-you-know/$discoveryId"
+    }
+    data object MyDiscoveries : Screen("my-discoveries")
+
+    // ---------- Explore → Activities (crafts) ----------
+    data object ActivitiesHome : Screen("explore/activities")
+    data object ActivitiesCategory : Screen("explore/activity-category/{category}") {
+        fun with(category: String) = "explore/activity-category/$category"
+    }
+    /** Grown-up controls (photo sharing, Maker Tips, photo deletion). */
+    data object ActivitiesSettings : Screen("explore/activity-settings")
+    data object ActivityDetails : Screen("explore/activities/{activityId}") {
+        fun with(activityId: String) = "explore/activities/$activityId"
+    }
+    data object ActivityMaterials : Screen("explore/activities/{activityId}/materials") {
+        fun with(activityId: String) = "explore/activities/$activityId/materials"
+    }
+    data object ActivityTutorial : Screen("explore/activities/{activityId}/tutorial") {
+        fun with(activityId: String) = "explore/activities/$activityId/tutorial"
+    }
+    data object ActivityComplete : Screen("explore/activities/{activityId}/complete/{creationId}") {
+        fun with(activityId: String, creationId: String) = "explore/activities/$activityId/complete/$creationId"
+    }
+    data object ActivityPhoto : Screen("explore/activities/{activityId}/photo/{creationId}") {
+        fun with(activityId: String, creationId: String) = "explore/activities/$activityId/photo/$creationId"
+    }
+    data object ActivityNoticing : Screen("explore/activities/{activityId}/noticing/{creationId}") {
+        fun with(activityId: String, creationId: String) = "explore/activities/$activityId/noticing/$creationId"
+    }
+    data object MyCreations : Screen("my-creations")
+    data object CreationDetails : Screen("my-creations/{creationId}") {
+        fun with(creationId: String) = "my-creations/$creationId"
+    }
+
+    /** Puzzle → Tangram level grid. */
+    data object TangramLevels : Screen("puzzle/tangram")
+    /** One Tangram level; [level] is 1-based. */
+    data object TangramGame : Screen("puzzle/tangram/{level}") {
+        fun withLevel(level: Int) = "puzzle/tangram/$level"
+    }
     data object ReadingLevel : Screen("reading-level/{childId}") {
         fun withId(childId: Long) = "reading-level/$childId"
     }

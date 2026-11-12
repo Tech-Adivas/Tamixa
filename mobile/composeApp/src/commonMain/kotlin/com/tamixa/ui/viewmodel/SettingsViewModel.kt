@@ -20,6 +20,8 @@ data class SettingsState(
     val languageCode: String = "",
     val useSystemTheme: Boolean = true,
     val darkMode: Boolean = false,
+    /** Whole-app design (Modern / Ancient); persisted, default Modern. */
+    val themeMode: com.tamixa.ui.theme.TamixaThemeMode = com.tamixa.ui.theme.TamixaThemeMode.Default,
     val hasCompletedLanguageSelection: Boolean = false,
     val hasCompletedOnboarding: Boolean = false,
     val preferredVoiceProfile: String = com.tamixa.util.TamixaConstants.VOICE_PROFILE_DEFAULT,
@@ -58,6 +60,7 @@ class SettingsViewModel(
             runCatching {
                 val useSystemTheme = preferencesPort.getUseSystemTheme()
                 val darkMode = preferencesPort.getDarkMode()
+                val themeMode = com.tamixa.ui.theme.TamixaThemeMode.fromStorageKey(preferencesPort.getThemeMode())
                 val languageCode = preferencesPort.getLanguageCode()
                 val hasCompletedLanguageSelection = preferencesPort.getHasCompletedLanguageSelection()
                 val hasCompletedOnboarding = preferencesPort.getHasCompletedOnboarding()
@@ -70,6 +73,7 @@ class SettingsViewModel(
                 _state.value = _state.value.copy(
                     useSystemTheme = useSystemTheme,
                     darkMode = darkMode,
+                    themeMode = themeMode,
                     languageCode = languageCode,
                     hasCompletedLanguageSelection = hasCompletedLanguageSelection,
                     hasCompletedOnboarding = hasCompletedOnboarding,
@@ -91,6 +95,16 @@ class SettingsViewModel(
     fun setUseSystemTheme(use: Boolean) {
         _state.value = _state.value.copy(useSystemTheme = use)
         scope.launch { preferencesPort.setUseSystemTheme(use) }
+    }
+
+    /** Applies immediately (whole app recomposes) and persists for the next launch. */
+    fun setThemeMode(mode: com.tamixa.ui.theme.TamixaThemeMode) {
+        if (_state.value.themeMode == mode) return
+        _state.value = _state.value.copy(themeMode = mode)
+        scope.launch {
+            runCatching { preferencesPort.setThemeMode(mode.storageKey) }
+                .onFailure { TamixaLog.w("SettingsViewModel", "Failed to save theme mode", it) }
+        }
     }
 
     fun setLanguage(code: String) {

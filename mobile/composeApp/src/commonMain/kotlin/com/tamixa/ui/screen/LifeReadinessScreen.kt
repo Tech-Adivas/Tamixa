@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -47,10 +47,9 @@ import com.tamixa.ui.components.TamixaScreenTopBar
 import com.tamixa.ui.components.TamixaTab
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.navigation.Screen
-import com.tamixa.ui.theme.TamixaCardColors
-import com.tamixa.ui.theme.TamixaColors
-import com.tamixa.ui.theme.TamixaContentColors
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
 
 @Composable
 private fun axisLabel(id: LifeReadinessAxisId): String =
@@ -92,6 +91,7 @@ fun LifeReadinessScreen(
     val hasSignal = counters != null &&
         hasAnyPracticeSignal(counters.wisdom, counters.social, counters.money, counters.balance)
 
+    val c = TamixaTheme.colors
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
@@ -103,7 +103,8 @@ fun LifeReadinessScreen(
         },
         bottomBar = {
             TamixaBottomBar(
-                selectedTab = TamixaTab.Home,
+                // Reached from the Me screen, so the Me tab stays highlighted.
+                selectedTab = TamixaTab.Profile,
                 onHome = onNavigateToHome,
                 onLibrary = onNavigateToLibrary,
                 onFunAndLearn = onNavigateToShortContent,
@@ -133,12 +134,12 @@ fun LifeReadinessScreen(
                 Text(
                     text = Strings.lifeReadinessHeroEyebrow(),
                     style = MaterialTheme.typography.labelLarge,
-                    color = TamixaColors.goldAccent.copy(alpha = 0.9f),
+                    color = c.link,
                 )
                 Text(
                     text = Strings.lifeReadinessSubtitle(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TamixaColors.cream.copy(alpha = 0.85f),
+                    color = c.textOnBackgroundSoft,
                 )
                 Spacer(Modifier.height(4.dp))
 
@@ -150,11 +151,13 @@ fun LifeReadinessScreen(
                         OutlinedButton(
                             onClick = { childMenuExpanded = true },
                             modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(1.5.dp, c.secondaryButtonBorder),
+                            colors = ButtonDefaults.outlinedButtonColors(containerColor = c.secondaryButtonFill),
                         ) {
                             Text(
                                 text = "${Strings.lifeSkillPracticeChooseChild()}: $selectedLabel",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TamixaContentColors.cardPrimary(),
+                                color = c.secondaryButtonText,
                             )
                         }
                         DropdownMenu(
@@ -180,14 +183,14 @@ fun LifeReadinessScreen(
                         Text(
                             text = Strings.lifeReadinessLoading(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TamixaColors.cream.copy(alpha = 0.75f),
+                            color = c.textOnBackgroundSoft,
                         )
                     }
                     snapshot == null -> {
                         Text(
                             text = Strings.lifeReadinessEmptyBody(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TamixaColors.cream.copy(alpha = 0.8f),
+                            color = c.textOnBackgroundSoft,
                         )
                         TamixaPrimaryButton(
                             onClick = { onNavigateToLibraryHub(Screen.Library.HUB_SIMULATOR) },
@@ -197,23 +200,19 @@ fun LifeReadinessScreen(
                     }
                     else -> {
                         if (!hasSignal) {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = TamixaCardColors.surface(),
-                            ) {
+                            Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                                 Column(Modifier.padding(14.dp)) {
                                     Text(
                                         text = Strings.lifeReadinessEmptyTitle(),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = TamixaColors.cream,
+                                        color = c.textPrimary,
                                     )
                                     Spacer(Modifier.height(6.dp))
                                     Text(
                                         text = Strings.lifeReadinessEmptyBody(),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TamixaColors.cream.copy(alpha = 0.72f),
+                                        color = c.textSecondary,
                                     )
                                     Spacer(Modifier.height(10.dp))
                                     TamixaPrimaryButton(
@@ -232,7 +231,7 @@ fun LifeReadinessScreen(
                             text = Strings.lifeReadinessSectionHowFeels(),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = TamixaColors.cream,
+                            color = c.textOnBackground,
                         )
 
                         Row(
@@ -254,18 +253,18 @@ fun LifeReadinessScreen(
                                                 text = axisLabel(def.id),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.Bold,
-                                                color = TamixaColors.cream,
+                                                color = c.textOnBackground,
                                             )
                                             Text(
                                                 text = " · ${Strings.lifeReadinessStatusLabel(tier)}",
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = TamixaColors.cream.copy(alpha = 0.65f),
+                                                color = c.textOnBackgroundSoft,
                                             )
                                         }
                                         Text(
                                             text = axisNote(def.id),
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = TamixaColors.cream.copy(alpha = 0.55f),
+                                            color = c.textOnBackgroundSoft,
                                         )
                                     }
                                 }
@@ -279,25 +278,21 @@ fun LifeReadinessScreen(
                                 text = Strings.lifeReadinessSectionBadges(),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = TamixaColors.cream,
+                                color = c.textOnBackground,
                             )
                             for (b in badges) {
-                                Card(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = TamixaCardColors.surface(),
-                                ) {
+                                Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                                     Column(Modifier.padding(12.dp)) {
                                         Text(
                                             text = Strings.lifeReadinessBadgeTitle(b.id),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = TamixaColors.cream,
+                                            color = c.textPrimary,
                                         )
                                         Text(
                                             text = Strings.lifeReadinessBadgeLine(b.id),
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = TamixaColors.cream.copy(alpha = 0.7f),
+                                            color = c.textSecondary,
                                         )
                                     }
                                 }
@@ -309,27 +304,23 @@ fun LifeReadinessScreen(
                             text = Strings.lifeReadinessSectionNext(),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = TamixaColors.cream,
+                            color = c.textOnBackground,
                         )
                         val focus = lowestReadinessAxis(snapshot)
                         val rec = recommendationForAxis(focus)
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = TamixaCardColors.surface(),
-                        ) {
+                        Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                             Column(Modifier.padding(14.dp)) {
                                 Text(
                                     text = Strings.lifeReadinessRecHeadline(focus),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = TamixaColors.cream,
+                                    color = c.textPrimary,
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
                                     text = Strings.lifeReadinessRecMessage(focus),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = TamixaColors.cream.copy(alpha = 0.72f),
+                                    color = c.textSecondary,
                                 )
                                 Spacer(Modifier.height(10.dp))
                                 TamixaPrimaryButton(

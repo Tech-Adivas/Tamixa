@@ -27,6 +27,7 @@ import {
   AlertTriangle,
   WandSparkles,
   Lightbulb,
+  Music,
   FolderCog,
   Waypoints,
 } from "lucide-react";
@@ -45,6 +46,7 @@ const navMain = [
   { href: "/dashboard/subscriptions", label: "Subscriptions", icon: CreditCard, key: "subscriptions" as const },
   { href: "/dashboard/referral-codes", label: "Referral codes", icon: Ticket, key: "referralCodes" as const },
   { href: "/dashboard/short-content", label: "Short content", icon: Lightbulb, key: "storyLibrary" as const },
+  { href: "/dashboard/rhymes", label: "Rhymes", icon: Music, key: "storyLibrary" as const },
   { href: "/dashboard/monitoring", label: "System monitoring", icon: Activity, key: "monitoring" as const },
 ];
 

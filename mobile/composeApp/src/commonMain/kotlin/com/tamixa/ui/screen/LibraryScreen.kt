@@ -52,8 +52,11 @@ import com.tamixa.ui.isLearnWithTamixaStory
 import com.tamixa.ui.isPlayTheStoryStory
 import com.tamixa.ui.isLearnOrDigitalSafetyStory
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.ThemedSecondaryButton
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
+import com.tamixa.ui.theme.verticalBrush
 
 /**
  * One Stories-tab category screen: [Browse] / [FunCorner] / [LearnSafety] are the filters of கதைகள் (stories without
@@ -113,6 +116,7 @@ private fun LibrarySearchBar(
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val c = TamixaTheme.colors
     OutlinedTextField(
         value = searchQuery,
         onValueChange = onSearchQueryChange,
@@ -121,14 +125,14 @@ private fun LibrarySearchBar(
             Text(
                 text = Strings.searchStories(),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.6f),
+                color = c.inputLabel,
             )
         },
         leadingIcon = {
             Icon(
                 Icons.Default.Search,
                 contentDescription = Strings.search(),
-                tint = Color.White.copy(alpha = 0.7f),
+                tint = c.brand,
                 modifier = Modifier.size(20.dp),
             )
         },
@@ -138,7 +142,7 @@ private fun LibrarySearchBar(
                     Icon(
                         Icons.Default.Close,
                         contentDescription = Strings.clear(),
-                        tint = Color.White.copy(alpha = 0.7f),
+                        tint = c.inputLabel,
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -147,13 +151,13 @@ private fun LibrarySearchBar(
         singleLine = true,
         shape = RoundedCornerShape(TamixaDesignTokens.inputRadius),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
-            focusedBorderColor = TamixaColors.deepTeal.copy(alpha = 0.6f),
-            unfocusedBorderColor = Color.White.copy(alpha = 0.3f),
-            cursorColor = TamixaColors.eduStoryMint,
-            focusedContainerColor = Color.White.copy(alpha = 0.08f),
-            unfocusedContainerColor = Color.White.copy(alpha = 0.05f),
+            focusedTextColor = c.inputText,
+            unfocusedTextColor = c.inputText,
+            focusedBorderColor = c.brand,
+            unfocusedBorderColor = c.inputBorder,
+            cursorColor = c.brand,
+            focusedContainerColor = c.inputFill,
+            unfocusedContainerColor = c.inputFill,
         ),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch() }),
@@ -199,8 +203,8 @@ internal fun AgeBandPicker(
     ) {
         Text(
             text = Strings.childAgeFilterLabel(),
-            style = MaterialTheme.typography.labelMedium,
-            color = Color.White.copy(alpha = 0.75f),
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = TamixaTheme.colors.textOnBackgroundSoft,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -230,37 +234,28 @@ internal fun LibraryHubSegment(
     /** Smaller filter chip (used under "Stories"). */
     compact: Boolean = false,
 ) {
+    val c = TamixaTheme.colors
+    val ancient = TamixaTheme.isAncient
     val shape = RoundedCornerShape(if (compact) 14.dp else 18.dp)
-    val hubSpot = Color(0xFFE8E4DC).copy(alpha = if (selected) 0.14f else 0.09f)
     Surface(
         onClick = onClick,
         shape = shape,
         color = Color.Transparent,
         border = BorderStroke(
-            1.dp,
-            if (selected) Color.White.copy(alpha = 0.38f) else Color.White.copy(alpha = 0.22f),
+            if (ancient) 1.5.dp else 1.dp,
+            if (selected) c.chipSelectedBorder else c.chipBorder,
         ),
         modifier = modifier.shadow(
-            elevation = if (selected) 8.dp else 3.dp,
+            elevation = if (selected) 6.dp else 2.dp,
             shape = shape,
-            ambientColor = Color.Black.copy(alpha = if (selected) 0.2f else 0.12f),
-            spotColor = hubSpot,
+            ambientColor = c.cardShadow,
+            spotColor = c.cardShadow,
         ),
     ) {
-        val brush = if (selected) {
-            Brush.horizontalGradient(
-                colors = listOf(
-                    TamixaColors.deepTeal.copy(alpha = 0.92f),
-                    TamixaColors.terracotta.copy(alpha = 0.78f),
-                ),
-            )
-        } else {
-            Brush.horizontalGradient(
-                colors = listOf(
-                    Color.White.copy(alpha = 0.14f),
-                    Color.White.copy(alpha = 0.07f),
-                ),
-            )
+        val brush = when {
+            selected && ancient -> c.primaryButton.verticalBrush()
+            selected -> Brush.horizontalGradient(if (c.tabSelected.size > 1) c.tabSelected else listOf(c.chipSelectedFill, c.chipSelectedFill))
+            else -> Brush.horizontalGradient(listOf(c.chipFill, c.chipFill))
         }
         Box(
             modifier = Modifier
@@ -274,7 +269,7 @@ internal fun LibraryHubSegment(
                 modifier = Modifier.fillMaxWidth(),
                 style = (if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge)
                     .copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = if (selected) c.chipSelectedText else c.chipText,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
             )
@@ -354,8 +349,8 @@ fun LibraryScreen(
         onStoryClick = onStoryClick,
         onBack = onBack,
         title = when (category) {
-            // Opened from the "Moral Stories" tile of the Categories grid.
-            LibraryCategory.Stories -> Strings.categoryMoralStories()
+            // Opened from the "Tales" tile of the Categories grid.
+            LibraryCategory.Stories -> Strings.categoryTales()
             // Opened from the "POV Stories" tile: the interactive stories.
             LibraryCategory.Play -> Strings.categoryPovStories()
             LibraryCategory.LearnWithTamixa -> Strings.categoryLearnWithTamixa()
@@ -378,9 +373,12 @@ fun LibraryScreen(
             hubTab == LibraryHubTab.Series -> Strings.librarySeriesEmptyHint()
             else -> Strings.generateFirstStoryPrompt()
         },
+        // The "Generate story" button goes with the generate-first prompt (All stories, no search).
+        emptyStateShowsGenerate = searchQuery.isBlank() && hubTab == LibraryHubTab.Browse,
         listLayout = StorySelectionListLayout.LibraryPosterGrid,
         apiBaseUrl = apiBaseUrl,
         filterRow = {
+            val c = TamixaTheme.colors
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -390,7 +388,7 @@ fun LibraryScreen(
                     Text(
                         text = Strings.libraryCategorySeriesSubtitle(),
                         style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
-                        color = Color.White.copy(alpha = 0.88f),
+                        color = c.textOnBackground,
                     )
                     return@Column
                 }
@@ -411,12 +409,12 @@ fun LibraryScreen(
                 }
                 if (hubTab == LibraryHubTab.Interactive) {
                     onNavigateToCrisisHelp?.let { go ->
+                        val bannerShape = RoundedCornerShape(TamixaTheme.shapes.tileRadius)
                         Surface(
                             onClick = go,
-                            shape = RoundedCornerShape(14.dp),
-                            color = Color.White.copy(alpha = 0.12f),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                            modifier = Modifier.fillMaxWidth(),
+                            shape = bannerShape,
+                            color = Color.Transparent,
+                            modifier = Modifier.fillMaxWidth().themedCard(bannerShape),
                         ) {
                             // Stacked so long Tamil titles and the button never squeeze each other on narrow phones.
                             Column(
@@ -427,28 +425,20 @@ fun LibraryScreen(
                                 Text(
                                     text = Strings.crisisHelpLibraryBannerTitle(),
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = Color.White,
+                                    color = c.textPrimary,
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Text(
                                     text = Strings.crisisHelpLibraryBannerSubtitle(),
                                     style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
-                                    color = Color.White.copy(alpha = 0.88f),
+                                    color = c.textSecondary,
                                 )
                                 Spacer(Modifier.height(10.dp))
-                                Surface(
+                                ThemedSecondaryButton(
+                                    text = Strings.crisisHelpOpenDirectory(),
                                     onClick = go,
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = Color.White.copy(alpha = 0.10f),
-                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.38f)),
-                                ) {
-                                    Text(
-                                        Strings.crisisHelpOpenDirectory(),
-                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                        color = Color.White,
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                    )
-                                }
+                                    minHeight = 44.dp,
+                                )
                             }
                         }
                     }
@@ -469,7 +459,7 @@ fun LibraryScreen(
                                         "Dev: prepare Digital Survival E2E seed"
                                     },
                                 style = MaterialTheme.typography.labelLarge,
-                                color = Color.White.copy(alpha = 0.92f),
+                                color = c.link,
                             )
                         }
                     }
@@ -478,7 +468,7 @@ fun LibraryScreen(
                     Text(
                         text = Strings.dashboardSpotlightSubtitle(),
                         style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
-                        color = Color.White.copy(alpha = 0.82f),
+                        color = c.textOnBackgroundSoft,
                     )
                 }
             }

@@ -85,7 +85,7 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
         assertThat(profileBootResponse.body).containsKey("children")
         assertThat(profileBootResponse.body).containsKey("subscription")
         
-        val parent = profileBootResponse.body!!["parent"] as Map<*, *>
+        val parent = profileBootResponse.body!!["parent"] as Map<String, Any?>
         assertThat(parent).containsKey("id")
         assertThat(parent).containsKey("email")
         
@@ -144,7 +144,7 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
         val updatedChildren = updatedProfileResponse.body!!["children"] as List<*>
         assertThat(updatedChildren).hasSize(1)
         
-        val child = updatedChildren[0] as Map<*, *>
+        val child = updatedChildren[0] as Map<String, Any?>
         assertThat(child["name"]).isEqualTo("Maya")
         assertThat(child).containsKeys("readingLevel", "vocabularyCount", "lifeReadinessScore")
         
@@ -231,7 +231,7 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
         )
         
         val initialChildren = initialProfileResponse.body!!["children"] as List<*>
-        val initialChild = initialChildren[0] as Map<*, *>
+        val initialChild = initialChildren[0] as Map<String, Any?>
         val initialVocabulary = (initialChild["vocabularyCount"] as Number).toInt()
         val initialReadingLevel = (initialChild["readingLevel"] as Number).toInt()
         
@@ -281,7 +281,7 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
             )
             
             val updatedChildren = updatedProfileResponse.body!!["children"] as List<*>
-            val updatedChild = updatedChildren[0] as Map<*, *>
+            val updatedChild = updatedChildren[0] as Map<String, Any?>
             val updatedVocabulary = (updatedChild["vocabularyCount"] as Number).toInt()
             
             // Vocabulary might increase after story completion
@@ -315,7 +315,7 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
         
         val stories = libraryResponse.body!!["content"] as List<*>
         if (stories.isNotEmpty()) {
-            val storyId = ((stories[0] as Map<*, *>)["id"] as Number).toLong()
+            val storyId = ((stories[0] as Map<String, Any?>)["id"] as Number).toLong()
             
             val savePositionBody = """
                 {
@@ -372,7 +372,7 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
         
         val stories = libraryResponse.body!!["content"] as List<*>
         if (stories.isNotEmpty()) {
-            val storyId = ((stories[0] as Map<*, *>)["id"] as Number).toLong()
+            val storyId = ((stories[0] as Map<String, Any?>)["id"] as Number).toLong()
             
             // Complete the story
             val completeStoryBody = """
@@ -433,7 +433,7 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
             mapTypeRef
         )
         
-        val parent = profileResponse.body!!["parent"] as Map<*, *>
+        val parent = profileResponse.body!!["parent"] as Map<String, Any?>
         assertThat(parent["name"]).isEqualTo("Persistent Parent")
         assertThat(parent["nickname"]).isEqualTo("PP")
         
@@ -502,8 +502,8 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
         )
         
         val updatedChildren = updatedProfileResponse.body!!["children"] as List<*>
-        val updatedChild1 = updatedChildren.find { (it as Map<*, *>)["id"] == child1Id } as Map<*, *>
-        val updatedChild2 = updatedChildren.find { (it as Map<*, *>)["id"] == child2Id } as Map<*, *>
+        val updatedChild1 = updatedChildren.find { (it as Map<String, Any?>)["id"] == child1Id } as Map<String, Any?>
+        val updatedChild2 = updatedChildren.find { (it as Map<String, Any?>)["id"] == child2Id } as Map<String, Any?>
         
         assertThat(updatedChild1["name"]).isEqualTo("Child One Updated")
         assertThat(updatedChild2["name"]).isEqualTo("Child Two")
@@ -533,7 +533,7 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
         
         val stories = libraryResponse.body!!["content"] as List<*>
         if (stories.isNotEmpty()) {
-            val storyId = ((stories[0] as Map<*, *>)["id"] as Number).toLong()
+            val storyId = ((stories[0] as Map<String, Any?>)["id"] as Number).toLong()
             
             // Save playback position
             val savePositionBody = """
@@ -580,7 +580,7 @@ class ProfileProgressTrackingWorkflowTest : IntegrationTestBase() {
         val subscription = profileResponse.body!!["subscription"]
         // Subscription might be null for free users
         if (subscription != null) {
-            val subMap = subscription as Map<*, *>
+            val subMap = subscription as Map<String, Any?>
             assertThat(subMap).containsKeys("plan", "status")
         }
     }

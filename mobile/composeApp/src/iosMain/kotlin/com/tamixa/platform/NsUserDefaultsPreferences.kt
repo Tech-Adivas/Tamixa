@@ -112,6 +112,14 @@ class NsUserDefaultsPreferences : PreferencesPort {
         defaults.synchronize()
     }
 
+    override suspend fun getThemeMode(): String =
+        defaults.stringForKey("${prefix}theme_mode")?.trim().orEmpty()
+
+    override suspend fun setThemeMode(key: String) {
+        defaults.setObject(key, forKey = "${prefix}theme_mode")
+        defaults.synchronize()
+    }
+
     override suspend fun getStoryAgeBand(): String =
         defaults.stringForKey("${prefix}story_age_band")?.trim().orEmpty()
 
@@ -206,5 +214,66 @@ class NsUserDefaultsPreferences : PreferencesPort {
             defaults.setObject(t, forKey = key)
         }
         defaults.synchronize()
+    }
+
+    override suspend fun getTangramProgress(): String =
+        defaults.stringForKey("${prefix}tangram_progress").orEmpty()
+
+    override suspend fun setTangramProgress(value: String) {
+        defaults.setObject(value, forKey = "${prefix}tangram_progress")
+        defaults.synchronize()
+    }
+
+    override suspend fun getMemoryMatchProgress(): String =
+        defaults.stringForKey("${prefix}memory_match_progress").orEmpty()
+
+    override suspend fun setMemoryMatchProgress(value: String) {
+        defaults.setObject(value, forKey = "${prefix}memory_match_progress")
+        defaults.synchronize()
+    }
+
+    override suspend fun getRhymeCatcherProgress(): String =
+        defaults.stringForKey("${prefix}rhyme_catcher_progress").orEmpty()
+
+    override suspend fun setRhymeCatcherProgress(value: String) {
+        defaults.setObject(value, forKey = "${prefix}rhyme_catcher_progress")
+        defaults.synchronize()
+    }
+
+    override suspend fun getPendingRewardEvents(): String =
+        defaults.stringForKey("${prefix}pending_reward_events").orEmpty()
+
+    override suspend fun setPendingRewardEvents(value: String) {
+        defaults.setObject(value, forKey = "${prefix}pending_reward_events")
+        defaults.synchronize()
+    }
+
+    override suspend fun getWordDetectiveProgress(): String =
+        defaults.stringForKey("${prefix}word_detective_progress").orEmpty()
+
+    override suspend fun setWordDetectiveProgress(value: String) {
+        defaults.setObject(value, forKey = "${prefix}word_detective_progress")
+        defaults.synchronize()
+    }
+
+    override suspend fun getAbacusProgress(): String =
+        defaults.stringForKey("${prefix}abacus_progress").orEmpty()
+
+    override suspend fun setAbacusProgress(value: String) {
+        defaults.setObject(value, forKey = "${prefix}abacus_progress")
+    }
+
+    override suspend fun getActivitiesData(): String =
+        defaults.stringForKey("${prefix}activities_data").orEmpty()
+
+    override suspend fun setActivitiesData(value: String) {
+        defaults.setObject(value, forKey = "${prefix}activities_data")
+    }
+
+    override suspend fun getDiscoveryData(): String =
+        defaults.stringForKey("${prefix}do_you_know_data").orEmpty()
+
+    override suspend fun setDiscoveryData(value: String) {
+        defaults.setObject(value, forKey = "${prefix}do_you_know_data")
     }
 }

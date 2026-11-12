@@ -19,8 +19,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,10 +50,10 @@ import com.tamixa.ui.components.AppScreenBackground
 import com.tamixa.ui.components.TamixaBottomBar
 import com.tamixa.ui.components.TamixaTab
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaCardColors
-import com.tamixa.ui.theme.TamixaColors
-import com.tamixa.ui.theme.TamixaContentColors
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
+import androidx.compose.ui.semantics.Role
 import com.tamixa.platform.LocalAvatarImage
 import com.tamixa.platform.LocalVoiceRecording
 import com.tamixa.platform.rememberImagePickerLauncher
@@ -193,13 +191,14 @@ fun MyVoiceAndAvatarScreen(
 
     // Avatar card tap. Previously non-premium users always went to the static Subscription screen.
     //  - Premium with a voice: AvatarUpload screen (upload to backend), unchanged.
-    //  - Premium without a voice: no-op (card asks to create a voice first), unchanged.
+    //  - Premium without a voice: Voice screen (the card asks to create a voice first).
     //  - Dev local test: open the gallery picker and keep the photo on the device; the active photo is then
     //    backed up as the profile avatar by onSyncLocalMedia.
     //  - Otherwise: Subscription screen, unchanged.
     val onAvatarCardClick: () -> Unit = when {
         isPremiumForAvatar && hasMyVoice -> onNavigateToAvatar
-        isPremiumForAvatar -> ({ })
+        // Premium without a voice: the avatar needs a voice first, so start with the voice.
+        isPremiumForAvatar -> onNavigateToVoice
         allowLocalRecordingTest -> launchPhotoPicker
         else -> onNavigateToSubscription
     }
@@ -288,7 +287,7 @@ fun MyVoiceAndAvatarScreen(
             )
         }
     ) { paddingValues ->
-        val colorScheme = MaterialTheme.colorScheme
+        val c = TamixaTheme.colors
         Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
             AppScreenBackground(showClouds = false)
             Column(
@@ -306,20 +305,20 @@ fun MyVoiceAndAvatarScreen(
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
                     ),
-                    color = TamixaColors.cream
+                    color = c.textOnBackground
                 )
                 Text(
                     text = Strings.voiceScreenSubline(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TamixaColors.cream.copy(alpha = 0.9f)
+                    color = c.textOnBackgroundSoft
                 )
-                Card(
+                Box(
                     // Was: if (canOpenVoice) onNavigateToVoice else onNavigateToSubscription
-                    onClick = onVoiceCardClick,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                    colors = TamixaCardColors.surface(),
-                    elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .themedCard()
+                        .clickable(role = Role.Button, onClick = onVoiceCardClick),
+                    contentAlignment = Alignment.Center
                 ) {
                     Column(
                         modifier = Modifier.padding(
@@ -331,30 +330,25 @@ fun MyVoiceAndAvatarScreen(
                         Icon(
                             Icons.Default.Mic,
                             contentDescription = Strings.voiceCtaCloneYourVoice(),
-                            tint = TamixaColors.goldAccent,
+                            tint = c.brand,
                             modifier = Modifier.size(48.dp)
                         )
                         Spacer(Modifier.height(TamixaDesignTokens.smallSpacing))
                         Text(
                             Strings.voiceCtaCloneYourVoice(),
                             style = MaterialTheme.typography.titleLarge,
-                            color = TamixaContentColors.cardPrimary()
+                            color = c.textPrimary
                         )
                         Text(
                             if (canOpenVoice) Strings.tapToStartRecording() else Strings.uploadVoicePremiumPrompt(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TamixaContentColors.cardSecondary()
+                            color = c.textSecondary
                         )
                     }
                 }
                 // Saved local recordings: one row each with play / stop and delete. Dev local test only.
                 if (allowLocalRecordingTest && savedRecordings.isNotEmpty()) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                        colors = TamixaCardColors.surface(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                         Column(
                             modifier = Modifier.padding(
                                 horizontal = TamixaDesignTokens.contentPaddingHorizontal,
@@ -375,7 +369,7 @@ fun MyVoiceAndAvatarScreen(
                                         Icon(
                                             if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
                                             contentDescription = if (isPlaying) Strings.stopPlayback() else Strings.playSavedRecording(),
-                                            tint = TamixaColors.goldAccent
+                                            tint = c.brand
                                         )
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
@@ -383,12 +377,12 @@ fun MyVoiceAndAvatarScreen(
                                         Text(
                                             Strings.savedRecordingNumber(savedRecordings.size - index),
                                             style = MaterialTheme.typography.titleSmall,
-                                            color = TamixaContentColors.cardPrimary()
+                                            color = c.textPrimary
                                         )
                                         Text(
                                             formatRecordingTime(recording.createdAtMillis),
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = TamixaContentColors.cardSecondary()
+                                            color = c.textSecondary
                                         )
                                         LocalMediaBackupLabel(backedUp = recording.backedUp, isSyncing = isSyncing)
                                     }
@@ -397,7 +391,7 @@ fun MyVoiceAndAvatarScreen(
                                         Icon(
                                             Icons.Default.Delete,
                                             contentDescription = Strings.deleteSavedRecording(),
-                                            tint = TamixaContentColors.cardSecondary()
+                                            tint = c.textSecondary
                                         )
                                     }
                                 }
@@ -405,13 +399,13 @@ fun MyVoiceAndAvatarScreen(
                         }
                     }
                 }
-                Card(
+                Box(
                     // Was: if (premium && hasMyVoice) onNavigateToAvatar else if (!premium) onNavigateToSubscription else no-op
-                    onClick = onAvatarCardClick,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                    colors = TamixaCardColors.surface(),
-                    elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .themedCard()
+                        .clickable(role = Role.Button, onClick = onAvatarCardClick),
+                    contentAlignment = Alignment.Center
                 ) {
                     Column(
                         modifier = Modifier.padding(
@@ -433,7 +427,7 @@ fun MyVoiceAndAvatarScreen(
                         Text(
                             Strings.avatarScreenHeadline(),
                             style = MaterialTheme.typography.titleLarge,
-                            color = TamixaContentColors.cardPrimary()
+                            color = c.textPrimary
                         )
                         Text(
                             when {
@@ -443,18 +437,13 @@ fun MyVoiceAndAvatarScreen(
                                 else -> Strings.avatarCtaAddPhoto()
                             },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TamixaContentColors.cardSecondary()
+                            color = c.textSecondary
                         )
                     }
                 }
                 // Saved local photos: horizontal thumbnails, each with delete. Dev local test only.
                 if (allowLocalRecordingTest && savedPhotos.isNotEmpty()) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                        colors = TamixaCardColors.surface(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -477,7 +466,7 @@ fun MyVoiceAndAvatarScreen(
                                                 .clip(RoundedCornerShape(TamixaDesignTokens.inputRadius))
                                                 .border(
                                                     width = if (isActive) 3.dp else 0.dp,
-                                                    color = if (isActive) TamixaColors.goldAccent else Color.Transparent,
+                                                    color = if (isActive) c.brand else Color.Transparent,
                                                     shape = RoundedCornerShape(TamixaDesignTokens.inputRadius)
                                                 )
                                                 .clickable {
@@ -494,7 +483,7 @@ fun MyVoiceAndAvatarScreen(
                                             Icon(
                                                 Icons.Default.CheckCircle,
                                                 contentDescription = null,
-                                                tint = TamixaColors.goldAccent,
+                                                tint = c.brand,
                                                 modifier = Modifier.padding(4.dp).size(22.dp)
                                             )
                                         }
@@ -502,7 +491,7 @@ fun MyVoiceAndAvatarScreen(
                                     Text(
                                         formatRecordingTime(photo.createdAtMillis),
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = TamixaContentColors.cardSecondary()
+                                        color = c.textSecondary
                                     )
                                     // The server keeps one profile photo, so only the active one is backed up.
                                     if (isActive) LocalMediaBackupLabel(backedUp = photo.backedUp, isSyncing = isSyncing)
@@ -519,7 +508,7 @@ fun MyVoiceAndAvatarScreen(
                                         Icon(
                                             Icons.Default.Delete,
                                             contentDescription = Strings.deleteSavedPhoto(),
-                                            tint = TamixaContentColors.cardSecondary()
+                                            tint = c.textSecondary
                                         )
                                     }
                                 }
@@ -535,6 +524,7 @@ fun MyVoiceAndAvatarScreen(
 /** "Saved" / "Not saved yet" (or "Saving…" while uploading) under a saved item. */
 @Composable
 private fun LocalMediaBackupLabel(backedUp: Boolean, isSyncing: Boolean) {
+    val c = TamixaTheme.colors
     Text(
         text = when {
             backedUp -> Strings.mediaSaved()
@@ -542,7 +532,7 @@ private fun LocalMediaBackupLabel(backedUp: Boolean, isSyncing: Boolean) {
             else -> Strings.mediaNotSavedYet()
         },
         style = MaterialTheme.typography.labelSmall,
-        color = if (backedUp) TamixaColors.goldAccent else TamixaContentColors.cardSecondary()
+        color = if (backedUp) c.success else c.textSecondary
     )
 }
 
@@ -551,7 +541,7 @@ private fun LocalMediaBackupLabel(backedUp: Boolean, isSyncing: Boolean) {
 private fun BackUpNowButton(visible: Boolean, onClick: () -> Unit) {
     if (!visible) return
     androidx.compose.material3.TextButton(onClick = onClick) {
-        Text(Strings.retry(), color = TamixaColors.goldAccent)
+        Text(Strings.retry(), color = TamixaTheme.colors.brand)
     }
 }
 

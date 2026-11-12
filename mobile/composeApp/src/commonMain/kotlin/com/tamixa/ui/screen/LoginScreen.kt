@@ -44,63 +44,37 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tamixa.ui.components.TamixaFullLogo
+import com.tamixa.ui.components.HeritageWordmark
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.state.UiState
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.components.TamixaPrimaryButton
 import com.tamixa.ui.components.AppScreenBackground
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.theme.TamixaDesignTokens
 import com.tamixa.ui.theme.TamixaDialogDefaults
 
 private val LoginCardShape = RoundedCornerShape(28.dp)
 
 /**
- * High-contrast “sign-in sheet” on the starfield — warm paper, Storybook Dusk border + accent rail
- * so the palette reads immediately (not just micro-shadow tweaks).
+ * Sign-in sheet: the theme's card surface (frosted white / ivory with gold rim) plus a brand accent rail.
  */
 @Composable
 private fun LoginThemeCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val c = TamixaTheme.colors
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 16.dp,
-                shape = LoginCardShape,
-                ambientColor = Color.Black.copy(alpha = 0.22f),
-                spotColor = TamixaColors.terracotta.copy(alpha = 0.22f),
-            )
-            .clip(LoginCardShape)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFFFFFDF9),
-                        Color(0xFFF2E8DE),
-                    ),
-                ),
-            )
-            .border(
-                BorderStroke(
-                    width = 2.dp,
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            TamixaColors.terracotta.copy(alpha = 0.7f),
-                            TamixaColors.deepTeal.copy(alpha = 0.58f),
-                        ),
-                    ),
-                ),
-                shape = LoginCardShape,
-            ),
+            .themedCard(LoginCardShape),
     ) {
         Box(
             modifier = Modifier
@@ -108,7 +82,7 @@ private fun LoginThemeCard(
                 .height(5.dp)
                 .background(
                     Brush.horizontalGradient(
-                        colors = listOf(TamixaColors.terracotta, TamixaColors.deepTeal),
+                        colors = listOf(c.brand, c.textHighlight),
                     ),
                 ),
         )
@@ -244,6 +218,7 @@ private fun WelcomeContent(
     onNavigateToRegister: (() -> Unit)?,
     loginState: UiState<*>
 ) {
+    val c = TamixaTheme.colors
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -256,8 +231,8 @@ private fun WelcomeContent(
         LoginThemeCard(Modifier.fillMaxWidth()) {
             Text(
                 text = Strings.welcomeToTamixa(),
-                style = MaterialTheme.typography.headlineMedium,
-                color = TamixaColors.appHeading,
+                style = MaterialTheme.typography.headlineMedium.copy(fontFamily = TamixaTheme.fonts.display),
+                color = c.textPrimary,
                 textAlign = TextAlign.Center,
                 maxLines = 3,
             )
@@ -266,12 +241,12 @@ private fun WelcomeContent(
                 text = Strings.loginWelcomeTagline(),
                 modifier = Modifier.padding(horizontal = 4.dp),
                 style = MaterialTheme.typography.bodyMedium,
-                color = TamixaColors.appTextSecondary,
+                color = c.textSecondary,
                 textAlign = TextAlign.Center,
                 maxLines = 4,
             )
             Spacer(Modifier.height(18.dp))
-            TamixaFullLogo(size = 200.dp)
+            HeritageWordmark(fontSize = 40.sp)
             Spacer(Modifier.height(22.dp))
             PhoneInputField(
                 value = phone,
@@ -301,7 +276,7 @@ private fun WelcomeContent(
             TextButton(
                 onClick = onPasswordless,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.textButtonColors(contentColor = TamixaColors.deepTeal),
+                colors = ButtonDefaults.textButtonColors(contentColor = c.brand),
             ) {
                 Text(Strings.passwordlessLogin(), style = MaterialTheme.typography.bodyMedium)
             }
@@ -309,7 +284,7 @@ private fun WelcomeContent(
                 TextButton(
                     onClick = goRegister,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.textButtonColors(contentColor = TamixaColors.terracotta),
+                    colors = ButtonDefaults.textButtonColors(contentColor = c.textHighlight),
                 ) {
                     Text(Strings.registerWithEmail(), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -320,7 +295,7 @@ private fun WelcomeContent(
             text = Strings.termsAndPrivacyDisclaimer(),
             modifier = Modifier.padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal),
             style = MaterialTheme.typography.bodySmall,
-            color = TamixaColors.cream.copy(alpha = 0.9f),
+            color = c.textOnBackgroundSoft,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(24.dp))
@@ -334,18 +309,19 @@ private fun PhoneInputField(
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(TamixaDesignTokens.inputRadius)
+    val c = TamixaTheme.colors
     Surface(
         modifier = modifier
             .shadow(
                 elevation = 4.dp,
                 shape = shape,
-                ambientColor = Color(0xFF2C2520).copy(alpha = 0.12f),
-                spotColor = Color.Black.copy(alpha = 0.06f),
+                ambientColor = c.cardShadow,
+                spotColor = c.cardShadow,
             )
             .clip(shape)
-            .border(BorderStroke(1.dp, Color(0xFF2C2520).copy(alpha = 0.08f)), shape),
+            .border(BorderStroke(1.5.dp, c.inputBorder), shape),
         shape = shape,
-        color = TamixaColors.inputSurface,
+        color = c.inputFill,
         shadowElevation = 0.dp
     ) {
         Row(
@@ -357,7 +333,7 @@ private fun PhoneInputField(
             Text(
                 text = "+91",
                 style = MaterialTheme.typography.titleMedium,
-                color = TamixaColors.onInputSurface
+                color = c.inputText
             )
             Spacer(Modifier.width(12.dp))
             BasicTextField(
@@ -367,14 +343,14 @@ private fun PhoneInputField(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                textStyle = MaterialTheme.typography.titleMedium.copy(color = TamixaColors.onInputSurface)
+                textStyle = MaterialTheme.typography.titleMedium.copy(color = c.inputText)
             ) { field ->
                 Box {
                     if (value.isEmpty()) {
                         Text(
                             Strings.enterPhoneNumber(),
                             style = MaterialTheme.typography.titleMedium,
-                            color = TamixaColors.onInputSurface.copy(alpha = 0.6f)
+                            color = c.inputLabel
                         )
                     }
                     field()
@@ -394,6 +370,7 @@ private fun OtpVerificationContent(
     loginState: UiState<*>,
     otpError: String?
 ) {
+    val c = TamixaTheme.colors
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -405,7 +382,7 @@ private fun OtpVerificationContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TamixaColors.cream)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = c.textOnBackground)
             }
             Spacer(Modifier.weight(1f))
         }
@@ -413,14 +390,17 @@ private fun OtpVerificationContent(
         LoginThemeCard(Modifier.fillMaxWidth()) {
             Text(
                 text = Strings.enterOtpCode(),
-                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                color = TamixaColors.appHeading,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = TamixaTheme.fonts.display,
+                ),
+                color = c.textPrimary,
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = "${Strings.otpSentTo()} $phone",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TamixaColors.appTextSecondary,
+                color = c.textSecondary,
             )
             Spacer(Modifier.height(28.dp))
             OtpDigitRow(otpCode = otpCode, onOtpChange = onOtpChange)
@@ -445,7 +425,7 @@ private fun OtpVerificationContent(
             Text(
                 text = "${Strings.haventReceivedCode()} ${Strings.resendOtpIn(25)}",
                 style = MaterialTheme.typography.bodySmall,
-                color = TamixaColors.appTextSecondary,
+                color = c.textSecondary,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -458,6 +438,7 @@ private fun OtpDigitRow(
     onOtpChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val c = TamixaTheme.colors
     Box(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -473,13 +454,16 @@ private fun OtpDigitRow(
                         .shadow(
                             elevation = 4.dp,
                             shape = cellShape,
-                            ambientColor = Color(0xFF2C2520).copy(alpha = 0.12f),
-                            spotColor = Color.Black.copy(alpha = 0.06f),
+                            ambientColor = c.cardShadow,
+                            spotColor = c.cardShadow,
                         )
                         .clip(cellShape)
-                        .border(BorderStroke(1.dp, Color(0xFF2C2520).copy(alpha = 0.08f)), cellShape),
+                        .border(
+                            BorderStroke(if (index == otpCode.length) 2.dp else 1.5.dp, if (index == otpCode.length) c.brand else c.inputBorder),
+                            cellShape,
+                        ),
                     shape = cellShape,
-                    color = TamixaColors.inputSurface,
+                    color = c.inputFill,
                     shadowElevation = 0.dp
                 ) {
                     Box(
@@ -489,7 +473,7 @@ private fun OtpDigitRow(
                         Text(
                             text = char,
                             style = MaterialTheme.typography.headlineSmall,
-                            color = TamixaColors.onInputSurface
+                            color = c.inputText
                         )
                     }
                 }
@@ -645,6 +629,7 @@ private fun PasswordlessMagicLinkContent(
     var acceptedTerms by remember { mutableStateOf(false) }
     var acceptedPrivacy by remember { mutableStateOf(false) }
     var acceptedParentalAttestation by remember { mutableStateOf(false) }
+    val c = TamixaTheme.colors
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -653,14 +638,14 @@ private fun PasswordlessMagicLinkContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        TamixaFullLogo()
-        Spacer(Modifier.height(20.dp))
+        HeritageWordmark(fontSize = 48.sp)
+Spacer(Modifier.height(20.dp))
         LoginThemeCard {
             Text(
                 Strings.finishEmailLinkSignIn(),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = TamixaColors.deepTeal,
+                color = c.brand,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -668,7 +653,7 @@ private fun PasswordlessMagicLinkContent(
             Text(
                 Strings.passwordlessLogin(),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = c.textSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -678,21 +663,21 @@ private fun PasswordlessMagicLinkContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Checkbox(checked = acceptedTerms, onCheckedChange = { acceptedTerms = it })
-                Text(Strings.agreeTerms(), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(8.dp))
+                Text(Strings.agreeTerms(), style = MaterialTheme.typography.bodySmall, color = c.textPrimary, modifier = Modifier.padding(8.dp))
             }
             Row(
                 modifier = Modifier.fillMaxWidth().clickable { acceptedPrivacy = !acceptedPrivacy },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Checkbox(checked = acceptedPrivacy, onCheckedChange = { acceptedPrivacy = it })
-                Text(Strings.agreePrivacy(), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(8.dp))
+                Text(Strings.agreePrivacy(), style = MaterialTheme.typography.bodySmall, color = c.textPrimary, modifier = Modifier.padding(8.dp))
             }
             Row(
                 modifier = Modifier.fillMaxWidth().clickable { acceptedParentalAttestation = !acceptedParentalAttestation },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Checkbox(checked = acceptedParentalAttestation, onCheckedChange = { acceptedParentalAttestation = it })
-                Text(Strings.parentalAttestation(), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(8.dp))
+                Text(Strings.parentalAttestation(), style = MaterialTheme.typography.bodySmall, color = c.textPrimary, modifier = Modifier.padding(8.dp))
             }
             (loginState as? UiState.Error)?.message?.takeIf { it.isNotBlank() }?.let { err ->
                 Spacer(Modifier.height(8.dp))
@@ -707,7 +692,11 @@ private fun PasswordlessMagicLinkContent(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(8.dp))
-            TextButton(onClick = onUseOtherMethod, modifier = Modifier.fillMaxWidth()) {
+            TextButton(
+                onClick = onUseOtherMethod,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.textButtonColors(contentColor = c.brand),
+            ) {
                 Text(Strings.chooseSignIn())
             }
         }

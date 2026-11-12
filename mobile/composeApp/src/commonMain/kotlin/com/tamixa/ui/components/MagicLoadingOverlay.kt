@@ -50,7 +50,7 @@ fun MagicLoadingOverlay(
                 Text(
                     message,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = com.tamixa.ui.theme.TamixaTheme.colors.textOnBackgroundSoft
                 )
             }
         }

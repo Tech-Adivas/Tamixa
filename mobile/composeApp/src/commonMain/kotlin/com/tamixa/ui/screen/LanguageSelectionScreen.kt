@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,7 +40,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -51,9 +51,9 @@ import com.tamixa.ui.components.AppScreenBackground
 import com.tamixa.ui.components.TamixaLanguageLogo
 import com.tamixa.ui.components.TamixaPrimaryButton
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.OnboardingCardColors
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
 
 data class LanguageOption(
     val code: String,
@@ -79,6 +79,7 @@ fun LanguageSelectionScreen(
 ) {
     var selectedCode by remember { mutableStateOf<String?>(com.tamixa.util.TamixaConstants.DEFAULT_LANGUAGE) }
     val effectiveCode = selectedCode ?: com.tamixa.util.TamixaConstants.DEFAULT_LANGUAGE
+    val c = TamixaTheme.colors
     Box(modifier = Modifier.fillMaxSize()) {
         AppScreenBackground(showStars = true, showClouds = true, animateStars = false)
         Column(
@@ -91,13 +92,10 @@ fun LanguageSelectionScreen(
             Spacer(Modifier.height(TamixaDesignTokens.smallSpacing))
             OnboardingEduStoryBadge(modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(TamixaDesignTokens.smallSpacing + 4.dp))
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                color = Color.White.copy(alpha = 0.07f),
-                border = BorderStroke(1.dp, TamixaColors.deepTeal.copy(alpha = 0.32f)),
-                shadowElevation = 0.dp,
-                tonalElevation = 0.dp,
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .themedCard(RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge)),
             ) {
                 Column(
                     modifier = Modifier.padding(
@@ -112,7 +110,8 @@ fun LanguageSelectionScreen(
                             letterSpacing = (-0.35).sp,
                             lineHeight = 30.sp,
                         ),
-                        color = OnboardingCardColors.onboardingHeadline,
+                        fontFamily = TamixaTheme.fonts.display,
+                        color = c.textPrimary,
                     )
                     Spacer(Modifier.height(TamixaDesignTokens.smallSpacing - 4.dp))
                     Text(
@@ -121,7 +120,7 @@ fun LanguageSelectionScreen(
                             lineHeight = 22.sp,
                             letterSpacing = 0.1.sp,
                         ),
-                        color = OnboardingCardColors.onboardingSubline,
+                        color = c.textSecondary,
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -130,7 +129,7 @@ fun LanguageSelectionScreen(
                             fontWeight = FontWeight.Medium,
                             letterSpacing = 1.4.sp,
                         ),
-                        color = TamixaColors.eduStoryMint.copy(alpha = 0.92f),
+                        color = c.textHighlight,
                     )
                 }
             }
@@ -152,18 +151,16 @@ fun LanguageSelectionScreen(
                             .shadow(
                                 elevation = TamixaDesignTokens.cardElevation,
                                 shape = haloShape,
-                                ambientColor = Color.Black.copy(alpha = 0.2f),
-                                spotColor = TamixaColors.deepTeal.copy(alpha = 0.22f),
+                                ambientColor = c.cardShadow,
+                                spotColor = c.cardShadow,
                             )
                             .clip(haloShape)
                             .background(
                                 Brush.radialGradient(
-                                    colors = listOf(
-                                        Color.White.copy(alpha = 0.11f),
-                                        Color.White.copy(alpha = 0.03f),
-                                    ),
+                                    colors = listOf(c.cardFillStrong, c.cardFill),
                                 ),
-                            ),
+                            )
+                            .border(TamixaTheme.shapes.cardBorderWidth, c.cardBorder, haloShape),
                         contentAlignment = Alignment.Center
                     ) {
                         TamixaLanguageLogo(
@@ -178,7 +175,8 @@ fun LanguageSelectionScreen(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = (-0.5).sp,
                         ),
-                        color = TamixaColors.cream,
+                        fontFamily = TamixaTheme.fonts.display,
+                        color = c.textOnBackground,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -202,13 +200,13 @@ fun LanguageSelectionScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
-                color = Color.Transparent,
-                border = BorderStroke(1.dp, TamixaColors.deepTeal.copy(alpha = 0.22f)),
+                color = c.panelFill,
+                border = BorderStroke(1.dp, c.panelBorder),
             ) {
                 Text(
                     text = Strings.storiesInPreferredLanguage(),
                     style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
-                    color = TamixaColors.cream.copy(alpha = 0.72f),
+                    color = c.textSecondary,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                     textAlign = TextAlign.Center,
                 )
@@ -236,6 +234,7 @@ private fun LanguageGridTile(
         animationSpec = tween(120), label = "langTileScale"
     )
     val shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge)
+    val c = TamixaTheme.colors
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -244,26 +243,17 @@ private fun LanguageGridTile(
                 elevation = if (isSelected) TamixaDesignTokens.carouselCardShadowElevation else TamixaDesignTokens.listCardShadowElevation,
                 shape = shape,
                 ambientColor = TamixaDesignTokens.listCardShadowAmbient,
-                spotColor = if (isSelected) {
-                    TamixaColors.deepTeal.copy(alpha = 0.24f)
-                } else {
-                    TamixaColors.deepTeal.copy(alpha = 0.07f)
-                },
+                spotColor = if (isSelected) c.cardShadow else c.cardShadow.copy(alpha = 0.3f),
             )
             .scale(scale)
             .clip(shape)
             .clickable(onClick = onClick)
             .semantics { contentDescription = "Select ${option.labelLatin}" },
         shape = shape,
-        color = if (isSelected) {
-            TamixaColors.deepTeal.copy(alpha = 0.2f)
-        } else {
-            Color.White.copy(alpha = 0.06f)
-        },
+        color = if (isSelected) c.cardFillStrong else c.cardFill,
         border = BorderStroke(
-            width = if (isSelected) 2.dp else 1.dp,
-            color = if (isSelected) TamixaColors.eduStoryMint.copy(alpha = 0.75f)
-            else TamixaColors.deepTeal.copy(alpha = 0.28f)
+            width = if (isSelected) 2.5.dp else TamixaTheme.shapes.tileBorderWidth,
+            color = if (isSelected) c.brand else c.cardBorder,
         ),
         shadowElevation = 0.dp,
         tonalElevation = 0.dp,
@@ -288,7 +278,7 @@ private fun LanguageGridTile(
                         letterSpacing = (-0.1).sp,
                         lineHeight = 20.sp,
                     ),
-                    color = if (isSelected) TamixaColors.cream else TamixaColors.cream.copy(alpha = 0.88f),
+                    color = c.textPrimary,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -301,7 +291,7 @@ private fun LanguageGridTile(
                             fontWeight = FontWeight.Medium,
                             letterSpacing = 0.2.sp,
                         ),
-                        color = TamixaColors.eduStoryMint.copy(alpha = if (isSelected) 0.95f else 0.7f),
+                        color = if (isSelected) c.brand else c.textSecondary,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -312,7 +302,7 @@ private fun LanguageGridTile(
                 Icon(
                     Icons.Default.Check,
                     contentDescription = Strings.selected(),
-                    tint = TamixaColors.eduStoryMint,
+                    tint = c.brand,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(8.dp)

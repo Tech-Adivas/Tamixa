@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,13 +39,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tamixa.composeapp.generated.resources.Res
-import com.tamixa.composeapp.generated.resources.tamixa_app_icon
-import com.tamixa.ui.components.StarryNightBackground
+import com.tamixa.composeapp.generated.resources.home_logo_tamixa
+import com.tamixa.ui.components.ThemedScreenBackground
 import com.tamixa.ui.strings.Strings
 import com.tamixa.platform.playSplashRevealSound
-import com.tamixa.ui.theme.TamixaColors
 import com.tamixa.ui.theme.TamixaDesignTokens
-import com.tamixa.ui.theme.TamixaGradients
+import com.tamixa.ui.theme.TamixaTheme
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.PI
@@ -55,7 +55,9 @@ private const val TICK_MS = 16L
 private const val HERO_DELAY_MS = 200L
 private const val SPARKLE_START_MS = 780L
 private const val TAGLINE_DELAY_MS = 1680L
-private const val BRAND_NAME_DELAY_MS = 1100L
+
+/** Decorative sparkle colour (art, identical in both themes). */
+private val SparkleGold = Color(0xFFFFC83D)
 
 @Composable
 fun SplashScreen(
@@ -180,24 +182,18 @@ fun SplashScreen(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val logoSize: Dp = (minOf(maxWidth, maxHeight) * 0.36f).coerceAtLeast(220.dp).coerceAtMost(300.dp)
         val glowSize = (logoSize.value * 1.75f).dp.coerceAtMost(minOf(maxWidth, maxHeight) * 0.72f)
+        // The theme logo is a wide wordmark (it already spells "Tamixa"), so size it by width.
+        val logoWidth = (logoSize * 1.25f).coerceAtMost(maxWidth - 48.dp)
 
-        StarryNightBackground(
-            showStars = true,
-            showClouds = true,
-            animateStars = true,
-            ambientPresence = true
-        )
+        val colors = TamixaTheme.colors
+        val ringColor = colors.brand
+        val ringAccent = colors.textHighlight
+        val glowInner = colors.brandSoft
+        val glowOuter = colors.cardFill
+        val themeLogo = TamixaTheme.assets.logo ?: Res.drawable.home_logo_tamixa
 
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(TamixaGradients.splashStorybookVignetteBrush())
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(TamixaGradients.onboardingTopAtmosphereBrush())
-        )
+        // Themed backdrop (Pastel Sky / painted heritage scene with its emerald wash) — matches the chosen theme.
+        ThemedScreenBackground(home = true)
 
         // Concentric shockwaves — modern, no logo “plate”
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -210,13 +206,13 @@ fun SplashScreen(
                     val radius = size.minDimension * 0.12f + pr * size.minDimension * 0.42f
                     val alpha = (1f - pr) * 0.22f
                     drawCircle(
-                        color = Color.White.copy(alpha = alpha),
+                        color = ringColor.copy(alpha = alpha),
                         radius = radius,
                         center = Offset(cx, cy),
                         style = Stroke(width = 2.dp.toPx())
                     )
                     drawCircle(
-                        color = TamixaColors.goldAccent.copy(alpha = alpha * 0.5f),
+                        color = ringAccent.copy(alpha = alpha * 0.5f),
                         radius = radius * 0.92f,
                         center = Offset(cx, cy),
                         style = Stroke(width = 1.5.dp.toPx())
@@ -248,7 +244,7 @@ fun SplashScreen(
                         brush = Brush.radialGradient(
                             colors = listOf(
                                 Color.White.copy(alpha = 0.95f),
-                                TamixaColors.goldAccent.copy(alpha = 0.5f)
+                                SparkleGold.copy(alpha = 0.6f)
                             )
                         ),
                         shape = CircleShape
@@ -257,11 +253,7 @@ fun SplashScreen(
         }
 
         if (elapsed >= HERO_DELAY_MS) {
-            // Logo + brand name column — centered on screen
-            val brandNameProgress = ((elapsed - BRAND_NAME_DELAY_MS) / 380f).coerceIn(0f, 1f)
-            val brandNameAlpha = brandNameProgress * brandNameProgress * (3f - 2f * brandNameProgress)
-            val brandNameOffsetY = 14f * (1f - brandNameAlpha)
-
+            // Theme logo (wordmark) — centered on screen
             Column(
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -286,8 +278,8 @@ fun SplashScreen(
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    TamixaColors.goldAccent.copy(alpha = 0.5f),
-                                    TamixaColors.deepTeal.copy(alpha = 0.28f),
+                                    glowInner.copy(alpha = 0.75f),
+                                    glowOuter.copy(alpha = 0.35f),
                                     Color.Transparent
                                 ),
                                 center = c,
@@ -310,30 +302,10 @@ fun SplashScreen(
                         )
                     }
                     Image(
-                        painter = painterResource(Res.drawable.tamixa_app_icon),
+                        painter = painterResource(themeLogo),
                         contentDescription = "Tamixa",
-                        modifier = Modifier.size(logoSize),
+                        modifier = Modifier.width(logoWidth),
                         contentScale = ContentScale.Fit
-                    )
-                }
-
-                // Brand name — fades in after logo settles
-                if (brandNameAlpha > 0f) {
-                    Text(
-                        text = "Tamixa",
-                        modifier = Modifier
-                            .padding(top = 12.dp)
-                            .graphicsLayer {
-                                alpha = brandNameAlpha
-                                translationY = brandNameOffsetY
-                            },
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = (-1).sp,
-                            lineHeight = 40.sp
-                        ),
-                        color = TamixaColors.cream,
-                        textAlign = TextAlign.Center
                     )
                 }
             }
@@ -367,7 +339,7 @@ fun SplashScreen(
                             brush = Brush.linearGradient(
                                 colors = listOf(
                                     Color.White,
-                                    TamixaColors.goldAccent.copy(alpha = 0.85f)
+                                    SparkleGold.copy(alpha = 0.9f)
                                 )
                             ),
                             shape = CircleShape
@@ -406,7 +378,7 @@ fun SplashScreen(
                             letterSpacing = if (word.startsWith(" ")) 0.35.sp else 1.25.sp,
                             lineHeight = 24.sp
                         ),
-                        color = TamixaColors.cream.copy(alpha = 0.94f),
+                        color = colors.textOnBackground,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -420,8 +392,8 @@ fun SplashScreen(
                     .align(Alignment.TopEnd)
                     .padding(TamixaDesignTokens.screenPadding),
                 shape = RoundedCornerShape(999.dp),
-                color = Color.White.copy(alpha = 0.1f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+                color = colors.chipFill,
+                border = BorderStroke(1.dp, colors.chipBorder),
                 shadowElevation = 0.dp,
             ) {
                 Text(
@@ -431,7 +403,7 @@ fun SplashScreen(
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.4.sp,
                     ),
-                    color = TamixaColors.cream.copy(alpha = 0.95f),
+                    color = colors.chipText,
                 )
             }
         }

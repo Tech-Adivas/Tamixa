@@ -7,24 +7,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -36,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
@@ -49,6 +45,7 @@ import com.tamixa.domain.Story
 import com.tamixa.ui.components.AppScreenBackground
 import com.tamixa.ui.components.StoryCoverImage
 import com.tamixa.ui.components.TamixaScreenTopBar
+import com.tamixa.ui.components.ThemedPrimaryButton
 import com.tamixa.ui.edu.StoryCharacter
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.theme.TamixaColors
@@ -344,34 +341,17 @@ private fun PrimaryButton(
     leadingPlay: Boolean = false,
     trailingArrow: Boolean = false,
 ) {
-    Button(
+    ThemedPrimaryButton(
+        text = text,
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(18.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = TamixaColors.warmOrange,
-            contentColor = Color.White,
-            disabledContainerColor = Color.White.copy(alpha = 0.18f),
-            disabledContentColor = Color.White.copy(alpha = 0.85f),
-        ),
+        icon = if (leadingPlay) Icons.Filled.PlayArrow else null,
+        trailingIcon = if (trailingArrow) Icons.AutoMirrored.Filled.ArrowForward else null,
+        textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+        minHeight = 56.dp,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 12.dp)
-            .heightIn(min = 56.dp),
-    ) {
-        if (leadingPlay) {
-            Icon(Icons.Filled.PlayArrow, contentDescription = null)
-            Spacer(Modifier.width(6.dp))
-        }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (trailingArrow) {
-            Spacer(Modifier.width(6.dp))
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
-        }
-    }
+            .alpha(if (enabled) 1f else 0.55f),
+    )
 }

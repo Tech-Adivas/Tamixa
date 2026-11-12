@@ -1,5 +1,6 @@
 package com.tamixa.ui.components
 
+import com.tamixa.ui.theme.TamixaTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -37,10 +38,10 @@ fun TamixaPrimaryButton(
         enabled = enabled && !loading,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(TamixaDesignTokens.buttonRadius),
         colors = ButtonDefaults.buttonColors(
-            containerColor = TamixaColors.terracotta,
-            contentColor = Color.White,
-            disabledContainerColor = TamixaColors.terracotta.copy(alpha = 0.38f),
-            disabledContentColor = Color.White.copy(alpha = 0.38f)
+            containerColor = TamixaTheme.colors.primaryButton.last(),
+            contentColor = TamixaTheme.colors.primaryButtonText,
+            disabledContainerColor = TamixaTheme.colors.primaryButton.last().copy(alpha = 0.38f),
+            disabledContentColor = TamixaTheme.colors.primaryButtonText.copy(alpha = 0.6f)
         ),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = TamixaDesignTokens.buttonShadowElevation,
@@ -82,11 +83,12 @@ fun TamixaSecondaryButton(
         enabled = enabled,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(TamixaDesignTokens.buttonRadius),
         colors = ButtonDefaults.buttonColors(
-            containerColor = TamixaColors.deepTeal,
-            contentColor = Color.White,
-            disabledContainerColor = TamixaColors.deepTeal.copy(alpha = 0.38f),
-            disabledContentColor = Color.White.copy(alpha = 0.38f)
+            containerColor = TamixaTheme.colors.secondaryButtonFill,
+            contentColor = TamixaTheme.colors.secondaryButtonText,
+            disabledContainerColor = TamixaTheme.colors.secondaryButtonFill.copy(alpha = 0.5f),
+            disabledContentColor = TamixaTheme.colors.secondaryButtonText.copy(alpha = 0.5f)
         ),
+        border = androidx.compose.foundation.BorderStroke(1.5.dp, TamixaTheme.colors.secondaryButtonBorder),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 4.dp,
             pressedElevation = 2.dp

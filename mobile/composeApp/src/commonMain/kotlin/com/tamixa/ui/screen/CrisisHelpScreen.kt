@@ -1,6 +1,7 @@
 package com.tamixa.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,13 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,13 +28,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tamixa.ui.components.TamixaScreenTopBar
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.components.ThemedScreenBackground
+import com.tamixa.ui.components.ThemedSecondaryButton
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.safety.CrisisHelpline
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaCardColors
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
 import kotlinx.coroutines.launch
 
 private fun digitsForTel(raw: String): String {
@@ -59,7 +63,10 @@ fun CrisisHelpScreen(
     var saveHint by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(initialVaultText) { vault = initialVaultText }
     val scroll = rememberScrollState()
+    val c = TamixaTheme.colors
 
+    Box(modifier = Modifier.fillMaxSize()) {
+    ThemedScreenBackground(textScrim = true)
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
@@ -81,36 +88,30 @@ fun CrisisHelpScreen(
             Text(
                 text = Strings.crisisHelpIntro(),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = c.textOnBackgroundSoft,
             )
             onNavigateToCrisisNavigator?.let { go ->
                 Spacer(Modifier.height(14.dp))
-                FilledTonalButton(
+                ThemedSecondaryButton(
+                    text = Strings.crisisNavigatorEntryFromHelp(),
                     onClick = go,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
-                ) {
-                    Text(Strings.crisisNavigatorEntryFromHelp())
-                }
+                    minHeight = 48.dp,
+                )
             }
             Spacer(Modifier.height(16.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                colors = TamixaCardColors.surface(),
-                elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation),
-            ) {
+            Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                 Column(Modifier.padding(TamixaDesignTokens.cardContentPadding)) {
                     Text(
                         Strings.crisisHelp1930Title(),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = c.textHighlight,
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         Strings.crisisHelpCyberFirstHourSteps(),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = c.textPrimary,
                     )
                 }
             }
@@ -118,9 +119,9 @@ fun CrisisHelpScreen(
             Strings.crisisHelpDirectorySections().forEach { section ->
                 Text(
                     text = section.sectionTitle,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = c.textOnBackground,
+                    modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
                 )
                 section.lines.forEach { line ->
                     HelplineCard(line = line, onOpenUrl = onOpenUrl)
@@ -130,14 +131,15 @@ fun CrisisHelpScreen(
             }
             Text(
                 Strings.crisisHelpVaultTitle(),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = c.textOnBackground,
+                modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 Strings.crisisHelpVaultHint(),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = c.textOnBackgroundSoft,
             )
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
@@ -146,6 +148,18 @@ fun CrisisHelpScreen(
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 4,
                 placeholder = { Text(Strings.crisisHelpVaultPlaceholder()) },
+                shape = RoundedCornerShape(TamixaDesignTokens.inputRadius),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = c.brand,
+                    unfocusedBorderColor = c.inputBorder,
+                    focusedContainerColor = c.inputFill,
+                    unfocusedContainerColor = c.inputFill,
+                    focusedTextColor = c.inputText,
+                    unfocusedTextColor = c.inputText,
+                    focusedPlaceholderColor = c.inputLabel,
+                    unfocusedPlaceholderColor = c.inputLabel,
+                    cursorColor = c.inputText,
+                ),
             )
             Spacer(Modifier.height(10.dp))
             Row(
@@ -153,27 +167,28 @@ fun CrisisHelpScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Button(
+                ThemedPrimaryButton(
+                    text = Strings.crisisHelpVaultSave(),
                     onClick = {
                         scope.launch {
                             onSaveVault(vault.trim())
                             saveHint = Strings.crisisHelpVaultSaved()
                         }
                     },
-                ) {
-                    Text(Strings.crisisHelpVaultSave())
-                }
+                    minHeight = 48.dp,
+                )
                 saveHint?.let { h ->
-                    Text(h, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(h, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = c.textOnBackground)
                 }
             }
             Spacer(Modifier.height(20.dp))
             Text(
                 Strings.crisisHelpDisclaimer(),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = c.textOnBackgroundSoft,
             )
         }
+    }
     }
 }
 
@@ -182,36 +197,33 @@ private fun HelplineCard(
     line: CrisisHelpline,
     onOpenUrl: (String) -> Unit,
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = TamixaCardColors.surface(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-    ) {
+    val c = TamixaTheme.colors
+    Box(modifier = Modifier.fillMaxWidth().themedCard(RoundedCornerShape(TamixaTheme.shapes.tileRadius))) {
         Column(Modifier.padding(14.dp)) {
             Text(
                 line.title,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = c.textPrimary,
             )
             line.subtitle?.takeIf { it.isNotBlank() }?.let { sub ->
                 Spacer(Modifier.height(4.dp))
-                Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(sub, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
             }
             line.note?.takeIf { it.isNotBlank() }?.let { n ->
                 Spacer(Modifier.height(6.dp))
-                Text(n, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(n, style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
             }
             Spacer(Modifier.height(10.dp))
             line.websiteUrl?.takeIf { it.isNotBlank() }?.let { url ->
                 TextButton(onClick = { onOpenUrl(url) }) {
-                    Text(Strings.crisisHelpOpenWebsite())
+                    Text(Strings.crisisHelpOpenWebsite(), color = c.brand, fontWeight = FontWeight.Bold)
                 }
             }
             line.phoneNumbers.forEach { raw ->
                 val d = digitsForTel(raw)
                 if (d.isNotEmpty()) {
                     TextButton(onClick = { onOpenUrl("tel:$d") }) {
-                        Text(Strings.crisisHelpCall(raw))
+                        Text(Strings.crisisHelpCall(raw), color = c.brand, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -219,7 +231,7 @@ private fun HelplineCard(
                 val dest = digitsForTel(sms)
                 if (dest.isNotEmpty()) {
                     TextButton(onClick = { onOpenUrl("sms:$dest") }) {
-                        Text(Strings.crisisHelpSms(sms))
+                        Text(Strings.crisisHelpSms(sms), color = c.brand, fontWeight = FontWeight.Bold)
                     }
                 }
             }

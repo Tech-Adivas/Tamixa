@@ -152,7 +152,7 @@ class AdminStoryManagementWorkflowTest : IntegrationTestBase() {
         assertThat(pipelineStatusResponse.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(pipelineStatusResponse.body).containsKey("pipelineStatus")
         
-        val pipelineStatus = pipelineStatusResponse.body!!["pipelineStatus"] as Map<*, *>
+        val pipelineStatus = pipelineStatusResponse.body!!["pipelineStatus"] as Map<String, Any?>
         // Should have status for multiple languages
         assertThat(pipelineStatus).containsKeys("ta", "en", "hi", "te", "kn", "ml")
         

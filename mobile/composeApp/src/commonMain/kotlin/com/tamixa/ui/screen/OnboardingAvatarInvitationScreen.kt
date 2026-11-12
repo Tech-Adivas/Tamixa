@@ -15,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tamixa.composeapp.generated.resources.Res
@@ -24,9 +23,9 @@ import com.tamixa.composeapp.generated.resources.onboarding_avatar_hero_animated
 import com.tamixa.ui.components.TamixaPrimaryButton
 import com.tamixa.ui.components.TamixaSkipButton
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.OnboardingCardColors
 import com.tamixa.ui.theme.OnboardingCardDefaults
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.themedCard
+import com.tamixa.ui.theme.TamixaTheme
 
 /**
  * Optional onboarding step: introduce talking avatar.
@@ -95,18 +94,11 @@ private fun AvatarInvitationPreviewCard() {
     val spec = LocalOnboardingLayoutSpec.current
     val imgH = spec.scaledImageHeight(200.dp)
     val imgCorner = spec.scaledCorner(22.dp)
-    Surface(
+    val c = TamixaTheme.colors
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = OnboardingCardDefaults.cardShadowElevation,
-                shape = OnboardingCardDefaults.cardShape,
-                ambientColor = OnboardingCardDefaults.cardShadowAmbient,
-                spotColor = TamixaColors.deepTeal.copy(alpha = 0.2f)
-            ),
-        shape = OnboardingCardDefaults.cardShape,
-        color = OnboardingCardColors.cardBackground,
-        border = BorderStroke(1.dp, TamixaColors.deepTeal.copy(alpha = 0.3f))
+            .themedCard(OnboardingCardDefaults.cardShape)
     ) {
         Column(
             modifier = Modifier.padding(spec.cardContentPadding),
@@ -128,15 +120,15 @@ private fun AvatarInvitationPreviewCard() {
             }
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = OnboardingCardColors.pillBackground,
-                border = BorderStroke(1.dp, OnboardingCardColors.cardBorder.copy(alpha = 0.3f))
+                color = c.panelFill,
+                border = BorderStroke(1.dp, c.panelBorder)
             ) {
                 Text(
                     text = Strings.onboardingAvatarCardLabel(),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
                     ),
-                    color = OnboardingCardColors.onCardText,
+                    color = c.textPrimary,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
                 )
             }

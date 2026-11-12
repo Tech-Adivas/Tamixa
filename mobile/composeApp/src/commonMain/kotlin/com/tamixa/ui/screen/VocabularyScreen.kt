@@ -15,16 +15,18 @@ import com.tamixa.network.ChildVocabularyDto
 import com.tamixa.network.VocabularyProgressDto
 import com.tamixa.network.VocabularyWordDto
 import com.tamixa.ui.components.AppScreenBackground
+import com.tamixa.ui.components.ThemedProgressBar
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.components.TamixaScreenTopBar
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.theme.*
 
 private val masteryColors = @Composable { level: Int ->
     when (level) {
-        3 -> TamixaColors.goldAccent
-        2 -> androidx.compose.ui.graphics.Color(0xFF4CAF50)
-        1 -> androidx.compose.ui.graphics.Color(0xFF2196F3)
-        else -> MaterialTheme.colorScheme.outline
+        3 -> TamixaTheme.colors.textHighlight
+        2 -> androidx.compose.ui.graphics.Color(0xFF2E7D32)
+        1 -> androidx.compose.ui.graphics.Color(0xFF1565C0)
+        else -> TamixaTheme.colors.textSecondary
     }
 }
 
@@ -54,7 +56,7 @@ fun VocabularyScreen(
             AppScreenBackground(showStars = true, showClouds = true, animateStars = false)
             when {
                 loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = TamixaColors.goldAccent)
+                    CircularProgressIndicator(color = TamixaTheme.colors.textOnBackground)
                 }
                 error != null -> Column(
                     Modifier.fillMaxSize().padding(TamixaDesignTokens.screenPadding),
@@ -64,11 +66,11 @@ fun VocabularyScreen(
                     Text(
                         error,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TamixaColors.cream.copy(alpha = 0.92f),
+                        color = TamixaTheme.colors.textOnBackground,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(16.dp))
-                    TextButton(onClick = onRetry) { Text(Strings.retry(), color = TamixaColors.goldAccent) }
+                    TextButton(onClick = onRetry) { Text(Strings.retry(), color = TamixaTheme.colors.link) }
                 }
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize().padding(TamixaDesignTokens.screenPadding),
@@ -78,23 +80,13 @@ fun VocabularyScreen(
                     // Progress card
                     progress?.let { p ->
                         item {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                                colors = TamixaCardColors.surface(),
-                                elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
-                            ) {
+                            Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                                 Column(Modifier.padding(TamixaDesignTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(Strings.vocabularyProgress(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = TamixaContentColors.cardPrimary())
-                                    LinearProgressIndicator(
-                                        progress = { p.progressPercentage / 100f },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        color = TamixaColors.goldAccent,
-                                        trackColor = MaterialTheme.colorScheme.surfaceVariant
-                                    )
+                                    Text(Strings.vocabularyProgress(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = TamixaTheme.colors.textPrimary)
+                                    ThemedProgressBar(progress = p.progressPercentage / 100f)
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text(Strings.vocabularyWordsLearned(p.wordsLearned), style = MaterialTheme.typography.bodySmall, color = TamixaContentColors.cardSecondary())
-                                        Text(Strings.vocabularyWordsMastered(p.wordsMastered), style = MaterialTheme.typography.bodySmall, color = TamixaColors.goldAccent)
+                                        Text(Strings.vocabularyWordsLearned(p.wordsLearned), style = MaterialTheme.typography.bodySmall, color = TamixaTheme.colors.textSecondary)
+                                        Text(Strings.vocabularyWordsMastered(p.wordsMastered), style = MaterialTheme.typography.bodySmall, color = TamixaTheme.colors.textHighlight)
                                     }
                                 }
                             }
@@ -104,23 +96,18 @@ fun VocabularyScreen(
                     // Learned words
                     if (learnedWords.isNotEmpty()) {
                         item {
-                            Text(Strings.vocabularyMyWords(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = TamixaContentColors.cardSecondary())
+                            Text(Strings.vocabularyMyWords(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TamixaTheme.colors.textOnBackground)
                         }
                         items(learnedWords) { cv ->
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusMedium),
-                                colors = TamixaCardColors.surface(),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                            ) {
+                            Box(modifier = Modifier.fillMaxWidth().themedCard(RoundedCornerShape(TamixaDesignTokens.cardRadiusMedium))) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(TamixaDesignTokens.cardContentPadding),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(Modifier.weight(1f)) {
-                                        Text(cv.word, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = TamixaContentColors.cardPrimary())
-                                        Text(cv.definition, style = MaterialTheme.typography.bodySmall, color = TamixaContentColors.cardSecondary(), maxLines = 2)
+                                        Text(cv.word, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = TamixaTheme.colors.textPrimary)
+                                        Text(cv.definition, style = MaterialTheme.typography.bodySmall, color = TamixaTheme.colors.textSecondary, maxLines = 2)
                                     }
                                     Surface(
                                         shape = RoundedCornerShape(50),
@@ -142,26 +129,21 @@ fun VocabularyScreen(
                     if (suggestions.isNotEmpty()) {
                         item {
                             Spacer(Modifier.height(4.dp))
-                            Text(Strings.vocabularySuggestedWords(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = TamixaContentColors.cardSecondary())
+                            Text(Strings.vocabularySuggestedWords(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TamixaTheme.colors.textOnBackground)
                         }
                         items(suggestions) { word ->
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusMedium),
-                                colors = TamixaCardColors.surface(),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                            ) {
+                            Box(modifier = Modifier.fillMaxWidth().themedCard(RoundedCornerShape(TamixaDesignTokens.cardRadiusMedium))) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(TamixaDesignTokens.cardContentPadding),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(Modifier.weight(1f)) {
-                                        Text(word.word, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = TamixaContentColors.cardPrimary())
-                                        Text(word.definition, style = MaterialTheme.typography.bodySmall, color = TamixaContentColors.cardSecondary(), maxLines = 2)
+                                        Text(word.word, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = TamixaTheme.colors.textPrimary)
+                                        Text(word.definition, style = MaterialTheme.typography.bodySmall, color = TamixaTheme.colors.textSecondary, maxLines = 2)
                                     }
                                     TextButton(onClick = { onMarkLearned(word.id) }) {
-                                        Text(Strings.vocabularyLearnAction(), color = TamixaColors.goldAccent, style = MaterialTheme.typography.labelMedium)
+                                        Text(Strings.vocabularyLearnAction(), color = TamixaTheme.colors.brand, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold))
                                     }
                                 }
                             }

@@ -156,7 +156,7 @@ class AuthServiceTest {
     @Test
     fun `refresh with valid token returns new tokens`() {
         `when`(jwt.validateRefreshToken("valid-token")).thenReturn(
-            TokenClaims(email = "user@example.com", role = "PARENT")
+            TokenClaims(email = "user@example.com", role = "PARENT", issuedAt = Instant.now())
         )
         val parent = Parent(
             id = 1L,

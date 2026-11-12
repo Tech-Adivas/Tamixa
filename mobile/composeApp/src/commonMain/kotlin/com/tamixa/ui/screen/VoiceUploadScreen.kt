@@ -1,6 +1,7 @@
 package com.tamixa.ui.screen
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,8 +22,6 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,6 +29,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,10 +62,10 @@ import com.tamixa.ui.components.TamixaEmojiDisplay
 import com.tamixa.ui.components.TamixaPrimaryButton
 import com.tamixa.ui.state.UiState
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaCardColors
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaContentColors
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.viewmodel.SavedVoicePlayback
 import com.tamixa.util.TamixaLog
 
@@ -196,6 +200,7 @@ fun VoiceUploadScreen(
             )
         }
     ) { paddingValues ->
+        val c = TamixaTheme.colors
         Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
             AppScreenBackground(showClouds = false)
             LazyColumn(
@@ -208,36 +213,31 @@ fun VoiceUploadScreen(
                 item(key = "headline") {
                     Text(
                         text = Strings.voiceScreenHeadline(),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = TamixaColors.cream
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = c.textOnBackground
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = Strings.voiceScreenSubline(),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TamixaColors.lavenderGlow.copy(alpha = 0.9f)
+                        color = c.textOnBackgroundSoft
                     )
                     Spacer(Modifier.height(20.dp))
                 }
                 if (!isPremium) {
                     item(key = "premium") {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(TamixaDesignTokens.dialogRadius),
-                            colors = TamixaCardColors.primaryContainer(),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                        ) {
+                        Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                             Column(modifier = Modifier.padding(20.dp)) {
                                 Text(
                                     Strings.benefitRecordYourVoice(),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = TamixaContentColors.onPrimaryContainer()
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = c.textPrimary
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     Strings.voiceUploadPremiumRequired(),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TamixaContentColors.onPrimaryContainer()
+                                    color = c.textSecondary
                                 )
                                 Spacer(Modifier.height(16.dp))
                                 TamixaPrimaryButton(
@@ -251,12 +251,21 @@ fun VoiceUploadScreen(
                     }
                 }
                 item(key = "record") {
-            Card(
-                modifier = Modifier.fillMaxWidth().alpha(if (canRecord) 1f else 0.75f),
-                onClick = if (canRecord) { { withVoiceConsent { showRecordDialog = true } } } else ({ }),
-                shape = RoundedCornerShape(TamixaDesignTokens.dialogRadius),
-                colors = TamixaCardColors.surface(),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .alpha(if (canRecord) 1f else 0.75f)
+                    .themedCard()
+                    .clickable(
+                        role = Role.Button,
+                        onClick = when {
+                            canRecord -> { { withVoiceConsent { showRecordDialog = true } } }
+                            // No subscription: the record card leads to the upgrade, like the Upgrade button.
+                            !isPremium && !allowLocalRecordingTest -> onUpgradeClick
+                            // Premium but an upload is in progress: wait for it (no double upload).
+                            else -> ({ })
+                        }
+                    )
             ) {
                 Row(
                     modifier = Modifier
@@ -267,20 +276,20 @@ fun VoiceUploadScreen(
                     Icon(
                         Icons.Default.Mic,
                         contentDescription = Strings.voiceCtaCloneYourVoice(),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = c.brand,
                         modifier = Modifier.size(36.dp)
                     )
                     Spacer(Modifier.width(16.dp))
                     Column {
                         Text(
                             Strings.voiceCtaCloneYourVoice(),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = TamixaContentColors.cardPrimary()
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = c.textPrimary
                         )
                         Text(
                             Strings.tapToStartRecording(),
                             style = MaterialTheme.typography.bodySmall,
-                            color = TamixaContentColors.cardSecondary()
+                            color = c.textSecondary
                         )
                     }
                 }
@@ -293,39 +302,37 @@ fun VoiceUploadScreen(
                         Spacer(Modifier.height(16.dp))
                         LinearProgressIndicator(
                             modifier = Modifier.fillMaxWidth().height(6.dp),
-                            color = MaterialTheme.colorScheme.primary
+                            color = c.progressFill,
+                            trackColor = c.progressTrack
                         )
                     }
                     is UiState.Success -> item(key = "upload-success") {
                         val profile = (uploadState as? UiState.Success<*>)?.data as? VoiceProfile
                         if (profile != null && profile.id >= 0) {
                         Spacer(Modifier.height(16.dp))
-                        Card(
-                            colors = TamixaCardColors.primaryContainer(),
-                            shape = RoundedCornerShape(TamixaDesignTokens.inputRadius)
-                        ) {
+                        Box(modifier = Modifier.themedCard(RoundedCornerShape(TamixaDesignTokens.inputRadius))) {
                             Text(
                                 Strings.recordingSaved(),
-                                color = TamixaContentColors.onPrimaryContainer(),
-                                style = MaterialTheme.typography.bodyMedium,
+                                color = c.success,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                                 modifier = Modifier.padding(12.dp)
                             )
                         }
                         if (isPremium) {
                             Spacer(Modifier.height(12.dp))
-                            Card(
-                                onClick = onNavigateToAvatar,
-                                colors = TamixaCardColors.secondaryContainer(),
-                                shape = RoundedCornerShape(TamixaDesignTokens.inputRadius)
+                            Box(
+                                modifier = Modifier
+                                    .themedCard(RoundedCornerShape(TamixaDesignTokens.inputRadius))
+                                    .clickable(role = Role.Button, onClick = onNavigateToAvatar)
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(TamixaDesignTokens.cardSpacing),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Filled.Person, contentDescription = Strings.addAvatarAfterVoice(), tint = TamixaColors.goldAccent, modifier = Modifier.size(28.dp))
+                                    Icon(Icons.Filled.Person, contentDescription = Strings.addAvatarAfterVoice(), tint = c.brand, modifier = Modifier.size(28.dp))
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(Strings.addAvatarAfterVoice(), style = MaterialTheme.typography.bodyMedium, color = TamixaContentColors.onSecondaryContainer())
+                                        Text(Strings.addAvatarAfterVoice(), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = c.textPrimary)
                                     }
                                 }
                             }
@@ -334,9 +341,8 @@ fun VoiceUploadScreen(
                     }
                     is UiState.Error -> item(key = "upload-error") {
                         Spacer(Modifier.height(16.dp))
-                        Card(
-                            colors = TamixaCardColors.errorContainer(),
-                            shape = RoundedCornerShape(TamixaDesignTokens.inputRadius)
+                        Box(
+                            modifier = Modifier.background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(TamixaDesignTokens.inputRadius))
                         ) {
                             Text(
                                 (uploadState as UiState.Error).message,
@@ -351,8 +357,8 @@ fun VoiceUploadScreen(
                     Spacer(Modifier.height(24.dp))
                     Text(
                         Strings.myRecordings(),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TamixaColors.cream
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = c.textOnBackground
                     )
                     Spacer(Modifier.height(14.dp))
                 }
@@ -360,25 +366,21 @@ fun VoiceUploadScreen(
                     is UiState.Idle -> {}
                     is UiState.Loading -> item(key = "profiles-loading") {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                            CircularProgressIndicator(Modifier.size(32.dp))
+                            CircularProgressIndicator(Modifier.size(32.dp), color = c.textOnBackground)
                         }
                     }
                     is UiState.Success -> {
                         if (state.data.isEmpty()) {
                             item(key = "profiles-empty") {
-                                Card(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
-                                    colors = TamixaCardColors.surface()
-                                ) {
+                                Box(modifier = Modifier.fillMaxWidth().themedCard(), contentAlignment = Alignment.Center) {
                                     Column(
                                         modifier = Modifier.padding(32.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         TamixaEmojiDisplay(emoji = "🎤", fontSize = 48.sp)
                                         Spacer(Modifier.height(12.dp))
-                                        Text(Strings.noRecordingsYet(), style = MaterialTheme.typography.bodyMedium, color = TamixaContentColors.cardSecondary())
-                                        Text(Strings.tapMicToRecordFirst(), style = MaterialTheme.typography.bodySmall, color = TamixaContentColors.cardSecondary())
+                                        Text(Strings.noRecordingsYet(), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
+                                        Text(Strings.tapMicToRecordFirst(), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                                     }
                                 }
                             }
@@ -387,34 +389,31 @@ fun VoiceUploadScreen(
                             val recordingNumbers = state.data.sortedBy { it.id }
                                 .withIndex().associate { (index, p) -> p.id to index + 1 }
                             items(state.data, key = { it.id }) { profile ->
-                                Card(
-                                    shape = RoundedCornerShape(TamixaDesignTokens.inputRadius),
-                                    colors = TamixaCardColors.surface(),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                                ) {
+                                Box(modifier = Modifier.fillMaxWidth().themedCard(RoundedCornerShape(TamixaDesignTokens.inputRadius))) {
                                     val isActive = savedPlayback?.profileId == profile.id
                                     ListItem(
-                                        headlineContent = { Text(Strings.savedRecordingNumber(recordingNumbers.getValue(profile.id)), color = TamixaContentColors.cardPrimary()) },
+                                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                        headlineContent = { Text(Strings.savedRecordingNumber(recordingNumbers.getValue(profile.id)), color = c.textPrimary) },
                                         supportingContent = savedPlayback?.errorMessage?.takeIf { isActive }?.let { msg ->
                                             { Text(msg, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                                         },
-                                        leadingContent = { Icon(Icons.Default.Mic, contentDescription = Strings.voiceCtaCloneYourVoice(), tint = MaterialTheme.colorScheme.primary) },
+                                        leadingContent = { Icon(Icons.Default.Mic, contentDescription = Strings.voiceCtaCloneYourVoice(), tint = c.brand) },
                                         trailingContent = {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 when {
                                                     isActive && savedPlayback?.isLoading == true ->
-                                                        CircularProgressIndicator(Modifier.size(24.dp))
+                                                        CircularProgressIndicator(Modifier.size(24.dp), color = c.brand)
                                                     isActive && savedPlayback?.fileUri != null ->
                                                         IconButton(onClick = onStopProfile) {
-                                                            Icon(Icons.Default.Stop, contentDescription = Strings.stopPlayback(), tint = MaterialTheme.colorScheme.primary)
+                                                            Icon(Icons.Default.Stop, contentDescription = Strings.stopPlayback(), tint = c.brand)
                                                         }
                                                     else ->
                                                         IconButton(onClick = { onPlayProfile(profile.id) }) {
-                                                            Icon(Icons.Default.PlayArrow, contentDescription = Strings.playSavedRecording(), tint = MaterialTheme.colorScheme.primary)
+                                                            Icon(Icons.Default.PlayArrow, contentDescription = Strings.playSavedRecording(), tint = c.brand)
                                                         }
                                                 }
                                                 if (profile.id in deletingProfileIds) {
-                                                    CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp))
+                                                    CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), color = c.brand)
                                                 } else {
                                                     IconButton(onClick = { profileToDelete = profile.id }) {
                                                         Icon(Icons.Default.Delete, contentDescription = Strings.deleteVoice(), tint = MaterialTheme.colorScheme.error)
@@ -429,9 +428,8 @@ fun VoiceUploadScreen(
                         }
                     }
                     is UiState.Error -> item(key = "profiles-error") {
-                        Card(
-                            colors = TamixaCardColors.errorContainer(),
-                            shape = RoundedCornerShape(TamixaDesignTokens.inputRadius)
+                        Box(
+                            modifier = Modifier.background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(TamixaDesignTokens.inputRadius))
                         ) {
                             Text(state.message, color = TamixaContentColors.onErrorContainer(), modifier = Modifier.padding(12.dp))
                         }
@@ -441,23 +439,18 @@ fun VoiceUploadScreen(
                     Spacer(Modifier.height(24.dp))
                     Text(
                         text = Strings.voiceSectionStoriesWithYourVoice(),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TamixaColors.cream
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = c.textOnBackground
                     )
                     Spacer(Modifier.height(12.dp))
                 }
                 item(key = "stories") {
                     if (voiceStories.isEmpty()) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(TamixaDesignTokens.dialogRadius),
-                            colors = TamixaCardColors.surface(),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                        ) {
+                        Box(modifier = Modifier.fillMaxWidth().themedCard(), contentAlignment = Alignment.Center) {
                             Text(
                                 Strings.voiceSectionNoStoriesYet(),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TamixaContentColors.cardSecondary(),
+                                color = c.textSecondary,
                                 modifier = Modifier.padding(20.dp),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )

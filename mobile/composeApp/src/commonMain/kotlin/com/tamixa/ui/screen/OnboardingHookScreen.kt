@@ -72,11 +72,11 @@ import com.tamixa.ui.components.platformIsReduceMotionEnabled
 import com.tamixa.ui.components.TamixaPrimaryButton
 import com.tamixa.ui.components.TamixaSkipButton
 import com.tamixa.ui.strings.Strings
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.OnboardingCardColors
 import com.tamixa.ui.theme.OnboardingCardDefaults
-import com.tamixa.ui.theme.TamixaColors
 import com.tamixa.ui.theme.TamixaDesignTokens
-import com.tamixa.ui.theme.TamixaGradients
+import com.tamixa.ui.theme.TamixaTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.getDrawableResourceBytes
@@ -95,11 +95,12 @@ enum class OnboardingHeroHaloKind {
 @Composable
 internal fun OnboardingEduStoryBadge(modifier: Modifier = Modifier) {
     val label = Strings.onboardingEduStoryBadgeLabel()
+    val c = TamixaTheme.colors
     Surface(
         modifier = modifier.semantics { contentDescription = label },
         shape = RoundedCornerShape(50),
-        color = TamixaColors.deepTeal.copy(alpha = 0.44f),
-        border = BorderStroke(1.dp, TamixaColors.goldAccent.copy(alpha = 0.52f))
+        color = c.chipFill,
+        border = BorderStroke(if (TamixaTheme.isAncient) 1.5.dp else 1.dp, c.chipBorder)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -117,7 +118,7 @@ internal fun OnboardingEduStoryBadge(modifier: Modifier = Modifier) {
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.35.sp
                 ),
-                color = Color(0xFFFFF8F0),
+                color = c.chipText,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -194,15 +195,12 @@ internal fun OnboardingHeroSpotlight(
     val spec = LocalOnboardingLayoutSpec.current
     val haloH = spec.scaledHaloHeight(haloHeight)
     val density = LocalDensity.current
+    val c = TamixaTheme.colors
     val (inner, outer) = when (kind) {
-        OnboardingHeroHaloKind.HookWarmth ->
-            TamixaColors.goldAccent to TamixaColors.deepTeal
-        OnboardingHeroHaloKind.LanternGlow ->
-            TamixaColors.goldAccent to TamixaColors.mintGreen
-        OnboardingHeroHaloKind.VoiceRipple ->
-            TamixaColors.deepTeal to TamixaColors.goldAccent
-        OnboardingHeroHaloKind.AvatarShimmer ->
-            TamixaColors.softPurple to TamixaColors.deepTeal
+        OnboardingHeroHaloKind.HookWarmth -> c.textHighlight to c.brand
+        OnboardingHeroHaloKind.LanternGlow -> c.textHighlight to c.brandSoft
+        OnboardingHeroHaloKind.VoiceRipple -> c.brand to c.textHighlight
+        OnboardingHeroHaloKind.AvatarShimmer -> c.brandSoft to c.brand
     }
     val centerX = with(density) { 198.dp.toPx() }
     val centerY = with(density) {
@@ -270,6 +268,7 @@ internal fun OnboardingValueStripTitle(
 ) {
     val spec = LocalOnboardingLayoutSpec.current
     val gemPad = spec.gapSm
+    val c = TamixaTheme.colors
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
@@ -278,7 +277,6 @@ internal fun OnboardingValueStripTitle(
         Text(
             text = "📖",
             style = MaterialTheme.typography.titleMedium,
-            color = TamixaColors.deepTeal.copy(alpha = 0.72f),
             modifier = Modifier.padding(end = gemPad)
         )
         Text(
@@ -287,12 +285,11 @@ internal fun OnboardingValueStripTitle(
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = spec.valueStripLetterSpacing.sp
             ),
-            color = Color(0xFFE8F4F2).copy(alpha = 0.94f)
+            color = c.textOnBackground
         )
         Text(
             text = "📖",
             style = MaterialTheme.typography.titleMedium,
-            color = TamixaColors.deepTeal.copy(alpha = 0.72f),
             modifier = Modifier.padding(start = gemPad)
         )
     }
@@ -308,24 +305,13 @@ internal fun OnboardingEditorialTextCard(
 ) {
     val spec = LocalOnboardingLayoutSpec.current
     val outerR = spec.scaledCorner(26.dp)
-    val innerR = (outerR - 2.dp).coerceAtLeast(12.dp)
     val outer = RoundedCornerShape(outerR)
-    val inner = RoundedCornerShape(innerR)
-    val spineShape = RoundedCornerShape(topStart = innerR, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = innerR)
+    val spineShape = RoundedCornerShape(topStart = outerR, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = outerR)
+    val c = TamixaTheme.colors
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 11.dp,
-                shape = outer,
-                ambientColor = OnboardingCardDefaults.cardShadowAmbient,
-                spotColor = TamixaColors.deepTeal.copy(alpha = 0.22f)
-            )
-            .clip(outer)
-            .background(TamixaGradients.onboardingEduStoryFrameBrush())
-            .padding(2.dp)
-            .clip(inner)
-            .background(Color(0xFFFFF4EC).copy(alpha = 0.15f))
+            .themedCard(outer)
     ) {
         Row(
             modifier = Modifier
@@ -339,8 +325,8 @@ internal fun OnboardingEditorialTextCard(
                     .background(
                         brush = Brush.verticalGradient(
                             colors = listOf(
-                                TamixaColors.deepTeal.copy(alpha = 0.92f),
-                                TamixaColors.goldAccent.copy(alpha = 0.42f)
+                                c.brand.copy(alpha = 0.92f),
+                                c.textHighlight.copy(alpha = 0.42f)
                             )
                         ),
                         shape = spineShape
@@ -368,11 +354,12 @@ internal fun OnboardingBenefitRow(
     val spec = LocalOnboardingLayoutSpec.current
     val rowR = spec.scaledCorner(TamixaDesignTokens.cardRadius)
     val spineShape = RoundedCornerShape(topStart = rowR, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = rowR)
+    val c = TamixaTheme.colors
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(rowR),
-        color = Color.White.copy(alpha = 0.085f),
-        border = BorderStroke(1.dp, TamixaColors.deepTeal.copy(alpha = 0.24f))
+        color = c.panelFill,
+        border = BorderStroke(1.dp, c.panelBorder)
     ) {
         Row(
             modifier = Modifier
@@ -386,8 +373,8 @@ internal fun OnboardingBenefitRow(
                     .background(
                         brush = Brush.verticalGradient(
                             colors = listOf(
-                                TamixaColors.deepTeal.copy(alpha = 0.88f),
-                                TamixaColors.mintGreen.copy(alpha = 0.38f)
+                                c.brand.copy(alpha = 0.88f),
+                                c.brandSoft.copy(alpha = 0.6f)
                             )
                         ),
                         shape = spineShape
@@ -418,7 +405,7 @@ internal fun OnboardingBenefitRow(
                         lineHeight = spec.sublineLineHeight,
                         letterSpacing = 0.12.sp
                     ),
-                    color = Color(0xFFF5FAF9).copy(alpha = 0.97f),
+                    color = c.textPrimary,
                     maxLines = 5,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
@@ -433,18 +420,10 @@ private fun HookVisualPreviewCard() {
     val spec = LocalOnboardingLayoutSpec.current
     val imgH = spec.scaledImageHeight(200.dp)
     val imgCorner = spec.scaledCorner(22.dp)
-    Surface(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = OnboardingCardDefaults.cardShadowElevation,
-                shape = OnboardingCardDefaults.cardShape,
-                ambientColor = OnboardingCardDefaults.cardShadowAmbient,
-                spotColor = TamixaColors.deepTeal.copy(alpha = 0.2f)
-            ),
-        shape = OnboardingCardDefaults.cardShape,
-        color = OnboardingCardColors.cardBackground,
-        border = BorderStroke(1.dp, TamixaColors.deepTeal.copy(alpha = 0.3f))
+            .themedCard(OnboardingCardDefaults.cardShape)
     ) {
         Column(
             modifier = Modifier.padding(spec.cardContentPadding),
@@ -459,7 +438,7 @@ private fun HookVisualPreviewCard() {
                 OnboardingImageBanner(
                     image = Res.drawable.onboarding_hook_hero,
                     animatedGif = Res.drawable.onboarding_hook_hero_animated,
-                    contentDescription = "Story preview",
+                    contentDescription = com.tamixa.ui.strings.UiStrings.storyPreview(),
                     height = imgH,
                     cornerRadius = imgCorner
                 )
@@ -485,7 +464,7 @@ private fun HookVisualPreviewCard() {
 @Composable
 internal fun OnboardingLanePill(
     text: String,
-    accent: androidx.compose.ui.graphics.Color = OnboardingCardColors.pillBackground
+    accent: Color = TamixaTheme.colors.brand
 ) {
     Surface(
         shape = RoundedCornerShape(TamixaDesignTokens.cardRadius),
@@ -588,7 +567,8 @@ fun OnboardingHeadline(
             letterSpacing = (-0.5).sp,
             lineHeight = spec.headlineLineHeight
         ),
-        color = OnboardingCardColors.onboardingHeadline,
+        fontFamily = TamixaTheme.fonts.display,
+        color = TamixaTheme.colors.textPrimary,
         textAlign = textAlign,
         maxLines = maxLines ?: spec.headlineMaxLines,
         modifier = modifier
@@ -612,7 +592,7 @@ fun OnboardingSubline(
             lineHeight = lh,
             letterSpacing = 0.15.sp
         ),
-        color = OnboardingCardColors.onboardingSubline,
+        color = TamixaTheme.colors.textSecondary,
         textAlign = textAlign,
         maxLines = maxLines ?: spec.sublineMaxLines,
         modifier = modifier
@@ -650,13 +630,6 @@ fun OnboardingShell(
             CompositionLocalProvider(LocalOnboardingLayoutSpec provides spec) {
                 val bodyScroll = rememberScrollState()
                 Box(modifier = Modifier.fillMaxSize()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(spec.topAtmosphereHeight)
-                            .align(Alignment.TopCenter)
-                            .background(TamixaGradients.onboardingTopAtmosphereBrush())
-                    )
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -836,11 +809,12 @@ fun OnboardingProgressHeader(
     totalSteps: Int,
     modifier: Modifier = Modifier
 ) {
-    val inactiveFill = Color.White.copy(alpha = 0.14f)
-    val inactiveRing = OnboardingCardColors.onboardingSubline.copy(alpha = 0.42f)
-    val completedFill = TamixaColors.goldAccent.copy(alpha = 0.85f)
-    val currentFill = TamixaColors.deepTeal.copy(alpha = 0.92f)
-    val currentRing = TamixaColors.goldAccent
+    val c = TamixaTheme.colors
+    val inactiveFill = c.progressTrack
+    val inactiveRing = c.textOnBackgroundSoft.copy(alpha = 0.42f)
+    val completedFill = c.progressFill.copy(alpha = 0.85f)
+    val currentFill = c.brand
+    val currentRing = c.textHighlight
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -872,9 +846,9 @@ fun OnboardingProgressHeader(
                                     .clip(CircleShape)
                                     .background(
                                         if (segmentComplete) {
-                                            TamixaColors.goldAccent.copy(alpha = 0.5f)
+                                            c.progressFill.copy(alpha = 0.5f)
                                         } else {
-                                            Color.White.copy(alpha = 0.16f)
+                                            c.textOnBackgroundSoft.copy(alpha = 0.3f)
                                         }
                                     )
                             ) {}
@@ -920,7 +894,7 @@ fun OnboardingProgressHeader(
     Text(
         text = Strings.onboardingProgressShort(step, totalSteps),
         style = MaterialTheme.typography.labelMedium,
-        color = OnboardingCardColors.onboardingSubline.copy(alpha = 0.78f),
+        color = c.textOnBackgroundSoft,
         modifier = Modifier.padding(top = 8.dp)
     )
     }

@@ -565,6 +565,26 @@ app:
     clips-per-month-premium-plus: ${SHARE_CLIP_CLIPS_PER_MONTH:10}
     share-base-url: ${SHARE_BASE_URL:https://tamixa.com}
     ffmpeg-enabled: ${SHARE_CLIP_FFMPEG_ENABLED:false}
+  # Fun & Learn → Today (Daily Discovery): one bilingual item per enabled category per day, generated once and reused all day.
+  daily-content:
+    enabled: ${DAILY_CONTENT_ENABLED:true}
+    timezone: ${DAILY_CONTENT_TIMEZONE:Asia/Kolkata}
+    # Hourly: complete today's package; from prepare-from-hour also prepare tomorrow's (published at local midnight).
+    cron: ${DAILY_CONTENT_CRON:0 5 * * * *}
+    prepare-from-hour: ${DAILY_CONTENT_PREPARE_FROM_HOUR:20}
+    # Upper bound on generation attempts per date and category (cost guard; admin regenerate bypasses nothing else).
+    max-runs-per-day: ${DAILY_CONTENT_MAX_RUNS_PER_DAY:10}
+    # true = Thirukkural may repeat (random verified kural); default walks all 1,330 without repeats.
+    kural-revision-mode: ${DAILY_CONTENT_KURAL_REVISION_MODE:false}
+    # Categories switched on, in display order (empty = all seven). Product scope: THIRUKKURAL, PROVERB, RIDDLE,
+    # BRAIN_TEASER, TONGUE_TWISTER. WORD_OF_THE_DAY and AFFIRMATION are coded but intentionally off.
+    categories: ${DAILY_CONTENT_CATEGORIES:THIRUKKURAL,PROVERB,RIDDLE,BRAIN_TEASER,TONGUE_TWISTER}
+    # Model for daily content only (stories keep app.llm). provider: openai | gemini.
+    # gpt-4o chosen for Tamil quality (gpt-4o-mini produced awkward Tamil and misread proverb meanings).
+    provider: ${DAILY_CONTENT_PROVIDER:openai}
+    model: ${DAILY_CONTENT_MODEL:gpt-4o}
+    # Screened, approved and unused proverbs kept ready (screening runs in batches of 40 when below this).
+    proverb-pool-size: ${DAILY_CONTENT_PROVERB_POOL_SIZE:20}
   export:
     expiry-days: ${EXPORT_EXPIRY_DAYS:7}
     signed-url-expiry-minutes: ${EXPORT_SIGNED_URL_EXPIRY_MINUTES:60}

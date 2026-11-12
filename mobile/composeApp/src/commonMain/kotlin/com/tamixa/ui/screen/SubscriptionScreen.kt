@@ -1,6 +1,10 @@
 package com.tamixa.ui.screen
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +25,6 @@ import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -44,9 +46,10 @@ import com.tamixa.domain.UsageInfo
 import com.tamixa.ui.components.TamixaPrimaryButton
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.components.AppScreenBackground
-import com.tamixa.ui.theme.TamixaCardColors
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.theme.TamixaDialogDefaults
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,6 +71,7 @@ fun SubscriptionScreen(
 ) {
     var showCancelConfirm by remember { mutableStateOf(false) }
     var referralCodeInput by remember { mutableStateOf("") }
+    val c = TamixaTheme.colors
     if (showCancelConfirm) {
         AlertDialog(
             onDismissRequest = { showCancelConfirm = false },
@@ -126,23 +130,18 @@ fun SubscriptionScreen(
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
                     ),
-                    color = TamixaColors.cream
+                    color = c.textOnBackground
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = if (subscription?.isActive == true) Strings.subscriptionFullAccess() else Strings.subscribeToUnlock(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TamixaColors.lavenderGlow.copy(alpha = 0.9f)
+                    color = c.textOnBackgroundSoft
                 )
                 Spacer(Modifier.height(24.dp))
 
                 if (loadError != null && !loading) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                        colors = TamixaCardColors.surface(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                         Column(modifier = Modifier.padding(TamixaDesignTokens.cardContentPadding)) {
                             Text(
                                 text = loadError,
@@ -151,7 +150,7 @@ fun SubscriptionScreen(
                             )
                             Spacer(Modifier.height(12.dp))
                             TextButton(onClick = onLoadSubscription) {
-                                Text(Strings.retry())
+                                Text(Strings.retry(), color = c.brand)
                             }
                         }
                     }
@@ -162,12 +161,7 @@ fun SubscriptionScreen(
                 val isActive = sub?.isActive ?: false
 
                 if (loading) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                        colors = TamixaCardColors.surface(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -178,19 +172,17 @@ fun SubscriptionScreen(
                         }
                     }
                 } else {
-                    Card(
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .themedCard()
                             .then(
                                 if (isActive) Modifier.border(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                                    RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge)
+                                    2.dp,
+                                    c.brand.copy(alpha = 0.6f),
+                                    RoundedCornerShape(TamixaTheme.shapes.cardRadius)
                                 ) else Modifier
-                            ),
-                        shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                        colors = TamixaCardColors.surface(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
+                            )
                     ) {
                         Column(modifier = Modifier.padding(TamixaDesignTokens.cardContentPadding)) {
                             Row(
@@ -272,22 +264,11 @@ fun SubscriptionScreen(
                 Spacer(Modifier.height(20.dp))
                 Text(
                     text = Strings.premiumBenefits(),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = TamixaColors.eduStoryMint.copy(alpha = 0.92f)
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = c.textOnBackground
                 )
                 Spacer(Modifier.height(10.dp))
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(
-                            width = 1.dp,
-                            color = TamixaColors.deepTeal.copy(alpha = 0.28f),
-                            shape = RoundedCornerShape(TamixaDesignTokens.dialogRadius)
-                        ),
-                    shape = RoundedCornerShape(TamixaDesignTokens.dialogRadius),
-                    colors = TamixaCardColors.surface(),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
+                Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                     Column(
                         modifier = Modifier.padding(TamixaDesignTokens.cardContentPadding),
                         verticalArrangement = Arrangement.spacedBy(TamixaDesignTokens.smallSpacing)
@@ -300,12 +281,7 @@ fun SubscriptionScreen(
 
                 usage?.let { u ->
                     Spacer(Modifier.height(TamixaDesignTokens.sectionSpacing))
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                        colors = TamixaCardColors.surface(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                         Column(modifier = Modifier.padding(TamixaDesignTokens.cardContentPadding)) {
                             Text(
                                 Strings.usageThisMonth(),
@@ -342,12 +318,7 @@ fun SubscriptionScreen(
 
                 if (!isActive) {
                     Spacer(Modifier.height(TamixaDesignTokens.cardSpacing))
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                        colors = TamixaCardColors.surface(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                         Column(modifier = Modifier.padding(TamixaDesignTokens.cardContentPadding)) {
                             Text(
                                 Strings.referralCodePlaceholder(),
@@ -366,14 +337,24 @@ fun SubscriptionScreen(
                                     placeholder = { Text(Strings.referralCodeShortHint(), style = MaterialTheme.typography.bodyMedium) },
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
-                                    shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius)
+                                    shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = c.brand,
+                                        unfocusedBorderColor = c.inputBorder,
+                                        focusedContainerColor = c.inputFill,
+                                        unfocusedContainerColor = c.inputFill,
+                                        focusedTextColor = c.inputText,
+                                        unfocusedTextColor = c.inputText,
+                                        focusedPlaceholderColor = c.inputLabel,
+                                        unfocusedPlaceholderColor = c.inputLabel,
+                                        cursorColor = c.inputText,
+                                    )
                                 )
-                                Button(
+                                ThemedPrimaryButton(
+                                    text = Strings.applyCode(),
                                     onClick = { onApplyReferralCode(referralCodeInput) },
-                                    shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius)
-                                ) {
-                                    Text(Strings.applyCode())
-                                }
+                                    minHeight = 48.dp,
+                                )
                             }
                             appliedReferral?.let { ref ->
                                 Spacer(Modifier.height(8.dp))
@@ -388,7 +369,7 @@ fun SubscriptionScreen(
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                     TextButton(onClick = onClearReferralCode) {
-                                        Text(Strings.cancel())
+                                        Text(Strings.cancel(), color = c.brand)
                                     }
                                 }
                             }
@@ -410,11 +391,16 @@ fun SubscriptionScreen(
                     if (!it.cancelAtPeriodEnd && it.planId != null && it.planId != com.tamixa.util.TamixaConstants.PLAN_FREE) {
                         OutlinedButton(
                             onClick = { showCancelConfirm = true },
-                            modifier = Modifier.fillMaxWidth(),
+                            // Sits on the screen background: give it the secondary pill fill so it reads on both themes.
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
                             enabled = !canceling,
+                            border = BorderStroke(1.5.dp, c.secondaryButtonBorder),
                             colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.onSurface
+                                containerColor = c.secondaryButtonFill,
+                                contentColor = c.secondaryButtonText,
+                                disabledContainerColor = c.secondaryButtonFill.copy(alpha = 0.6f),
+                                disabledContentColor = c.secondaryButtonText.copy(alpha = 0.6f)
                             )
                         ) {
                             Text(if (canceling) Strings.canceling() else Strings.cancelAtPeriodEnd())
@@ -445,20 +431,21 @@ private fun BenefitRow(
         Icon(
             imageVector = icon,
             contentDescription = text,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = TamixaTheme.colors.brand,
             modifier = Modifier.size(24.dp)
         )
         Spacer(Modifier.size(TamixaDesignTokens.smallSpacing))
         Text(
             text = text,
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
+            color = TamixaTheme.colors.textPrimary,
+            modifier = Modifier.weight(1f, fill = false)
         )
         Spacer(Modifier.weight(1f))
         Icon(
             Icons.Default.CheckCircle,
             contentDescription = Strings.included(),
-            tint = TamixaColors.eduStoryMint.copy(alpha = 0.9f),
+            tint = TamixaTheme.colors.success,
             modifier = Modifier.size(22.dp)
         )
     }

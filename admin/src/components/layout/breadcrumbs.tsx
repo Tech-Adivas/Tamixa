@@ -41,6 +41,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   users: "User management",
   "stories-with-issues": "Pipeline triage",
   "short-content": "Short content",
+  rhymes: "Rhymes",
   "edu-simulator-analytics": "Edu simulator analytics",
 };
 

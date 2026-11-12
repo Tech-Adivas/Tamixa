@@ -507,7 +507,103 @@ async function storyVisualsAction(url: string, failure: string, body?: object): 
   return r.json() as Promise<StoryVisuals>;
 }
 
+
+// ---------------------------------------------------------------- Rhymes (Categories → Rhymes)
+export type RhymeCopyrightStatus = "PUBLIC_DOMAIN" | "ORIGINAL" | "LICENSED";
+
+export interface RhymeAdmin {
+  id: number;
+  title: string;
+  slug: string;
+  lyrics: string;
+  lyricsVersion: number;
+  language: string;
+  category: string;
+  description: string | null;
+  coverImage: string | null;
+  coverImageUrl: string | null;
+  ageMin: number;
+  ageMax: number;
+  copyrightStatus: RhymeCopyrightStatus;
+  copyrightSource: string;
+  isPublished: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+  /**
+   * Rhymes Catcher sync of the narrator audio: null = never narrated (preview it once),
+   * READY = word timings stored, PENDING / FAILED / UNAVAILABLE = the game uses guided (unsynchronised) mode.
+   */
+  narratorTimingStatus?: "READY" | "PENDING" | "FAILED" | "UNAVAILABLE" | null;
+}
+
+export interface RhymeUpsert {
+  title: string;
+  lyrics: string;
+  language: string;
+  category: string;
+  description: string | null;
+  ageMin: number;
+  ageMax: number;
+  copyrightStatus: RhymeCopyrightStatus;
+  copyrightSource: string;
+  isPublished: boolean;
+  sortOrder: number;
+}
+
+export interface RhymeNarrationPreview {
+  rhymeId: number;
+  voiceKey: string;
+  audioUrl: string;
+  durationSeconds: number;
+  cached: boolean;
+  lyricsVersion: number;
+  style: string;
+}
+
 const admin = {
+  getRhymes: () => fetchJson<RhymeAdmin[]>("/api/v1/admin/rhymes"),
+  getRhyme: (id: number) => fetchJson<RhymeAdmin>(`/api/v1/admin/rhymes/${id}`),
+  createRhyme: (body: RhymeUpsert) =>
+    fetchJson<RhymeAdmin>("/api/v1/admin/rhymes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  updateRhyme: (id: number, body: RhymeUpsert) =>
+    fetchJson<RhymeAdmin>(`/api/v1/admin/rhymes/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  publishRhyme: (id: number, published: boolean) =>
+    fetchJson<RhymeAdmin>(`/api/v1/admin/rhymes/${id}/publish`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ published }),
+    }),
+  deleteRhyme: async (id: number): Promise<void> => {
+    const res = await fetchWithAuth(`/api/v1/admin/rhymes/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { message?: string };
+      throw new Error(data?.message ?? res.statusText ?? "Delete failed");
+    }
+  },
+  uploadRhymeCover: async (id: number, file: File): Promise<RhymeAdmin> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const token = getStoredToken();
+    const headers: HeadersInit = {};
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    const res = await fetch(`${getBaseUrl()}/api/v1/admin/rhymes/${id}/cover`, { method: "POST", body: formData, headers });
+    const data = (await res.json().catch(() => ({}))) as RhymeAdmin & { message?: string };
+    if (!res.ok) throw new Error(data?.message ?? res.statusText ?? "Upload failed");
+    return data;
+  },
+  /** Narrates with the Tamixa narrator (works for drafts); cached like the app's narration. */
+  previewRhymeNarration: (id: number) =>
+    fetchJson<RhymeNarrationPreview>(`/api/v1/admin/rhymes/${id}/preview-narration`, { method: "POST" }),
+
   getAdminUsers: (page = 0, size = 20) =>
     fetchJson<PagedResponse<AdminUser>>(
       `/api/v1/admin/users?page=${page}&size=${size}`

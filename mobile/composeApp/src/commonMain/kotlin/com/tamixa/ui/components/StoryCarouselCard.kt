@@ -1,6 +1,7 @@
 package com.tamixa.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tamixa.domain.Story
 import com.tamixa.domain.StoryStatus
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.theme.TamixaDesignTokens
 import com.tamixa.ui.theme.TamixaGradients
 
@@ -48,7 +49,7 @@ fun StoryCarouselCard(
     /** Progress 0f-1f for Continue Listening; null = no progress bar */
     progress: Float? = null
 ) {
-    val colorScheme = MaterialTheme.colorScheme
+    val c = TamixaTheme.colors
     val carouselShape = RoundedCornerShape(TamixaDesignTokens.carouselCardRadius)
     Card(
         onClick = { if (story.status == StoryStatus.READY) onClick() },
@@ -62,10 +63,11 @@ fun StoryCarouselCard(
                     ambientColor = TamixaDesignTokens.carouselCardShadowAmbient,
                     spotColor = TamixaDesignTokens.carouselCardShadowSpot
                 )
-            ),
+            )
+            .border(TamixaTheme.shapes.cardBorderWidth, c.cardBorder, carouselShape),
         shape = carouselShape,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = c.cardFill)
     ) {
         val heightPx = with(LocalDensity.current) { height.toPx() }
         Box(
@@ -117,7 +119,8 @@ fun StoryCarouselCard(
                             .fillMaxWidth()
                             .height(4.dp)
                             .clip(RoundedCornerShape(2.dp)),
-                        color = TamixaColors.goldAccent
+                        color = c.progressFill,
+                        trackColor = Color.White.copy(alpha = 0.35f)
                     )
                 }
             }
