@@ -5,7 +5,7 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 function RootRoute() {
   const { user, loading } = useAuth();
   if (loading) return <AppLoading />;
-  if (user) return <Navigate to="/stories" replace />;
+  if (user) return <Navigate to={KidPaths.home} replace />;
   return <Home />;
 }
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -27,6 +27,9 @@ const Avatar = lazy(() => import("./pages/Avatar"));
 const Settings = lazy(() => import("./pages/Settings"));
 const LifeReadinessDashboard = lazy(() => import("./pages/LifeReadinessDashboard"));
 import { ROUTES } from "./lib/appRoutes";
+import { KidShell } from "./kid/KidShell";
+import { KidPaths } from "./kid/paths";
+import { kidRoutes } from "./kid/allRoutes";
 import "./index.css";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -37,10 +40,23 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <AppLayout><Suspense fallback={<AppLoading />}>{children}</Suspense></AppLayout>;
 }
 
+/** Kid experience (app UI): login required, rendered in the themed KidShell instead of the parent sidebar layout. */
+function KidRoute({ children, fullScreen }: { children: React.ReactNode; fullScreen?: boolean }) {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <AppLoading />;
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  return (
+    <KidShell fullScreen={fullScreen}>
+      <Suspense fallback={<AppLoading />}>{children}</Suspense>
+    </KidShell>
+  );
+}
+
 function PublicRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) return <AppLoading />;
-  if (user) return <Navigate to="/stories" replace />;
+  if (user) return <Navigate to={KidPaths.home} replace />;
   return <>{children}</>;
 }
 
@@ -51,6 +67,9 @@ function AppRoutes() {
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/auth/magic-link" element={<MagicLinkVerify />} />
+      {kidRoutes.map((r) => (
+        <Route key={r.path} path={r.path} element={<KidRoute fullScreen={r.fullScreen}>{r.element}</KidRoute>} />
+      ))}
       <Route
         path="/login"
         element={

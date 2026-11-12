@@ -4,6 +4,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { ROUTES } from "../lib/appRoutes";
 
 const navItems = [
+  { to: "/home", label: "Kids app" },
   { to: "/stories", label: "Stories" },
   { to: "/dashboard", label: "Home" },
   { to: ROUTES.lifeReadiness, label: "Life readiness" },

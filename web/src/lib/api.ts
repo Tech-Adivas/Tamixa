@@ -554,6 +554,17 @@ async function fetchWithAuth(path: string, options: RequestInit = {}, retry = tr
   return res;
 }
 
+/**
+ * Authenticated JSON call for new kid-experience features (`path` is relative to `/api/v1`, e.g. `/daily-content`).
+ * Throws an `Error` with the server message on a non-2xx response; returns `undefined` for 204.
+ */
+export async function apiJson<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetchWithAuth(path, init);
+  if (!res.ok) throw await parseApiClientError(res, `Request failed (${res.status})`);
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
 export async function login(email: string, password: string): Promise<AuthResponse> {
   const res = await fetchPublic("/auth/login", {
     method: "POST",

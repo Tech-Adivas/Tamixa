@@ -37,7 +37,7 @@ export default function Register() {
       authStorage.setTokens(tokens.accessToken, tokens.refreshToken, tokens.expiresInSeconds);
       const user = await getMe();
       setUser(user);
-      navigate("/stories");
+      navigate("/home");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");
     } finally {

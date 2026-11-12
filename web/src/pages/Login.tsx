@@ -19,7 +19,7 @@ export default function Login() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { setUser } = useAuth();
-  const from = (location.state as { from?: string })?.from ?? "/stories";
+  const from = (location.state as { from?: string })?.from ?? "/home";
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);

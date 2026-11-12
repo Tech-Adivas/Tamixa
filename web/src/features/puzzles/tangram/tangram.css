@@ -1,0 +1,180 @@
+/* Tangram (web port of mobile TangramGameScreen / TangramDrawing). */
+
+.tg-game {
+  height: 100dvh;
+}
+.tg-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tg-main {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  gap: 16px;
+}
+.tg-side {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.tg-side .pz-bubble-row {
+  width: 100%;
+}
+.tg-boardwrap {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.tg-board {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 18px;
+}
+.tg-board:focus-visible {
+  outline: 3px solid var(--k-brand);
+  outline-offset: 2px;
+}
+.tg-piece {
+  transition: transform 0.32s cubic-bezier(0.34, 1.25, 0.5, 1);
+}
+.tg-piece--still {
+  transition: none;
+}
+.tg-pulse {
+  animation: tg-pulse 0.7s linear infinite alternate;
+}
+@keyframes tg-pulse {
+  from {
+    opacity: 0.35;
+  }
+}
+.tg-twinkle {
+  animation: tg-twinkle 1.4s ease-in-out infinite alternate;
+}
+.tg-twinkle--b {
+  animation-direction: alternate-reverse;
+}
+@keyframes tg-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.7;
+  }
+}
+
+/* progress card */
+.tg-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  width: 100%;
+}
+.tg-progress-main {
+  flex: 1;
+  min-width: 0;
+}
+.tg-progress-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.tg-progress-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--k-text);
+}
+.tg-progress-count {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--k-text-soft);
+  white-space: nowrap;
+}
+.tg-progress .k-progress span {
+  transition: width 0.3s ease;
+}
+.tg-starchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--k-chip);
+  border: 1px solid var(--k-chip-border);
+  color: var(--k-text);
+  font-weight: 800;
+}
+
+/* sparkle on an exact placement */
+.tg-sparkle {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.tg-sparkle span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  animation: tg-burst 0.65s ease-out forwards;
+}
+.tg-sparkle span.tg-dot {
+  background: #fff;
+  width: calc(var(--s) * 0.6);
+  height: calc(var(--s) * 0.6);
+  margin: calc(var(--s) * -0.3) 0 0 calc(var(--s) * -0.3);
+}
+@keyframes tg-burst {
+  from {
+    transform: rotate(var(--a)) translateX(var(--r0));
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateX(var(--r1)) scale(0.5);
+    opacity: 0;
+  }
+}
+
+.tg-complete-art {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-piece {
+    transition: none;
+  }
+  .tg-pulse,
+  .tg-twinkle {
+    animation: none;
+  }
+  .tg-sparkle {
+    display: none;
+  }
+}
