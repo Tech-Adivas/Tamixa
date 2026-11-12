@@ -589,6 +589,21 @@ fun AppScreenBackground(
      */
     storybookAtmosphere: Boolean = true
 ) {
+    // App screens follow the selected theme (Modern = Pastel Sky, Ancient = heritage scene). The parameters above
+    // are kept for source compatibility with existing call sites; they only applied to the retired night sky.
+    ThemedScreenBackground(modifier, textScrim = true)
+}
+
+/** The retired Storybook Dusk night sky (kept for the splash / any explicit caller). */
+@Composable
+fun LegacyNightScreenBackground(
+    modifier: Modifier = Modifier,
+    showStars: Boolean = true,
+    showClouds: Boolean = true,
+    animateStars: Boolean = false,
+    ambientPresence: Boolean = true,
+    storybookAtmosphere: Boolean = true
+) {
     Box(modifier = modifier.fillMaxSize()) {
         StarryNightBackground(
             modifier = Modifier.fillMaxSize(),

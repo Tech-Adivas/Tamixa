@@ -302,20 +302,97 @@ private fun tamixaTypography(fontFamily: FontFamily): Typography = Typography(
     )
 )
 
+/**
+ * Root theme. [themeMode] selects the whole-app design (Modern = Pastel Sky, Ancient = Tamil heritage); screens read
+ * it through [TamixaTheme.colors] / [TamixaTheme.assets] and the themed components, never by checking the mode.
+ */
 @Composable
 fun TamixaTheme(
     darkTheme: Boolean = false,
+    themeMode: TamixaThemeMode = TamixaThemeMode.Default,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) NightSkyScheme else LightScheme
+    val colorScheme = when (themeMode) {
+        TamixaThemeMode.ANCIENT -> HeritageScheme
+        TamixaThemeMode.MODERN -> PastelScheme
+    }
     val fontFamily = tamixaFontFamily()
-    MaterialTheme(
-        colorScheme = colorScheme,
-        shapes = TamixaShapes,
-        typography = tamixaTypography(fontFamily),
-        content = content
-    )
+    val design = androidx.compose.runtime.remember(themeMode, darkTheme) { tamixaDesign(themeMode, darkTheme) }
+    SystemBarAppearance(lightIcons = design.lightSystemBarIcons)
+    androidx.compose.runtime.CompositionLocalProvider(LocalTamixaDesign provides design) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            shapes = TamixaShapes,
+            typography = tamixaTypography(fontFamily),
+            content = content
+        )
+    }
 }
+
+/** Material scheme for the Ancient theme (screens not yet restyled still read sensible heritage colours). */
+private val HeritageScheme = lightColorScheme(
+    primary = HeritagePalette.green,
+    onPrimary = HeritagePalette.ivory,
+    primaryContainer = HeritagePalette.parchment,
+    onPrimaryContainer = HeritagePalette.brown,
+    secondary = HeritagePalette.goldDeep,
+    onSecondary = Color.White,
+    secondaryContainer = HeritagePalette.cream,
+    onSecondaryContainer = HeritagePalette.brown,
+    tertiary = HeritagePalette.terracotta,
+    background = HeritagePalette.ivory,
+    onBackground = HeritagePalette.brown,
+    surface = HeritagePalette.cream,
+    onSurface = HeritagePalette.brown,
+    surfaceVariant = HeritagePalette.parchment,
+    onSurfaceVariant = HeritagePalette.brownSoft,
+    outline = HeritagePalette.gold,
+    outlineVariant = HeritagePalette.gold.copy(alpha = 0.45f),
+    error = Color(0xFFB3261E),
+    surfaceContainerLowest = HeritagePalette.ivory,
+    surfaceContainerLow = HeritagePalette.ivory,
+    surfaceContainer = HeritagePalette.cream,
+    surfaceContainerHigh = HeritagePalette.cream,
+    surfaceContainerHighest = HeritagePalette.parchment,
+    inverseSurface = HeritagePalette.emeraldDeep,
+    inverseOnSurface = HeritagePalette.ivory,
+)
+
+/** Material scheme for the Modern (Pastel Sky) theme: violet accents, ink text, white surfaces on the sky. */
+private val PastelScheme = lightColorScheme(
+    primary = TamixaPastel.violet,
+    onPrimary = Color.White,
+    primaryContainer = TamixaPastel.violetSoft,
+    onPrimaryContainer = TamixaPastel.violetDeep,
+    secondary = Color(0xFF3B82F6),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFDCEBFF),
+    onSecondaryContainer = TamixaPastel.ink,
+    tertiary = Color(0xFFF97316),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFFFE6D3),
+    onTertiaryContainer = Color(0xFF7C2D12),
+    background = TamixaPastel.skyMid,
+    onBackground = TamixaPastel.ink,
+    surface = Color.White,
+    onSurface = TamixaPastel.ink,
+    surfaceVariant = Color(0xFFF1ECFF),
+    onSurfaceVariant = TamixaPastel.inkSoft,
+    outline = Color(0xFFB9A6F5),
+    outlineVariant = Color(0xFFE3DAFF),
+    error = Color(0xFFDC2626),
+    onError = Color.White,
+    errorContainer = Color(0xFFFEE2E2),
+    onErrorContainer = Color(0xFF7F1D1D),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFFBF9FF),
+    surfaceContainer = Color.White,
+    surfaceContainerHigh = Color(0xFFF7F3FF),
+    surfaceContainerHighest = Color(0xFFF1ECFF),
+    inverseSurface = TamixaPastel.ink,
+    inverseOnSurface = Color.White,
+    scrim = Color(0xFF1E1B4B),
+)
 
 /**
  * Shared chrome (top/bottom bars) tied to the active [MaterialTheme] color scheme so light/dark

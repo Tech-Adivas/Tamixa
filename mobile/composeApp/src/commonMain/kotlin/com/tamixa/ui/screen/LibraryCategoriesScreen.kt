@@ -1,5 +1,7 @@
 package com.tamixa.ui.screen
 
+import com.tamixa.ui.components.HeritageHeaderStyle
+import com.tamixa.ui.theme.TamixaTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,9 +45,9 @@ import com.tamixa.composeapp.generated.resources.az_pov
 import com.tamixa.composeapp.generated.resources.az_rhymes
 import com.tamixa.composeapp.generated.resources.az_series
 import com.tamixa.composeapp.generated.resources.az_tales
-import com.tamixa.ui.components.PastelChip
-import com.tamixa.ui.components.PastelPageHeader
-import com.tamixa.ui.components.PastelSkyBackground
+import com.tamixa.ui.components.ThemedChip
+import com.tamixa.ui.components.ThemedPageHeader
+import com.tamixa.ui.components.ThemedScreenBackground
 import com.tamixa.ui.components.TamixaBottomBar
 import com.tamixa.ui.components.TamixaTab
 import com.tamixa.ui.strings.Strings
@@ -84,20 +86,23 @@ fun LibraryCategoriesScreen(
     /** Regular (non-interactive) stories after the age filter; null hides the count (e.g. still loading). */
     moralStoriesCount: Int?,
     onOpenCategory: (StoryCategory) -> Unit,
+    /** Learn & digital-safety stories; > 0 unlocks "Learn with Tamixa", null while unknown. */
+    learnStoriesCount: Int? = null,
     onNavigateToHome: () -> Unit,
     onNavigateToLibrary: () -> Unit,
     onNavigateToShortContent: () -> Unit,
     onNavigateToProfile: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
-        PastelSkyBackground()
+        ThemedScreenBackground()
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                PastelPageHeader(
+                ThemedPageHeader(
                     title = Strings.categoriesTab(),
                     subtitle = Strings.libraryCategoriesPrompt(),
                     onBack = onNavigateToHome,
+                    heritageStyle = HeritageHeaderStyle.Banner,
                 )
             },
             bottomBar = {
@@ -118,6 +123,41 @@ fun LibraryCategoriesScreen(
                     .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = TamixaDesignTokens.smallSpacing),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                val learnOpen = (learnStoriesCount ?: 0) > 0
+                fun badgeFor(category: StoryCategory): String? = when (category) {
+                    StoryCategory.Moral -> moralStoriesCount?.let { Strings.libraryCategoryStoryCount(it) }
+                    StoryCategory.Rhymes -> null
+                    StoryCategory.LearnWithTamixa ->
+                        if (learnOpen) Strings.libraryCategoryStoryCount(learnStoriesCount!!) else Strings.libraryCategoryComingSoon()
+                    else -> Strings.libraryCategoryComingSoon()
+                }
+                fun lockedFor(category: StoryCategory): Boolean = when (category) {
+                    StoryCategory.Moral, StoryCategory.Rhymes -> false
+                    StoryCategory.LearnWithTamixa -> !learnOpen
+                    else -> true
+                }
+                if (TamixaTheme.isAncient) {
+                    val assets = TamixaTheme.assets
+                    HeritageCategoryGrid(
+                        cards = StoryCategory.entries.map { category ->
+                            HeritageCategoryCard(
+                                title = category.style().title(),
+                                badge = badgeFor(category),
+                                locked = lockedFor(category),
+                                scene = when (category) {
+                                    StoryCategory.Moral -> assets.categoryTalesScene
+                                    StoryCategory.Pov -> assets.categoryPovScene
+                                    StoryCategory.Series -> assets.categorySeriesScene
+                                    StoryCategory.LearnWithTamixa -> assets.categoryLearnScene
+                                    StoryCategory.Rhymes -> assets.categoryRhymesScene
+                                },
+                                placeholderIcon = category.style().art,
+                                onClick = { onOpenCategory(category) },
+                            )
+                        },
+                    )
+                    return@Column
+                }
                 StoryCategory.entries.chunked(2).forEach { rowCategories ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -126,11 +166,7 @@ fun LibraryCategoriesScreen(
                         rowCategories.forEach { category ->
                             CategoryTile(
                                 category = category,
-                                badge = when (category) {
-                                    StoryCategory.Moral -> moralStoriesCount?.let { Strings.libraryCategoryStoryCount(it) }
-                                    StoryCategory.Rhymes -> null
-                                    else -> Strings.libraryCategoryComingSoon()
-                                },
+                                badge = badgeFor(category),
                                 onClick = { onOpenCategory(category) },
                                 modifier = Modifier.weight(1f),
                             )
@@ -187,7 +223,7 @@ private fun CategoryTile(
         )
         if (badge != null) {
             Spacer(Modifier.height(8.dp))
-            PastelChip(badge)
+            ThemedChip(badge)
         }
     }
 }

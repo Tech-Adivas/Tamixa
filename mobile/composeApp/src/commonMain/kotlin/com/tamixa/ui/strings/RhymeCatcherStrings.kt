@@ -6,7 +6,7 @@ import com.tamixa.game.rhymecatcher.ChallengeType
 
 private fun tc(ta: String, ka: String, ml: String, te: String, hi: String, en: String): String = when (Strings.languageCode) {
     "ta" -> ta
-    "ka" -> ka
+    "kn" -> ka
     "ml" -> ml
     "te" -> te
     "hi" -> hi

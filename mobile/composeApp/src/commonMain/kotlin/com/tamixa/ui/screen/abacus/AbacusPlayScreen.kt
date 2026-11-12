@@ -67,6 +67,7 @@ import com.tamixa.game.rewards.TamixaRewardRepository
 import com.tamixa.platform.PlatformBackHandler
 import com.tamixa.ui.components.OnAppBackground
 import com.tamixa.ui.components.RewardEarnedPanel
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.components.Pip
 import com.tamixa.ui.components.PipMood
 import kotlinx.coroutines.CoroutineScope
@@ -76,6 +77,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.time.TimeSource
+import com.tamixa.ui.strings.AbacusStrings
 
 /** What to play. Parsed from the route: `level/<n>`, `time-attack/0`, `accuracy/<easy|medium|hard>-<0|1>`, `endless/0`, `daily/<official|practice>`. */
 sealed interface AbacusSetup {
@@ -301,9 +303,9 @@ fun AbacusPlayScreen(
                     QuestionCard(r, current, feedback, Modifier.offset { IntOffset(shake.value.roundToInt(), 0) }.graphicsLayer { scaleX = pop.value; scaleY = pop.value })
                     if (showHint && feedback == null) HintLine(current)
                     if (showHow) {
-                        Text("The clock keeps running while you watch.", color = AbacusColors.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        DemoPage("How to solve ${current.question.text}", remember(current.question.id) { AbacusMethod.steps(current.question.op, current.question.a, current.question.b) }, settings, autoPlay = animate, height = 200.dp)
-                        AbacusGhostButton("Back to my abacus", { showHow = false }, Modifier.fillMaxWidth())
+                        Text(AbacusStrings.clockKeepsRunning(), color = AbacusColors.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        DemoPage(AbacusStrings.howToSolve(current.question.text), remember(current.question.id) { AbacusMethod.steps(current.question.op, current.question.a, current.question.b) }, settings, autoPlay = animate, height = 200.dp)
+                        AbacusGhostButton(AbacusStrings.backToMyAbacus(), { showHow = false }, Modifier.fillMaxWidth())
                         return@AbacusPage
                     }
                     SorobanBoard(
@@ -318,20 +320,20 @@ fun AbacusPlayScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (settings.showReadout) Readout(board.value, Modifier.weight(1f), compact = true) else Box(Modifier.weight(1f))
                         if (current.wrongAttempts > 0 && r.kind != AbacusRunKind.ENDLESS) {
-                            AbacusGhostButton("Show me how", { showHow = true }, color = AbacusColors.purple)
+                            AbacusGhostButton(AbacusStrings.showMeHow(), { showHow = true }, color = AbacusColors.purple)
                         } else if (!showHint) {
-                            AbacusGhostButton("Hint", { showHint = true }, color = AbacusColors.purple)
+                            AbacusGhostButton(AbacusStrings.hint(), { showHint = true }, color = AbacusColors.purple)
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        AbacusGhostButton("Reset", { board = board.cleared(); if (feedback is AbacusFeedback.Wrong) feedback = null }, Modifier.weight(1f), color = AbacusColors.sky, enabled = !advancing)
-                        AbacusButton("Submit Answer", { submit() }, Modifier.weight(1.6f), enabled = !advancing && !r.ended)
+                        AbacusGhostButton(AbacusStrings.reset(), { board = board.cleared(); if (feedback is AbacusFeedback.Wrong) feedback = null }, Modifier.weight(1f), color = AbacusColors.sky, enabled = !advancing)
+                        AbacusButton(AbacusStrings.submitAnswer(), { submit() }, Modifier.weight(1.6f), enabled = !advancing && !r.ended)
                     }
                     if (current.wrongAttempts > 0 && !current.done && r.kind != AbacusRunKind.ENDLESS) {
-                        AbacusGhostButton(if (r.fixedLength && r.index == r.answers.lastIndex) "Finish without it" else "Next question ▶", { skip() }, Modifier.fillMaxWidth(), color = AbacusColors.muted)
+                        AbacusGhostButton(if (r.fixedLength && r.index == r.answers.lastIndex) AbacusStrings.finishWithoutIt() else AbacusStrings.nextQuestion(), { skip() }, Modifier.fillMaxWidth(), color = AbacusColors.muted)
                     }
                     if (r.kind == AbacusRunKind.ENDLESS) {
-                        AbacusGhostButton("Stop here and keep my score", { finish(AbacusRuns.stop(r)) }, Modifier.fillMaxWidth(), color = AbacusColors.purple, enabled = !advancing)
+                        AbacusGhostButton(AbacusStrings.stopAndKeepScore(), { finish(AbacusRuns.stop(r)) }, Modifier.fillMaxWidth(), color = AbacusColors.purple, enabled = !advancing)
                     }
                 }
             }
@@ -366,32 +368,32 @@ private fun ReadyScreen(
             is AbacusSetup.Level -> {
                 val spec = AbacusLevels.level(setup.level)
                 val best = save.best(setup.level)
-                "Level ${setup.level} · ${spec.op.title}" to listOf(
-                    "${spec.difficulty}: ${spec.range} (e.g. ${spec.example})",
-                    "10 random questions · ${formatClock(spec.timeLimitSeconds * 1000L)} for all of them",
-                    "Solve each one on the abacus, then press Submit Answer.",
-                ) + if (best.plays > 0) listOf("Your best: ${best.stars} ★ · ${best.score} points") else emptyList()
+                AbacusStrings.levelWithOp(setup.level, spec.op.title) to listOf(
+                    AbacusStrings.introLevelRange(spec.difficulty, spec.range, spec.example),
+                    AbacusStrings.introLevelQuestions(formatClock(spec.timeLimitSeconds * 1000L)),
+                    AbacusStrings.introLevelSolve(),
+                ) + if (best.plays > 0) listOf(AbacusStrings.introLevelBest(best.stars, best.score)) else emptyList()
             }
-            AbacusSetup.TimeAttack -> "Time Attack" to listOf(
-                "60 seconds. As many questions as you can, all four operations.",
-                "They get harder every few correct answers. 100 points for each first-try answer.",
-                "Best so far: ${save.mode(AbacusRunKind.TIME_ATTACK).bestScore}",
+            AbacusSetup.TimeAttack -> AbacusStrings.timeAttack() to listOf(
+                AbacusStrings.introTimeAttack1(),
+                AbacusStrings.introTimeAttack2(),
+                AbacusStrings.introBestSoFar(save.mode(AbacusRunKind.TIME_ATTACK).bestScore),
             )
-            is AbacusSetup.Accuracy -> "Accuracy Challenge · ${setup.difficulty.title}" to listOf(
-                "10 mixed questions. Aim for every answer right first time.",
-                if (setup.timed) "Timer on: 3 minutes for all 10." else "No timer. We record how long you take.",
-                "Best accuracy so far: ${save.mode(AbacusRunKind.ACCURACY).bestAccuracy}%",
+            is AbacusSetup.Accuracy -> AbacusStrings.accuracyWithDifficulty(setup.difficulty.title) to listOf(
+                AbacusStrings.introAccuracy1(),
+                if (setup.timed) AbacusStrings.introAccuracyTimerOn() else AbacusStrings.introAccuracyNoTimer(),
+                AbacusStrings.introBestAccuracySoFar(save.mode(AbacusRunKind.ACCURACY).bestAccuracy),
             )
-            AbacusSetup.Endless -> "Endless Challenge" to listOf(
-                "Questions keep getting harder. The first wrong answer ends the run.",
-                "You can stop whenever you like and keep your score.",
-                "Most solved so far: ${save.mode(AbacusRunKind.ENDLESS).mostCorrect}",
+            AbacusSetup.Endless -> AbacusStrings.endlessChallenge() to listOf(
+                AbacusStrings.introEndless1(),
+                AbacusStrings.introEndless2(),
+                AbacusStrings.introMostSolvedSoFar(save.mode(AbacusRunKind.ENDLESS).mostCorrect),
             )
             is AbacusSetup.Daily -> {
                 val official = !setup.practice && save.dailyRecord(abacusToday().toString()) == null
-                (if (official) "Daily Abacus Challenge" else "Daily practice") to listOf(
-                    "Today's 10 questions, all four operations.",
-                    if (official) "Your first finished try is today's official score." else "Practice only: today's official score stays as it is.",
+                (if (official) AbacusStrings.dailyAbacusChallenge() else AbacusStrings.dailyPractice()) to listOf(
+                    AbacusStrings.introDaily1(),
+                    if (official) AbacusStrings.introDailyOfficial() else AbacusStrings.introDailyPractice(),
                 )
             }
         }
@@ -405,14 +407,14 @@ private fun ReadyScreen(
         }
         if (resumable != null) {
             AbacusButton(
-                "Continue · question ${resumable.index + 1} of 10 · ${formatClock(resumable.remainingMs ?: 0)} left",
+                AbacusStrings.continueRun(resumable.index + 1, formatClock(resumable.remainingMs ?: 0)),
                 onResume, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.turquoise, Color(0xFF16A394)),
             )
-            AbacusGhostButton("Start again with new questions", onStart, Modifier.fillMaxWidth())
+            AbacusGhostButton(AbacusStrings.startAgainNewQuestions(), onStart, Modifier.fillMaxWidth())
         } else {
-            AbacusButton("Start", onStart, Modifier.fillMaxWidth())
+            AbacusButton(AbacusStrings.start(), onStart, Modifier.fillMaxWidth())
         }
-        BodyText("The clock starts when you press Start and stops when you pause.", Modifier.fillMaxWidth(), size = 13)
+        BodyText(AbacusStrings.clockStartsNote(), Modifier.fillMaxWidth(), size = 13)
     }
 }
 
@@ -421,23 +423,23 @@ private fun ReadyScreen(
 @Composable
 private fun PlayHeader(r: AbacusRun, sound: Boolean, onPause: () -> Unit, onSound: () -> Unit, animate: Boolean) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        CircleIconButton(Icons.Filled.Pause, "Pause", onPause)
+        CircleIconButton(Icons.Filled.Pause, AbacusStrings.pause(), onPause)
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
             val title = when (r.kind) {
-                AbacusRunKind.LEVEL -> "Level ${r.level} · ${AbacusLevels.opOf(r.level).title}"
+                AbacusRunKind.LEVEL -> AbacusStrings.levelWithOp(r.level, AbacusLevels.opOf(r.level).title)
                 else -> r.label
             }
             Text(title, color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 17.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(
-                if (r.fixedLength) "${r.correct} correct so far"
-                else "Score ${r.points} · ✓ ${r.correct} · streak ${r.streak}",
+                if (r.fixedLength) AbacusStrings.correctSoFar(r.correct)
+                else AbacusStrings.scoreLine(r.points, r.correct, r.streak),
                 color = AbacusColors.muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
         }
         TimerChip(r, animate)
         HGap(8.dp)
-        CircleIconButton(if (sound) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff, if (sound) "Sound on" else "Sound off", onSound)
+        CircleIconButton(if (sound) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff, if (sound) AbacusStrings.soundOn() else AbacusStrings.soundOff(), onSound)
     }
     if (r.fixedLength) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -467,9 +469,9 @@ private fun TimerChip(r: AbacusRun, animate: Boolean) {
         Modifier
             .graphicsLayer { scaleX = pulse; scaleY = pulse }
             .clip(RoundedCornerShape(50))
-            .background(if (low) AbacusColors.red else AbacusColors.navy)
+            .background(if (low) AbacusColors.red else TamixaTheme.colors.textPrimary)
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .semantics { contentDescription = if (left != null) "Time left ${formatClock(left)}" else "Time ${formatClock(r.elapsedMs)}" },
+            .semantics { contentDescription = if (left != null) AbacusStrings.timeLeft(formatClock(left)) else AbacusStrings.timeElapsed(formatClock(r.elapsedMs)) },
         color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp,
     )
 }
@@ -480,7 +482,7 @@ private fun QuestionCard(r: AbacusRun, current: AbacusAnswer, feedback: AbacusFe
     AbacusCard(modifier.fillMaxWidth(), accent = opColor(op), padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (r.fixedLength) "QUESTION ${(r.index + 1).toString().padStart(2, '0')} / ${r.answers.size}" else "QUESTION ${r.index + 1}",
+                if (r.fixedLength) AbacusStrings.questionOfCaps((r.index + 1).toString().padStart(2, '0'), r.answers.size) else AbacusStrings.questionCaps(r.index + 1),
                 Modifier.weight(1f), color = AbacusColors.muted, fontWeight = FontWeight.Black, fontSize = 13.sp,
             )
             Text(op.title, color = opColor(op), fontWeight = FontWeight.Black, fontSize = 13.sp)
@@ -490,12 +492,12 @@ private fun QuestionCard(r: AbacusRun, current: AbacusAnswer, feedback: AbacusFe
             Modifier.fillMaxWidth(), color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 38.sp, textAlign = TextAlign.Center,
         )
         val (text, color) = when (feedback) {
-            is AbacusFeedback.Correct -> (if (feedback.firstTry) "Correct! +${feedback.points}" else "Correct now! +${feedback.points}") to AbacusColors.green
+            is AbacusFeedback.Correct -> (if (feedback.firstTry) AbacusStrings.correctPoints(feedback.points) else AbacusStrings.correctNowPoints(feedback.points)) to AbacusColors.green
             is AbacusFeedback.Wrong -> (
-                "Not quite: you showed ${feedback.shown}. ${current.question.explanation}. " +
-                    if (r.kind == AbacusRunKind.ENDLESS) "That ends this run." else "Set ${feedback.expected} for ${AbacusScoring.AFTER_CORRECTION} points, or move on."
+                if (r.kind == AbacusRunKind.ENDLESS) AbacusStrings.wrongEndsRun(feedback.shown, current.question.explanation)
+                else AbacusStrings.wrongSetFor(feedback.shown, current.question.explanation, feedback.expected, AbacusScoring.AFTER_CORRECTION)
                 ) to AbacusColors.red
-            else -> "Move the beads, then press Submit Answer." to AbacusColors.muted
+            else -> AbacusStrings.moveBeadsThenSubmit() to AbacusColors.muted
         }
         // Fixed room for the message, so the abacus below never jumps under the player's finger.
         Box(Modifier.fillMaxWidth().heightIn(min = 62.dp), contentAlignment = Alignment.Center) {
@@ -515,9 +517,9 @@ private fun HintLine(current: AbacusAnswer) {
     val steps = remember(q.id) { AbacusMethod.steps(q.op, q.a, q.b) }
     val hint = steps.firstOrNull { it.rod >= 0 }?.caption ?: steps.first().caption
     Text(
-        "Hint: $hint",
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AbacusColors.purple.copy(alpha = 0.1f)).padding(12.dp),
-        color = AbacusColors.navy, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+        AbacusStrings.hintLine(hint),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(TamixaTheme.colors.panelFill).padding(12.dp),
+        color = TamixaTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
     )
 }
 
@@ -526,21 +528,21 @@ private fun PausePanel(r: AbacusRun, animate: Boolean, onResume: () -> Unit, onR
     AbacusCard(Modifier.fillMaxWidth(), accent = AbacusColors.purple) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Pip(PipMood.Sleeping, 96.dp, animate)
-            Text("Paused", color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 28.sp)
+            Text(AbacusStrings.paused(), color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 28.sp)
             BodyText(
-                buildString {
-                    append("The clock is stopped and the question is hidden. ")
-                    r.remainingMs?.let { append("${formatClock(it)} left. ") }
-                    if (r.fixedLength) append("Question ${r.index + 1} of ${r.answers.size}.")
-                },
+                listOfNotNull(
+                    AbacusStrings.pausedClockStopped(),
+                    r.remainingMs?.let { AbacusStrings.pausedTimeLeft(formatClock(it)) },
+                    if (r.fixedLength) AbacusStrings.pausedQuestionOf(r.index + 1, r.answers.size) else null,
+                ).joinToString(" "),
                 Modifier.fillMaxWidth(), color = AbacusColors.navy,
             )
         }
     }
-    AbacusButton("Resume", onResume, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.turquoise, Color(0xFF16A394)))
-    AbacusGhostButton("Restart with new questions", onRestart, Modifier.fillMaxWidth())
+    AbacusButton(AbacusStrings.resume(), onResume, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.turquoise, Color(0xFF16A394)))
+    AbacusGhostButton(AbacusStrings.restartNewQuestions(), onRestart, Modifier.fillMaxWidth())
     AbacusGhostButton(
-        if (r.kind == AbacusRunKind.LEVEL) "Save and quit (continue later)" else "Quit (this run is not saved)",
+        if (r.kind == AbacusRunKind.LEVEL) AbacusStrings.saveAndQuit() else AbacusStrings.quitNotSaved(),
         onQuit, Modifier.fillMaxWidth(), color = AbacusColors.red,
     )
 }
@@ -562,11 +564,11 @@ private fun ResultsScreen(
     AbacusPage {
         Gap(10.dp)
         val title = when (r.kind) {
-            AbacusRunKind.LEVEL -> if (r.end == AbacusEnd.COMPLETE) "LEVEL ${r.level.toString().padStart(2, '0')} COMPLETED!" else "Time's up!"
-            AbacusRunKind.TIME_ATTACK -> "Time Attack finished!"
-            AbacusRunKind.ACCURACY -> if (r.end == AbacusEnd.COMPLETE) "Accuracy Challenge complete!" else "Time's up!"
-            AbacusRunKind.ENDLESS -> if (r.end == AbacusEnd.MISTAKE) "Run over!" else "Great run!"
-            AbacusRunKind.DAILY -> if (o.officialDaily) "Today's challenge done!" else "Practice complete!"
+            AbacusRunKind.LEVEL -> if (r.end == AbacusEnd.COMPLETE) AbacusStrings.levelCompletedCaps(r.level.toString().padStart(2, '0')) else AbacusStrings.timesUp()
+            AbacusRunKind.TIME_ATTACK -> AbacusStrings.timeAttackFinished()
+            AbacusRunKind.ACCURACY -> if (r.end == AbacusEnd.COMPLETE) AbacusStrings.accuracyComplete() else AbacusStrings.timesUp()
+            AbacusRunKind.ENDLESS -> if (r.end == AbacusEnd.MISTAKE) AbacusStrings.runOver() else AbacusStrings.greatRun()
+            AbacusRunKind.DAILY -> if (o.officialDaily) AbacusStrings.todaysChallengeDone() else AbacusStrings.practiceComplete()
         }
         val good = r.kind != AbacusRunKind.LEVEL || o.stars > 0
         AbacusCard(Modifier.fillMaxWidth(), accent = AbacusColors.yellow) {
@@ -582,59 +584,59 @@ private fun ResultsScreen(
             }
         }
         val items = buildList {
-            if (r.fixedLength) add(Triple("${r.correct} / ${r.answers.size}", "Correct", AbacusColors.green))
-            else add(Triple("${r.correct}", "Correct answers", AbacusColors.green))
-            add(Triple("${r.accuracy}%", "First-try accuracy", AbacusColors.purple))
-            add(Triple("${r.wrongAttempts}", "Wrong attempts", AbacusColors.red))
-            add(Triple("${o.score}", "Score", AbacusColors.orange))
-            add(Triple(formatClock(r.elapsedMs), "Time taken", AbacusColors.sky))
+            if (r.fixedLength) add(Triple("${r.correct} / ${r.answers.size}", AbacusStrings.correct(), AbacusColors.green))
+            else add(Triple("${r.correct}", AbacusStrings.correctAnswers(), AbacusColors.green))
+            add(Triple("${r.accuracy}%", AbacusStrings.firstTryAccuracy(), AbacusColors.purple))
+            add(Triple("${r.wrongAttempts}", AbacusStrings.wrongAttempts(), AbacusColors.red))
+            add(Triple("${o.score}", AbacusStrings.score(), AbacusColors.orange))
+            add(Triple(formatClock(r.elapsedMs), AbacusStrings.timeTaken(), AbacusColors.sky))
             when (r.kind) {
-                AbacusRunKind.LEVEL -> add(Triple(o.previous?.let { "${it.stars}★ · ${it.score}" } ?: "First try", "Previous best", AbacusColors.yellow))
-                AbacusRunKind.DAILY -> add(Triple("${save.dailyStreak(abacusToday())} days", "Daily streak", AbacusColors.yellow))
-                else -> add(Triple("${r.bestStreak}", "Best streak", AbacusColors.yellow))
+                AbacusRunKind.LEVEL -> add(Triple(o.previous?.let { "${it.stars}★ · ${it.score}" } ?: AbacusStrings.firstTryCaps(), AbacusStrings.previousBest(), AbacusColors.yellow))
+                AbacusRunKind.DAILY -> add(Triple(AbacusStrings.daysCount(save.dailyStreak(abacusToday())), AbacusStrings.dailyStreak(), AbacusColors.yellow))
+                else -> add(Triple("${r.bestStreak}", AbacusStrings.bestStreak(), AbacusColors.yellow))
             }
         }
         StatGrid(items)
         if (r.kind == AbacusRunKind.LEVEL) {
             val bonus = AbacusScoring.completionBonus(r) + AbacusScoring.speedBonus(r)
-            if (bonus > 0) BodyText("Includes +${AbacusScoring.completionBonus(r)} for finishing and +${AbacusScoring.speedBonus(r)} speed bonus.", Modifier.fillMaxWidth(), size = 13)
+            if (bonus > 0) BodyText(AbacusStrings.bonusLine(AbacusScoring.completionBonus(r), AbacusScoring.speedBonus(r)), Modifier.fillMaxWidth(), size = 13)
             RewardEarnedPanel(reward, Modifier.fillMaxWidth())
         }
         if (r.kind != AbacusRunKind.LEVEL && r.kind != AbacusRunKind.DAILY) {
             val best = o.previousModeBest
-            if (best != null && best.plays > 0) BodyText(if (o.newBest) "New personal best! (before: ${best.bestScore})" else "Personal best: ${maxOf(best.bestScore, o.score)}", Modifier.fillMaxWidth(), color = AbacusColors.orangeDeep)
+            if (best != null && best.plays > 0) BodyText(if (o.newBest) AbacusStrings.newPersonalBest(best.bestScore) else AbacusStrings.personalBestValue(maxOf(best.bestScore, o.score)), Modifier.fillMaxWidth(), color = AbacusColors.orangeDeep)
         }
         when (r.kind) {
             AbacusRunKind.LEVEL -> {
                 val canNext = r.level < AbacusLevels.COUNT && save.isUnlocked(r.level + 1)
-                if (canNext) AbacusButton("Next level", onNext, Modifier.fillMaxWidth())
+                if (canNext) AbacusButton(AbacusStrings.nextLevel(), onNext, Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AbacusGhostButton("Replay", onReplay, Modifier.weight(1f))
-                    AbacusGhostButton("Levels", onHome, Modifier.weight(1f), color = AbacusColors.sky)
+                    AbacusGhostButton(AbacusStrings.replay(), onReplay, Modifier.weight(1f))
+                    AbacusGhostButton(AbacusStrings.levels(), onHome, Modifier.weight(1f), color = AbacusColors.sky)
                 }
             }
             else -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AbacusButton(if (r.kind == AbacusRunKind.DAILY) "Practise again" else "Play again", onReplay, Modifier.weight(1f))
-                AbacusGhostButton("Done", onHome, Modifier.weight(1f), color = AbacusColors.sky)
+                AbacusButton(if (r.kind == AbacusRunKind.DAILY) AbacusStrings.practiseAgain() else AbacusStrings.playAgain(), onReplay, Modifier.weight(1f))
+                AbacusGhostButton(AbacusStrings.done(), onHome, Modifier.weight(1f), color = AbacusColors.sky)
             }
         }
-        SectionTitle("Your answers")
+        SectionTitle(AbacusStrings.yourAnswers())
         AnswerReview(r)
     }
 }
 
 private fun message(r: AbacusRun, o: AbacusOutcome): String = when (r.kind) {
     AbacusRunKind.LEVEL -> when {
-        r.end != AbacusEnd.COMPLETE -> "You answered ${r.answered} of 10 before the clock ran out. Finish all 10 to complete the level. Try again: you are getting faster!"
-        o.stars == 3 -> "Amazing! You are becoming an Abacus Master."
-        o.stars == 2 -> "Great work! Keep practising to become an Abacus Master."
-        o.stars == 1 -> "Level complete! Practise for more first-try answers to earn more stars."
-        else -> "Every question needs a correct answer to earn a star. Try again!"
+        r.end != AbacusEnd.COMPLETE -> AbacusStrings.levelTimeUpMessage(r.answered)
+        o.stars == 3 -> AbacusStrings.levelThreeStars()
+        o.stars == 2 -> AbacusStrings.levelTwoStars()
+        o.stars == 1 -> AbacusStrings.levelOneStar()
+        else -> AbacusStrings.levelNoStars()
     }
-    AbacusRunKind.TIME_ATTACK -> "${r.correct} correct in 60 seconds."
-    AbacusRunKind.ACCURACY -> if (r.end == AbacusEnd.COMPLETE) "${r.firstTryCorrect} of 10 right first time." else "Time ran out after ${r.answered} questions."
-    AbacusRunKind.ENDLESS -> "You solved ${r.correct} in a row${if (r.end == AbacusEnd.MISTAKE) " before a mistake" else ""}."
-    AbacusRunKind.DAILY -> if (o.officialDaily) "Score ${o.score} saved for today. Come back tomorrow for new questions!" else "This practice does not change today's official score."
+    AbacusRunKind.TIME_ATTACK -> AbacusStrings.timeAttackMessage(r.correct)
+    AbacusRunKind.ACCURACY -> if (r.end == AbacusEnd.COMPLETE) AbacusStrings.accuracyMessage(r.firstTryCorrect) else AbacusStrings.accuracyTimeUpMessage(r.answered)
+    AbacusRunKind.ENDLESS -> if (r.end == AbacusEnd.MISTAKE) AbacusStrings.endlessMistakeMessage(r.correct) else AbacusStrings.endlessMessage(r.correct)
+    AbacusRunKind.DAILY -> if (o.officialDaily) AbacusStrings.dailyOfficialMessage(o.score) else AbacusStrings.dailyPracticeMessage()
 }
 
 @Composable
@@ -642,10 +644,10 @@ private fun AnswerReview(r: AbacusRun) {
     AbacusCard(Modifier.fillMaxWidth(), padding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
         for ((i, a) in r.answers.withIndex()) {
             val (mark, color, note) = when {
-                a.firstTry -> Triple("✓", AbacusColors.green, "first try")
-                a.solved -> Triple("✓", AbacusColors.orangeDeep, "after fixing")
-                a.skipped || a.wrongAttempts > 0 -> Triple("✗", AbacusColors.red, "answer ${a.question.answer}")
-                else -> Triple("–", AbacusColors.muted, "not reached")
+                a.firstTry -> Triple("✓", AbacusColors.green, AbacusStrings.reviewFirstTry())
+                a.solved -> Triple("✓", AbacusColors.orangeDeep, AbacusStrings.reviewAfterFixing())
+                a.skipped || a.wrongAttempts > 0 -> Triple("✗", AbacusColors.red, AbacusStrings.reviewAnswer(a.question.answer))
+                else -> Triple("–", AbacusColors.muted, AbacusStrings.reviewNotReached())
             }
             Row(Modifier.fillMaxWidth().heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(26.dp).clip(CircleShape).background(color.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {

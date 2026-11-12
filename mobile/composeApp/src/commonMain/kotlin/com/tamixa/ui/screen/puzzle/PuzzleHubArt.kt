@@ -16,6 +16,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -30,6 +33,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -58,6 +62,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tamixa.game.tangram.TangramLevel
+import com.tamixa.ui.components.ThemedScreenBackground
+import com.tamixa.ui.components.themedCard
+import com.tamixa.ui.theme.HeritagePalette
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.game.tangram.TangramLevels
 import com.tamixa.ui.screen.memory.MemoryCardBack
 import com.tamixa.ui.screen.memory.MemoryCardFace
@@ -66,14 +74,11 @@ import com.tamixa.ui.screen.tangram.darken
 import com.tamixa.ui.screen.tangram.drawGoldStar
 import com.tamixa.ui.screen.tangram.lighten
 import com.tamixa.ui.screen.tangram.toPath
-import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.min
-import kotlin.math.sin
 
 /**
- * Art for the Puzzle hub: midnight fantasy background with drifting particles, glowing game cards,
- * 3D illustrations, glossy 3D buttons and glowing progress bars. Everything is drawn in code (no assets).
+ * Art for the Puzzle hub: themed background and panels, glowing game cards, 3D illustrations, glossy 3D buttons
+ * and glowing progress bars. Illustrations are drawn in code (no assets).
  * Continuous animations are read in the draw / layer phase only, so they never recompose the screen.
  */
 
@@ -85,8 +90,9 @@ internal object HubPalette {
     val glowBlue = Color(0xFF3B82F6)
     val gold = Color(0xFFFFC857)
     val goldLight = Color(0xFFFFE9A8)
-    val text = Color.White
-    val textSoft = Color.White.copy(alpha = 0.78f)
+    /** Text on a themed card / panel. */
+    val text: Color @Composable @ReadOnlyComposable get() = TamixaTheme.colors.textPrimary
+    val textSoft: Color @Composable @ReadOnlyComposable get() = TamixaTheme.colors.textSecondary
 }
 
 /** Colours that give each game card its own identity within one design language. */
@@ -146,60 +152,64 @@ internal fun rememberLoop(animate: Boolean, durationMs: Int, reverse: Boolean = 
 // Background
 // ---------------------------------------------------------------------------------------------
 
-private data class Particle(val x: Float, val y: Float, val speed: Float, val radius: Float, val phase: Float, val color: Color)
+/**
+ * Screen background for the game / Daily screens. It used to be a midnight fantasy sky; it now draws the active
+ * theme's background (Pastel Sky or the Ancient scene) so these screens match the rest of the app.
+ * [animate] and [lowEnd] are kept for the call sites; the themed background is static.
+ */
+@Composable
+internal fun FantasyBackground(
+    @Suppress("UNUSED_PARAMETER") animate: Boolean,
+    @Suppress("UNUSED_PARAMETER") lowEnd: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    ThemedScreenBackground(modifier.fillMaxSize(), textScrim = true)
+}
 
-private fun particles(count: Int): List<Particle> = List(count) { i ->
-    // Deterministic pseudo-random spread (no Random → stable across recompositions and platforms).
-    fun r(k: Int) = (((i + 1) * 7919 * (k + 3)) % 1000) / 1000f
-    Particle(
-        x = r(1), y = r(2), speed = 0.25f + 0.6f * r(3), radius = 1.2f + 2.6f * r(4), phase = r(5),
-        color = when (i % 4) {
-            0 -> HubPalette.goldLight
-            1 -> Color(0xFFC4B5FD)
-            2 -> Color(0xFF93C5FD)
-            else -> Color.White
-        },
+/** Themed card for the game / Daily screens (replaces the dark glass panel). Modern adds a soft [glow] rim. */
+@Composable
+internal fun HubPanel(
+    modifier: Modifier = Modifier,
+    glow: Color = HubPalette.glowPurple,
+    corner: Dp = 24.dp,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val shape = RoundedCornerShape(corner)
+    Box(
+        modifier
+            .themedCard(shape)
+            .then(
+                if (TamixaTheme.isAncient) Modifier
+                else Modifier.border(2.dp, Brush.linearGradient(listOf(glow.copy(alpha = 0.7f), Color.White, glow.copy(alpha = 0.45f))), shape),
+            ),
+        content = content,
     )
 }
 
-/** Midnight purple / indigo gradient, soft purple and blue light, drifting particles and twinkling sparkles. */
+/**
+ * Game card surface. Modern: frosted white tinted with the game's own colours, with a breathing neon edge when
+ * [pulse] is given. Ancient: the ivory, gold-rimmed heritage card.
+ */
 @Composable
-internal fun FantasyBackground(animate: Boolean, lowEnd: Boolean, modifier: Modifier = Modifier) {
-    val drift = rememberLoop(animate, durationMs = 22_000)
-    val dots = remember(lowEnd) { particles(if (lowEnd) 14 else 30) }
-    Canvas(modifier.fillMaxSize()) {
-        val w = size.width
-        val h = size.height
-        drawRect(Brush.verticalGradient(listOf(HubPalette.bgTop, HubPalette.bgMid, HubPalette.bgBottom)))
-        drawCircle(
-            Brush.radialGradient(listOf(HubPalette.glowPurple.copy(alpha = 0.38f), Color.Transparent), Offset(w * 0.15f, h * 0.12f), w * 0.75f),
-            radius = w * 0.75f, center = Offset(w * 0.15f, h * 0.12f),
-        )
-        drawCircle(
-            Brush.radialGradient(listOf(HubPalette.glowBlue.copy(alpha = 0.30f), Color.Transparent), Offset(w * 0.9f, h * 0.62f), w * 0.8f),
-            radius = w * 0.8f, center = Offset(w * 0.9f, h * 0.62f),
-        )
-        drawCircle(
-            Brush.radialGradient(listOf(Color(0xFFEC4899).copy(alpha = 0.16f), Color.Transparent), Offset(w * 0.2f, h * 0.92f), w * 0.6f),
-            radius = w * 0.6f, center = Offset(w * 0.2f, h * 0.92f),
-        )
-        val t = drift.value
-        for (p in dots) {
-            val y = ((p.y - t * p.speed) % 1f + 1f) % 1f
-            val x = p.x + 0.015f * sin((t * 2f + p.phase) * 2f * PI.toFloat())
-            val twinkle = 0.35f + 0.65f * abs(sin((t * 6f + p.phase) * PI.toFloat()))
-            val c = Offset(x * w, y * h)
-            drawCircle(p.color.copy(alpha = 0.18f * twinkle), p.radius * 3.2f, c)
-            drawCircle(p.color.copy(alpha = 0.85f * twinkle), p.radius, c)
-        }
-        // A few four-point sparkles.
-        for (i in 0 until 7) {
-            val px = ((i * 0.137f + 0.07f) % 1f) * w
-            val py = ((i * 0.291f + 0.11f) % 1f) * h
-            val a = 0.25f + 0.75f * abs(sin((t * 5f + i * 0.31f) * PI.toFloat()))
-            drawSparkle(Offset(px, py), 5f + (i % 3) * 3f, Color.White.copy(alpha = a))
-        }
-    }
+internal fun Modifier.hubCard(style: HubCardStyle, corner: Dp, pulse: State<Float>? = null): Modifier {
+    val shape = RoundedCornerShape(corner)
+    if (TamixaTheme.isAncient) return themedCard(shape)
+    return this
+        .then(if (pulse != null) Modifier.drawBehind { drawNeonBorder(style.glow, corner.toPx(), pulse.value) } else Modifier)
+        .clip(shape)
+        .background(Color.White.copy(alpha = 0.86f))
+        .background(Brush.linearGradient(listOf(style.glow.copy(alpha = 0.20f), Color.White.copy(alpha = 0.3f), style.platform.copy(alpha = 0.16f))))
+        .border(1.5.dp, Brush.linearGradient(listOf(style.glow, style.glow.copy(alpha = 0.35f), style.glow)), shape)
+}
+
+/** Pulsing placeholder in the theme's card colour. */
+@Composable
+internal fun HubSkeleton(modifier: Modifier, corner: Dp = 22.dp) {
+    val fill = TamixaTheme.colors.cardFill
+    val a by rememberInfiniteTransition(label = "hubSkeleton").animateFloat(
+        0.45f, 0.9f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "hubSkeletonAlpha",
+    )
+    Box(modifier.graphicsLayer { alpha = a }.background(fill, RoundedCornerShape(corner)))
 }
 
 internal fun DrawScope.drawSparkle(c: Offset, r: Float, color: Color) {
@@ -272,12 +282,14 @@ internal fun DrawScope.drawNeonBorder(glow: Color, corner: Float, pulse: Float) 
 @Composable
 internal fun GlowProgressBar(fraction: Float, colors: List<Color>, glow: Color, modifier: Modifier = Modifier) {
     val shown by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(900), label = "hubProgress")
+    val track = TamixaTheme.colors.progressTrack
+    val trackBorder = TamixaTheme.colors.divider
     Canvas(modifier.fillMaxWidth().height(14.dp)) {
         val h = size.height * 0.7f
         val top = (size.height - h) / 2
         val corner = CornerRadius(h / 2)
-        drawRoundRect(Color.White.copy(alpha = 0.10f), Offset(0f, top), Size(size.width, h), corner)
-        drawRoundRect(Color.White.copy(alpha = 0.18f), Offset(0f, top), Size(size.width, h), corner, style = Stroke(width = 1.5f))
+        drawRoundRect(track, Offset(0f, top), Size(size.width, h), corner)
+        drawRoundRect(trackBorder, Offset(0f, top), Size(size.width, h), corner, style = Stroke(width = 1.5f))
         val fill = size.width * shown
         if (fill > 0f) {
             val wFill = fill.coerceAtLeast(h)
@@ -305,6 +317,12 @@ internal fun Play3DButton(
     val press by animateFloatAsState(if (pressed) 1f else 0f, spring(dampingRatio = 0.55f, stiffness = 700f), label = "playPress")
     val shape = RoundedCornerShape(22.dp)
     val depth = 6.dp
+    // Modern keeps each game's own colours; Ancient uses the heritage emerald face with a bright gold rim.
+    val ancient = TamixaTheme.isAncient
+    val face = if (ancient) TamixaTheme.colors.primaryButton else style.button
+    val side = if (ancient) HeritagePalette.emeraldDeep else style.buttonDepth
+    val rim = if (ancient) TamixaTheme.colors.primaryButtonBorder else Color.White.copy(alpha = 0.45f)
+    val labelColor = if (ancient) TamixaTheme.colors.primaryButtonText else Color.White
     Box(
         modifier
             .fillMaxWidth()
@@ -325,15 +343,15 @@ internal fun Play3DButton(
             Modifier
                 .fillMaxSize()
                 .padding(top = depth)
-                .background(style.buttonDepth, shape),
+                .background(side, shape),
         )
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(62.dp - depth)
                 .graphicsLayer { translationY = depth.toPx() * press }
-                .background(Brush.verticalGradient(style.button), shape)
-                .border(1.5.dp, Color.White.copy(alpha = 0.45f), shape),
+                .background(Brush.verticalGradient(face), shape)
+                .border(if (ancient) 2.dp else 1.5.dp, rim, shape),
             contentAlignment = Alignment.Center,
         ) {
             // Gloss on the upper half.
@@ -347,7 +365,7 @@ internal fun Play3DButton(
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                 if (showIcon) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = labelColor, modifier = Modifier.size(30.dp))
                     Spacer(Modifier.size(6.dp))
                 }
                 Text(
@@ -355,9 +373,9 @@ internal fun Play3DButton(
                     style = TextStyle(
                         fontSize = 21.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        shadow = Shadow(style.buttonDepth.copy(alpha = 0.8f), Offset(0f, 3f), 4f),
+                        shadow = Shadow(side.copy(alpha = 0.8f), Offset(0f, 3f), 4f),
                     ),
-                    color = Color.White,
+                    color = labelColor,
                     maxLines = 1,
                 )
             }

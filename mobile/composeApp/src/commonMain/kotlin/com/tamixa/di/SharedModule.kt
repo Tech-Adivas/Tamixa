@@ -75,6 +75,21 @@ fun sharedModule(
     single { AppMessageNotifier() }
     single { com.tamixa.game.tangram.TangramProgressStore(get()) }
     single { com.tamixa.game.abacus.AbacusProgressStore(get()) }
+    // Home → Do You Know?  Swap BundledDiscoveryContentSource for the production API source when it exists.
+    single<com.tamixa.discovery.DiscoveryContentSource> { com.tamixa.discovery.BundledDiscoveryContentSource() }
+    single<com.tamixa.discovery.DiscoveryProfileProvider> { com.tamixa.discovery.AccountDiscoveryProfileProvider(get(), get()) }
+    single<com.tamixa.discovery.NarrationService> { com.tamixa.discovery.TtsNarrationService() }
+    single { com.tamixa.discovery.DoYouKnowRepository(get(), get(), get(), com.tamixa.discovery.AppDiscoveryAnalytics(get())) }
+    // Explore → Activities. Swap the mock/local services here for production ones (see CraftPhotoPipeline.kt).
+    single { com.tamixa.activities.ActivitiesStore(get()) }
+    single<com.tamixa.activities.ActivityAnalytics> { com.tamixa.activities.AppActivityAnalytics(get()) }
+    single<com.tamixa.activities.StepNarrator> { com.tamixa.activities.TtsStepNarrator() }
+    single<com.tamixa.activities.photo.CraftPhotoDevice> { com.tamixa.activities.photo.PlatformCraftPhotoDevice() }
+    single<com.tamixa.activities.photo.FaceRedactor> { com.tamixa.activities.photo.NoOpFaceRedactor() }
+    single<com.tamixa.activities.photo.CraftPhotoUploader> { com.tamixa.activities.photo.LocalOnlyCraftPhotoUploader() }
+    single<com.tamixa.activities.photo.CraftModerationService> { com.tamixa.activities.photo.MockCraftModerationService() }
+    single<com.tamixa.activities.photo.CraftObservationService> { com.tamixa.activities.photo.MockCraftObservationService() }
+    single { com.tamixa.activities.photo.CreationPhotoFlow(get(), get(), get(), get(), get(), get()) }
     single { com.tamixa.game.memory.MemoryProgressStore(get()) }
     single { com.tamixa.game.rhymecatcher.RhymeCatcherProgressStore(get()) }
     single { com.tamixa.network.RewardsApi(get()) }

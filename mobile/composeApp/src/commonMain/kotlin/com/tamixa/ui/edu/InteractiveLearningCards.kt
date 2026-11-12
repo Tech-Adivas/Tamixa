@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,9 +25,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -52,7 +49,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tamixa.platform.PlayClip
 import com.tamixa.ui.strings.Strings
+import com.tamixa.ui.components.ThemedIconBadge
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaTheme
+import com.tamixa.ui.theme.verticalBrush
+
+/** Wrong-answer accent (semantic, same in both themes; readable on white and ivory cards). */
+private val WrongAnswerRed = Color(0xFFD03A26)
+
+/** Earned-star fill (star art; reads on white and ivory cards). */
+private val StarGold = Color(0xFFF5A623)
 
 /** Dimmed full-screen layer that holds a card above the paused story (taps outside do nothing). */
 @Composable
@@ -80,12 +88,8 @@ private fun LearningCard(
     apiBaseUrl: String? = null,
     body: @Composable () -> Unit,
 ) {
-    Surface(
-        shape = RoundedCornerShape(26.dp),
-        color = Color(0xFF2A2420),
-        border = BorderStroke(2.dp, accent.copy(alpha = 0.8f)),
-        modifier = Modifier.padding(20.dp).fillMaxWidth(),
-    ) {
+    val c = TamixaTheme.colors
+    Box(modifier = Modifier.padding(20.dp).fillMaxWidth().themedCard()) {
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
@@ -93,33 +97,24 @@ private fun LearningCard(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier.size(44.dp).background(accent.copy(alpha = 0.22f), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(26.dp))
-                }
+                ThemedIconBadge(icon = icon, size = 44.dp, iconTint = accent)
                 Spacer(Modifier.width(12.dp))
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White,
+                    fontFamily = TamixaTheme.fonts.display,
+                    color = c.textPrimary,
                 )
             }
             asker?.let { CharacterBadge(it, apiBaseUrl) }
             body()
-            Button(
+            ThemedPrimaryButton(
+                text = buttonLabel,
                 onClick = onButton,
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-            ) {
-                Text(
-                    text = buttonLabel,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    textAlign = TextAlign.Center,
-                )
-            }
+                textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                minHeight = 54.dp,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
@@ -142,7 +137,7 @@ fun InteractiveLearnCard(
     StoryPauseLayer {
         LearningCard(
             icon = Icons.Filled.Lightbulb,
-            accent = TamixaColors.warmOrange,
+            accent = TamixaTheme.colors.textHighlight,
             title = Strings.interactiveLearnTitle(),
             buttonLabel = answerPrompt?.trim()?.takeIf { it.isNotBlank() } ?: Strings.interactiveLearnAnswerNow(),
             onButton = onAnswerNow,
@@ -160,7 +155,7 @@ fun InteractiveLearnCard(
                             .fillMaxWidth()
                             .aspectRatio(16f / 9f)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White.copy(alpha = 0.06f)),
+                            .background(TamixaTheme.colors.panelFill),
                         onError = { failed = true },
                     )
                 }
@@ -168,7 +163,7 @@ fun InteractiveLearnCard(
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
-                color = Color.White.copy(alpha = 0.95f),
+                color = TamixaTheme.colors.textPrimary,
             )
         }
     }
@@ -194,7 +189,7 @@ fun InteractiveReplyCard(
     StoryPauseLayer {
         LearningCard(
             icon = if (correct) Icons.Filled.CheckCircle else Icons.Filled.Warning,
-            accent = if (correct) TamixaColors.mintGreen else Color(0xFFE5533D),
+            accent = if (correct) TamixaTheme.colors.success else WrongAnswerRed,
             // A wrong answer shows its danger scene: "அச்சச்சோ!", the answer the child picked, what went wrong.
             title = if (correct) answerLabel else Strings.interactiveDangerTitle(),
             buttonLabel = if (correct) Strings.interactiveReplyContinue() else Strings.interactiveReplyTryAgain(),
@@ -206,7 +201,7 @@ fun InteractiveReplyCard(
                 Text(
                     text = "“$answerLabel”",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = Color.White.copy(alpha = 0.8f),
+                    color = TamixaTheme.colors.textSecondary,
                 )
                 if (!imageUrl.isNullOrBlank()) {
                     var failed by remember(imageUrl) { mutableStateOf(false) }
@@ -219,7 +214,7 @@ fun InteractiveReplyCard(
                                 .fillMaxWidth()
                                 .aspectRatio(16f / 9f)
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color.White.copy(alpha = 0.06f)),
+                                .background(TamixaTheme.colors.panelFill),
                             onError = { failed = true },
                         )
                     }
@@ -229,7 +224,7 @@ fun InteractiveReplyCard(
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
-                    color = Color.White.copy(alpha = 0.95f),
+                    color = TamixaTheme.colors.textPrimary,
                 )
             }
         }
@@ -322,24 +317,16 @@ fun InteractiveDoubtCard(
                 )
             }
         }
-        Button(
+        ThemedPrimaryButton(
+            text = if (explaining) Strings.interactiveDoubtContinue() else Strings.interactiveDoubtTellMe(),
             onClick = { if (explaining) onDone() else explaining = true },
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = TamixaColors.yellow, contentColor = Color(0xFF2A2420)),
+            textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+            minHeight = 54.dp,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 20.dp, bottom = 28.dp)
-                .fillMaxWidth(0.52f)
-                .heightIn(min = 54.dp),
-        ) {
-            Text(
-                text = if (explaining) Strings.interactiveDoubtContinue() else Strings.interactiveDoubtTellMe(),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                softWrap = false,
-            )
-        }
+                .fillMaxWidth(0.52f),
+        )
     }
 }
 
@@ -432,15 +419,15 @@ fun CharacterBadge(character: StoryCharacter, apiBaseUrl: String?) {
                 model = url,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = avatar.background(Color.White.copy(alpha = 0.1f)),
+                modifier = avatar.background(TamixaTheme.colors.panelFill),
                 onError = { failed = true },
             )
         } else {
-            Box(modifier = avatar.background(TamixaColors.purple.copy(alpha = 0.85f)), contentAlignment = Alignment.Center) {
+            Box(modifier = avatar.background(TamixaTheme.colors.primaryButton.verticalBrush()), contentAlignment = Alignment.Center) {
                 Text(
                     text = character.name.trim().let { n -> if (n.length > 1 && !n[1].isLetter()) n.take(2) else n.take(1) },
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White,
+                    color = TamixaTheme.colors.primaryButtonText,
                 )
             }
         }
@@ -448,7 +435,7 @@ fun CharacterBadge(character: StoryCharacter, apiBaseUrl: String?) {
         Text(
             text = character.name,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = TamixaColors.yellow,
+            color = TamixaTheme.colors.textHighlight,
         )
     }
 }
@@ -479,13 +466,9 @@ fun InteractiveAnswerCard(
             onChoice(c)
         }
     }
+    val tc = TamixaTheme.colors
     StoryPauseLayer {
-        Surface(
-            shape = RoundedCornerShape(26.dp),
-            color = Color(0xFF2A2420),
-            border = BorderStroke(2.dp, TamixaColors.yellow.copy(alpha = 0.8f)),
-            modifier = Modifier.padding(20.dp).fillMaxWidth(),
-        ) {
+        Box(modifier = Modifier.padding(20.dp).fillMaxWidth().themedCard()) {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -495,7 +478,7 @@ fun InteractiveAnswerCard(
                     Text(
                         text = it,
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, lineHeight = 30.sp),
-                        color = Color.White,
+                        color = tc.textPrimary,
                     )
                 }
                 voice?.let { v ->
@@ -510,15 +493,15 @@ fun InteractiveAnswerCard(
                     Text(
                         text = Strings.interactiveOrTapAnswer(),
                         style = MaterialTheme.typography.labelLarge,
-                        color = Color.White.copy(alpha = 0.75f),
+                        color = tc.textSecondary,
                     )
                 }
                 hint?.let { h ->
                     PlayClip(h.audioUrl)
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = TamixaColors.yellow.copy(alpha = 0.14f),
-                        border = BorderStroke(1.dp, TamixaColors.yellow.copy(alpha = 0.6f)),
+                        color = tc.panelFill,
+                        border = BorderStroke(1.dp, tc.textHighlight.copy(alpha = 0.6f)),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -526,7 +509,7 @@ fun InteractiveAnswerCard(
                             Text(
                                 text = h.text,
                                 style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 24.sp),
-                                color = Color.White,
+                                color = tc.textPrimary,
                             )
                         }
                     }
@@ -536,14 +519,14 @@ fun InteractiveAnswerCard(
                         onClick = { choose(c) },
                         enabled = !answered,
                         shape = RoundedCornerShape(16.dp),
-                        color = if (voiceSelected == c.id) TamixaColors.yellow.copy(alpha = 0.3f) else Color.White.copy(alpha = 0.1f),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)),
+                        color = if (voiceSelected == c.id) tc.brandSoft else tc.panelFill,
+                        border = BorderStroke(if (voiceSelected == c.id) 2.dp else 1.dp, if (voiceSelected == c.id) tc.brand else tc.chipBorder),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
                             text = c.label,
                             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = Color.White,
+                            color = tc.textPrimary,
                             modifier = Modifier.padding(14.dp),
                         )
                     }
@@ -568,7 +551,7 @@ fun InteractiveStarsCard(
     StoryPauseLayer {
         LearningCard(
             icon = Icons.Filled.Star,
-            accent = TamixaColors.yellow,
+            accent = TamixaTheme.colors.textHighlight,
             title = Strings.interactiveStarsTitle(),
             buttonLabel = Strings.interactiveStarsDone(),
             onButton = onDone,
@@ -581,7 +564,7 @@ fun InteractiveStarsCard(
                     Icon(
                         Icons.Filled.Star,
                         contentDescription = null,
-                        tint = if (i < correctFirstTry) TamixaColors.yellow else Color.White.copy(alpha = 0.22f),
+                        tint = if (i < correctFirstTry) StarGold else TamixaTheme.colors.progressTrack,
                         modifier = Modifier.size(if (total > 6) 30.dp else 40.dp),
                     )
                 }
@@ -589,7 +572,7 @@ fun InteractiveStarsCard(
             Text(
                 text = text,
                 style = MaterialTheme.typography.titleMedium.copy(lineHeight = 26.sp),
-                color = Color.White,
+                color = TamixaTheme.colors.textPrimary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )

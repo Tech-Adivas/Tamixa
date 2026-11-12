@@ -134,6 +134,15 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         }
     }
 
+    override suspend fun getThemeMode(): String =
+        context.dataStore.data.first()[THEME_MODE_KEY]?.trim().orEmpty()
+
+    override suspend fun setThemeMode(key: String) {
+        context.dataStore.edit { prefs ->
+            prefs[THEME_MODE_KEY] = key
+        }
+    }
+
     override suspend fun getStoryAgeBand(): String =
         context.dataStore.data.first()[STORY_AGE_BAND_KEY]?.trim().orEmpty()
 
@@ -250,7 +259,23 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         context.dataStore.edit { prefs -> prefs[ABACUS_PROGRESS_KEY] = value }
     }
 
+    override suspend fun getActivitiesData(): String =
+        context.dataStore.data.first()[ACTIVITIES_DATA_KEY].orEmpty()
+
+    override suspend fun setActivitiesData(value: String) {
+        context.dataStore.edit { prefs -> prefs[ACTIVITIES_DATA_KEY] = value }
+    }
+
+    override suspend fun getDiscoveryData(): String =
+        context.dataStore.data.first()[DISCOVERY_DATA_KEY].orEmpty()
+
+    override suspend fun setDiscoveryData(value: String) {
+        context.dataStore.edit { prefs -> prefs[DISCOVERY_DATA_KEY] = value }
+    }
+
     companion object {
+        private val DISCOVERY_DATA_KEY = stringPreferencesKey("do_you_know_data")
+        private val ACTIVITIES_DATA_KEY = stringPreferencesKey("activities_data")
         private val ABACUS_PROGRESS_KEY = stringPreferencesKey("abacus_progress")
         private val TANGRAM_PROGRESS_KEY = stringPreferencesKey("tangram_progress")
         private val MEMORY_MATCH_PROGRESS_KEY = stringPreferencesKey("memory_match_progress")
@@ -261,6 +286,7 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         private val DARK_MODE_KEY = booleanPreferencesKey("dark_mode")
         private val VOICE_ANSWERS_ENABLED_KEY = booleanPreferencesKey("voice_answers_enabled")
         private val STORY_AGE_BAND_KEY = stringPreferencesKey("story_age_band")
+        private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
         private val LANGUAGE_CODE_KEY = stringPreferencesKey("language_code")
         private val HAS_COMPLETED_LANGUAGE_SELECTION_KEY = booleanPreferencesKey("has_completed_language_selection")
         private val PREFERRED_VOICE_PROFILE_KEY = stringPreferencesKey("preferred_voice_profile")

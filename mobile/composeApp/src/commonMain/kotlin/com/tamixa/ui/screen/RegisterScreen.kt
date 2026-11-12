@@ -15,11 +15,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TextButton
@@ -41,7 +41,8 @@ import com.tamixa.ui.components.TamixaPrimaryButton
 import com.tamixa.ui.state.UiState
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.theme.TamixaCardColors
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.themedCard
+import com.tamixa.ui.theme.TamixaTheme
 import androidx.compose.ui.graphics.Color
 import com.tamixa.ui.theme.TamixaDesignTokens
 
@@ -78,29 +79,42 @@ fun RegisterScreen(
                 .verticalScroll(scrollState),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            val colorScheme = MaterialTheme.colorScheme
-            Spacer(modifier = Modifier.height(8.dp))
+            val c = TamixaTheme.colors
+            val inputColors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = c.inputText,
+                unfocusedTextColor = c.inputText,
+                focusedContainerColor = c.inputFill,
+                unfocusedContainerColor = c.inputFill,
+                cursorColor = c.brand,
+                focusedBorderColor = c.brand,
+                unfocusedBorderColor = c.inputBorder,
+                focusedLabelColor = c.brand,
+                unfocusedLabelColor = c.inputLabel,
+                focusedSupportingTextColor = c.inputLabel,
+                unfocusedSupportingTextColor = c.inputLabel,
+            )
+Spacer(modifier = Modifier.height(8.dp))
             TamixaHeroIllustration(size = 100.dp)
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = Strings.appName(),
                 style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    fontFamily = TamixaTheme.fonts.display,
                 ),
-                color = TamixaColors.cream
+                color = c.textOnBackground
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = Strings.createAccountSafe(),
                 style = MaterialTheme.typography.bodySmall,
-                color = TamixaColors.cream.copy(alpha = 0.9f)
+                color = c.textOnBackgroundSoft
             )
             Spacer(modifier = Modifier.height(24.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(TamixaDesignTokens.dialogRadius),
-                colors = TamixaCardColors.surface(),
-                elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .themedCard(RoundedCornerShape(TamixaDesignTokens.dialogRadius)),
             ) {
                 Column(
                     modifier = Modifier.padding(TamixaDesignTokens.screenPadding)
@@ -112,7 +126,8 @@ fun RegisterScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        shape = RoundedCornerShape(TamixaDesignTokens.inputRadius)
+                        shape = RoundedCornerShape(TamixaDesignTokens.inputRadius),
+                        colors = inputColors,
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     OutlinedTextField(
@@ -124,7 +139,8 @@ fun RegisterScreen(
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         supportingText = { Text(Strings.minCharacters()) },
-                        shape = RoundedCornerShape(TamixaDesignTokens.inputRadius)
+                        shape = RoundedCornerShape(TamixaDesignTokens.inputRadius),
+                        colors = inputColors,
                     )
                     Spacer(modifier = Modifier.height(20.dp))
                     Row(
@@ -138,7 +154,7 @@ fun RegisterScreen(
                         Text(
                             Strings.acceptTerms(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = c.textPrimary
                         )
                     }
                     Row(
@@ -152,7 +168,7 @@ fun RegisterScreen(
                         Text(
                             Strings.acceptPrivacy(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = c.textPrimary
                         )
                     }
                     Row(
@@ -166,7 +182,7 @@ fun RegisterScreen(
                         Text(
                             Strings.parentalAttestation(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = c.textPrimary
                         )
                     }
                 }
@@ -208,7 +224,7 @@ fun RegisterScreen(
             TextButton(onClick = onNavigateToLogin) {
                 Text(
                     Strings.login(),
-                    color = TamixaColors.goldAccent,
+                    color = c.link,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

@@ -90,7 +90,10 @@ import com.tamixa.ui.screen.puzzle.GlowProgressBar
 import com.tamixa.ui.screen.puzzle.HubPalette
 import com.tamixa.ui.screen.puzzle.Play3DButton
 import com.tamixa.ui.screen.puzzle.PuzzleOverlay
-import com.tamixa.ui.screen.rhyme.catcher.GlassPanel
+import com.tamixa.ui.screen.puzzle.HubPanel
+import com.tamixa.ui.theme.TamixaTheme
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
 import com.tamixa.ui.screen.tangram.AnimatedStar
 import com.tamixa.ui.screen.tangram.Confetti
 import com.tamixa.ui.screen.tangram.TangramPieceColors
@@ -235,14 +238,14 @@ fun WordDetectiveGameScreen(
                 backLabel = s.back(), balance = balance, onBack = onBack,
             ) {
                 IconButton(onClick = { paused = true }, modifier = Modifier.semantics { contentDescription = s.pause() }) {
-                    Icon(Icons.Filled.Pause, contentDescription = null, tint = Color.White)
+                    Icon(Icons.Filled.Pause, contentDescription = null, tint = TamixaTheme.colors.textOnBackground)
                 }
             }
             if (st == null) {
                 Spacer(Modifier.height(30.dp))
-                GlassPanel(Modifier.fillMaxWidth()) {
+                HubPanel(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(s.loadFailed(), color = Color.White, textAlign = TextAlign.Center)
+                        Text(s.loadFailed(), color = TamixaTheme.colors.textPrimary, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(12.dp))
                         Play3DButton(s.retry(), DetectiveStyle, { round++ })
                     }
@@ -253,7 +256,7 @@ fun WordDetectiveGameScreen(
             CluePanel(st, s, language, mode, mascot, animate, onListen = { c -> speak(c) })
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(s.wordsFound(st.foundIds.size, st.targets.size), color = Color.White, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                Text(s.wordsFound(st.foundIds.size, st.targets.size), color = TamixaTheme.colors.textOnBackground, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold))
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) { GlowProgressBar(st.foundIds.size / st.targets.size.toFloat(), DetectiveStyle.progress, DetectiveStyle.glow) }
             }
@@ -261,10 +264,11 @@ fun WordDetectiveGameScreen(
                 androidx.compose.animation.AnimatedVisibility(visible = message != null, enter = fadeIn(), exit = fadeOut()) {
                     Text(
                         message.orEmpty(),
-                        color = Color.White,
+                        color = TamixaTheme.colors.textPrimary,
                         style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold),
                         modifier = Modifier
-                            .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
+                            .background(TamixaTheme.colors.cardFillStrong, RoundedCornerShape(50))
+                            .border(1.dp, TamixaTheme.colors.cardBorder, RoundedCornerShape(50))
                             .padding(horizontal = 14.dp, vertical = 4.dp)
                             .semantics { liveRegion = LiveRegionMode.Polite },
                     )
@@ -303,7 +307,7 @@ fun WordDetectiveGameScreen(
         if (paused) {
             PuzzleOverlay {
                 DetectiveMascot(72.dp, MascotState.IDLE, animate)
-                Text(s.paused(), color = Color.White, style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold))
+                Text(s.paused(), color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold))
                 Play3DButton(s.resume(), DetectiveStyle, { paused = false })
                 Play3DButton(s.restart(), TamilCardStyle, { paused = false; round++ })
                 Play3DButton(s.backToLevels(), EnglishCardStyle, { paused = false; onBack() })
@@ -313,7 +317,7 @@ fun WordDetectiveGameScreen(
         AnimatedVisibility(showCompletion, enter = fadeIn() + scaleIn(initialScale = 0.9f), exit = fadeOut()) {
             PuzzleOverlay(background = { Confetti(Modifier.fillMaxSize()) }) {
                 DetectiveMascot(96.dp, MascotState.CELEBRATING, animate)
-                Text(s.caseSolved(), color = Color.White, style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.ExtraBold))
+                Text(s.caseSolved(), color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.ExtraBold))
                 Text("${category?.emoji.orEmpty()}  ${s.allFound(st?.targets?.size ?: 0)}", color = HubPalette.textSoft, style = TextStyle(fontSize = 16.sp), textAlign = TextAlign.Center)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { repeat(3) { i -> AnimatedStar(earned = i < earnedStars, delayMs = 200L * i) } }
                 RewardEarnedPanel(rewardOutcome, language = language.code)
@@ -337,13 +341,13 @@ private fun CluePanel(
     animate: Boolean,
     onListen: (String) -> Unit,
 ) {
-    GlassPanel(Modifier.fillMaxWidth(), glow = DetectiveStyle.glow, corner = 20.dp) {
+    HubPanel(Modifier.fillMaxWidth(), glow = DetectiveStyle.glow, corner = 20.dp) {
         Column(Modifier.fillMaxWidth().padding(10.dp)) {
             when (mode) {
                 DetectiveMode.WordHunter, DetectiveMode.PictureQuest -> {
                     Text(
                         if (mode == DetectiveMode.WordHunter) s.findWords() else s.findPictures(),
-                        color = Color.White, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                        color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold),
                     )
                     Spacer(Modifier.height(6.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -358,11 +362,11 @@ private fun CluePanel(
                             }
                             Text(
                                 label,
-                                color = Color.White,
+                                color = TamixaTheme.colors.textPrimary,
                                 style = TextStyle(fontSize = if (mode == DetectiveMode.PictureQuest && !found) 24.sp else 15.sp, fontWeight = FontWeight.ExtraBold),
                                 modifier = Modifier
-                                    .background(if (found) color.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
-                                    .border(1.dp, if (found) color else Color.White.copy(alpha = 0.25f), RoundedCornerShape(50))
+                                    .background(if (found) color.copy(alpha = 0.55f) else TamixaTheme.colors.chipFill, RoundedCornerShape(50))
+                                    .border(1.dp, if (found) color else TamixaTheme.colors.chipBorder, RoundedCornerShape(50))
                                     .padding(horizontal = 10.dp, vertical = 4.dp),
                             )
                         }
@@ -381,17 +385,17 @@ private fun CluePanel(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 if (mode == DetectiveMode.MysteryPicture) s.mysteryPrompt() else s.listenClue(),
-                                color = DetectiveStyle.accentText, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                                color = DetectiveStyle.buttonDepth, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold),
                             )
                             if (target != null) {
                                 val clue = if (language == DetectiveLanguage.Tamil) target.word.clueTa else target.word.clueEn
-                                Text(clue, color = Color.White, style = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold))
+                                Text(clue, color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold))
                             }
                         }
                         if (target != null) {
                             val clue = if (language == DetectiveLanguage.Tamil) target.word.clueTa else target.word.clueEn
                             IconButton(onClick = { onListen(clue) }, modifier = Modifier.semantics { contentDescription = s.listenClue() }) {
-                                Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = Color.White)
+                                Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = TamixaTheme.colors.textPrimary)
                             }
                         }
                     }
@@ -436,6 +440,10 @@ private fun PuzzleGrid(
         Box(
             Modifier
                 .size(side)
+                // Play field: a self-contained night-sky board so the white letters and gold selection stay readable
+                // on both themes' light backgrounds.
+                .clip(RoundedCornerShape(18.dp))
+                .background(Brush.verticalGradient(listOf(HubPalette.bgTop, HubPalette.bgMid, HubPalette.bgBottom)))
                 .pointerInput(puzzle, enabled, sidePx) {
                     if (!enabled) return@pointerInput
                     detectDragGestures(
@@ -539,17 +547,17 @@ private fun DiscoveryCard(
             }
             Text(w.emoji, fontSize = 104.sp, modifier = Modifier.graphicsLayer { scaleX = grow.value; scaleY = grow.value })
         }
-        Text(language.word(w), color = Color.White, style = TextStyle(fontSize = 34.sp, fontWeight = FontWeight.ExtraBold), textAlign = TextAlign.Center)
+        Text(language.word(w), color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 34.sp, fontWeight = FontWeight.ExtraBold), textAlign = TextAlign.Center)
         Play3DButton("🔊 ${s.hear()}", EnglishCardStyle, onHear)
         if (soundUnavailable) Text(s.soundUnavailable(), color = HubPalette.textSoft, style = TextStyle(fontSize = 13.sp), textAlign = TextAlign.Center)
         Text(
             if (language == DetectiveLanguage.Tamil) w.descTa else w.descEn,
-            color = Color.White, style = TextStyle(fontSize = 16.sp, lineHeight = 22.sp), textAlign = TextAlign.Center,
+            color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 16.sp, lineHeight = 22.sp), textAlign = TextAlign.Center,
         )
-        GlassPanel(Modifier.fillMaxWidth(), glow = HubPalette.gold, corner = 16.dp) {
+        HubPanel(Modifier.fillMaxWidth(), glow = HubPalette.gold, corner = 16.dp) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                Text(s.didYouKnow(), color = HubPalette.gold, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold))
-                Text(if (language == DetectiveLanguage.Tamil) w.factTa else w.factEn, color = Color.White, style = TextStyle(fontSize = 14.sp, lineHeight = 19.sp))
+                Text(s.didYouKnow(), color = TamixaTheme.colors.textHighlight, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold))
+                Text(if (language == DetectiveLanguage.Tamil) w.factTa else w.factEn, color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 14.sp, lineHeight = 19.sp))
             }
         }
         Play3DButton(s.continueButton(), DetectiveStyle, onContinue)

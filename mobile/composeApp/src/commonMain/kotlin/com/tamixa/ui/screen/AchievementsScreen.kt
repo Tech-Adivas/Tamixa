@@ -11,13 +11,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -28,14 +25,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tamixa.network.AchievementDto
 import com.tamixa.ui.components.AppScreenBackground
 import com.tamixa.ui.components.TamixaScreenTopBar
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaCardColors
-import com.tamixa.ui.theme.TamixaContentColors
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,6 +44,7 @@ fun AchievementsScreen(
     onRetry: () -> Unit,
     onBack: () -> Unit
 ) {
+    val c = TamixaTheme.colors
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
@@ -64,7 +63,7 @@ fun AchievementsScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = com.tamixa.ui.theme.TamixaColors.goldAccent)
+                        CircularProgressIndicator(color = c.textOnBackground)
                     }
                 }
                 loadError != null -> {
@@ -75,14 +74,19 @@ fun AchievementsScreen(
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
-                            text = loadError,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Spacer(Modifier.height(16.dp))
-                        TextButton(onClick = onRetry) {
-                            Text(Strings.retry(), color = com.tamixa.ui.theme.TamixaColors.goldAccent)
+                        Column(
+                            modifier = Modifier.fillMaxWidth().themedCard().padding(TamixaDesignTokens.cardContentPadding),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = loadError,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Spacer(Modifier.height(16.dp))
+                            TextButton(onClick = onRetry) {
+                                Text(Strings.retry(), color = c.brand)
+                            }
                         }
                     }
                 }
@@ -98,16 +102,11 @@ fun AchievementsScreen(
                         Text(
                             text = Strings.achievementsSubtitle(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TamixaContentColors.cardSecondary()
+                            color = c.textOnBackgroundSoft
                         )
                         Spacer(Modifier.height(8.dp))
                         (achievements ?: emptyList()).forEach { achievement ->
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                                colors = TamixaCardColors.surface(),
-                                elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
-                            ) {
+                            Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -118,19 +117,19 @@ fun AchievementsScreen(
                                     Icon(
                                         imageVector = if (achievement.earned) Icons.Default.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
                                         contentDescription = null,
-                                        tint = if (achievement.earned) com.tamixa.ui.theme.TamixaColors.goldAccent else MaterialTheme.colorScheme.outline,
+                                        tint = if (achievement.earned) c.success else c.textSecondary.copy(alpha = 0.6f),
                                         modifier = Modifier.size(32.dp)
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = achievement.name,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = TamixaContentColors.cardPrimary()
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                            color = c.textPrimary
                                         )
                                         Text(
                                             text = achievement.description,
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = TamixaContentColors.cardSecondary()
+                                            color = c.textSecondary
                                         )
                                     }
                                 }

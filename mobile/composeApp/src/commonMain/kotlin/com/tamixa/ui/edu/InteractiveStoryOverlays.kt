@@ -2,6 +2,7 @@ package com.tamixa.ui.edu
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,7 +35,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.components.ThemedSecondaryButton
 import com.tamixa.ui.components.platformIsReduceMotionEnabled
+import com.tamixa.ui.components.themedCard
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.strings.Strings
 
 private fun normalizeOverlayStyle(raw: String?): String =
@@ -48,8 +52,8 @@ class VoiceAnswerInput(
 )
 
 /** Answer chosen by voice, outlined for a moment before the story continues. */
-private fun Modifier.voiceHighlight(selected: Boolean): Modifier =
-    if (selected) border(3.dp, Color(0xFFFFC857), RoundedCornerShape(18.dp)) else this
+private fun Modifier.voiceHighlight(selected: Boolean, color: Color = Color(0xFFFFC857)): Modifier =
+    if (selected) border(3.dp, color, RoundedCornerShape(18.dp)) else this
 
 /** WhatsApp-chat-style choice bubbles for scam / safety pilots; [overlayStyle] from interactive graph JSON. */
 @Composable
@@ -119,6 +123,7 @@ fun InteractiveChoiceOverlay(
                     onChoice = choose,
                     answered = answered,
                     modifier = Modifier.padding(top = 6.dp),
+                    statusColor = Color.White.copy(alpha = 0.85f),
                 )
             }
         }
@@ -152,15 +157,14 @@ fun InteractiveQuestionCard(
     val appear = remember { Animatable(if (reduceMotion) 1f else 0f) }
     LaunchedEffect(Unit) { if (!reduceMotion) appear.animateTo(1f, tween(durationMillis = 280)) }
     var imageFailed by remember(imageUrl) { mutableStateOf(false) }
+    val tc = TamixaTheme.colors
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.62f)),
         contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = Color(0xFF1E2A32),
+        Box(
             modifier = Modifier
                 .widthIn(max = 480.dp)
                 .fillMaxWidth()
@@ -170,7 +174,8 @@ fun InteractiveQuestionCard(
                     val scale = 0.92f + 0.08f * appear.value
                     scaleX = scale
                     scaleY = scale
-                },
+                }
+                .themedCard(),
         ) {
             Column(
                 modifier = Modifier
@@ -187,7 +192,7 @@ fun InteractiveQuestionCard(
                             .fillMaxWidth()
                             .aspectRatio(4f / 3f)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White.copy(alpha = 0.06f)),
+                            .background(tc.panelFill),
                         onError = { imageFailed = true },
                     )
                 }
@@ -195,23 +200,25 @@ fun InteractiveQuestionCard(
                     text = question?.takeIf { it.isNotBlank() } ?: Strings.interactiveStoryChoose(),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
+                    fontFamily = TamixaTheme.fonts.display,
+                    color = tc.textPrimary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 choices.forEach { c ->
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFFE8EEF5),
+                        color = if (voiceSelected == c.id) tc.brandSoft else tc.panelFill,
+                        border = BorderStroke(1.dp, tc.chipBorder),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .voiceHighlight(voiceSelected == c.id)
+                            .voiceHighlight(voiceSelected == c.id, tc.brand)
                             .clickable(enabled = !answered) { choose(c) },
                     ) {
                         Text(
                             text = c.label,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                            color = Color(0xFF0D1B2A),
+                            color = tc.textPrimary,
                             style = MaterialTheme.typography.bodyLarge,
                             textAlign = TextAlign.Center,
                         )
@@ -247,12 +254,12 @@ fun MissionCardOverlay(
             .background(Color.Black.copy(alpha = 0.58f)),
         contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF1E2A32),
+        val tc = TamixaTheme.colors
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 20.dp)
+                .themedCard(),
         ) {
             Column(
                 modifier = Modifier.padding(20.dp),
@@ -261,12 +268,13 @@ fun MissionCardOverlay(
                 Text(
                     text = Strings.familyMissionTitle(),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color.White,
+                    fontFamily = TamixaTheme.fonts.display,
+                    color = tc.textPrimary,
                 )
                 Text(
                     text = Strings.missionCardChallengeHint(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.72f),
+                    color = tc.textSecondary,
                 )
                 val scroll = rememberScrollState()
                 Column(
@@ -278,25 +286,25 @@ fun MissionCardOverlay(
                         Text(
                             text = t,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = Color.White.copy(alpha = 0.92f),
+                            color = tc.textPrimary,
                             textAlign = TextAlign.Start,
                         )
                     }
                 }
                 resourceUrl?.trim()?.takeIf { it.isNotBlank() }?.let { url ->
-                    Button(
+                    ThemedSecondaryButton(
+                        text = Strings.openLinkedResource(),
                         onClick = { onOpenResource(url) },
+                        minHeight = 48.dp,
                         modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(Strings.openLinkedResource())
-                    }
+                    )
                 }
-                Button(
+                ThemedPrimaryButton(
+                    text = Strings.missionCardDone(),
                     onClick = onDismiss,
+                    minHeight = 48.dp,
                     modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(Strings.missionCardDone())
-                }
+                )
             }
         }
     }

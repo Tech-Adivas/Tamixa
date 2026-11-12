@@ -2,7 +2,6 @@ package com.tamixa.ui.screen.worddetective
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,8 +41,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
@@ -73,21 +70,22 @@ import com.tamixa.network.WordDetectiveApi
 import com.tamixa.platform.PlatformBackHandler
 import com.tamixa.platform.rememberRhymeAudioPlayer
 import com.tamixa.ui.components.RewardBalanceChip
+import com.tamixa.ui.components.ThemedChip
 import com.tamixa.ui.components.platformIsLowEndDevice
 import com.tamixa.ui.components.platformIsReduceMotionEnabled
 import com.tamixa.ui.screen.puzzle.FantasyBackground
 import com.tamixa.ui.screen.puzzle.GlowProgressBar
 import com.tamixa.ui.screen.puzzle.HubCardStyle
 import com.tamixa.ui.screen.puzzle.HubPalette
+import com.tamixa.ui.screen.puzzle.HubPanel
+import com.tamixa.ui.screen.puzzle.StarRow
+import com.tamixa.ui.screen.puzzle.hubCard
 import com.tamixa.ui.screen.puzzle.Play3DButton
-import com.tamixa.ui.screen.puzzle.drawNeonBorder
 import com.tamixa.ui.screen.puzzle.rememberLoop
-import com.tamixa.ui.screen.rhyme.catcher.GlassChip
-import com.tamixa.ui.screen.rhyme.catcher.GlassPanel
-import com.tamixa.ui.screen.rhyme.catcher.Stars
 import com.tamixa.ui.strings.RewardStrings
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.strings.WordDetectiveStrings
+import com.tamixa.ui.theme.TamixaTheme
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
@@ -194,16 +192,17 @@ internal fun TopRow(title: String, backLabel: String, balance: com.tamixa.domain
         Surface(
             onClick = onBack,
             shape = CircleShape,
-            color = Color.White.copy(alpha = 0.12f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)),
+            color = TamixaTheme.colors.iconButtonFill,
+            border = BorderStroke(if (TamixaTheme.isAncient) 2.dp else 1.dp, TamixaTheme.colors.iconButtonBorder),
+            shadowElevation = 4.dp,
             modifier = Modifier.size(48.dp).semantics { contentDescription = backLabel },
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = TamixaTheme.colors.iconButtonIcon, modifier = Modifier.size(24.dp))
             }
         }
         Spacer(Modifier.width(12.dp))
-        Text(title, style = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.Bold), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(title, style = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.Bold), color = TamixaTheme.colors.textOnBackground, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         RewardBalanceChip(balance)
         trailing()
     }
@@ -212,21 +211,16 @@ internal fun TopRow(title: String, backLabel: String, balance: com.tamixa.domain
 @Composable
 private fun HomeStep(s: WordDetectiveStrings, animate: Boolean, onPlay: () -> Unit, onAlbum: () -> Unit, onProgress: () -> Unit) {
     val pulse = rememberLoop(animate, durationMs = 2_200, reverse = true, still = 0.6f)
-    val shape = RoundedCornerShape(28.dp)
     Box(
         Modifier
             .fillMaxWidth()
-            .drawBehind { drawNeonBorder(DetectiveStyle.glow, 28.dp.toPx(), pulse.value) }
-            .clip(shape)
-            .background(Brush.linearGradient(DetectiveStyle.glass))
-            .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.16f), 0.4f to Color.Transparent))
-            .border(1.5.dp, Brush.linearGradient(listOf(DetectiveStyle.glow, DetectiveStyle.glow.copy(alpha = 0.35f), DetectiveStyle.glow)), shape),
+            .hubCard(DetectiveStyle, 28.dp, pulse),
     ) {
         Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             DetectiveMascot(size = 120.dp, state = MascotState.IDLE, animate = animate)
             Spacer(Modifier.height(8.dp))
-            Text("Word Detective · சொல் வேட்டை", style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold), color = Color.White, textAlign = TextAlign.Center)
-            Text(s.tagline(), style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = DetectiveStyle.accentText, textAlign = TextAlign.Center)
+            Text("Word Detective · சொல் வேட்டை", style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textPrimary, textAlign = TextAlign.Center)
+            Text(s.tagline(), style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = DetectiveStyle.buttonDepth, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
             Text(s.description(), style = TextStyle(fontSize = 14.sp, lineHeight = 19.sp), color = HubPalette.textSoft, textAlign = TextAlign.Center)
         }
@@ -238,7 +232,7 @@ private fun HomeStep(s: WordDetectiveStrings, animate: Boolean, onPlay: () -> Un
 
 @Composable
 private fun LanguageStep(s: WordDetectiveStrings, animate: Boolean, onChoose: (DetectiveLanguage) -> Unit) {
-    Text(s.chooseLanguage(), style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold), color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    Text(s.chooseLanguage(), style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textOnBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     LanguageCard(
         style = EnglishCardStyle, letters = "A B C", title = WordDetectiveStrings.ENGLISH_CARD, subtitle = WordDetectiveStrings.ENGLISH_CARD_SUB,
         animate = animate, onClick = { onChoose(DetectiveLanguage.English) },
@@ -252,14 +246,10 @@ private fun LanguageStep(s: WordDetectiveStrings, animate: Boolean, onChoose: (D
 @Composable
 private fun LanguageCard(style: HubCardStyle, letters: String, title: String, subtitle: String, animate: Boolean, onClick: () -> Unit) {
     val pulse = rememberLoop(animate, durationMs = 2_400, reverse = true, still = 0.6f)
-    val shape = RoundedCornerShape(26.dp)
     Box(
         Modifier
             .fillMaxWidth()
-            .drawBehind { drawNeonBorder(style.glow, 26.dp.toPx(), pulse.value) }
-            .clip(shape)
-            .background(Brush.linearGradient(style.glass))
-            .border(1.5.dp, style.glow, shape)
+            .hubCard(style, 26.dp, pulse)
             .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = "$title. $subtitle" },
     ) {
@@ -270,8 +260,8 @@ private fun LanguageCard(style: HubCardStyle, letters: String, title: String, su
             ) { Text(letters, style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold), color = Color.White) }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.ExtraBold), color = Color.White)
-                Text(subtitle, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = style.accentText)
+                Text(title, style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textPrimary)
+                Text(subtitle, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = style.buttonDepth)
             }
             DetectiveMascot(size = 64.dp, state = MascotState.TALKING, animate = animate)
         }
@@ -280,17 +270,17 @@ private fun LanguageCard(style: HubCardStyle, letters: String, title: String, su
 
 @Composable
 private fun ModeStep(s: WordDetectiveStrings, onChoose: (DetectiveMode) -> Unit) {
-    Text(s.chooseMode(), style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold), color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    Text(s.chooseMode(), style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textOnBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     val styles = listOf(DetectiveStyle, EnglishCardStyle, TamilCardStyle, com.tamixa.ui.screen.rhyme.catcher.CatcherHeroStyle)
     DetectiveMode.entries.forEachIndexed { i, m ->
-        GlassPanel(Modifier.fillMaxWidth().clickable { onChoose(m) }.semantics(mergeDescendants = true) { role = Role.Button }, glow = styles[i].glow) {
+        HubPanel(Modifier.fillMaxWidth().clickable { onChoose(m) }.semantics(mergeDescendants = true) { role = Role.Button }, glow = styles[i].glow) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(58.dp).background(Brush.linearGradient(styles[i].button), CircleShape), contentAlignment = Alignment.Center) {
                     Text(modeEmoji.getValue(m), fontSize = 28.sp)
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(s.modeName(m), style = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold), color = Color.White)
+                    Text(s.modeName(m), style = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textPrimary)
                     Text(s.modeDescription(m), style = TextStyle(fontSize = 14.sp), color = HubPalette.textSoft)
                 }
             }
@@ -302,7 +292,7 @@ internal fun DetectiveCategory.name(language: DetectiveLanguage) = if (language 
 
 @Composable
 private fun WorldStep(s: WordDetectiveStrings, language: DetectiveLanguage, progress: WordDetectiveProgress, onChoose: (DetectiveCategory) -> Unit) {
-    Text(s.chooseWorld(), style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold), color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    Text(s.chooseWorld(), style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textOnBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     val categories = WordDetectiveCatalog.categories
     categories.chunked(2).forEachIndexed { row, pair ->
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -311,7 +301,7 @@ private fun WorldStep(s: WordDetectiveStrings, language: DetectiveLanguage, prog
                 val unlocked = progress.isCategoryUnlocked(language, index, categories)
                 val done = progress.completedLevels(language, c.id)
                 val style = listOf(EnglishCardStyle, TamilCardStyle, DetectiveStyle)[index % 3]
-                GlassPanel(
+                HubPanel(
                     Modifier
                         .weight(1f)
                         .clickable(enabled = unlocked) { onChoose(c) }
@@ -319,14 +309,14 @@ private fun WorldStep(s: WordDetectiveStrings, language: DetectiveLanguage, prog
                             role = Role.Button
                             contentDescription = "${c.name(language)}. ${s.levelsDone(done, DetectiveLevels.COUNT)}" + if (unlocked) "" else ". ${s.locked()}"
                         },
-                    glow = if (unlocked) style.glow else Color.White.copy(alpha = 0.3f),
+                    glow = if (unlocked) style.glow else TamixaTheme.colors.textSecondary,
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.size(72.dp).background(Brush.radialGradient(listOf(style.glow.copy(alpha = 0.55f), Color.Transparent)), CircleShape), contentAlignment = Alignment.Center) {
                             if (unlocked) Text(c.emoji, fontSize = 40.sp)
-                            else Icon(Icons.Filled.Lock, contentDescription = null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(30.dp))
+                            else Icon(Icons.Filled.Lock, contentDescription = null, tint = TamixaTheme.colors.textSecondary, modifier = Modifier.size(30.dp))
                         }
-                        Text(c.name(language), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold), color = Color.White, textAlign = TextAlign.Center, maxLines = 2)
+                        Text(c.name(language), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textPrimary, textAlign = TextAlign.Center, maxLines = 2)
                         Text(s.levelsDone(done, DetectiveLevels.COUNT), style = TextStyle(fontSize = 12.sp), color = HubPalette.textSoft)
                         Spacer(Modifier.height(6.dp))
                         GlowProgressBar(done / DetectiveLevels.COUNT.toFloat(), style.progress, style.glow)
@@ -344,7 +334,7 @@ private fun LevelsStep(s: WordDetectiveStrings, language: DetectiveLanguage, cat
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(category.emoji, fontSize = 34.sp)
         Spacer(Modifier.width(10.dp))
-        Text("${category.name(language)} · ${s.chooseLevel()}", style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold), color = Color.White)
+        Text("${category.name(language)} · ${s.chooseLevel()}", style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textOnBackground)
     }
     (1..DetectiveLevels.COUNT).chunked(4).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -352,7 +342,7 @@ private fun LevelsStep(s: WordDetectiveStrings, language: DetectiveLanguage, cat
                 val unlocked = progress.isLevelUnlocked(language, category.id, level)
                 val stars = progress.stars(language, category.id, level)
                 val cfg = DetectiveLevels.config(level)
-                GlassPanel(
+                HubPanel(
                     Modifier
                         .weight(1f)
                         .aspectRatio(0.8f)
@@ -361,14 +351,14 @@ private fun LevelsStep(s: WordDetectiveStrings, language: DetectiveLanguage, cat
                             role = Role.Button
                             contentDescription = s.level(level) + if (unlocked) ". $stars/3 ⭐" else ". ${s.locked()}"
                         },
-                    glow = if (stars > 0) HubPalette.gold else if (unlocked) DetectiveStyle.glow else Color.White.copy(alpha = 0.25f),
+                    glow = if (stars > 0) HubPalette.gold else if (unlocked) DetectiveStyle.glow else TamixaTheme.colors.textSecondary,
                     corner = 18.dp,
                 ) {
                     Column(Modifier.fillMaxSize().padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
-                        Text("$level", style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold), color = if (unlocked) Color.White else HubPalette.textSoft)
-                        if (unlocked) Text("${cfg.size}×${cfg.size}", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = DetectiveStyle.accentText)
+                        Text("$level", style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold), color = if (unlocked) TamixaTheme.colors.textPrimary else HubPalette.textSoft)
+                        if (unlocked) Text("${cfg.size}×${cfg.size}", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = DetectiveStyle.buttonDepth)
                         else Icon(Icons.Filled.Lock, contentDescription = null, tint = HubPalette.textSoft, modifier = Modifier.size(20.dp))
-                        Stars(stars, size = 13.dp)
+                        StarRow(stars, size = 13.dp)
                     }
                 }
             }
@@ -389,15 +379,15 @@ private fun AlbumStep(language: DetectiveLanguage, progress: WordDetectiveProgre
     val player = rememberRhymeAudioPlayer(playUrl?.let { ApiConfig.resolveAudioUrl(apiBaseUrl, it) })
     LaunchedEffect(player.isReady, playUrl) { if (player.isReady && playUrl != null) { player.seekTo(0); player.play() } }
 
-    Text(s.album(), style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold), color = Color.White)
+    Text(s.album(), style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textOnBackground)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        GlassChip(WordDetectiveStrings.ENGLISH_CARD, selected = language == DetectiveLanguage.English, onClick = { onLanguage(DetectiveLanguage.English) })
-        GlassChip(WordDetectiveStrings.TAMIL_CARD, selected = language == DetectiveLanguage.Tamil, onClick = { onLanguage(DetectiveLanguage.Tamil) })
+        ThemedChip(WordDetectiveStrings.ENGLISH_CARD, selected = language == DetectiveLanguage.English, onClick = { onLanguage(DetectiveLanguage.English) })
+        ThemedChip(WordDetectiveStrings.TAMIL_CARD, selected = language == DetectiveLanguage.Tamil, onClick = { onLanguage(DetectiveLanguage.Tamil) })
     }
     val entries = progress.albumFor(language)
-    Text(s.wordsInAlbum(entries.size), style = TextStyle(fontSize = 14.sp), color = HubPalette.textSoft)
+    Text(s.wordsInAlbum(entries.size), style = TextStyle(fontSize = 14.sp), color = TamixaTheme.colors.textOnBackgroundSoft)
     if (entries.isEmpty()) {
-        GlassPanel(Modifier.fillMaxWidth()) { Text(s.albumEmpty(), color = Color.White, modifier = Modifier.padding(18.dp), textAlign = TextAlign.Center) }
+        HubPanel(Modifier.fillMaxWidth()) { Text(s.albumEmpty(), color = TamixaTheme.colors.textPrimary, modifier = Modifier.padding(18.dp), textAlign = TextAlign.Center) }
     }
     entries.chunked(2).forEach { pair ->
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -412,15 +402,15 @@ private fun AlbumCard(e: AlbumEntry, language: DetectiveLanguage, s: WordDetecti
     val category = WordDetectiveCatalog.category(e.categoryId)
     val word = category?.words?.firstOrNull { it.id == e.wordId } ?: return
     val text = language.word(word)
-    GlassPanel(modifier, glow = HubPalette.gold) {
+    HubPanel(modifier, glow = HubPalette.gold) {
         Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(word.emoji, fontSize = 46.sp)
-            Text(text, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold), color = Color.White)
-            Text(category.name(language), style = TextStyle(fontSize = 12.sp), color = DetectiveStyle.accentText)
+            Text(text, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textPrimary)
+            Text(category.name(language), style = TextStyle(fontSize = 12.sp), color = DetectiveStyle.buttonDepth)
             Text(s.discoveredOn(formatDate(e.firstFoundAt)), style = TextStyle(fontSize = 11.sp), color = HubPalette.textSoft)
             Text(s.foundTimes(e.timesFound), style = TextStyle(fontSize = 11.sp), color = HubPalette.textSoft)
             IconButton(onClick = { onHear(text) }, modifier = Modifier.semantics { contentDescription = "${s.hear()} $text" }) {
-                Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = Color.White)
+                Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = TamixaTheme.colors.textPrimary)
             }
         }
     }
@@ -429,17 +419,17 @@ private fun AlbumCard(e: AlbumEntry, language: DetectiveLanguage, s: WordDetecti
 @Composable
 private fun ProgressStep(language: DetectiveLanguage, progress: WordDetectiveProgress, balance: com.tamixa.domain.RewardBalance?, achievements: List<GameAchievement>) {
     val s = WordDetectiveStrings(language)
-    Text(s.progress(), style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold), color = Color.White)
+    Text(s.progress(), style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textOnBackground)
     RewardBalanceChip(balance, language = language.code)
     DetectiveLanguage.entries.forEach { lang ->
-        GlassPanel(Modifier.fillMaxWidth(), glow = if (lang == DetectiveLanguage.Tamil) TamilCardStyle.glow else EnglishCardStyle.glow) {
+        HubPanel(Modifier.fillMaxWidth(), glow = if (lang == DetectiveLanguage.Tamil) TamilCardStyle.glow else EnglishCardStyle.glow) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(if (lang == DetectiveLanguage.Tamil) WordDetectiveStrings.TAMIL_CARD else WordDetectiveStrings.ENGLISH_CARD, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold), color = Color.White)
+                Text(if (lang == DetectiveLanguage.Tamil) WordDetectiveStrings.TAMIL_CARD else WordDetectiveStrings.ENGLISH_CARD, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textPrimary)
                 Text(WordDetectiveStrings(lang).wordsInAlbum(progress.albumFor(lang).size), style = TextStyle(fontSize = 13.sp), color = HubPalette.textSoft)
                 WordDetectiveCatalog.categories.forEach { c ->
                     val done = progress.completedLevels(lang, c.id)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("${c.emoji} ${c.name(lang)}", style = TextStyle(fontSize = 13.sp), color = Color.White, modifier = Modifier.width(150.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("${c.emoji} ${c.name(lang)}", style = TextStyle(fontSize = 13.sp), color = TamixaTheme.colors.textPrimary, modifier = Modifier.width(150.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Box(Modifier.weight(1f)) { GlowProgressBar(done / DetectiveLevels.COUNT.toFloat(), DetectiveStyle.progress, DetectiveStyle.glow) }
                         Text(" $done/${DetectiveLevels.COUNT}", style = TextStyle(fontSize = 12.sp), color = HubPalette.textSoft)
                     }
@@ -448,12 +438,12 @@ private fun ProgressStep(language: DetectiveLanguage, progress: WordDetectivePro
         }
     }
     if (achievements.isNotEmpty()) {
-        Text(s.achievements(), style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold), color = Color.White)
+        Text(s.achievements(), style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textOnBackground)
         achievements.forEach { a ->
             Text(
                 (if (a.earned) "🏅 " else "🔒 ") + RewardStrings.achievement(a.type, a.title, language.code),
                 style = TextStyle(fontSize = 15.sp, fontWeight = if (a.earned) FontWeight.Bold else FontWeight.Normal),
-                color = if (a.earned) Color.White else HubPalette.textSoft,
+                color = if (a.earned) TamixaTheme.colors.textOnBackground else TamixaTheme.colors.textOnBackgroundSoft,
             )
         }
     }

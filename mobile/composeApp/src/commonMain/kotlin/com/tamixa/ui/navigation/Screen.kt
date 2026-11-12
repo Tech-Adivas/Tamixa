@@ -123,6 +123,42 @@ sealed class Screen(val route: String) {
     data object AbacusDaily : Screen("puzzle/abacus/daily")
     data object AbacusSettings : Screen("puzzle/abacus/settings")
 
+    // ---------- Home → Do You Know? (daily discovery banner) ----------
+    data object DoYouKnow : Screen("do-you-know/{discoveryId}") {
+        fun with(discoveryId: String) = "do-you-know/$discoveryId"
+    }
+    data object MyDiscoveries : Screen("my-discoveries")
+
+    // ---------- Explore → Activities (crafts) ----------
+    data object ActivitiesHome : Screen("explore/activities")
+    data object ActivitiesCategory : Screen("explore/activity-category/{category}") {
+        fun with(category: String) = "explore/activity-category/$category"
+    }
+    /** Grown-up controls (photo sharing, Maker Tips, photo deletion). */
+    data object ActivitiesSettings : Screen("explore/activity-settings")
+    data object ActivityDetails : Screen("explore/activities/{activityId}") {
+        fun with(activityId: String) = "explore/activities/$activityId"
+    }
+    data object ActivityMaterials : Screen("explore/activities/{activityId}/materials") {
+        fun with(activityId: String) = "explore/activities/$activityId/materials"
+    }
+    data object ActivityTutorial : Screen("explore/activities/{activityId}/tutorial") {
+        fun with(activityId: String) = "explore/activities/$activityId/tutorial"
+    }
+    data object ActivityComplete : Screen("explore/activities/{activityId}/complete/{creationId}") {
+        fun with(activityId: String, creationId: String) = "explore/activities/$activityId/complete/$creationId"
+    }
+    data object ActivityPhoto : Screen("explore/activities/{activityId}/photo/{creationId}") {
+        fun with(activityId: String, creationId: String) = "explore/activities/$activityId/photo/$creationId"
+    }
+    data object ActivityNoticing : Screen("explore/activities/{activityId}/noticing/{creationId}") {
+        fun with(activityId: String, creationId: String) = "explore/activities/$activityId/noticing/$creationId"
+    }
+    data object MyCreations : Screen("my-creations")
+    data object CreationDetails : Screen("my-creations/{creationId}") {
+        fun with(creationId: String) = "my-creations/$creationId"
+    }
+
     /** Puzzle → Tangram level grid. */
     data object TangramLevels : Screen("puzzle/tangram")
     /** One Tangram level; [level] is 1-based. */

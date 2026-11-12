@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tamixa.ui.strings.Strings
+import com.tamixa.ui.theme.TamixaTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -74,6 +75,8 @@ fun VoiceAnswerSection(
     onChoice: (InteractiveChoice) -> Unit,
     modifier: Modifier = Modifier,
     answered: Boolean = false,
+    /** Colour of the status line under the mic; defaults to card text (pass a light colour over a dark scrim). */
+    statusColor: Color = TamixaTheme.colors.textSecondary,
 ) {
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf<VoiceState>(VoiceState.Idle) }
@@ -183,7 +186,7 @@ fun VoiceAnswerSection(
         Text(
             text = status,
             style = MaterialTheme.typography.bodyMedium,
-            color = Color.White.copy(alpha = 0.85f),
+            color = statusColor,
             textAlign = TextAlign.Center,
         )
     }

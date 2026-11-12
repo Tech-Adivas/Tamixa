@@ -103,11 +103,15 @@ import com.tamixa.ui.screen.puzzle.FantasyBackground
 import com.tamixa.ui.screen.puzzle.GlowProgressBar
 import com.tamixa.ui.screen.puzzle.HubCardStyle
 import com.tamixa.ui.screen.puzzle.HubPalette
+import com.tamixa.ui.screen.puzzle.HubPanel
+import com.tamixa.ui.screen.puzzle.HubSkeleton
 import com.tamixa.ui.screen.puzzle.Play3DButton
 import com.tamixa.ui.screen.rhyme.RhymeArt
 import com.tamixa.ui.screen.tangram.AnimatedStar
 import com.tamixa.ui.screen.tangram.Confetti
 import com.tamixa.ui.strings.RhymeCatcherStrings
+import com.tamixa.ui.components.ThemedChip
+import com.tamixa.ui.theme.TamixaTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -135,7 +139,6 @@ private val SecondaryStyle = HubCardStyle(
     platform = Color(0xFF3B82F6), progress = emptyList(),
 )
 
-private val Correct = Color(0xFF86EFAC)
 
 /**
  * Rhymes Catcher for one existing rhyme.
@@ -471,7 +474,7 @@ fun RhymeCatcherSessionScreen(
                                 highlight = p is CatcherPhase.Challenge,
                             )
                             if (!s.rhyme.synced || !hasAudio) {
-                                Text(RhymeCatcherStrings.guidedReason(), color = HubPalette.textSoft, style = TextStyle(fontSize = 13.sp), textAlign = TextAlign.Center)
+                                Text(RhymeCatcherStrings.guidedReason(), color = TamixaTheme.colors.textOnBackgroundSoft, style = TextStyle(fontSize = 13.sp), textAlign = TextAlign.Center)
                             }
                             InteractiveLyrics(s, player.positionMs, animate)
                             if (p is CatcherPhase.Challenge) {
@@ -558,20 +561,21 @@ private fun SessionTopBar(title: String, session: CatcherSessionState?, balance:
         Surface(
             onClick = onBack,
             shape = CircleShape,
-            color = Color.White.copy(alpha = 0.12f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)),
+            color = TamixaTheme.colors.iconButtonFill,
+            border = BorderStroke(if (TamixaTheme.isAncient) 2.dp else 1.dp, TamixaTheme.colors.iconButtonBorder),
+            shadowElevation = 4.dp,
             modifier = Modifier.size(48.dp).semantics { contentDescription = RhymeCatcherStrings.back() },
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = TamixaTheme.colors.iconButtonIcon, modifier = Modifier.size(24.dp))
             }
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold), color = Color.White, maxLines = 1)
+            Text(title, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold), color = TamixaTheme.colors.textOnBackground, maxLines = 1)
             val idx = session?.challengeIndex
             val total = session?.rhyme?.challenges?.size ?: 0
-            if (idx != null && total > 0) Text(RhymeCatcherStrings.challengeOf(idx + 1, total), style = TextStyle(fontSize = 12.sp), color = HubPalette.textSoft)
+            if (idx != null && total > 0) Text(RhymeCatcherStrings.challengeOf(idx + 1, total), style = TextStyle(fontSize = 12.sp), color = TamixaTheme.colors.textOnBackgroundSoft)
         }
         RewardBalanceChip(balance)
     }
@@ -582,11 +586,11 @@ private fun MascotSays(text: String, animate: Boolean, mascotSize: Dp = 80.dp) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         SingingMascot(size = mascotSize, animate = animate)
         Spacer(Modifier.width(10.dp))
-        GlassPanel(Modifier.weight(1f), glow = CatcherHeroStyle.glow, corner = 20.dp) {
+        HubPanel(Modifier.weight(1f), glow = CatcherHeroStyle.glow, corner = 20.dp) {
             Text(
                 text,
                 style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp),
-                color = Color.White,
+                color = TamixaTheme.colors.textPrimary,
                 modifier = Modifier.padding(14.dp).semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
@@ -598,7 +602,7 @@ private fun PhaseBanner(text: String, highlight: Boolean) {
     Text(
         text,
         style = TextStyle(fontSize = if (highlight) 22.sp else 19.sp, fontWeight = FontWeight.ExtraBold),
-        color = if (highlight) HubPalette.gold else Color.White,
+        color = if (highlight) TamixaTheme.colors.link else TamixaTheme.colors.textOnBackground,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
     )
@@ -607,14 +611,14 @@ private fun PhaseBanner(text: String, highlight: Boolean) {
 @Composable
 private fun LoadingPanel(animate: Boolean) {
     MascotSays(RhymeCatcherStrings.loading(), animate)
-    repeat(4) { Skeleton(Modifier.fillMaxWidth().height(26.dp), corner = 13.dp) }
+    repeat(4) { HubSkeleton(Modifier.fillMaxWidth().height(26.dp), corner = 13.dp) }
 }
 
 @Composable
 private fun InfoPanel(text: String, action: String, onAction: () -> Unit) {
-    GlassPanel(Modifier.fillMaxWidth()) {
+    HubPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text, color = Color.White, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
+            Text(text, color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
             Spacer(Modifier.height(14.dp))
             Play3DButton(action, CatcherHeroStyle, onAction, Modifier.width(220.dp))
         }
@@ -639,8 +643,8 @@ private fun IntroPanel(
         iconSize = 60.dp,
         animate = animate,
     )
-    GlassChip(if (rhyme.synced && hasAudio) RhymeCatcherStrings.synced() else RhymeCatcherStrings.guided())
-    if (!hasAudio) Text(RhymeCatcherStrings.noAudio(), color = HubPalette.textSoft, style = TextStyle(fontSize = 14.sp), textAlign = TextAlign.Center)
+    ThemedChip(if (rhyme.synced && hasAudio) RhymeCatcherStrings.synced() else RhymeCatcherStrings.guided())
+    if (!hasAudio) Text(RhymeCatcherStrings.noAudio(), color = TamixaTheme.colors.textOnBackgroundSoft, style = TextStyle(fontSize = 14.sp), textAlign = TextAlign.Center)
     if (resumable != null) {
         Play3DButton(RhymeCatcherStrings.continueSession(), CatcherHeroStyle, onResume)
         Play3DButton(RhymeCatcherStrings.startOver(), SecondaryStyle, onStart)
@@ -670,7 +674,7 @@ private fun InteractiveLyrics(s: CatcherSessionState, positionMs: Long, animate:
     val pulse = if (animate) {
         rememberInfiniteTransition(label = "blank").animateFloat(0.4f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "blankPulse").value
     } else 0.8f
-    GlassPanel(Modifier.fillMaxWidth(), glow = Color(0xFF93C5FD)) {
+    HubPanel(Modifier.fillMaxWidth(), glow = Color(0xFF93C5FD)) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             rhyme.lines.forEachIndexed { li, line ->
                 if (li > 0 && rhyme.lines[li - 1].verse != line.verse) Spacer(Modifier.height(4.dp))
@@ -688,17 +692,17 @@ private fun InteractiveLyrics(s: CatcherSessionState, positionMs: Long, animate:
                                 val w = rhyme.words[wi]
                                 val inGap = ch != null && wi in ch.words
                                 when {
-                                    inGap -> withStyle(SpanStyle(color = Correct, fontWeight = FontWeight.ExtraBold)) { append(w.text) }
-                                    wi == currentWord -> withStyle(SpanStyle(color = HubPalette.gold, fontWeight = FontWeight.ExtraBold, background = Color.White.copy(alpha = 0.12f))) { append(w.text) }
+                                    inGap -> withStyle(SpanStyle(color = TamixaTheme.colors.success, fontWeight = FontWeight.ExtraBold)) { append(w.text) }
+                                    wi == currentWord -> withStyle(SpanStyle(color = TamixaTheme.colors.textHighlight, fontWeight = FontWeight.ExtraBold, background = TamixaTheme.colors.brandSoft)) { append(w.text) }
                                     else -> append(w.text)
                                 }
                             }
                             if (done && outcome != null && !outcome.assisted) {
-                                withStyle(SpanStyle(color = Correct, fontWeight = FontWeight.Bold)) { append("  ✓ ${outcome.bestAccuracy}%") }
+                                withStyle(SpanStyle(color = TamixaTheme.colors.success, fontWeight = FontWeight.Bold)) { append("  ✓ ${outcome.bestAccuracy}%") }
                             }
                         },
                         style = TextStyle(fontSize = 18.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold),
-                        color = Color.White,
+                        color = TamixaTheme.colors.textPrimary,
                     )
                 } else {
                     BlankCard(rhyme, ch, isCurrent, pulse)
@@ -713,13 +717,13 @@ private fun InteractiveLyrics(s: CatcherSessionState, positionMs: Long, animate:
 private fun BlankCard(rhyme: CatcherRhyme, ch: CatcherChallenge, isCurrent: Boolean, pulse: Float) {
     val line = rhyme.lines[ch.line]
     val before = line.wordIndices.filter { it < ch.words.first }.joinToString(" ") { rhyme.words[it].text }
-    val glow = if (isCurrent) HubPalette.gold else Color.White.copy(alpha = 0.35f)
+    val glow = if (isCurrent) HubPalette.gold else TamixaTheme.colors.panelBorder
     Row(
         Modifier
             .fillMaxWidth()
             .background(
                 if (isCurrent) Brush.horizontalGradient(listOf(Color(0xFFD946EF).copy(alpha = 0.25f + 0.2f * pulse), Color(0xFF7C3AED).copy(alpha = 0.3f)))
-                else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.06f))),
+                else Brush.horizontalGradient(listOf(TamixaTheme.colors.panelFill, TamixaTheme.colors.panelFill)),
                 RoundedCornerShape(14.dp),
             )
             .border(if (isCurrent) 2.dp else 1.dp, glow.copy(alpha = if (isCurrent) 0.5f + 0.5f * pulse else 0.5f), RoundedCornerShape(14.dp))
@@ -727,13 +731,13 @@ private fun BlankCard(rhyme: CatcherRhyme, ch: CatcherChallenge, isCurrent: Bool
             .semantics { contentDescription = if (isCurrent) RhymeCatcherStrings.yourTurn() else RhymeCatcherStrings.somethingMissing() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (before.isNotEmpty()) Text("$before ", style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold), color = Color.White)
+        if (before.isNotEmpty()) Text("$before ", style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold), color = TamixaTheme.colors.textPrimary)
         Text(
             if (isCurrent) RhymeCatcherStrings.yourTurnBadge() else "♪ ______",
             style = TextStyle(fontSize = if (isCurrent) 17.sp else 18.sp, fontWeight = FontWeight.ExtraBold),
-            color = if (isCurrent) HubPalette.gold else Color.White.copy(alpha = 0.6f),
+            color = if (isCurrent) TamixaTheme.colors.textHighlight else TamixaTheme.colors.textSecondary,
         )
-        if (isCurrent) Text("  " + "_".repeat(8), style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold), color = HubPalette.gold)
+        if (isCurrent) Text("  " + "_".repeat(8), style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textHighlight)
     }
 }
 
@@ -759,7 +763,7 @@ private fun ChallengeArea(
     val band = s.lastBand
     val passed = band?.passed == true && result != null
 
-    Text(RhymeCatcherStrings.challengeType(challenge.type), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), color = Color.White)
+    Text(RhymeCatcherStrings.challengeType(challenge.type), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), color = TamixaTheme.colors.textOnBackground)
 
     if (choicesMode && result == null) {
         ChoicePanel(s, challenge, onChoice)
@@ -775,25 +779,25 @@ private fun ChallengeArea(
                 onClick = onMic,
             )
             when {
-                countdown != null -> Text(RhymeCatcherStrings.countdown(countdown), color = HubPalette.gold, style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold))
+                countdown != null -> Text(RhymeCatcherStrings.countdown(countdown), color = TamixaTheme.colors.link, style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold))
                 s.mic == MicState.LISTENING -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(10.dp).background(Color(0xFFFF4D6D), CircleShape))
                         Spacer(Modifier.width(6.dp))
                         Text(
                             "${RhymeCatcherStrings.recording()} ${recordedMs / 1000}s · ${RhymeCatcherStrings.tapToStop()}",
-                            color = Color.White, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                            color = TamixaTheme.colors.textOnBackground, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold),
                         )
                     }
                     LevelBars(level, active = true)
                 }
-                s.mic == MicState.PROCESSING -> Text(RhymeCatcherStrings.processing(), color = Color.White, style = TextStyle(fontSize = 15.sp))
+                s.mic == MicState.PROCESSING -> Text(RhymeCatcherStrings.processing(), color = TamixaTheme.colors.textOnBackground, style = TextStyle(fontSize = 15.sp))
                 s.mic == MicState.ERROR -> s.notice?.let { n ->
-                    Text(RhymeCatcherStrings.notice(n), color = Color.White, style = TextStyle(fontSize = 15.sp), textAlign = TextAlign.Center)
-                    if (n == CatcherNotice.MicDenied) Text(RhymeCatcherStrings.micHelp(), color = HubPalette.textSoft, style = TextStyle(fontSize = 13.sp), textAlign = TextAlign.Center)
+                    Text(RhymeCatcherStrings.notice(n), color = TamixaTheme.colors.textOnBackground, style = TextStyle(fontSize = 15.sp), textAlign = TextAlign.Center)
+                    if (n == CatcherNotice.MicDenied) Text(RhymeCatcherStrings.micHelp(), color = TamixaTheme.colors.textOnBackgroundSoft, style = TextStyle(fontSize = 13.sp), textAlign = TextAlign.Center)
                     if (n == CatcherNotice.RhymeChanged) Play3DButton(RhymeCatcherStrings.reload(), SecondaryStyle, onReload, Modifier.width(220.dp))
                 }
-                else -> Text(RhymeCatcherStrings.tapToSing(), color = HubPalette.textSoft, style = TextStyle(fontSize = 15.sp))
+                else -> Text(RhymeCatcherStrings.tapToSing(), color = TamixaTheme.colors.textOnBackgroundSoft, style = TextStyle(fontSize = 15.sp))
             }
             // Accessible fallback (no microphone / can't listen right now): tap the words instead.
             if (s.mic != MicState.LISTENING && s.mic != MicState.PROCESSING) {
@@ -836,16 +840,16 @@ private fun ChoicePanel(s: CatcherSessionState, challenge: CatcherChallenge, onC
         (answer + distractors).shuffled()
     }
     var picked by remember(challenge.index) { mutableStateOf<List<Int>>(emptyList()) }
-    GlassPanel(Modifier.fillMaxWidth(), glow = CatcherHeroStyle.glow) {
+    HubPanel(Modifier.fillMaxWidth(), glow = CatcherHeroStyle.glow) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(RhymeCatcherStrings.pickWords(), color = Color.White, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold))
+            Text(RhymeCatcherStrings.pickWords(), color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold))
             Text(
                 picked.joinToString(" ") { options[it] }.ifEmpty { "…" },
-                color = HubPalette.gold, style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold),
+                color = TamixaTheme.colors.textHighlight, style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold),
             )
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 options.forEachIndexed { i, w ->
-                    GlassChip(w, selected = i in picked, onClick = { if (i !in picked) picked = picked + i })
+                    ThemedChip(w, selected = i in picked, onClick = { if (i !in picked) picked = picked + i })
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -872,17 +876,17 @@ private fun ResultPanel(
     onFinishTogether: () -> Unit,
 ) {
     val style = if (band.passed) CatcherCardStyles[2] else CatcherCardStyles[1]
-    GlassPanel(Modifier.fillMaxWidth(), glow = style.glow) {
+    HubPanel(Modifier.fillMaxWidth(), glow = style.glow) {
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("$accuracy%", style = TextStyle(fontSize = 40.sp, fontWeight = FontWeight.ExtraBold), color = if (band.passed) Correct else HubPalette.gold)
-            Text(RhymeCatcherStrings.band(band), style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold), color = Color.White, textAlign = TextAlign.Center)
+            Text("$accuracy%", style = TextStyle(fontSize = 40.sp, fontWeight = FontWeight.ExtraBold), color = if (band.passed) TamixaTheme.colors.success else TamixaTheme.colors.textHighlight)
+            Text(RhymeCatcherStrings.band(band), style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textPrimary, textAlign = TextAlign.Center)
             GlowProgressBar(accuracy / 100f, style.progress, style.glow)
             // Each expected word: caught or still to learn (no red crosses).
             Text(
                 buildAnnotatedString {
                     words.forEachIndexed { i, (w, ok) ->
                         if (i > 0) append("  ")
-                        withStyle(SpanStyle(color = if (ok) Correct else HubPalette.gold, fontWeight = FontWeight.ExtraBold)) { append(if (ok) "✓ $w" else "♪ $w") }
+                        withStyle(SpanStyle(color = if (ok) TamixaTheme.colors.success else TamixaTheme.colors.textHighlight, fontWeight = FontWeight.ExtraBold)) { append(if (ok) "✓ $w" else "♪ $w") }
                     }
                 },
                 style = TextStyle(fontSize = 16.sp, lineHeight = 23.sp),
@@ -895,9 +899,9 @@ private fun ResultPanel(
                 // 50–74 %: a clue. Below 50 %: the line itself, to learn from.
                 if (band == CatcherBand.GuidedRetry) {
                     val clue = expected.split(Regex("\\s+")).take(2).joinToString(" ")
-                    Text(RhymeCatcherStrings.hintStartsWith(clue), color = HubPalette.gold, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
+                    Text(RhymeCatcherStrings.hintStartsWith(clue), color = TamixaTheme.colors.textHighlight, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
                 } else {
-                    Text(RhymeCatcherStrings.expectedIs(expected), color = HubPalette.gold, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
+                    Text(RhymeCatcherStrings.expectedIs(expected), color = TamixaTheme.colors.textHighlight, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
                 }
                 if (canPlayClip) Play3DButton(RhymeCatcherStrings.singWithMe(), SecondaryStyle, onListenWithMe)
                 Play3DButton(RhymeCatcherStrings.singAgainTry(), CatcherHeroStyle, onRetry)
@@ -919,17 +923,17 @@ private fun AudioFooter(positionMs: Long, durationMs: Long, isPlaying: Boolean, 
             enabled = canToggle,
             modifier = Modifier.semantics { contentDescription = if (isPlaying) RhymeCatcherStrings.pause() else RhymeCatcherStrings.resume() },
         ) {
-            Icon(if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null, tint = if (canToggle) Color.White else Color.White.copy(alpha = 0.4f))
+            Icon(if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null, tint = if (canToggle) TamixaTheme.colors.textOnBackground else TamixaTheme.colors.textOnBackground.copy(alpha = 0.4f))
         }
         Box(Modifier.weight(1f)) {
             GlowProgressBar(if (durationMs > 0) positionMs / durationMs.toFloat() else 0f, CatcherHeroStyle.progress, CatcherHeroStyle.glow)
         }
         Text(
             " ${RhymeCatcherStrings.duration((positionMs / 1000).toInt())}/${RhymeCatcherStrings.duration((durationMs / 1000).toInt())}",
-            color = HubPalette.textSoft, style = TextStyle(fontSize = 12.sp),
+            color = TamixaTheme.colors.textOnBackgroundSoft, style = TextStyle(fontSize = 12.sp),
         )
         IconButton(onClick = onReplay, modifier = Modifier.semantics { contentDescription = RhymeCatcherStrings.replay() }) {
-            Icon(Icons.Filled.Replay, contentDescription = null, tint = Color.White)
+            Icon(Icons.Filled.Replay, contentDescription = null, tint = TamixaTheme.colors.textOnBackground)
         }
     }
 }
@@ -946,10 +950,10 @@ private fun CompletionPanel(
 ) {
     val summary = RhymeCatcherEngine.summary(s)
     MascotSays(RhymeCatcherStrings.allDone(), animate, 96.dp)
-    GlassPanel(Modifier.fillMaxWidth(), glow = CatcherHeroStyle.glow, corner = 28.dp) {
+    HubPanel(Modifier.fillMaxWidth(), glow = CatcherHeroStyle.glow, corner = 28.dp) {
         Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(RhymeCatcherStrings.totalScore(), color = HubPalette.textSoft, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold))
-            Text("${summary.score}%", color = Color.White, style = TextStyle(fontSize = 44.sp, fontWeight = FontWeight.ExtraBold))
+            Text("${summary.score}%", color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 44.sp, fontWeight = FontWeight.ExtraBold))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val stars = result?.stars ?: 0
                 repeat(3) { i -> AnimatedStar(earned = i < stars, delayMs = 250L * i) }
@@ -959,7 +963,7 @@ private fun CompletionPanel(
             if (result != null) {
                 Text(
                     if (result.beatPersonalBest) RhymeCatcherStrings.newBest() else RhymeCatcherStrings.personalBest(result.personalBest),
-                    color = HubPalette.gold,
+                    color = TamixaTheme.colors.textHighlight,
                     style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold),
                 )
                 RewardEarnedPanel(rewardOutcome)
@@ -975,6 +979,6 @@ private fun CompletionPanel(
 private fun StatRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = HubPalette.textSoft, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
-        Text(value, color = Color.White, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
+        Text(value, color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
     }
 }

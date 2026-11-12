@@ -1,6 +1,16 @@
 package com.tamixa.ui.screen
 
-import com.tamixa.composeapp.generated.resources.home_avatar_default
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.DrawableResource
+import androidx.compose.foundation.Image
+import androidx.compose.ui.unit.sp
+import com.tamixa.ui.components.ThemedSecondaryButton
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.components.ThemedIconBadge
+import com.tamixa.ui.components.heritageCorners
+import com.tamixa.ui.components.HeritageHeaderStyle
+import com.tamixa.ui.theme.HeritagePalette
+import com.tamixa.ui.theme.TamixaTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,8 +74,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import com.tamixa.ui.components.PastelPageHeader
-import com.tamixa.ui.components.PastelSkyBackground
+import com.tamixa.ui.components.ThemedPageHeader
+import com.tamixa.ui.components.ThemedScreenBackground
 import com.tamixa.ui.theme.TamixaPastel
 import com.tamixa.ui.components.TamixaBottomBar
 import com.tamixa.ui.components.TamixaTab
@@ -121,11 +131,12 @@ fun ProfileScreen(
     val displayName = user?.displayNameOrFallback(Strings.profile()) ?: Strings.profile()
 
     Box(modifier = Modifier.fillMaxSize()) {
-    PastelSkyBackground()
+    ThemedScreenBackground()
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
-            PastelPageHeader(
+            ThemedPageHeader(
+                heritageStyle = HeritageHeaderStyle.Strip,
                 title = Strings.profile(),
                 onBack = onBack,
             )
@@ -162,7 +173,7 @@ fun ProfileScreen(
                                 .height(120.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            CircularProgressIndicator(color = TamixaPastel.ink)
+                            CircularProgressIndicator(color = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink)
                         }
                     }
                     is UiState.Error -> {
@@ -174,7 +185,7 @@ fun ProfileScreen(
                         TextButton(onClick = onRetryLoadUser) {
                             Text(
                                 text = Strings.retry(),
-                                color = TamixaPastel.violet
+                                color = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.violet
                             )
                         }
                     }
@@ -203,7 +214,7 @@ fun ProfileScreen(
                         )
                         Divider(
                             modifier = Modifier.padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal),
-                            color = TamixaPastel.ink.copy(alpha = 0.1f)
+                            color = if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaPastel.ink.copy(alpha = 0.1f)
                         )
                         ProfileMenuItem(
                             icon = Icons.Filled.LocalFireDepartment,
@@ -213,7 +224,7 @@ fun ProfileScreen(
                         )
                         Divider(
                             modifier = Modifier.padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal),
-                            color = TamixaPastel.ink.copy(alpha = 0.1f)
+                            color = if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaPastel.ink.copy(alpha = 0.1f)
                         )
                         ProfileMenuItem(
                             icon = Icons.Filled.Abc,
@@ -223,7 +234,7 @@ fun ProfileScreen(
                         )
                         Divider(
                             modifier = Modifier.padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal),
-                            color = TamixaPastel.ink.copy(alpha = 0.1f)
+                            color = if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaPastel.ink.copy(alpha = 0.1f)
                         )
                         ProfileMenuItem(
                             icon = Icons.Filled.Groups,
@@ -258,31 +269,34 @@ fun ProfileScreen(
                         icon = Icons.Filled.Mic,
                         label = Strings.tabMyVoiceAndAvatar(),
                         onClick = onNavigateToMyVoiceAndAvatar,
-                        compact = true
+                        compact = true,
+                        art = TamixaTheme.assets.actionVoice
                     )
                     Divider(
                         modifier = Modifier.padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal),
-                        color = TamixaPastel.ink.copy(alpha = 0.1f)
+                        color = if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaPastel.ink.copy(alpha = 0.1f)
                     )
                     ProfileMenuItem(
                         icon = Icons.Filled.Favorite,
                         label = Strings.favorites(),
                         onClick = onNavigateToFavorites,
-                        compact = true
+                        compact = true,
+                        art = TamixaTheme.assets.actionFavorites
                     )
                     Divider(
                         modifier = Modifier.padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal),
-                        color = TamixaPastel.ink.copy(alpha = 0.1f)
+                        color = if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaPastel.ink.copy(alpha = 0.1f)
                     )
                     ProfileMenuItem(
                         icon = Icons.Filled.History,
                         label = Strings.listeningHistory(),
                         onClick = onNavigateToListeningHistory,
-                        compact = true
+                        compact = true,
+                        art = TamixaTheme.assets.actionHistory
                     )
                     Divider(
                         modifier = Modifier.padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal),
-                        color = TamixaPastel.ink.copy(alpha = 0.1f)
+                        color = if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaPastel.ink.copy(alpha = 0.1f)
                     )
                     ProfileMenuItem(
                         icon = Icons.Filled.EmojiEvents,
@@ -305,7 +319,7 @@ fun ProfileScreen(
                     )
                     Divider(
                         modifier = Modifier.padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal),
-                        color = TamixaPastel.ink.copy(alpha = 0.1f)
+                        color = if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaPastel.ink.copy(alpha = 0.1f)
                     )
                     ProfileMenuItem(
                         icon = Icons.Filled.AutoAwesome,
@@ -315,7 +329,7 @@ fun ProfileScreen(
                     )
                     Divider(
                         modifier = Modifier.padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal),
-                        color = TamixaPastel.ink.copy(alpha = 0.1f)
+                        color = if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaPastel.ink.copy(alpha = 0.1f)
                     )
                     ProfileMenuItem(
                         icon = Icons.Filled.Settings,
@@ -341,15 +355,11 @@ private fun ProfileSectionCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = Color.White,
-                shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge)
-            ),
+            .border(width = if (TamixaTheme.isAncient) 2.dp else 1.dp, color = if (TamixaTheme.isAncient) TamixaTheme.colors.cardBorder else Color.White, shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge)).then(if (TamixaTheme.isAncient) Modifier.heritageCorners() else Modifier),
         shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White.copy(alpha = 0.9f),
-            contentColor = TamixaPastel.ink
+            containerColor = TamixaTheme.colors.cardFillStrong,
+            contentColor = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -367,7 +377,9 @@ private fun ProfileSectionCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(TamixaDesignTokens.smallSpacing)
             ) {
-                Box(
+                if (TamixaTheme.isAncient) {
+                    ThemedIconBadge(icon, size = 44.dp)
+                } else Box(
                     modifier = Modifier
                         .size(36.dp)
                         .background(
@@ -380,13 +392,13 @@ private fun ProfileSectionCard(
                         imageVector = icon,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp),
-                        tint = TamixaPastel.violet
+                        tint = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.violet
                     )
                 }
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = TamixaPastel.ink
+                    color = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink
                 )
             }
             
@@ -410,15 +422,11 @@ private fun ProfileHeaderCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = Color.White,
-                shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge)
-            ),
+            .border(width = if (TamixaTheme.isAncient) 2.dp else 1.dp, color = if (TamixaTheme.isAncient) TamixaTheme.colors.cardBorder else Color.White, shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge)).then(if (TamixaTheme.isAncient) Modifier.heritageCorners() else Modifier),
         shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White.copy(alpha = 0.9f),
-            contentColor = TamixaPastel.ink
+            containerColor = TamixaTheme.colors.cardFillStrong,
+            contentColor = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -440,14 +448,14 @@ private fun ProfileHeaderCard(
             }
             Box(
                 modifier = Modifier
-                    .size(96.dp)
+                    .size(if (TamixaTheme.isAncient) 132.dp else 96.dp)
                     .background(
-                        color = TamixaPastel.violetSoft,
+                        color = if (TamixaTheme.isAncient) TamixaTheme.colors.brandSoft else TamixaPastel.violetSoft,
                         shape = CircleShape
                     )
                     .border(
-                        width = 3.dp,
-                        color = TamixaPastel.violet.copy(alpha = 0.5f),
+                        width = if (TamixaTheme.isAncient) 4.dp else 3.dp,
+                        color = if (TamixaTheme.isAncient) HeritagePalette.goldBright else TamixaPastel.violet.copy(alpha = 0.5f),
                         shape = CircleShape
                     ),
                 contentAlignment = Alignment.Center
@@ -466,7 +474,7 @@ private fun ProfileHeaderCard(
                 } else {
                     androidx.compose.foundation.Image(
                         painter = org.jetbrains.compose.resources.painterResource(
-                            com.tamixa.composeapp.generated.resources.Res.drawable.home_avatar_default,
+                            TamixaTheme.assets.avatarDefault,
                         ),
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize().padding(3.dp).clip(CircleShape),
@@ -483,10 +491,13 @@ private fun ProfileHeaderCard(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = TamixaPastel.violet,
-                        unfocusedBorderColor = TamixaPastel.violet.copy(alpha = 0.5f),
-                        focusedLabelColor = TamixaPastel.violet,
-                        cursorColor = TamixaPastel.violet,
+                        focusedBorderColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputBorder else TamixaPastel.violet,
+                        unfocusedBorderColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputBorder else TamixaPastel.violet.copy(alpha = 0.5f),
+                        focusedContainerColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputFill else Color.Transparent,
+                        unfocusedContainerColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputFill else Color.Transparent,
+                        unfocusedLabelColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputLabel else TamixaPastel.inkSoft,
+                        focusedLabelColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputLabel else TamixaPastel.violet,
+                        cursorColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputText else TamixaPastel.violet,
                         focusedTextColor = TamixaPastel.ink,
                         unfocusedTextColor = TamixaPastel.ink
                     )
@@ -500,15 +511,42 @@ private fun ProfileHeaderCard(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = TamixaPastel.violet,
-                        unfocusedBorderColor = TamixaPastel.violet.copy(alpha = 0.5f),
-                        focusedLabelColor = TamixaPastel.violet,
-                        cursorColor = TamixaPastel.violet,
+                        focusedBorderColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputBorder else TamixaPastel.violet,
+                        unfocusedBorderColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputBorder else TamixaPastel.violet.copy(alpha = 0.5f),
+                        focusedContainerColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputFill else Color.Transparent,
+                        unfocusedContainerColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputFill else Color.Transparent,
+                        unfocusedLabelColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputLabel else TamixaPastel.inkSoft,
+                        focusedLabelColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputLabel else TamixaPastel.violet,
+                        cursorColor = if (TamixaTheme.isAncient) TamixaTheme.colors.inputText else TamixaPastel.violet,
                         focusedTextColor = TamixaPastel.ink,
                         unfocusedTextColor = TamixaPastel.ink
                     )
                 )
-                Row(
+                if (TamixaTheme.isAncient) Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    ThemedSecondaryButton(
+                        text = Strings.cancel(),
+                        onClick = { isEditing = false },
+                        textStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        minHeight = 54.dp,
+                        modifier = Modifier.weight(1f),
+                    )
+                    ThemedPrimaryButton(
+                        text = Strings.save(),
+                        onClick = {
+                            onUpdateProfile(
+                                nickname.trim().takeIf { it.isNotBlank() },
+                                displayName.trim().takeIf { it.isNotBlank() }
+                            )
+                            isEditing = false
+                        },
+                        textStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        minHeight = 54.dp,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(TamixaDesignTokens.smallSpacing)
                 ) {
@@ -534,17 +572,17 @@ private fun ProfileHeaderCard(
                 Text(
                     text = user.displayNameOrFallback(Strings.profile()),
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    color = TamixaPastel.ink
+                    color = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink
                 )
                 if (user.nickname?.trim()?.isNotBlank() == true) {
                     Text(
                         text = "@${user.nickname}",
                         style = MaterialTheme.typography.bodyLarge,
-                        color = TamixaPastel.inkSoft
+                        color = if (TamixaTheme.isAncient) TamixaTheme.colors.textSecondary else TamixaPastel.inkSoft
                     )
                 }
                 TextButton(onClick = { isEditing = true }) {
-                    Text(text = Strings.edit(), color = TamixaPastel.violet)
+                    Text(text = Strings.edit(), color = if (TamixaTheme.isAncient) TamixaTheme.colors.textHighlight else TamixaPastel.violet)
                 }
             }
             
@@ -567,15 +605,11 @@ private fun LifeSkillPracticeCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = Color.White,
-                shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge)
-            ),
+            .border(width = if (TamixaTheme.isAncient) 2.dp else 1.dp, color = if (TamixaTheme.isAncient) TamixaTheme.colors.cardBorder else Color.White, shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge)).then(if (TamixaTheme.isAncient) Modifier.heritageCorners() else Modifier),
         shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White.copy(alpha = 0.9f),
-            contentColor = TamixaPastel.ink
+            containerColor = TamixaTheme.colors.cardFillStrong,
+            contentColor = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
@@ -606,13 +640,13 @@ private fun LifeSkillPracticeCard(
                         imageVector = Icons.Filled.AutoAwesome,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp),
-                        tint = TamixaPastel.violet
+                        tint = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.violet
                     )
                 }
                 Text(
                     text = Strings.lifeSkillPracticeTitle(),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = TamixaPastel.ink,
+                    color = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink,
                 )
             }
             
@@ -625,7 +659,7 @@ private fun LifeSkillPracticeCard(
                         Text(
                             text = "${Strings.lifeSkillPracticeChooseChild()}: $selectedLabel",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TamixaPastel.ink,
+                            color = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink,
                         )
                     }
                     DropdownMenu(
@@ -659,7 +693,7 @@ private fun LifeSkillPracticeCard(
                     CircularProgressIndicator(
                         modifier = Modifier.size(28.dp),
                         strokeWidth = 2.dp,
-                        color = TamixaPastel.violet,
+                        color = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.violet,
                     )
                 }
             } else if (counters != null) {
@@ -688,13 +722,13 @@ private fun LifeSkillPillarRow(label: String, value: Int) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                color = TamixaPastel.ink,
+                color = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink,
                 modifier = Modifier.weight(1f),
             )
             Text(
                 text = value.toString(),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = TamixaPastel.violet,
+                color = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.violet,
             )
         }
         Box(
@@ -720,7 +754,9 @@ private fun ProfileMenuItem(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
-    compact: Boolean = false
+    compact: Boolean = false,
+    /** Theme artwork that replaces the icon badge when the active theme supplies one. */
+    art: DrawableResource? = null,
 ) {
     if (compact) {
         // Compact mode for items inside section cards
@@ -735,7 +771,11 @@ private fun ProfileMenuItem(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TamixaDesignTokens.smallSpacing)
         ) {
-            Box(
+            if (art != null) {
+                Image(painterResource(art), contentDescription = null, modifier = Modifier.size(56.dp))
+            } else if (TamixaTheme.isAncient) {
+                ThemedIconBadge(icon, size = 52.dp)
+            } else Box(
                 modifier = Modifier
                     .size(38.dp)
                     .background(TamixaPastel.violetSoft, CircleShape),
@@ -745,20 +785,20 @@ private fun ProfileMenuItem(
                     imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(22.dp),
-                    tint = TamixaPastel.violet
+                    tint = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.violet
                 )
             }
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = TamixaPastel.ink,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = if (TamixaTheme.isAncient) FontWeight.Bold else FontWeight.SemiBold, fontSize = if (TamixaTheme.isAncient) 19.sp else MaterialTheme.typography.bodyLarge.fontSize),
+                color = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink,
                 modifier = Modifier.weight(1f)
             )
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                tint = TamixaPastel.ink.copy(alpha = 0.5f)
+                tint = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink.copy(alpha = 0.5f)
             )
         }
     } else {
@@ -767,15 +807,11 @@ private fun ProfileMenuItem(
             onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .border(
-                    width = 1.dp,
-                    color = Color.White,
-                    shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge)
-                ),
+                .border(width = if (TamixaTheme.isAncient) 2.dp else 1.dp, color = if (TamixaTheme.isAncient) TamixaTheme.colors.cardBorder else Color.White, shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge)).then(if (TamixaTheme.isAncient) Modifier.heritageCorners() else Modifier),
             shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
             colors = CardDefaults.cardColors(
-                containerColor = Color.White.copy(alpha = 0.9f),
-                contentColor = TamixaPastel.ink
+                containerColor = TamixaTheme.colors.cardFillStrong,
+                contentColor = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
@@ -802,20 +838,20 @@ private fun ProfileMenuItem(
                         imageVector = icon,
                         contentDescription = label,
                         modifier = Modifier.size(24.dp),
-                        tint = TamixaPastel.violet
+                        tint = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.violet
                     )
                 }
                 Text(
                     text = label,
                     style = MaterialTheme.typography.titleMedium,
-                    color = TamixaPastel.ink,
+                    color = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink,
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
-                    tint = TamixaPastel.ink.copy(alpha = 0.6f)
+                    tint = if (TamixaTheme.isAncient) TamixaTheme.colors.textPrimary else TamixaPastel.ink.copy(alpha = 0.6f)
                 )
             }
         }

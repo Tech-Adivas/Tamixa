@@ -539,20 +539,26 @@ fun TamixaNavHost(
                     when (destination) {
                         // Live in Fun & Learn → Today (Daily Discovery).
                         HomeDestination.Riddles, HomeDestination.TongueTwisters, HomeDestination.BrainTeasers,
-                        HomeDestination.Proverbs, HomeDestination.Thirukkural, HomeDestination.DailyDiscovery,
-                        HomeDestination.DailyChallenge, HomeDestination.Activities,
+                        HomeDestination.Proverbs, HomeDestination.DailyDiscovery,
+                        HomeDestination.DailyChallenge,
                         -> openFunAndLearn()
+                        HomeDestination.Activities -> navController.navigate(Screen.ActivitiesHome.route)
+                        // Today's Thirukkural directly when it is loaded (same as the banner's Read), else Fun & Learn.
+                        HomeDestination.Thirukkural ->
+                            homeKural?.let { navController.navigate(Screen.DailyItem.withId(it.itemId)) } ?: openFunAndLearn()
                         HomeDestination.Tales -> navController.navigate(Screen.Library.withHub(Screen.Library.HUB_BROWSE))
                         HomeDestination.Rhymes -> navController.navigate(Screen.RhymesLibrary.route)
-                        HomeDestination.AllCategories -> navController.navigate(Screen.Library.withHub())
+                        // Curiosity Corner "See all": its tiles are Fun & Learn content (riddles, proverbs, ...).
+                        HomeDestination.AllCategories -> openFunAndLearn()
+                        HomeDestination.LearnWithTamixa ->
+                            navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_SAFETY))
                         HomeDestination.AllGames -> navController.navigate(Screen.AllGames.route)
                         HomeDestination.Tangram -> navController.navigate(Screen.TangramLevels.route)
                         HomeDestination.Abacus -> navController.navigate(Screen.AbacusHome.route)
                         HomeDestination.ListeningHistory -> navController.navigate(Screen.ListeningHistory.route)
-                        // Not built yet.
+                        // No content/screen exists yet: say so instead of doing nothing.
                         HomeDestination.DidYouKnow,
                         HomeDestination.Series, HomeDestination.Pov,
-                        HomeDestination.LearnWithTamixa,
                         HomeDestination.Notifications,
                         -> showComingSoon()
                     }
@@ -566,6 +572,13 @@ fun TamixaNavHost(
                 listeningStreakDays = settingsState.listeningStreakDays,
                 starsCount = rewardBalance?.stars,
                 kural = homeKural,
+                doYouKnow = {
+                    com.tamixa.ui.screen.discovery.DoYouKnowHomeSection(
+                        repository = koinInject(),
+                        onOpen = { id -> navController.navigate(Screen.DoYouKnow.with(id)) },
+                        onMyDiscoveries = { navController.navigate(Screen.MyDiscoveries.route) },
+                    )
+                },
                 onOpenKural = { id -> navController.navigate(Screen.DailyItem.withId(id)) },
             )
         }
@@ -610,11 +623,17 @@ fun TamixaNavHost(
                 }
             }
             if (hubArg == Screen.Library.HUB_CATEGORIES) {
-                val (plainStoriesCount, _) =
-                    com.tamixa.ui.screen.libraryCategoryCounts(libraryStoriesForBand.let { storyViewModel.allStories() })
+                val allLibraryStories = libraryStoriesForBand.let { storyViewModel.allStories() }
+                val (plainStoriesCount, _) = com.tamixa.ui.screen.libraryCategoryCounts(allLibraryStories)
+                // Same filter as the Learn & safety list (LibraryHubTab.LearnSafety).
+                val learnStoriesCount = allLibraryStories.count {
+                    !com.tamixa.ui.isInteractivePracticeLibraryStory(it) && com.tamixa.ui.isLearnOrDigitalSafetyStory(it)
+                }
                 val countsKnown = !libraryLoading && libraryError == null
+                val categoriesComingSoon = { appMessageNotifier.show(Strings.comingSoon(), tag = "library_coming_soon") }
                 com.tamixa.ui.screen.LibraryCategoriesScreen(
                     moralStoriesCount = plainStoriesCount.takeIf { countsKnown },
+                    learnStoriesCount = learnStoriesCount.takeIf { countsKnown },
                     onOpenCategory = { category ->
                         when (category) {
                             // Tales (the Categories tile) = the regular listen-through stories (interactive ones excluded).
@@ -622,8 +641,13 @@ fun TamixaNavHost(
                                 navController.navigate(Screen.Library.withHub(Screen.Library.HUB_BROWSE))
                             com.tamixa.ui.screen.StoryCategory.Rhymes ->
                                 navController.navigate(Screen.RhymesLibrary.route)
-                            // Other categories are "Coming soon" — wire each to its screen here later.
-                            else -> Unit
+                            com.tamixa.ui.screen.StoryCategory.LearnWithTamixa ->
+                                if (countsKnown && learnStoriesCount == 0) categoriesComingSoon()
+                                else navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_SAFETY))
+                            // No stories are assigned to these yet: tell the child instead of ignoring the tap.
+                            com.tamixa.ui.screen.StoryCategory.Pov,
+                            com.tamixa.ui.screen.StoryCategory.Series,
+                            -> categoriesComingSoon()
                         }
                     },
                     onNavigateToHome = goHomeFromLibrary,
@@ -819,6 +843,8 @@ fun TamixaNavHost(
                 onShowLevels = { navController.popBackStack(Screen.MemoryMatchLevels.route, inclusive = false) },
             )
         }
+        activitiesGraph(navController)
+        discoveryGraph(navController)
         composable(Screen.AbacusHome.route) {
             val store: com.tamixa.game.abacus.AbacusProgressStore = koinInject()
             com.tamixa.ui.screen.abacus.AbacusHomeScreen(
@@ -1199,7 +1225,7 @@ fun TamixaNavHost(
                     try {
                         achievements = achievementApi.getMe()
                     } catch (e: Throwable) {
-                        achievementsError = e.message ?: "Failed to load"
+                        achievementsError = com.tamixa.ui.strings.UiStrings.couldNotLoad()
                     }
                     achievementsLoading = false
                 }
@@ -1635,7 +1661,7 @@ fun TamixaNavHost(
                         streamHostStoryClipUrl = null
                     } catch (e: Exception) {
                         com.tamixa.util.TamixaLog.w("TamixaNavHost", "interactive segment audio failed", e)
-                        streamUrlError = e.message ?: "Unable to prepare audio"
+                        streamUrlError = com.tamixa.ui.strings.UiStrings.couldNotPrepareAudio()
                     } finally {
                         streamUrlLoading = false
                     }
@@ -1713,7 +1739,7 @@ fun TamixaNavHost(
                         }
                     } catch (e: Exception) {
                         TamixaLog.w("TamixaNavHost", "getStreamUrl failed", e)
-                        streamUrlError = e.message ?: "Unable to prepare audio"
+                        streamUrlError = com.tamixa.ui.strings.UiStrings.couldNotPrepareAudio()
                     } finally {
                         streamUrlLoading = false
                     }
@@ -2598,6 +2624,8 @@ fun TamixaNavHost(
                 },
                 onUseSystemThemeChange = { settingsViewModel.setUseSystemTheme(it) },
                 onDarkModeChange = { settingsViewModel.setDarkMode(it) },
+                themeMode = settingsState.themeMode,
+                onThemeModeChange = { settingsViewModel.setThemeMode(it) },
                 onLoadSettings = { settingsViewModel.loadSettings() },
                 onRequestDataExport = { settingsViewModel.requestDataExport() },
                 onOpenUrl = { url -> com.tamixa.platform.openUrl(url) },

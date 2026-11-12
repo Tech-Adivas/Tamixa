@@ -2,12 +2,21 @@ package com.tamixa.game.abacus
 
 import kotlinx.serialization.Serializable
 import kotlin.random.Random
+import com.tamixa.ui.strings.AbacusStrings
 
-enum class AbacusOp(val key: String, val symbol: String, val title: String) {
-    ADD("add", "+", "Addition"),
-    SUB("sub", "−", "Subtraction"),
-    MUL("mul", "×", "Multiplication"),
-    DIV("div", "÷", "Division");
+enum class AbacusOp(val key: String, val symbol: String) {
+    ADD("add", "+"),
+    SUB("sub", "−"),
+    MUL("mul", "×"),
+    DIV("div", "÷");
+
+    /** Display name in the app language. */
+    val title: String get() = when (this) {
+        ADD -> AbacusStrings.opAddition()
+        SUB -> AbacusStrings.opSubtraction()
+        MUL -> AbacusStrings.opMultiplication()
+        DIV -> AbacusStrings.opDivision()
+    }
 
     companion object {
         fun byKey(key: String): AbacusOp? = entries.firstOrNull { it.key == key }
@@ -83,48 +92,83 @@ data class AbacusLevel(
     val number: Int,
     val op: AbacusOp,
     val stage: Int,
-    val difficulty: String,
-    val range: String,
     val example: String,
     val timeLimitSeconds: Int,
-)
+) {
+    /** Difficulty name in the app language. */
+    val difficulty: String get() = AbacusLevels.difficultyName(stage)
+
+    /** What the level practises, in the app language. */
+    val range: String get() = AbacusLevels.rangeName(number)
+}
 
 object AbacusLevels {
     const val COUNT = 20
     const val QUESTIONS = 10
     const val MAX_STARS = COUNT * 3
 
-    private val DIFFICULTY = listOf("Beginner", "Easy", "Medium", "Advanced", "Expert")
+    /** Difficulty name of a stage (1–5), in the app language. */
+    fun difficultyName(stage: Int): String = when (stage) {
+        1 -> AbacusStrings.stageBeginner()
+        2 -> AbacusStrings.difficultyEasy()
+        3 -> AbacusStrings.difficultyMedium()
+        4 -> AbacusStrings.stageAdvanced()
+        else -> AbacusStrings.stageExpert()
+    }
+
+    /** What level [n] practises, in the app language. */
+    fun rangeName(n: Int): String = when (n) {
+        1 -> AbacusStrings.rangeSingleDigitAddition()
+        2 -> AbacusStrings.rangeSingleDigitsAbove10()
+        3 -> AbacusStrings.rangeTwoDigitNoCarrying()
+        4 -> AbacusStrings.rangeTwoDigitWithCarrying()
+        5 -> AbacusStrings.rangeThreeDigitAddition()
+        6 -> AbacusStrings.rangeSingleDigitSubtraction()
+        7 -> AbacusStrings.rangeTwoDigitNoBorrowing()
+        8 -> AbacusStrings.rangeTwoDigitWithBorrowing()
+        9 -> AbacusStrings.rangeThreeDigitSubtraction()
+        10 -> AbacusStrings.rangeLargerThreeDigitSubtraction()
+        11 -> AbacusStrings.rangeSingleDigitMultiplication()
+        12 -> AbacusStrings.rangeBiggerSingleDigitProducts()
+        13 -> AbacusStrings.rangeTwoByOneDigit()
+        14 -> AbacusStrings.rangeTwoByTwoDigit()
+        15 -> AbacusStrings.rangeLargerMultiplication()
+        16 -> AbacusStrings.rangeBasicExactDivision()
+        17 -> AbacusStrings.rangeTwoDigitExactDivision()
+        18 -> AbacusStrings.rangeLargerExactDivision()
+        19 -> AbacusStrings.rangeThreeDigitExactDivision()
+        else -> AbacusStrings.rangeLargerExactDivision()
+    }
 
     /** Seconds for the 10 questions; it shrinks inside each operation as the questions get harder. */
     private val TIME_LIMITS = listOf(180, 170, 160, 150, 140, 135, 125, 115, 105, 95, 100, 95, 90, 85, 80, 90, 85, 80, 75, 70)
 
-    private val RANGES = listOf(
-        "Single-digit addition" to "3 + 4",
-        "Single digits, totals above 10" to "8 + 7",
-        "Two-digit, no carrying" to "23 + 14",
-        "Two-digit with carrying" to "28 + 17",
-        "Three-digit addition" to "125 + 243",
-        "Single-digit subtraction" to "9 − 4",
-        "Two-digit, no borrowing" to "58 − 23",
-        "Two-digit with borrowing" to "52 − 28",
-        "Three-digit subtraction" to "325 − 178",
-        "Larger three-digit subtraction" to "846 − 379",
-        "Single-digit multiplication" to "4 × 3",
-        "Bigger single-digit products" to "8 × 7",
-        "Two-digit × one-digit" to "23 × 4",
-        "Two-digit × two-digit" to "12 × 13",
-        "Larger multiplication" to "24 × 16",
-        "Basic exact division" to "12 ÷ 3",
-        "Two-digit exact division" to "48 ÷ 6",
-        "Larger exact division" to "96 ÷ 8",
-        "Three-digit exact division" to "144 ÷ 12",
-        "Larger exact division" to "360 ÷ 15",
+    /** An example question per level; the level's description comes from [rangeName]. */
+    private val EXAMPLES = listOf(
+        "3 + 4",
+        "8 + 7",
+        "23 + 14",
+        "28 + 17",
+        "125 + 243",
+        "9 − 4",
+        "58 − 23",
+        "52 − 28",
+        "325 − 178",
+        "846 − 379",
+        "4 × 3",
+        "8 × 7",
+        "23 × 4",
+        "12 × 13",
+        "24 × 16",
+        "12 ÷ 3",
+        "48 ÷ 6",
+        "96 ÷ 8",
+        "144 ÷ 12",
+        "360 ÷ 15",
     )
 
     val all: List<AbacusLevel> = (1..COUNT).map { n ->
-        val (range, example) = RANGES[n - 1]
-        AbacusLevel(n, opOf(n), stageOf(n), DIFFICULTY[stageOf(n) - 1], range, example, TIME_LIMITS[n - 1])
+        AbacusLevel(n, opOf(n), stageOf(n), EXAMPLES[n - 1], TIME_LIMITS[n - 1])
     }
 
     fun level(n: Int): AbacusLevel = all[(n - 1).coerceIn(0, COUNT - 1)]
@@ -286,10 +330,17 @@ object AbacusQuestionGenerator {
     fun seedOf(text: String): Int = text.fold(17) { h, c -> h * 31 + c.code }
 }
 
-enum class AccuracyDifficulty(val key: String, val title: String, val stages: IntRange) {
-    EASY("easy", "Easy", 1..2),
-    MEDIUM("medium", "Medium", 2..3),
-    HARD("hard", "Hard", 4..5);
+enum class AccuracyDifficulty(val key: String, val stages: IntRange) {
+    EASY("easy", 1..2),
+    MEDIUM("medium", 2..3),
+    HARD("hard", 4..5);
+
+    /** Display name in the app language. */
+    val title: String get() = when (this) {
+        EASY -> AbacusStrings.difficultyEasy()
+        MEDIUM -> AbacusStrings.difficultyMedium()
+        HARD -> AbacusStrings.difficultyHard()
+    }
 
     companion object {
         fun byKey(key: String): AccuracyDifficulty = entries.firstOrNull { it.key == key } ?: EASY

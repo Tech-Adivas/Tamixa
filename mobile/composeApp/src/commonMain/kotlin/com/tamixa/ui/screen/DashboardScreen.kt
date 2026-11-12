@@ -1,5 +1,9 @@
 package com.tamixa.ui.screen
 
+import androidx.compose.ui.unit.Constraints
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.theme.HeritagePalette
+import com.tamixa.ui.theme.TamixaTheme
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -87,10 +91,10 @@ import com.tamixa.composeapp.generated.resources.icon_flame
 import com.tamixa.composeapp.generated.resources.icon_star
 import com.tamixa.domain.Story
 import com.tamixa.platform.currentTimeMillis
-import com.tamixa.ui.components.PastelCircleButton
-import com.tamixa.ui.components.PastelSectionHeader
-import com.tamixa.ui.components.PastelSkyBackground
-import com.tamixa.ui.components.pastelCard
+import com.tamixa.ui.components.ThemedCircleButton
+import com.tamixa.ui.components.ThemedSectionHeader
+import com.tamixa.ui.components.ThemedScreenBackground
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.components.StoryCoverImage
 import com.tamixa.ui.components.TamixaBottomBar
 import com.tamixa.ui.components.TamixaTab
@@ -143,27 +147,28 @@ private val DailyChallengeStars = 20
 
 private data class HomeTile(
     val label: () -> String,
-    val image: DrawableResource,
+    /** Composable lookup so Explore art can follow the theme's assets. */
+    val image: @Composable () -> DrawableResource,
     val tint: List<Color>,
     val destination: HomeDestination,
 )
 
 private val exploreCategoryTiles = listOf(
-    HomeTile(HomeStrings::riddles, Res.drawable.cat_riddles, TamixaPastel.tintYellow, HomeDestination.Riddles),
-    HomeTile(HomeStrings::tongueTwisters, Res.drawable.cat_tongue_twisters, TamixaPastel.tintLavender, HomeDestination.TongueTwisters),
-    HomeTile(HomeStrings::didYouKnow, Res.drawable.cat_did_you_know, TamixaPastel.tintSky, HomeDestination.DidYouKnow),
-    HomeTile(HomeStrings::brainTeasers, Res.drawable.cat_brain_teasers, TamixaPastel.tintPink, HomeDestination.BrainTeasers),
-    HomeTile(HomeStrings::proverbs, Res.drawable.cat_proverbs, TamixaPastel.tintPeach, HomeDestination.Proverbs),
-    HomeTile(HomeStrings::thirukkural, Res.drawable.cat_thirukkural, TamixaPastel.tintMint, HomeDestination.Thirukkural),
+    HomeTile(HomeStrings::riddles, { Res.drawable.cat_riddles }, TamixaPastel.tintYellow, HomeDestination.Riddles),
+    HomeTile(HomeStrings::tongueTwisters, { Res.drawable.cat_tongue_twisters }, TamixaPastel.tintLavender, HomeDestination.TongueTwisters),
+    HomeTile(HomeStrings::didYouKnow, { Res.drawable.cat_did_you_know }, TamixaPastel.tintSky, HomeDestination.DidYouKnow),
+    HomeTile(HomeStrings::brainTeasers, { Res.drawable.cat_brain_teasers }, TamixaPastel.tintPink, HomeDestination.BrainTeasers),
+    HomeTile(HomeStrings::proverbs, { Res.drawable.cat_proverbs }, TamixaPastel.tintPeach, HomeDestination.Proverbs),
+    HomeTile(HomeStrings::thirukkural, { Res.drawable.cat_thirukkural }, TamixaPastel.tintMint, HomeDestination.Thirukkural),
 )
 
 private val azTiles = listOf(
-    HomeTile(Strings::categoryTales, Res.drawable.az_tales, TamixaPastel.tintPink, HomeDestination.Tales),
-    HomeTile(Strings::categoryRhymes, Res.drawable.az_rhymes, TamixaPastel.tintLavender, HomeDestination.Rhymes),
-    HomeTile(HomeStrings::series, Res.drawable.az_series, TamixaPastel.tintYellow, HomeDestination.Series),
-    HomeTile(HomeStrings::pov, Res.drawable.az_pov, TamixaPastel.tintMint, HomeDestination.Pov),
-    HomeTile(Strings::categoryLearnWithTamixa, Res.drawable.az_learn_tamixa, TamixaPastel.tintSky, HomeDestination.LearnWithTamixa),
-    HomeTile(HomeStrings::activities, Res.drawable.az_activities, TamixaPastel.tintPeach, HomeDestination.Activities),
+    HomeTile(Strings::categoryTales, { TamixaTheme.assets.exploreTales }, TamixaPastel.tintPink, HomeDestination.Tales),
+    HomeTile(Strings::categoryRhymes, { TamixaTheme.assets.exploreRhymes }, TamixaPastel.tintLavender, HomeDestination.Rhymes),
+    HomeTile(HomeStrings::series, { TamixaTheme.assets.exploreSeries }, TamixaPastel.tintYellow, HomeDestination.Series),
+    HomeTile(HomeStrings::pov, { TamixaTheme.assets.explorePov }, TamixaPastel.tintMint, HomeDestination.Pov),
+    HomeTile(Strings::categoryLearnWithTamixa, { TamixaTheme.assets.exploreLearn }, TamixaPastel.tintSky, HomeDestination.LearnWithTamixa),
+    HomeTile(HomeStrings::activities, { TamixaTheme.assets.exploreActivities }, TamixaPastel.tintPeach, HomeDestination.Activities),
 )
 
 private data class HomeGame(
@@ -205,9 +210,11 @@ fun DashboardScreen(
     /** Today's Thirukkural; the banner is hidden while null (loading or unavailable). */
     kural: HomeKural? = null,
     onOpenKural: (Long) -> Unit = {},
+    /** Home → "Do You Know?" banner (+ Remember? card), shown under Today's Discovery carousel. */
+    doYouKnow: (@Composable () -> Unit)? = null,
 ) {
     Box(Modifier.fillMaxSize()) {
-        PastelSkyBackground()
+        ThemedScreenBackground(home = true)
         Scaffold(
             containerColor = Color.Transparent,
             bottomBar = {
@@ -230,17 +237,27 @@ fun DashboardScreen(
                     contentPadding = PaddingValues(bottom = 24.dp),
                 ) {
                     item(key = "header") {
-                        HomeHeader(
-                            greeting = greeting,
-                            childName = childName,
-                            onSearch = onNavigateToSearch,
-                            onNotifications = { onHomeDestination(HomeDestination.Notifications) },
-                            onAvatar = onNavigateToProfile,
-                        )
+                        if (TamixaTheme.isAncient) {
+                            HeritageHomeHeader(
+                                greeting = greeting,
+                                childName = childName,
+                                onSearch = onNavigateToSearch,
+                                onNotifications = { onHomeDestination(HomeDestination.Notifications) },
+                                onAvatar = onNavigateToProfile,
+                            )
+                        } else {
+                            HomeHeader(
+                                greeting = greeting,
+                                childName = childName,
+                                onSearch = onNavigateToSearch,
+                                onNotifications = { onHomeDestination(HomeDestination.Notifications) },
+                                onAvatar = onNavigateToProfile,
+                            )
+                        }
                     }
                     item(key = "stats") {
                         HomeStatsCard(streakDays = listeningStreakDays ?: 0, stars = starsCount)
-                        KeepLearningPill()
+                        if (TamixaTheme.isAncient) HeritageKeepLearningPlaque() else KeepLearningPill()
                     }
                     item(key = "discovery") {
                         DiscoveryCarousel(
@@ -250,28 +267,33 @@ fun DashboardScreen(
                             onCreateStory = onNewStory,
                         )
                     }
+                    if (doYouKnow != null) {
+                        item(key = "do_you_know") {
+                            Box(Modifier.padding(top = 14.dp)) { doYouKnow() }
+                        }
+                    }
                     item(key = "a_to_z") {
                         SectionHeader(
                             title = HomeStrings.exploreSection(),
-                            leading = { Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = TamixaPastel.violet, modifier = Modifier.size(28.dp)) },
+                            leading = { Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = TamixaTheme.colors.link, modifier = Modifier.size(28.dp)) },
                         )
-                        TileGrid(azTiles, onHomeDestination, tileHeight = 66.dp)
+                        TileGrid(azTiles, onHomeDestination, tileHeight = if (TamixaTheme.isAncient) 76.dp else 66.dp)
                     }
                     item(key = "explore_categories") {
                         SectionHeader(
                             title = HomeStrings.curiosityCorner(),
-                            leading = { Icon(Icons.Filled.Star, null, tint = TamixaPastel.violet, modifier = Modifier.size(28.dp)) },
+                            leading = { Icon(Icons.Filled.Star, null, tint = TamixaTheme.colors.link, modifier = Modifier.size(28.dp)) },
                             actionLabel = HomeStrings.seeAll(),
                             onAction = { onHomeDestination(HomeDestination.AllCategories) },
                         )
-                        TileGrid(exploreCategoryTiles, onHomeDestination)
+                        TileGrid(exploreCategoryTiles, onHomeDestination, tileHeight = if (TamixaTheme.isAncient) 72.dp else 64.dp)
                     }
                     val latest = recentPlayback.firstOrNull()
                     if (latest != null) {
                         item(key = "continue") {
                             SectionHeader(
                                 title = HomeStrings.continueYourStory(),
-                                leading = { Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = TamixaPastel.violet, modifier = Modifier.size(28.dp)) },
+                                leading = { Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = TamixaTheme.colors.link, modifier = Modifier.size(28.dp)) },
                                 actionLabel = HomeStrings.viewAll(),
                                 onAction = { onHomeDestination(HomeDestination.ListeningHistory) },
                             )
@@ -281,7 +303,7 @@ fun DashboardScreen(
                     item(key = "games") {
                         SectionHeader(
                             title = HomeStrings.skillQuest(),
-                            leading = { Icon(Icons.Filled.SportsEsports, null, tint = TamixaPastel.violet, modifier = Modifier.size(28.dp)) },
+                            leading = { Icon(Icons.Filled.SportsEsports, null, tint = TamixaTheme.colors.link, modifier = Modifier.size(28.dp)) },
                             actionLabel = HomeStrings.seeAll(),
                             onAction = { onHomeDestination(HomeDestination.AllGames) },
                         )
@@ -339,10 +361,10 @@ private fun HomeHeader(
                 modifier = Modifier.height(60.dp).aspectRatio(900f / 390f),
             )
             Spacer(Modifier.weight(1f))
-            PastelCircleButton(Icons.Outlined.Search, Strings.search(), onSearch)
+            ThemedCircleButton(Icons.Outlined.Search, Strings.search(), onSearch)
             Spacer(Modifier.width(12.dp))
             Box {
-                PastelCircleButton(Icons.Outlined.Notifications, HomeStrings.notifications(), onNotifications)
+                ThemedCircleButton(Icons.Outlined.Notifications, HomeStrings.notifications(), onNotifications)
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
@@ -359,12 +381,12 @@ private fun HomeHeader(
                 .align(Alignment.BottomStart)
                 .padding(start = ScreenGutter, bottom = 6.dp)
                 .fillMaxWidth(0.66f)
-                .pastelCard(RoundedCornerShape(48.dp))
+                .themedCard(RoundedCornerShape(48.dp))
                 .padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Image(
-                painter = painterResource(Res.drawable.home_avatar_default),
+                painter = painterResource(TamixaTheme.assets.avatarDefault),
                 contentDescription = HomeStrings.openProfile(),
                 modifier = Modifier
                     .size(78.dp)
@@ -415,10 +437,11 @@ private fun HomeStatsCard(streakDays: Int, stars: Int?) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(76.dp)
-                .pastelCard(RoundedCornerShape(36.dp))
+                .themedCard(RoundedCornerShape(36.dp))
                 .padding(start = 12.dp, end = 58.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val c = TamixaTheme.colors
             StatItem(Res.drawable.icon_flame, "$streakDays", HomeStrings.dayStreak(), Modifier.weight(1.1f))
             StatDivider()
             StatItem(Res.drawable.icon_star, stars?.toString() ?: "–", HomeStrings.stars(), Modifier.weight(0.95f))
@@ -427,7 +450,7 @@ private fun HomeStatsCard(streakDays: Int, stars: Int?) {
                 Text(
                     HomeStrings.thisWeek(),
                     style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp),
-                    color = TamixaPastel.ink,
+                    color = c.textPrimary,
                     maxLines = 1,
                 )
                 Spacer(Modifier.height(4.dp))
@@ -453,7 +476,7 @@ private fun HomeStatsCard(streakDays: Int, stars: Int?) {
             }
         }
         Image(
-            painter = painterResource(Res.drawable.home_gift_box),
+            painter = painterResource(TamixaTheme.assets.giftBox),
             contentDescription = null,
             modifier = Modifier
                 .align(Alignment.CenterEnd)
@@ -472,13 +495,13 @@ private fun StatItem(icon: DrawableResource, value: String, label: String, modif
             Text(
                 value,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                color = TamixaPastel.ink,
+                color = TamixaTheme.colors.textPrimary,
                 maxLines = 1,
             )
             Text(
                 label,
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.sp),
-                color = TamixaPastel.inkSoft,
+                color = TamixaTheme.colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -493,7 +516,7 @@ private fun StatDivider() {
             .padding(horizontal = 4.dp)
             .width(1.dp)
             .height(40.dp)
-            .background(TamixaPastel.ink.copy(alpha = 0.12f)),
+            .background(if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaPastel.ink.copy(alpha = 0.12f)),
     )
 }
 
@@ -502,7 +525,7 @@ private fun KeepLearningPill() {
     Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
         Row(
             modifier = Modifier
-                .pastelCard(RoundedCornerShape(50))
+                .themedCard(RoundedCornerShape(50))
                 .padding(horizontal = 18.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -539,7 +562,7 @@ private fun DiscoveryCarousel(
     onExplore: () -> Unit,
     onCreateStory: () -> Unit,
 ) {
-    val dayIndex = remember { (currentTimeMillis() / 86_400_000L).toInt() }
+    val kuralArt = TamixaTheme.assets.kuralArt
     val kuralSlide = kural?.let { k ->
         DiscoverySlide(
             title = "${HomeStrings.kuralNumber(k.number)} · ${k.chapter}",
@@ -549,15 +572,11 @@ private fun DiscoveryCarousel(
             onClick = { onOpenKural(k.itemId) },
             chipEmoji = "📜",
             chipLabel = HomeStrings.kuralOfTheDay(),
-            art = Res.drawable.cat_thirukkural,
+            art = kuralArt,
             isKural = true,
         )
     }
     val slides = listOfNotNull(kuralSlide) + listOf(
-        DiscoverySlide(
-            HomeStrings.didYouKnowTitle(), HomeStrings.factAt(dayIndex), HomeStrings.explore(),
-            listOf(Color(0xFFE8F6FF), Color(0xFFB9E6FA)), onExplore,
-        ),
         DiscoverySlide(
             HomeStrings.createStoryTitle(), HomeStrings.createStoryBody(), HomeStrings.create(),
             listOf(Color(0xFFF3EAFF), Color(0xFFDCC8FF)), onCreateStory,
@@ -588,7 +607,14 @@ private fun DiscoveryCarousel(
                         .height(7.dp)
                         .width(if (active) 22.dp else 18.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(if (active) TamixaPastel.violet else TamixaPastel.violet.copy(alpha = 0.25f)),
+                        .background(
+                            when {
+                                TamixaTheme.isAncient && active -> TamixaTheme.colors.link
+                                TamixaTheme.isAncient -> TamixaTheme.colors.cardFill.copy(alpha = 0.85f)
+                                active -> TamixaPastel.violet
+                                else -> TamixaPastel.violet.copy(alpha = 0.25f)
+                            },
+                        ),
                 )
             }
         }
@@ -598,17 +624,36 @@ private fun DiscoveryCarousel(
 @Composable
 private fun DiscoveryCard(slide: DiscoverySlide) {
     val shape = RoundedCornerShape(28.dp)
+    val ancient = TamixaTheme.isAncient
+    val c = TamixaTheme.colors
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(196.dp)
-            .shadow(10.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
-            .clip(shape)
-            .background(Brush.linearGradient(slide.background))
-            .border(2.dp, Color.White, shape)
+            .height(if (ancient) 214.dp else 196.dp)
+            .then(
+                if (ancient) Modifier.themedCard(shape)
+                else Modifier
+                    .shadow(10.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+                    .clip(shape)
+                    .background(Brush.linearGradient(slide.background))
+                    .border(2.dp, Color.White, shape),
+            )
             .clickable(onClick = slide.onClick),
     ) {
-        if (slide.isKural) {
+        if (slide.isKural && ancient) {
+            // Pavilion scene on the right, under the end of the verse lines.
+            Image(
+                painter = painterResource(slide.art),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.BottomEnd,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 8.dp, bottom = 8.dp)
+                    .fillMaxWidth(if (TamixaTheme.assets.kuralArtIsScene) 0.4f else 0.3f)
+                    .fillMaxHeight(if (TamixaTheme.assets.kuralArtIsScene) 0.6f else 0.5f),
+            )
+        } else if (slide.isKural) {
             // Soft glow behind the temple icon.
             Box(
                 Modifier
@@ -640,13 +685,14 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
         Column(
             Modifier
                 .fillMaxHeight()
-                .fillMaxWidth(if (slide.isKural) 0.78f else 0.54f)
-                .padding(start = 16.dp, top = 14.dp, bottom = 14.dp),
+                .fillMaxWidth(if (slide.isKural) (if (ancient) 0.96f else 0.78f) else 0.54f)
+                .padding(start = if (ancient) 18.dp else 16.dp, top = if (ancient) 16.dp else 14.dp, bottom = if (ancient) 16.dp else 14.dp),
         ) {
             Row(
                 Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(Color(0xFFFFE7A3))
+                    .background(if (ancient) c.panelFill else Color(0xFFFFE7A3))
+                    .then(if (ancient) Modifier.border(1.5.dp, c.cardBorder, RoundedCornerShape(50)) else Modifier)
                     .padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -654,8 +700,8 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
                 Spacer(Modifier.width(4.dp))
                 Text(
                     slide.chipLabel,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = TamixaPastel.ink,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (ancient) 14.sp else MaterialTheme.typography.labelMedium.fontSize),
+                    color = c.textPrimary,
                     maxLines = 1,
                 )
             }
@@ -663,24 +709,27 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
             if (slide.isKural) {
                 Text(
                     slide.title,
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
-                    color = Color(0xFFB45309),
+                    style = if (ancient) MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    else MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+                    color = if (ancient) c.textPrimary else c.textHighlight,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     slide.body,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp),
-                    color = TamixaPastel.ink,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = if (ancient) 22.sp else 20.sp),
+                    color = c.textPrimary,
                     maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
+                    // Ancient: the verse wraps before the pavilion art instead of running over it.
+                    modifier = if (ancient) Modifier.fillMaxWidth(0.64f) else Modifier,
                 )
             } else {
                 Text(
                     slide.title,
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp),
-                    color = TamixaPastel.ink,
+                    color = c.textPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -688,13 +737,22 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
                 Text(
                     slide.body,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium, lineHeight = 19.sp),
-                    color = TamixaPastel.ink,
+                    color = c.textPrimary,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.weight(1f))
-            Row(
+            if (ancient) {
+                ThemedPrimaryButton(
+                    text = slide.button,
+                    onClick = slide.onClick,
+                    trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
+                    textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    contentPadding = 22.dp,
+                    minHeight = 44.dp,
+                )
+            } else Row(
                 Modifier
                     .clip(RoundedCornerShape(50))
                     .background(
@@ -727,7 +785,7 @@ private fun SectionHeader(
     actionLabel: String? = null,
     onAction: () -> Unit = {},
 ) {
-    PastelSectionHeader(
+    ThemedSectionHeader(
         title = title,
         leading = leading,
         actionLabel = actionLabel,
@@ -755,18 +813,23 @@ private fun TileGrid(tiles: List<HomeTile>, onOpen: (HomeDestination) -> Unit, t
 
 @Composable
 private fun CategoryTile(tile: HomeTile, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(TamixaTheme.shapes.tileRadius)
+    val ancient = TamixaTheme.isAncient
     Row(
         modifier = modifier
-            .shadow(4.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
-            .clip(shape)
-            .background(Brush.verticalGradient(tile.tint))
-            .border(1.5.dp, Color.White, shape)
+            .then(
+                if (ancient) Modifier.themedCard(shape)
+                else Modifier
+                    .shadow(4.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+                    .clip(shape)
+                    .background(Brush.verticalGradient(tile.tint))
+                    .border(1.5.dp, Color.White, shape),
+            )
             .clickable(onClick = onClick)
-            .padding(horizontal = 7.dp),
+            .padding(horizontal = if (ancient) 8.dp else 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(painterResource(tile.image), contentDescription = null, modifier = Modifier.size(34.dp))
+        Image(painterResource(tile.image()), contentDescription = null, modifier = Modifier.size(if (ancient) 40.dp else 34.dp))
         Spacer(Modifier.width(5.dp))
         FittedTileLabel(tile.label(), Modifier.weight(1f))
     }
@@ -782,18 +845,21 @@ private fun FittedTileLabel(text: String, modifier: Modifier) {
         fontWeight = FontWeight.Bold,
         lineHeight = 16.sp,
         letterSpacing = 0.sp,
-        color = TamixaPastel.ink,
+        color = TamixaTheme.colors.textPrimary,
     )
     BoxWithConstraints(modifier) {
         val maxPx = constraints.maxWidth
         val longestWord = remember(text) { text.split(' ').maxByOrNull { it.length } ?: text }
         val fontSize = remember(text, maxPx) {
-            var size = 13f
-            while (size > 10f &&
-                measurer.measure(longestWord, base.copy(fontSize = size.sp)).size.width > maxPx
-            ) {
-                size -= 0.5f
+            // Shrink until the longest word fits on one line and the whole label fits in two lines.
+            fun fits(size: Float): Boolean {
+                val style = base.copy(fontSize = size.sp, lineHeight = (size + 3f).sp)
+                if (measurer.measure(longestWord, style).size.width > maxPx) return false
+                val all = measurer.measure(text, style, maxLines = 2, constraints = Constraints(maxWidth = maxPx))
+                return !all.hasVisualOverflow
             }
+            var size = 13f
+            while (size > 10f && !fits(size)) size -= 0.5f
             size.sp
         }
         Text(
@@ -819,7 +885,7 @@ private fun ContinueStoryCard(item: RecentPlaybackItem, apiBaseUrl: String?, onC
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = ScreenGutter)
-            .pastelCard(RoundedCornerShape(28.dp))
+            .themedCard(RoundedCornerShape(28.dp))
             .clickable(onClick = onClick)
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -835,21 +901,21 @@ private fun ContinueStoryCard(item: RecentPlaybackItem, apiBaseUrl: String?, onC
             Text(
                 item.story.title?.takeIf { it.isNotBlank() } ?: item.story.theme,
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = TamixaPastel.ink,
+                color = TamixaTheme.colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 HomeStrings.percentCompleted((progress * 100).toInt()),
                 style = MaterialTheme.typography.labelSmall,
-                color = TamixaPastel.inkSoft,
+                color = TamixaTheme.colors.textSecondary,
             )
             Spacer(Modifier.height(6.dp))
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
-                color = TamixaPastel.violet,
-                trackColor = TamixaPastel.violetSoft,
+                color = TamixaTheme.colors.progressFill,
+                trackColor = TamixaTheme.colors.progressTrack,
                 drawStopIndicator = {},
             )
         }
@@ -857,9 +923,9 @@ private fun ContinueStoryCard(item: RecentPlaybackItem, apiBaseUrl: String?, onC
         Box(
             Modifier
                 .size(52.dp)
-                .shadow(6.dp, CircleShape, spotColor = TamixaPastel.violet)
+                .shadow(6.dp, CircleShape, spotColor = TamixaTheme.colors.brand)
                 .clip(CircleShape)
-                .background(TamixaPastel.violetButtonBrush()),
+                .background(if (TamixaTheme.isAncient) Brush.verticalGradient(TamixaTheme.colors.primaryButton) else TamixaPastel.violetButtonBrush()),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
@@ -871,13 +937,17 @@ private fun ContinueStoryCard(item: RecentPlaybackItem, apiBaseUrl: String?, onC
 
 @Composable
 private fun GameCard(game: HomeGame, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(TamixaTheme.shapes.tileRadius)
     Column(
         modifier = modifier
-            .shadow(4.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
-            .clip(shape)
-            .background(Brush.verticalGradient(game.tint))
-            .border(1.5.dp, Color.White, shape)
+            .then(
+                if (TamixaTheme.isAncient) Modifier.themedCard(shape)
+                else Modifier
+                    .shadow(4.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+                    .clip(shape)
+                    .background(Brush.verticalGradient(game.tint))
+                    .border(1.5.dp, Color.White, shape),
+            )
             .clickable(onClick = onClick),
     ) {
         Image(
@@ -890,14 +960,14 @@ private fun GameCard(game: HomeGame, modifier: Modifier, onClick: () -> Unit) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .background(Color.White.copy(alpha = 0.9f))
+                .background(TamixaTheme.colors.cardFillStrong)
                 .height(38.dp)
                 .padding(start = 8.dp, end = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FittedTileLabel(game.label(), Modifier.weight(1f))
             Box(
-                Modifier.size(22.dp).clip(CircleShape).background(TamixaPastel.violet),
+                Modifier.size(22.dp).clip(CircleShape).background(TamixaTheme.colors.brand),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(15.dp))
@@ -916,9 +986,13 @@ private fun DailyChallengeBar(onStart: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = ScreenGutter)
             .padding(top = 18.dp)
-            .shadow(10.dp, shape, spotColor = TamixaPastel.violet, ambientColor = TamixaPastel.violet)
+            .shadow(10.dp, shape, spotColor = TamixaTheme.colors.brand, ambientColor = TamixaTheme.colors.brand)
             .clip(shape)
-            .background(TamixaPastel.challengeBrush())
+            .background(
+                if (TamixaTheme.isAncient) Brush.horizontalGradient(listOf(HeritagePalette.emeraldDeep, HeritagePalette.green, HeritagePalette.greenLight))
+                else TamixaPastel.challengeBrush(),
+            )
+            .then(if (TamixaTheme.isAncient) Modifier.border(2.dp, HeritagePalette.goldBright, shape) else Modifier)
             .clickable(onClick = onStart)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

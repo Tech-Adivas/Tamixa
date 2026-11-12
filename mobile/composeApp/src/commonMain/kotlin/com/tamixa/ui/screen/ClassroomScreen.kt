@@ -16,6 +16,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.tamixa.network.ClassroomDto
 import com.tamixa.ui.components.AppScreenBackground
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.components.TamixaScreenTopBar
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.theme.*
@@ -63,17 +64,12 @@ fun ClassroomScreen(
             ) {
                 // Join classroom card
                 item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                        colors = TamixaCardColors.surface(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                         Column(
                             modifier = Modifier.padding(TamixaDesignTokens.cardContentPadding),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(Strings.classroomJoinCardTitle(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = TamixaContentColors.cardPrimary())
+                            Text(Strings.classroomJoinCardTitle(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TamixaTheme.colors.textPrimary)
                             OutlinedTextField(
                                 value = codeInput,
                                 onValueChange = { codeInput = it.uppercase().take(6) },
@@ -88,7 +84,20 @@ fun ClassroomScreen(
                                 keyboardActions = KeyboardActions(onDone = {
                                     if (codeInput.length == 6) onJoin(codeInput)
                                 }),
-                                isError = joinError != null
+                                isError = joinError != null,
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = TamixaTheme.colors.brand,
+                                    unfocusedBorderColor = TamixaTheme.colors.inputBorder,
+                                    focusedContainerColor = TamixaTheme.colors.inputFill,
+                                    unfocusedContainerColor = TamixaTheme.colors.inputFill,
+                                    focusedTextColor = TamixaTheme.colors.inputText,
+                                    unfocusedTextColor = TamixaTheme.colors.inputText,
+                                    focusedLabelColor = TamixaTheme.colors.brand,
+                                    unfocusedLabelColor = TamixaTheme.colors.inputLabel,
+                                    focusedPlaceholderColor = TamixaTheme.colors.inputLabel,
+                                    unfocusedPlaceholderColor = TamixaTheme.colors.inputLabel,
+                                    cursorColor = TamixaTheme.colors.inputText,
+                                )
                             )
                             joinError?.let {
                                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
@@ -113,14 +122,14 @@ fun ClassroomScreen(
                 if (loading) {
                     item {
                         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = TamixaColors.goldAccent)
+                            CircularProgressIndicator(color = TamixaTheme.colors.textOnBackground)
                         }
                     }
                 } else if (error != null) {
                     item {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                            Text(error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                            TextButton(onClick = onRetry) { Text(Strings.retry(), color = TamixaColors.goldAccent) }
+                            Text(error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, modifier = Modifier.themedCard().padding(12.dp))
+                            TextButton(onClick = onRetry) { Text(Strings.retry(), color = TamixaTheme.colors.link) }
                         }
                     }
                 } else if (classrooms.isEmpty()) {
@@ -128,34 +137,29 @@ fun ClassroomScreen(
                         Text(
                             Strings.classroomsEmptyMessage(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TamixaContentColors.cardSecondary(),
+                            color = TamixaTheme.colors.textOnBackgroundSoft,
                             modifier = Modifier.padding(vertical = 8.dp)
                         )
                     }
                 } else {
                     item {
-                        Text(Strings.myClassrooms(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = TamixaContentColors.cardSecondary())
+                        Text(Strings.myClassrooms(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TamixaTheme.colors.textOnBackground)
                     }
                     items(classrooms) { classroom ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusMedium),
-                            colors = TamixaCardColors.surface(),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                        ) {
+                        Box(modifier = Modifier.fillMaxWidth().themedCard(RoundedCornerShape(TamixaDesignTokens.cardRadiusMedium))) {
                             Column(modifier = Modifier.padding(TamixaDesignTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(classroom.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = TamixaContentColors.cardPrimary())
+                                Text(classroom.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = TamixaTheme.colors.textPrimary)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    classroom.subject?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = TamixaContentColors.cardSecondary()) }
+                                    classroom.subject?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = TamixaTheme.colors.textSecondary) }
                                     classroom.gradeLevel?.let {
                                         Text(
                                             "• ${Strings.classroomGradeLabel(it)}",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = TamixaContentColors.cardSecondary(),
+                                            color = TamixaTheme.colors.textSecondary,
                                         )
                                     }
                                 }
-                                Text(Strings.classroomCodeDisplay(classroom.code), style = MaterialTheme.typography.labelSmall, color = TamixaColors.goldAccent)
+                                Text(Strings.classroomCodeDisplay(classroom.code), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = TamixaTheme.colors.textHighlight)
                             }
                         }
                     }

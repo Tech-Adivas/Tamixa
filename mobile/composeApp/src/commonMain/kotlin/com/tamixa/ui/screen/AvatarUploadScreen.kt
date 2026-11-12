@@ -2,6 +2,12 @@ package com.tamixa.ui.screen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,8 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -51,10 +55,10 @@ import com.tamixa.composeapp.generated.resources.*
 import com.tamixa.ui.components.TamixaEmojiDisplay
 import com.tamixa.ui.state.UiState
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaCardColors
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaContentColors
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
 import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,6 +88,7 @@ fun AvatarUploadScreen(
         if (uploadState is UiState.Success) onLoadAvatar()
     }
 
+    val c = TamixaTheme.colors
     Box(modifier = Modifier.fillMaxSize()) {
         AppScreenBackground(showClouds = false)
         Scaffold(
@@ -115,22 +120,25 @@ fun AvatarUploadScreen(
             ) {
                 Text(
                     text = Strings.avatarScreenHeadline(),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = TamixaColors.cream
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = c.textOnBackground
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = Strings.avatarScreenSubline(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TamixaColors.lavenderGlow.copy(alpha = 0.9f)
+                    color = c.textOnBackgroundSoft
                 )
                 Spacer(Modifier.height(20.dp))
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = if (avatarUrl == null) onPickImage else ({}),
-                    shape = RoundedCornerShape(TamixaDesignTokens.dialogRadius),
-                    colors = TamixaCardColors.surface(),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .themedCard()
+                        .then(
+                            // With a photo the card itself does nothing (Remove is its own button), as before.
+                            if (avatarUrl == null) Modifier.clickable(role = Role.Button, onClick = onPickImage) else Modifier
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
                 if (avatarUrl != null) {
                     val resolvedUrl = com.tamixa.network.ApiConfig.resolveCoverUrl(apiBaseUrl ?: "", avatarUrl) ?: avatarUrl
@@ -145,7 +153,14 @@ fun AvatarUploadScreen(
                             contentScale = ContentScale.Crop
                         )
                         Spacer(Modifier.height(16.dp))
-                        OutlinedButton(onClick = onDelete) {
+                        OutlinedButton(
+                            onClick = onDelete,
+                            border = BorderStroke(1.5.dp, c.secondaryButtonBorder),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = c.secondaryButtonFill,
+                                contentColor = c.secondaryButtonText
+                            )
+                        ) {
                             Icon(Icons.Default.Delete, contentDescription = Strings.removeAvatar(), modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(Strings.removeAvatar())
@@ -161,13 +176,13 @@ fun AvatarUploadScreen(
                         Icon(
                             Icons.Default.Upload,
                             contentDescription = Strings.avatarCtaAddPhoto(),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = c.brand,
                             modifier = Modifier.size(36.dp)
                         )
                         Spacer(Modifier.width(16.dp))
                         Column {
-                            Text(Strings.avatarCtaAddPhoto(), style = MaterialTheme.typography.titleMedium, color = TamixaContentColors.cardPrimary())
-                            Text(Strings.avatarTellsStoriesHint(), style = MaterialTheme.typography.bodySmall, color = TamixaContentColors.cardSecondary())
+                            Text(Strings.avatarCtaAddPhoto(), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.textPrimary)
+                            Text(Strings.avatarTellsStoriesHint(), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                         }
                     }
                 }
@@ -178,21 +193,19 @@ fun AvatarUploadScreen(
                     Spacer(Modifier.height(16.dp))
                     LinearProgressIndicator(
                         modifier = Modifier.fillMaxWidth().height(6.dp),
-                        color = MaterialTheme.colorScheme.primary
+                        color = c.progressFill,
+                        trackColor = c.progressTrack
                     )
                 }
                 is UiState.Success -> {
                     val successData = (uploadState as? UiState.Success<*>)?.data as? String ?: ""
                     if (successData.isNotEmpty()) {
                         Spacer(Modifier.height(16.dp))
-                        Card(
-                            colors = TamixaCardColors.primaryContainer(),
-                            shape = RoundedCornerShape(TamixaDesignTokens.inputRadius)
-                        ) {
+                        Box(modifier = Modifier.themedCard(RoundedCornerShape(TamixaDesignTokens.inputRadius))) {
                             Text(
                                 Strings.avatarUploadSuccess(),
-                                color = TamixaContentColors.onPrimaryContainer(),
-                                style = MaterialTheme.typography.bodyMedium,
+                                color = c.success,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                                 modifier = Modifier.padding(12.dp)
                             )
                         }
@@ -200,9 +213,8 @@ fun AvatarUploadScreen(
                 }
                 is UiState.Error -> {
                     Spacer(Modifier.height(16.dp))
-                    Card(
-                        colors = TamixaCardColors.errorContainer(),
-                        shape = RoundedCornerShape(TamixaDesignTokens.inputRadius)
+                    Box(
+                        modifier = Modifier.background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(TamixaDesignTokens.inputRadius))
                     ) {
                         Text(
                             (uploadState as UiState.Error).message,
@@ -216,21 +228,16 @@ fun AvatarUploadScreen(
                 Spacer(Modifier.height(24.dp))
                 Text(
                     text = Strings.avatarSectionStoriesWithAvatar(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TamixaColors.cream
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = c.textOnBackground
                 )
                 Spacer(Modifier.height(12.dp))
                 if (avatarStories.isEmpty()) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(TamixaDesignTokens.dialogRadius),
-                        colors = TamixaCardColors.surface(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth().themedCard(), contentAlignment = Alignment.Center) {
                         Text(
                             Strings.avatarSectionNoStoriesYet(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TamixaContentColors.cardSecondary(),
+                            color = c.textSecondary,
                             modifier = Modifier.padding(20.dp),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
@@ -252,12 +259,7 @@ fun AvatarUploadScreen(
                     }
                 }
                 Spacer(Modifier.height(24.dp))
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(TamixaDesignTokens.dialogRadius),
-                    colors = TamixaCardColors.surface(),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-                ) {
+                Box(modifier = Modifier.fillMaxWidth().themedCard(), contentAlignment = Alignment.Center) {
                     Column(
                         modifier = Modifier.padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -275,7 +277,7 @@ fun AvatarUploadScreen(
                         Text(
                             Strings.avatarTellsStoriesDescription(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TamixaContentColors.cardSecondary(),
+                            color = c.textSecondary,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     }

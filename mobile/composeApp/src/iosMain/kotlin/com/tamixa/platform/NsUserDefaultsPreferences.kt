@@ -112,6 +112,14 @@ class NsUserDefaultsPreferences : PreferencesPort {
         defaults.synchronize()
     }
 
+    override suspend fun getThemeMode(): String =
+        defaults.stringForKey("${prefix}theme_mode")?.trim().orEmpty()
+
+    override suspend fun setThemeMode(key: String) {
+        defaults.setObject(key, forKey = "${prefix}theme_mode")
+        defaults.synchronize()
+    }
+
     override suspend fun getStoryAgeBand(): String =
         defaults.stringForKey("${prefix}story_age_band")?.trim().orEmpty()
 
@@ -253,5 +261,19 @@ class NsUserDefaultsPreferences : PreferencesPort {
 
     override suspend fun setAbacusProgress(value: String) {
         defaults.setObject(value, forKey = "${prefix}abacus_progress")
+    }
+
+    override suspend fun getActivitiesData(): String =
+        defaults.stringForKey("${prefix}activities_data").orEmpty()
+
+    override suspend fun setActivitiesData(value: String) {
+        defaults.setObject(value, forKey = "${prefix}activities_data")
+    }
+
+    override suspend fun getDiscoveryData(): String =
+        defaults.stringForKey("${prefix}do_you_know_data").orEmpty()
+
+    override suspend fun setDiscoveryData(value: String) {
+        defaults.setObject(value, forKey = "${prefix}do_you_know_data")
     }
 }

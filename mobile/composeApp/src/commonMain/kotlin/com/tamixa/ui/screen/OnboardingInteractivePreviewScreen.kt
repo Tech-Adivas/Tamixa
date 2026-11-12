@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -57,10 +58,10 @@ import com.tamixa.composeapp.generated.resources.onboarding_demo_hero_animated
 import com.tamixa.ui.components.TamixaPrimaryButton
 import com.tamixa.ui.components.TamixaSkipButton
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.OnboardingCardColors
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.OnboardingCardDefaults
-import com.tamixa.ui.theme.TamixaColors
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -113,7 +114,8 @@ fun OnboardingInteractivePreviewScreen(
                 letterSpacing = (-0.5).sp,
                 lineHeight = 32.sp
             ),
-            color = TamixaColors.cream,
+            fontFamily = TamixaTheme.fonts.display,
+            color = TamixaTheme.colors.textOnBackground,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
@@ -139,22 +141,17 @@ private fun InteractiveStoryPreviewCard(
     // State for choice selection and animation
     var selectedChoice by remember { mutableStateOf<Int?>(null) }
     var showBranchingAnimation by remember { mutableStateOf(false) }
+    val c = TamixaTheme.colors
     
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Compact story scenario card
-        Surface(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(
-                    elevation = 6.dp,
-                    shape = RoundedCornerShape(24.dp),
-                    ambientColor = TamixaColors.goldAccent.copy(alpha = 0.2f)
-                ),
-            shape = RoundedCornerShape(24.dp),
-            color = Color.White.copy(alpha = 0.95f)
+                .themedCard(RoundedCornerShape(24.dp))
         ) {
             Column(
                 modifier = Modifier.padding(20.dp),
@@ -177,7 +174,7 @@ private fun InteractiveStoryPreviewCard(
                         letterSpacing = (-0.3).sp,
                         lineHeight = 26.sp
                     ),
-                    color = TamixaColors.appHeading,
+                    color = c.textPrimary,
                     textAlign = TextAlign.Center
                 )
                 
@@ -200,7 +197,7 @@ private fun InteractiveStoryPreviewCard(
             ModernChoiceButton(
                 text = Strings.onboardingInteractiveChoiceA(),
                 emoji = "🌲",
-                color = TamixaColors.eduStoryMint,
+                color = c.brand,
                 isSelected = selectedChoice == 0,
                 onClick = {
                     selectedChoice = 0
@@ -216,7 +213,7 @@ private fun InteractiveStoryPreviewCard(
             ModernChoiceButton(
                 text = Strings.onboardingInteractiveChoiceB(),
                 emoji = "🏘️",
-                color = TamixaColors.terracotta,
+                color = c.textHighlight,
                 isSelected = selectedChoice == 1,
                 onClick = {
                     selectedChoice = 1
@@ -255,7 +252,8 @@ private fun ModernChoiceButton(
         animationSpec = tween(durationMillis = 200),
         label = "choiceElevation"
     )
-    
+    val c = TamixaTheme.colors
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -266,14 +264,15 @@ private fun ModernChoiceButton(
             .shadow(
                 elevation = elevation.dp,
                 shape = RoundedCornerShape(20.dp),
-                ambientColor = color.copy(alpha = 0.3f)
+                ambientColor = c.cardShadow,
+                spotColor = c.cardShadow
             )
             .semantics { contentDescription = text },
         shape = RoundedCornerShape(20.dp),
         color = if (isSelected) {
-            color.copy(alpha = 0.15f)
+            color.copy(alpha = 0.15f).compositeOver(c.cardFillStrong)
         } else {
-            Color.White.copy(alpha = 0.9f)
+            c.cardFillStrong
         },
         border = BorderStroke(
             width = if (isSelected) 2.5.dp else 2.dp,
@@ -318,7 +317,7 @@ private fun ModernChoiceButton(
                     fontSize = 17.sp,
                     letterSpacing = 0.sp
                 ),
-                color = TamixaColors.appHeading,
+                color = c.textPrimary,
                 modifier = Modifier.weight(1f)
             )
             
@@ -358,25 +357,16 @@ private fun InteractiveChoiceButton(
         label = "choiceElevation"
     )
     
-    val borderColor = if (isSelected) {
-        TamixaColors.goldAccent.copy(alpha = 0.9f)
-    } else {
-        TamixaColors.deepTeal.copy(alpha = 0.4f)
-    }
+    val c = TamixaTheme.colors
+    val borderColor = if (isSelected) c.brand else c.cardBorder
     
     val backgroundColor = if (isSelected) {
         Brush.horizontalGradient(
-            colors = listOf(
-                TamixaColors.goldAccent.copy(alpha = 0.2f),
-                TamixaColors.eduStoryMint.copy(alpha = 0.15f)
-            )
+            colors = listOf(c.brandSoft, c.cardFillStrong)
         )
     } else {
         Brush.horizontalGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.1f),
-                Color.White.copy(alpha = 0.08f)
-            )
+            colors = listOf(c.cardFillStrong, c.cardFill)
         )
     }
     
@@ -390,7 +380,7 @@ private fun InteractiveChoiceButton(
             .shadow(
                 elevation = elevation.dp,
                 shape = RoundedCornerShape(TamixaDesignTokens.cardRadius),
-                ambientColor = if (isSelected) TamixaColors.goldAccent.copy(alpha = 0.3f) else Color.Black.copy(alpha = 0.1f)
+                ambientColor = c.cardShadow
             )
             .semantics { contentDescription = text },
         shape = RoundedCornerShape(TamixaDesignTokens.cardRadius),
@@ -407,7 +397,7 @@ private fun InteractiveChoiceButton(
                 .clickable(
                     onClick = onClick,
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = androidx.compose.material3.ripple(color = TamixaColors.goldAccent)
+                    indication = androidx.compose.material3.ripple(color = c.brand)
                 )
                 .padding(horizontal = 20.dp, vertical = 18.dp)
         ) {
@@ -444,11 +434,7 @@ private fun InteractiveChoiceButton(
                         fontSize = 17.sp,
                         letterSpacing = 0.2.sp
                     ),
-                    color = if (isSelected) {
-                        OnboardingCardColors.onCardText
-                    } else {
-                        OnboardingCardColors.onCardText.copy(alpha = 0.88f)
-                    },
+                    color = c.textPrimary,
                     modifier = Modifier.weight(1f)
                 )
                 
@@ -466,7 +452,7 @@ private fun InteractiveChoiceButton(
                     Icon(
                         imageVector = Icons.Filled.ArrowForward,
                         contentDescription = null,
-                        tint = TamixaColors.goldAccent,
+                        tint = c.brand,
                         modifier = Modifier
                             .size(24.dp)
                             .offset(x = arrowOffset.dp)
@@ -484,6 +470,7 @@ private fun BranchingPathVisualization(
     modifier: Modifier = Modifier
 ) {
     val animProgress = remember { Animatable(0f) }
+    val c = TamixaTheme.colors
     
     LaunchedEffect(showAnimation) {
         if (showAnimation) {
@@ -512,14 +499,14 @@ private fun BranchingPathVisualization(
                 .shadow(
                     elevation = 8.dp,
                     shape = CircleShape,
-                    ambientColor = TamixaColors.goldAccent.copy(alpha = 0.5f)
+                    ambientColor = c.cardShadow
                 )
                 .clip(CircleShape)
                 .background(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            TamixaColors.goldAccent,
-                            TamixaColors.deepTeal
+                            c.textHighlight,
+                            c.brand
                         )
                     )
                 )
@@ -541,13 +528,13 @@ private fun BranchingPathVisualization(
                     .shadow(
                         elevation = 4.dp,
                         shape = RoundedCornerShape(2.dp),
-                        ambientColor = TamixaColors.goldAccent.copy(alpha = 0.3f)
+                        ambientColor = c.cardShadow
                     )
                     .background(
                         brush = Brush.horizontalGradient(
                             colors = listOf(
-                                TamixaColors.goldAccent,
-                                TamixaColors.eduStoryMint
+                                c.textHighlight,
+                                c.brand
                             )
                         ),
                         shape = RoundedCornerShape(2.dp)
@@ -561,7 +548,7 @@ private fun BranchingPathVisualization(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.9f))
+                        .background(c.brand)
                         .align(Alignment.CenterStart)
                         .offset(
                             x = (80 + 160 * particleProgress).dp,
@@ -579,14 +566,14 @@ private fun BranchingPathVisualization(
                         .shadow(
                             elevation = 6.dp,
                             shape = CircleShape,
-                            ambientColor = TamixaColors.eduStoryMint.copy(alpha = 0.5f)
+                            ambientColor = c.cardShadow
                         )
                         .clip(CircleShape)
                         .background(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    TamixaColors.eduStoryMint,
-                                    TamixaColors.goldAccent.copy(alpha = 0.8f)
+                                    c.brand,
+                                    c.textHighlight.copy(alpha = 0.8f)
                                 )
                             )
                         )
@@ -610,8 +597,8 @@ private fun BranchingPathVisualization(
                     .background(
                         brush = Brush.horizontalGradient(
                             colors = listOf(
-                                TamixaColors.deepTeal.copy(alpha = 0.5f),
-                                TamixaColors.deepTeal.copy(alpha = 0.3f)
+                                c.brand.copy(alpha = 0.5f),
+                                c.brand.copy(alpha = 0.3f)
                             )
                         ),
                         shape = RoundedCornerShape(1.5.dp)
@@ -621,7 +608,7 @@ private fun BranchingPathVisualization(
                 modifier = Modifier
                     .size(10.dp)
                     .clip(CircleShape)
-                    .background(TamixaColors.deepTeal.copy(alpha = 0.5f))
+                    .background(c.brand.copy(alpha = 0.5f))
                     .align(Alignment.CenterStart)
                     .offset(x = 190.dp, y = (-32).dp)
             )
@@ -635,8 +622,8 @@ private fun BranchingPathVisualization(
                     .background(
                         brush = Brush.horizontalGradient(
                             colors = listOf(
-                                TamixaColors.deepTeal.copy(alpha = 0.5f),
-                                TamixaColors.deepTeal.copy(alpha = 0.3f)
+                                c.brand.copy(alpha = 0.5f),
+                                c.brand.copy(alpha = 0.3f)
                             )
                         ),
                         shape = RoundedCornerShape(1.5.dp)
@@ -646,7 +633,7 @@ private fun BranchingPathVisualization(
                 modifier = Modifier
                     .size(10.dp)
                     .clip(CircleShape)
-                    .background(TamixaColors.deepTeal.copy(alpha = 0.5f))
+                    .background(c.brand.copy(alpha = 0.5f))
                     .align(Alignment.CenterStart)
                     .offset(x = 190.dp, y = 32.dp)
             )

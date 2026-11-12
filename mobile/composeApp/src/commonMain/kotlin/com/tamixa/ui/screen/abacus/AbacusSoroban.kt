@@ -49,6 +49,7 @@ import com.tamixa.game.abacus.Soroban
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import com.tamixa.ui.strings.AbacusStrings
 
 /** Bead geometry of the board, shared by drawing and touch handling. */
 private class BoardGeometry(width: Float, height: Float, val rods: Int, frame: Float) {
@@ -129,7 +130,7 @@ internal fun SorobanBoard(
             Modifier
                 .fillMaxWidth()
                 .height(height)
-                .semantics { contentDescription = "Abacus showing ${state.value}" }
+                .semantics { contentDescription = AbacusStrings.abacusShowing(state.value) }
                 .pointerInput(rods) {
                     val frame = 14.dp.toPx()
                     val slop = 10.dp.toPx()

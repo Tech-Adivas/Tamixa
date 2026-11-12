@@ -27,6 +27,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tamixa.domain.Story
 import com.tamixa.domain.StoryStatus
@@ -34,7 +35,7 @@ import com.tamixa.ui.components.TamixaChildrenListeningIllustration
 import com.tamixa.ui.components.AppScreenBackground
 import com.tamixa.ui.components.StoryCard
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.theme.TamixaDesignTokens
 import com.tamixa.ui.viewmodel.StoryViewModel
 
@@ -78,7 +79,7 @@ fun FavoritesScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = TamixaColors.goldAccent)
+                        CircularProgressIndicator(color = TamixaTheme.colors.brand)
                     }
                 }
                 favoritesError != null -> {
@@ -93,11 +94,11 @@ fun FavoritesScreen(
                         Text(
                             text = favoritesError!!,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TamixaColors.cream.copy(alpha = 0.9f)
+                            color = TamixaTheme.colors.textOnBackground
                         )
                         Spacer(Modifier.height(16.dp))
                         TextButton(onClick = { storyViewModel.loadFavorites(languageCode) }) {
-                            Text(Strings.retry(), color = TamixaColors.goldAccent)
+                            Text(Strings.retry(), color = TamixaTheme.colors.link)
                         }
                     }
                 }
@@ -117,18 +118,22 @@ fun FavoritesScreen(
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
                             ),
-                            color = TamixaColors.cream
+                            color = TamixaTheme.colors.textOnBackground,
+                            fontFamily = TamixaTheme.fonts.display,
+                            textAlign = TextAlign.Center
                         )
                         Text(
                             text = Strings.noFavoritesHint(),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = TamixaColors.cream.copy(alpha = 0.9f)
+                            color = TamixaTheme.colors.textOnBackgroundSoft,
+                            textAlign = TextAlign.Center
                         )
                         Spacer(Modifier.height(12.dp))
                         Text(
                             text = Strings.tapToAddFavorites(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TamixaColors.cream.copy(alpha = 0.85f)
+                            color = TamixaTheme.colors.textOnBackgroundSoft,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
@@ -166,7 +171,7 @@ fun FavoritesScreen(
                                     Icon(
                                         Icons.Filled.Favorite,
                                         contentDescription = Strings.removeFromFavorites(),
-                                        tint = TamixaColors.goldAccent
+                                        tint = TamixaTheme.colors.brand
                                     )
                                 }
                             }

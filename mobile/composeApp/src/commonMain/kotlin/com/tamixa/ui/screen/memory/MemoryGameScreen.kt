@@ -101,7 +101,7 @@ import com.tamixa.ui.screen.puzzle.PuzzleProgressBar
 import com.tamixa.ui.screen.puzzle.PuzzleScaffold
 import com.tamixa.ui.screen.puzzle.StarRow
 import com.tamixa.ui.strings.MemoryMatchStrings
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -263,8 +263,8 @@ fun MemoryGameScreen(
             onBack = onBack,
             actions = {
                 IconButton(onClick = onPause, enabled = !game.paused && !game.isCompleted) {
-                    // Default tint = the top bar's action colour, so it matches the back arrow in every theme.
-                    Icon(Icons.Filled.Pause, contentDescription = MemoryMatchStrings.pause())
+                    // Header text colour, so it reads on the transparent (Modern) and emerald (Ancient) header.
+                    Icon(Icons.Filled.Pause, contentDescription = MemoryMatchStrings.pause(), tint = TamixaTheme.colors.headerText)
                 }
             },
         ) {
@@ -272,7 +272,7 @@ fun MemoryGameScreen(
                 Text(
                     "${MemoryMatchStrings.findPairs(level.pairs)} · ${MemoryMatchStrings.theme(level.theme)}",
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = FrostedUi.textSoft,
+                    color = FrostedUi.onBackgroundSoft,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
@@ -338,7 +338,7 @@ fun MemoryGameScreen(
             text = { Text(MemoryMatchStrings.restartConfirmBody(), color = FrostedUi.textSoft) },
             confirmButton = {
                 TextButton(onClick = onRestart) {
-                    Text(MemoryMatchStrings.yesRestart(), color = TamixaColors.terracotta, fontWeight = FontWeight.Bold)
+                    Text(MemoryMatchStrings.yesRestart(), color = FrostedUi.textHighlight, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {

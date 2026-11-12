@@ -10,6 +10,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.random.Random
+import com.tamixa.ui.strings.AbacusStrings
 
 @Serializable
 data class AbacusLevelBest(
@@ -39,7 +40,16 @@ data class AbacusModeBest(
 data class AbacusDailyRecord(val date: String, val score: Int, val correct: Int, val accuracy: Int, val timeMs: Long)
 
 @Serializable
-enum class AbacusMotion(val title: String) { FULL("Full"), GENTLE("Gentle"), OFF("Off") }
+enum class AbacusMotion {
+    FULL, GENTLE, OFF;
+
+    /** Display name in the app language. */
+    val title: String get() = when (this) {
+        FULL -> AbacusStrings.motionFull()
+        GENTLE -> AbacusStrings.motionGentle()
+        OFF -> AbacusStrings.motionOff()
+    }
+}
 
 @Serializable
 data class AbacusSettings(
@@ -125,11 +135,11 @@ data class AbacusSave(
     val dailyBest: Int get() = daily.maxOfOrNull { it.score } ?: 0
 
     val rank: String get() = when {
-        completedLevels == AbacusLevels.COUNT && totalStars >= 50 -> "Abacus Master"
-        totalStars >= 40 -> "Abacus Ace"
-        totalStars >= 25 -> "Speed Counter"
-        totalStars >= 10 -> "Rod Ranger"
-        else -> "Bead Beginner"
+        completedLevels == AbacusLevels.COUNT && totalStars >= 50 -> AbacusStrings.rankAbacusMaster()
+        totalStars >= 40 -> AbacusStrings.rankAbacusAce()
+        totalStars >= 25 -> AbacusStrings.rankSpeedCounter()
+        totalStars >= 10 -> AbacusStrings.rankRodRanger()
+        else -> AbacusStrings.rankBeadBeginner()
     }
 
     /** The difficulty stage that suits the player now: one stage up for every 4 completed levels. */

@@ -34,15 +34,16 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -59,13 +60,24 @@ import com.tamixa.game.abacus.AbacusOp
 import com.tamixa.game.abacus.AbacusSettings
 import com.tamixa.game.memory.MemorySound
 import com.tamixa.game.memory.MemoryTone
+import com.tamixa.ui.components.ThemedScreenBackground
 import com.tamixa.ui.components.platformIsReduceMotionEnabled
+import com.tamixa.ui.components.themedCard
+import com.tamixa.ui.theme.TamixaTheme
 import kotlinx.coroutines.delay
+import com.tamixa.ui.strings.AbacusStrings
 
-/** The bright, friendly palette of Abacus Speed Maths. */
+/** True inside an [AbacusCard]: text there sits on a card, not directly on the screen background. */
+internal val LocalAbacusOnCard = staticCompositionLocalOf { false }
+
+/** The bright, friendly palette of Abacus Speed Maths. Text roles follow the active theme. */
 internal object AbacusColors {
-    val navy = Color(0xFF14213D)
-    val muted = Color(0xFF55627E)
+    /** Main text: card ink inside an [AbacusCard], the theme's on-background colour elsewhere. */
+    val navy: Color @Composable @ReadOnlyComposable get() =
+        if (LocalAbacusOnCard.current) TamixaTheme.colors.textPrimary else TamixaTheme.colors.textOnBackground
+    /** Secondary text, same rule as [navy]. */
+    val muted: Color @Composable @ReadOnlyComposable get() =
+        if (LocalAbacusOnCard.current) TamixaTheme.colors.textSecondary else TamixaTheme.colors.textOnBackgroundSoft
     val turquoise = Color(0xFF2EC4B6)
     val sky = Color(0xFF4CC9F0)
     val purple = Color(0xFF7B61FF)
@@ -75,8 +87,6 @@ internal object AbacusColors {
     val green = Color(0xFF0E9F6E)
     val red = Color(0xFFE5484D)
     val card = Color.White
-    val bgTop = Color(0xFFE3F6FF)
-    val bgBottom = Color(0xFFFFF3DD)
     val frameTop = Color(0xFF4B3A8C)
     val frameBottom = Color(0xFF2E2463)
     val rod = Color(0xFFB89B6A)
@@ -112,25 +122,17 @@ internal fun formatDuration(ms: Long): String {
     val m = total % 3600 / 60
     val s = total % 60
     return when {
-        h > 0 -> "${h}h ${m}m"
-        m > 0 -> "${m}m ${s}s"
-        else -> "${s}s"
+        h > 0 -> AbacusStrings.durationHoursMinutes(h, m)
+        m > 0 -> AbacusStrings.durationMinutesSeconds(m, s)
+        else -> AbacusStrings.durationSeconds(s)
     }
 }
 
-/** Sky-to-sunshine background with soft maths shapes, safe areas, and optional scrolling. */
+/** The app's themed background (Pastel Sky or the Ancient scene) with safe areas. */
 @Composable
 internal fun AbacusFrame(content: @Composable BoxScope.() -> Unit) {
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(AbacusColors.bgTop, Color(0xFFF2F7FF), AbacusColors.bgBottom)))
-            .drawBehind {
-                drawCircle(AbacusColors.sky.copy(alpha = 0.16f), radius = size.width * 0.42f, center = Offset(size.width * 1.02f, size.height * 0.06f))
-                drawCircle(AbacusColors.yellow.copy(alpha = 0.20f), radius = size.width * 0.36f, center = Offset(-size.width * 0.08f, size.height * 0.58f))
-                drawCircle(AbacusColors.purple.copy(alpha = 0.08f), radius = size.width * 0.3f, center = Offset(size.width * 0.9f, size.height * 0.95f))
-            },
-    ) {
+    Box(Modifier.fillMaxSize()) {
+        ThemedScreenBackground(textScrim = true)
         Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), content = content)
     }
 }
@@ -149,7 +151,7 @@ internal fun AbacusPage(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 internal fun AbacusTopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        CircleIconButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", onBack)
+        CircleIconButton(Icons.AutoMirrored.Filled.ArrowBack, AbacusStrings.back(), onBack)
         Text(
             title, Modifier.weight(1f).padding(horizontal = 12.dp),
             color = AbacusColors.navy, fontSize = 20.sp, fontWeight = FontWeight.Black, maxLines = 1,
@@ -159,20 +161,22 @@ internal fun AbacusTopBar(title: String, onBack: () -> Unit, actions: @Composabl
 }
 
 @Composable
-internal fun CircleIconButton(icon: ImageVector, description: String, onClick: () -> Unit, tint: Color = AbacusColors.navy) {
+internal fun CircleIconButton(icon: ImageVector, description: String, onClick: () -> Unit, tint: Color = TamixaTheme.colors.iconButtonIcon) {
+    val c = TamixaTheme.colors
     Box(
         Modifier
             .size(48.dp)
-            .shadow(6.dp, CircleShape, ambientColor = AbacusColors.sky, spotColor = AbacusColors.sky)
+            .shadow(6.dp, CircleShape, ambientColor = c.cardShadow, spotColor = c.cardShadow)
             .clip(CircleShape)
-            .background(Color.White)
+            .background(c.iconButtonFill)
+            .border(if (TamixaTheme.isAncient) 2.dp else 1.dp, c.iconButtonBorder, CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) { Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp)) }
 }
 
-/** A white rounded card with a soft coloured shadow. */
+/** A rounded card: white with a soft coloured shadow (Modern) or the ivory, gold-rimmed heritage card (Ancient). */
 @Composable
 internal fun AbacusCard(
     modifier: Modifier = Modifier,
@@ -182,19 +186,26 @@ internal fun AbacusCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(24.dp)
-    Column(
-        modifier
+    val surface = if (TamixaTheme.isAncient) {
+        Modifier.themedCard(shape)
+    } else {
+        Modifier
             .shadow(10.dp, shape, ambientColor = accent.copy(alpha = 0.5f), spotColor = accent.copy(alpha = 0.5f))
             .clip(shape)
             .background(AbacusColors.card)
             .border(BorderStroke(1.5.dp, accent.copy(alpha = 0.25f)), shape)
+    }
+    Column(
+        modifier
+            .then(surface)
             .let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it }
             .padding(padding),
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(LocalAbacusOnCard provides true) { content() }
+    }
 }
 
-/** The main gradient button. */
+/** The main gradient button; Ancient uses the heritage emerald button with a gold rim. */
 @Composable
 internal fun AbacusButton(
     label: String,
@@ -205,35 +216,40 @@ internal fun AbacusButton(
     textColor: Color = Color.White,
 ) {
     val shape = RoundedCornerShape(20.dp)
+    val ancient = TamixaTheme.isAncient
+    val face = if (ancient) TamixaTheme.colors.primaryButton else colors
     Box(
         modifier
             .heightIn(min = 54.dp)
-            .shadow(if (enabled) 8.dp else 0.dp, shape, ambientColor = colors.last(), spotColor = colors.last())
+            .shadow(if (enabled) 8.dp else 0.dp, shape, ambientColor = face.last(), spotColor = face.last())
             .clip(shape)
-            .background(if (enabled) Brush.verticalGradient(colors) else Brush.verticalGradient(listOf(AbacusColors.locked, AbacusColors.locked)))
+            .background(if (enabled) Brush.verticalGradient(face) else Brush.verticalGradient(listOf(AbacusColors.locked, AbacusColors.locked)))
+            .then(if (ancient && enabled) Modifier.border(2.dp, TamixaTheme.colors.primaryButtonBorder, shape) else Modifier)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+        Text(label, color = if (ancient) TamixaTheme.colors.primaryButtonText else textColor, fontSize = 17.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
     }
 }
 
-/** A white outlined button for secondary actions. */
+/** An outlined button for secondary actions (theme secondary button; Modern keeps the accent [color]). */
 @Composable
 internal fun AbacusGhostButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = AbacusColors.purple, enabled: Boolean = true) {
     val shape = RoundedCornerShape(20.dp)
+    // Accent on the light Modern button; the heritage ivory button uses its own ink so it reads in any context.
+    val ink = if (TamixaTheme.isAncient) TamixaTheme.colors.secondaryButtonText else color
     Box(
         modifier
             .heightIn(min = 50.dp)
             .clip(shape)
-            .background(Color.White)
-            .border(BorderStroke(2.dp, if (enabled) color else AbacusColors.locked), shape)
+            .background(TamixaTheme.colors.secondaryButtonFill)
+            .border(BorderStroke(2.dp, if (!enabled) AbacusColors.locked else if (TamixaTheme.isAncient) TamixaTheme.colors.secondaryButtonBorder else color), shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = if (enabled) color else AbacusColors.locked, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        Text(label, color = if (enabled) ink else AbacusColors.locked, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
     }
 }
 
@@ -264,7 +280,7 @@ internal fun StatGrid(items: List<Triple<String, String, Color>>) {
 /** Stars that pop in one by one when [celebrate] is on. */
 @Composable
 internal fun StarRow(stars: Int, size: Dp = 22.dp, celebrate: Boolean = false, max: Int = 3) {
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.semantics { contentDescription = "$stars of $max stars" }) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.semantics { contentDescription = AbacusStrings.starsOfMax(stars, max) }) {
         for (i in 0 until max) {
             val scale = remember { Animatable(if (celebrate && i < stars) 0f else 1f) }
             LaunchedEffect(stars, celebrate) {
@@ -286,7 +302,7 @@ internal fun StarRow(stars: Int, size: Dp = 22.dp, celebrate: Boolean = false, m
 
 @Composable
 internal fun SectionTitle(text: String) {
-    Text(text, color = AbacusColors.navy, fontSize = 18.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 6.dp))
+    Text(text, color = AbacusColors.navy, fontFamily = TamixaTheme.fonts.display, fontSize = 18.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 6.dp))
 }
 
 @Composable
@@ -318,7 +334,7 @@ internal fun ChoicePill(label: String, selected: Boolean, color: Color, onClick:
         modifier
             .heightIn(min = 44.dp)
             .clip(RoundedCornerShape(50))
-            .background(if (selected) color else Color.White)
+            .background(if (selected) color else TamixaTheme.colors.chipFill)
             .border(BorderStroke(2.dp, color), RoundedCornerShape(50))
             .clickable(role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),

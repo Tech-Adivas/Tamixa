@@ -71,7 +71,7 @@ import com.tamixa.platform.rememberRhymeAudioPlayer
 import com.tamixa.ui.strings.RhymeStrings
 import com.tamixa.ui.components.AppScreenBackground
 import com.tamixa.ui.components.TamixaScreenTopBar
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.theme.TamixaDesignTokens
 import androidx.compose.material3.Scaffold
 import kotlinx.coroutines.launch
@@ -172,7 +172,7 @@ fun RhymePlayerScreen(
             val r = rhyme
             when {
                 r == null && !loadFailed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = TamixaColors.terracotta)
+                    CircularProgressIndicator(color = TamixaTheme.colors.brand)
                 }
                 r == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     FrostedControlButton(
@@ -257,14 +257,14 @@ private fun PlayerContent(
                 Text(
                     rhyme.title,
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = FrostedUi.text,
+                    color = FrostedUi.onBackground,
                 )
                 Text(
                     "${RhymeStrings.category(rhyme.category)} · ${RhymeStrings.ages(rhyme.ageMin, rhyme.ageMax)}",
                     style = MaterialTheme.typography.labelLarge,
-                    color = TamixaColors.cream,
+                    color = FrostedUi.onBackground,
                 )
-                Text(RhymeStrings.spokenNote(), style = MaterialTheme.typography.labelSmall, color = FrostedUi.textSoft)
+                Text(RhymeStrings.spokenNote(), style = MaterialTheme.typography.labelSmall, color = FrostedUi.onBackgroundSoft)
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -293,7 +293,7 @@ private fun PlayerContent(
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = if (active) FontWeight.ExtraBold else FontWeight.SemiBold,
                         ),
-                        color = if (active) Color.White else FrostedUi.textSoft,
+                        color = if (active) FrostedUi.text else FrostedUi.textSoft,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -317,13 +317,13 @@ private fun PlayerContent(
         // Status line
         when {
             preparing -> Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(18.dp), color = TamixaColors.terracotta, strokeWidth = 2.dp)
+                CircularProgressIndicator(Modifier.size(18.dp), color = TamixaTheme.colors.brand, strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))
-                Text(RhymeStrings.preparing(), color = TamixaColors.cream, style = MaterialTheme.typography.bodyMedium)
+                Text(RhymeStrings.preparing(), color = FrostedUi.onBackground, style = MaterialTheme.typography.bodyMedium)
             }
             error != null -> Text(
                 error,
-                color = TamixaColors.warmOrange,
+                color = FrostedUi.onBackground,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                 modifier = Modifier.padding(top = 8.dp),
             )
@@ -337,16 +337,16 @@ private fun PlayerContent(
             onValueChange = { if (durationMs > 0) onSeek((it * durationMs).toLong()) },
             enabled = durationMs > 0,
             colors = SliderDefaults.colors(
-                thumbColor = TamixaColors.cream,
-                activeTrackColor = TamixaColors.terracotta,
-                inactiveTrackColor = Color.White.copy(alpha = 0.18f),
+                thumbColor = TamixaTheme.colors.brand,
+                activeTrackColor = TamixaTheme.colors.progressFill,
+                inactiveTrackColor = TamixaTheme.colors.progressTrack,
             ),
             modifier = Modifier.fillMaxWidth().height(36.dp),
         )
         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-            Text(clock(positionMs), color = TamixaColors.cream, style = MaterialTheme.typography.labelMedium)
+            Text(clock(positionMs), color = FrostedUi.textSoft, style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.weight(1f))
-            Text(clock(durationMs), color = TamixaColors.cream, style = MaterialTheme.typography.labelMedium)
+            Text(clock(durationMs), color = FrostedUi.textSoft, style = MaterialTheme.typography.labelMedium)
         }
         }
         }
@@ -372,7 +372,7 @@ private fun PlayerContent(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(RhymeStrings.speed(), color = TamixaColors.cream, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+            Text(RhymeStrings.speed(), color = FrostedUi.onBackground, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
             Spacer(Modifier.width(8.dp))
             SPEEDS.forEach { s ->
                 FrostedChip("${s}x".replace(".0x", "x"), speed == s, { onSpeed(s) }, compact = true)

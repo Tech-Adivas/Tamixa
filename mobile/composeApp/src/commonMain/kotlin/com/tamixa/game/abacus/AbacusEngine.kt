@@ -1,6 +1,7 @@
 package com.tamixa.game.abacus
 
 import kotlinx.serialization.Serializable
+import com.tamixa.ui.strings.AbacusStrings
 
 /**
  * A Japanese Soroban. Each rod has one heaven bead (worth 5) above the beam and four earth beads (worth 1 each)
@@ -83,10 +84,25 @@ data class Soroban(val heaven: List<Boolean>, val earth: List<Int>) {
             return s
         }
 
-        private val PLACES = listOf("ones", "tens", "hundreds", "thousands", "ten-thousands")
-        fun placeName(rod: Int): String = PLACES.getOrElse(rod) { "rod ${rod + 1}" }
-        private val SHORT = listOf("O", "T", "H", "Th", "TTh")
-        fun placeShort(rod: Int): String = SHORT.getOrElse(rod) { "${rod + 1}" }
+        /** Place name of a rod in the app language ("ones", "tens", ...). */
+        fun placeName(rod: Int): String = when (rod) {
+            0 -> AbacusStrings.placeOnes()
+            1 -> AbacusStrings.placeTens()
+            2 -> AbacusStrings.placeHundreds()
+            3 -> AbacusStrings.placeThousands()
+            4 -> AbacusStrings.placeTenThousands()
+            else -> AbacusStrings.placeRod(rod + 1)
+        }
+
+        /** Short rod label in the app language ("O", "T", "H", ...). */
+        fun placeShort(rod: Int): String = when (rod) {
+            0 -> AbacusStrings.placeShortOnes()
+            1 -> AbacusStrings.placeShortTens()
+            2 -> AbacusStrings.placeShortHundreds()
+            3 -> AbacusStrings.placeShortThousands()
+            4 -> AbacusStrings.placeShortTenThousands()
+            else -> "${rod + 1}"
+        }
     }
 }
 
@@ -121,23 +137,23 @@ object AbacusMethod {
     }
 
     fun addition(a: Int, b: Int, rods: Int = Soroban.DEFAULT_RODS): List<AbacusStep> = Builder(rods).run {
-        set(a, "Set the first number, $a.")
-        note("Now add $b. Work from the left: the biggest place first.")
+        set(a, AbacusStrings.methodSetFirst(a))
+        note(AbacusStrings.methodNowAdd(b))
         addNumber(b, 0)
-        note("The abacus shows ${state.value}. So $a + $b = ${state.value}.")
+        note(AbacusStrings.methodAddResult(state.value, a, b))
         steps
     }
 
     fun subtraction(a: Int, b: Int, rods: Int = Soroban.DEFAULT_RODS): List<AbacusStep> = Builder(rods).run {
-        set(a, "Set the starting number, $a.")
-        note("Now take away $b, the biggest place first.")
+        set(a, AbacusStrings.methodSetStarting(a))
+        note(AbacusStrings.methodNowTakeAway(b))
         subNumber(b, 0)
-        note("The abacus shows ${state.value}. So $a − $b = ${state.value}.")
+        note(AbacusStrings.methodSubResult(state.value, a, b))
         steps
     }
 
     fun multiplication(a: Int, b: Int, rods: Int = Soroban.DEFAULT_RODS): List<AbacusStep> = Builder(rods).run {
-        note("Start with a clear abacus. We multiply digit by digit and add each small answer (a partial product) in its place.")
+        note(AbacusStrings.methodMulStart())
         val da = digitsOf(a)
         val db = digitsOf(b)
         for (i in da.indices.reversed()) for (j in db.indices.reversed()) {
@@ -145,54 +161,54 @@ object AbacusMethod {
             val y = db[j] * 10.pow(j)
             val p = da[i] * db[j]
             if (p == 0) {
-                note("${da[i]} × ${db[j]} = 0, so nothing to add.")
+                note(AbacusStrings.methodMulZero(da[i], db[j]))
                 continue
             }
             val shift = i + j
-            note("$x × $y: ${da[i]} × ${db[j]} = $p, so add ${p * 10.pow(shift)} (starting on the ${Soroban.placeName(shift + if (p >= 10) 1 else 0)} rod).")
+            note(AbacusStrings.methodMulPartial(x, y, da[i], db[j], p, p * 10.pow(shift), Soroban.placeName(shift + if (p >= 10) 1 else 0)))
             addNumber(p, shift)
         }
-        note("All partial products are added. The abacus shows ${state.value}. So $a × $b = ${state.value}.")
+        note(AbacusStrings.methodMulResult(state.value, a, b))
         steps
     }
 
     /** Multiplication as repeated addition: add [a] to a clear abacus [times] times (for the first lesson). */
     fun repeatedAddition(a: Int, times: Int, rods: Int = Soroban.DEFAULT_RODS): List<AbacusStep> = Builder(rods).run {
-        note("$a × $times means $times groups of $a: $a added $times times. Start with a clear abacus.")
+        note(AbacusStrings.methodRepeatedStart(a, times))
         for (n in 1..times) {
-            note("Add $a (group $n of $times).")
+            note(AbacusStrings.methodRepeatedGroup(a, n, times))
             addNumber(a, 0)
         }
-        note("After $times groups the abacus shows ${state.value}. So $a × $times = ${state.value}.")
+        note(AbacusStrings.methodRepeatedResult(times, state.value, a))
         steps
     }
 
     fun division(a: Int, b: Int, rods: Int = Soroban.DEFAULT_RODS): List<AbacusStep> = Builder(rods).run {
         require(b > 0) { "cannot divide by zero" }
-        set(a, "Set $a, the number we share out (the dividend).")
-        note("Division is equal sharing: how many groups of $b fit in $a? Take away $b-sized groups, biggest place first, and count them.")
+        set(a, AbacusStrings.methodDivSet(a))
+        note(AbacusStrings.methodDivIntro(a, b))
         var quotient = 0
         for (k in (digitsOf(a).size - 1) downTo 0) {
             val chunk = b * 10.pow(k)
             if (chunk > state.value) {
-                if (chunk <= a) note("$chunk is more than ${state.value}, so no more groups of ${10.pow(k)}.")
+                if (chunk <= a) note(AbacusStrings.methodDivNoMoreGroups(chunk, state.value, 10.pow(k)))
                 continue
             }
             while (chunk <= state.value) {
                 val group = 10.pow(k)
-                note("${state.value} is at least $chunk ($group group${if (group == 1) "" else "s"} of $b). Take away $chunk.", tally = quotient)
+                note(if (group == 1) AbacusStrings.methodDivAtLeastOneGroup(state.value, chunk, b) else AbacusStrings.methodDivAtLeastGroups(state.value, chunk, group, b), tally = quotient)
                 subNumber(chunk, 0)
                 quotient += group
-                note("We have taken away $quotient group${if (quotient == 1) "" else "s"} of $b so far.", tally = quotient)
+                note(if (quotient == 1) AbacusStrings.methodDivTakenOneGroup(b) else AbacusStrings.methodDivTakenGroups(quotient, b), tally = quotient)
             }
         }
         val left = state.value
         note(
-            if (left == 0) "Nothing is left, so $b fits exactly $quotient times: $a ÷ $b = $quotient."
-            else "$left is left over (the remainder): $a ÷ $b = $quotient remainder $left.",
+            if (left == 0) AbacusStrings.methodDivExact(a, b, quotient)
+            else AbacusStrings.methodDivRemainder(left, a, b, quotient),
             tally = quotient,
         )
-        set(quotient, "To answer, clear the abacus and set the quotient, $quotient.", tally = quotient)
+        set(quotient, AbacusStrings.methodDivAnswer(quotient), tally = quotient)
         steps
     }
 
@@ -219,7 +235,7 @@ object AbacusMethod {
             steps += AbacusStep(state, caption, rod, part, steps.lastOrNull()?.tally)
         }
 
-        private fun beads(n: Int) = if (n == 1) "1 earth bead" else "$n earth beads"
+        private fun beads(n: Int) = if (n == 1) AbacusStrings.oneEarthBead() else AbacusStrings.earthBeads(n)
 
         /** Adds [n] × 10^[shift], the biggest place first. */
         fun addNumber(n: Int, shift: Int) {
@@ -239,7 +255,7 @@ object AbacusMethod {
                 addDirect(rod, d)
             } else {
                 val k = 10 - d
-                note("On the ${Soroban.placeName(rod)} rod, $c + $d = ${c + d}: too much for one rod. Use 10's friend: $d = 10 − $k. Take away $k here and carry 1 to the ${Soroban.placeName(rod + 1)} rod.")
+                note(AbacusStrings.methodCarry(Soroban.placeName(rod), c, d, c + d, k, Soroban.placeName(rod + 1)))
                 subDirect(rod, k)
                 addDigit(rod + 1, 1)
             }
@@ -252,7 +268,7 @@ object AbacusMethod {
                 subDirect(rod, d)
             } else {
                 require(rod + 1 < state.rods) { "the result would be negative" }
-                note("On the ${Soroban.placeName(rod)} rod, $c is less than $d, so borrow: take 1 from the ${Soroban.placeName(rod + 1)} rod (that is 10 here) and add 10 − $d = ${10 - d}.")
+                note(AbacusStrings.methodBorrow(Soroban.placeName(rod), c, d, Soroban.placeName(rod + 1), 10 - d))
                 subDigit(rod + 1, 1)
                 addDirect(rod, 10 - d)
             }
@@ -264,15 +280,15 @@ object AbacusMethod {
             val l = state.earth[rod]
             if (d < 5) {
                 if (l + d <= 4) {
-                    move(state.withEarth(rod, l + d), rod, BeadPart.Earth, "Add $d on the $place rod: push ${beads(d)} up to the beam.")
+                    move(state.withEarth(rod, l + d), rod, BeadPart.Earth, AbacusStrings.methodAddDirect(d, place, beads(d)))
                 } else {
                     val f = 5 - d
-                    move(state.withHeaven(rod, true), rod, BeadPart.Heaven, "Add $d on the $place rod with 5's friend: $d = 5 − $f. Bring the heaven bead down (+5)…")
-                    move(state.withEarth(rod, l - f), rod, BeadPart.Earth, "…and push ${beads(f)} down (−$f).")
+                    move(state.withHeaven(rod, true), rod, BeadPart.Heaven, AbacusStrings.methodAddFive(d, place, f))
+                    move(state.withEarth(rod, l - f), rod, BeadPart.Earth, AbacusStrings.methodAddFiveThen(beads(f), f))
                 }
             } else {
-                move(state.withHeaven(rod, true), rod, BeadPart.Heaven, "Add ${if (d == 5) "5" else "$d = 5 + ${d - 5}"} on the $place rod: bring the heaven bead down (+5).")
-                if (d > 5) move(state.withEarth(rod, l + d - 5), rod, BeadPart.Earth, "Push ${beads(d - 5)} up (+${d - 5}).")
+                move(state.withHeaven(rod, true), rod, BeadPart.Heaven, AbacusStrings.methodAddHeaven(if (d == 5) "5" else "$d = 5 + ${d - 5}", place))
+                if (d > 5) move(state.withEarth(rod, l + d - 5), rod, BeadPart.Earth, AbacusStrings.methodPushUp(beads(d - 5), d - 5))
             }
         }
 
@@ -282,15 +298,15 @@ object AbacusMethod {
             val l = state.earth[rod]
             if (d < 5) {
                 if (l >= d) {
-                    move(state.withEarth(rod, l - d), rod, BeadPart.Earth, "Take away $d on the $place rod: push ${beads(d)} down, away from the beam.")
+                    move(state.withEarth(rod, l - d), rod, BeadPart.Earth, AbacusStrings.methodSubDirect(d, place, beads(d)))
                 } else {
                     val f = 5 - d
-                    move(state.withEarth(rod, l + f), rod, BeadPart.Earth, "Take away $d on the $place rod with 5's friend: −$d = +$f − 5. Push ${beads(f)} up (+$f)…")
-                    move(state.withHeaven(rod, false), rod, BeadPart.Heaven, "…and lift the heaven bead away (−5).")
+                    move(state.withEarth(rod, l + f), rod, BeadPart.Earth, AbacusStrings.methodSubFive(d, place, f, beads(f)))
+                    move(state.withHeaven(rod, false), rod, BeadPart.Heaven, AbacusStrings.methodSubFiveThen())
                 }
             } else {
-                move(state.withHeaven(rod, false), rod, BeadPart.Heaven, "Take away ${if (d == 5) "5" else "$d = 5 + ${d - 5}"} on the $place rod: lift the heaven bead away (−5).")
-                if (d > 5) move(state.withEarth(rod, l - (d - 5)), rod, BeadPart.Earth, "Push ${beads(d - 5)} down (−${d - 5}).")
+                move(state.withHeaven(rod, false), rod, BeadPart.Heaven, AbacusStrings.methodSubHeaven(if (d == 5) "5" else "$d = 5 + ${d - 5}", place))
+                if (d > 5) move(state.withEarth(rod, l - (d - 5)), rod, BeadPart.Earth, AbacusStrings.methodPushDown(beads(d - 5), d - 5))
             }
         }
     }

@@ -117,7 +117,7 @@ import com.tamixa.ui.screen.puzzle.MascotBubble
 import com.tamixa.ui.screen.puzzle.PuzzleOverlay
 import com.tamixa.ui.screen.puzzle.PuzzleScaffold
 import com.tamixa.ui.strings.TangramStrings
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -300,7 +300,7 @@ private fun LevelSubtitle(level: TangramLevel) {
         Text(
             TangramStrings.title(),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-            color = FrostedUi.textSoft,
+            color = FrostedUi.onBackgroundSoft,
         )
         Spacer(Modifier.width(8.dp))
         Text(
@@ -342,13 +342,13 @@ private fun ProgressCard(level: TangramLevel, game: TangramGameState, totalStars
                     Modifier
                         .fillMaxWidth()
                         .height(10.dp)
-                        .background(FrostedUi.surface, RoundedCornerShape(50)),
+                        .background(TamixaTheme.colors.progressTrack, RoundedCornerShape(50)),
                 ) {
                     Box(
                         Modifier
                             .fillMaxWidth(fraction.coerceIn(0f, 1f))
                             .fillMaxHeight()
-                            .background(Brush.horizontalGradient(listOf(TamixaColors.eduStoryMint, TamixaColors.deepTeal)), RoundedCornerShape(50)),
+                            .background(TamixaTheme.colors.progressFill, RoundedCornerShape(50)),
                     )
                 }
             }
@@ -356,8 +356,8 @@ private fun ProgressCard(level: TangramLevel, game: TangramGameState, totalStars
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .background(FrostedUi.surface, RoundedCornerShape(50))
-                    .border(1.dp, FrostedUi.border, RoundedCornerShape(50))
+                    .background(TamixaTheme.colors.chipFill, RoundedCornerShape(50))
+                    .border(1.dp, TamixaTheme.colors.chipBorder, RoundedCornerShape(50))
                     .padding(horizontal = 10.dp, vertical = 4.dp),
             ) {
                 Icon(Icons.Filled.Star, contentDescription = null, tint = FrostedUi.star, modifier = Modifier.size(20.dp))
@@ -424,6 +424,7 @@ private fun PlayArea(layout: TangramBoardLayout, game: TangramGameState, onGame:
         0.35f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse), label = "pulse",
     )
     val boardLabel = TangramStrings.piecesPlaced(game.placedCount, game.pieces.size)
+    val board = BoardColors.themed()
 
     Canvas(
         modifier = Modifier
@@ -477,10 +478,10 @@ private fun PlayArea(layout: TangramBoardLayout, game: TangramGameState, onGame:
                 }
             },
     ) {
-        // Frosted board and tray on the starfield (visual only; layout and hit areas are unchanged).
-        drawFrostedBoard(Rect(0f, 0f, size.width, layout.trayTop - 4f), pulse)
-        drawFrostedTray(layout.trayRect)
-        drawSilhouette(game.level, layout::toScreen, BoardColors.silhouette, BoardColors.silhouetteLine, outlineWidth = 5f)
+        // Themed board and tray (visual only; layout and hit areas are unchanged).
+        drawFrostedBoard(Rect(0f, 0f, size.width, layout.trayTop - 4f), pulse, board)
+        drawFrostedTray(layout.trayRect, board)
+        drawSilhouette(game.level, layout::toScreen, board.silhouette, board.silhouetteLine, outlineWidth = 5f)
 
         val hint = game.hint
         val hintSlot = hint?.slotIndex?.let { game.level.slots[it] }
@@ -554,17 +555,36 @@ private fun DrawScope.drawPiece(d: PieceDisplay, selected: Boolean, hinted: Bool
     }
 }
 
-/** Board colours on the dark starfield. */
-private object BoardColors {
-    val silhouette = Color.White.copy(alpha = 0.16f)
-    val silhouetteLine = Color.White.copy(alpha = 0.75f)
+/** Board, tray and target-shape colours, read from the active theme (ink on light cards in both themes). */
+private data class BoardColors(
+    val fill: Color,
+    val border: Color,
+    val tray: Color,
+    val trayDash: Color,
+    val silhouette: Color,
+    val silhouetteLine: Color,
+) {
+    companion object {
+        @Composable
+        fun themed(): BoardColors {
+            val c = TamixaTheme.colors
+            return BoardColors(
+                fill = c.cardFill,
+                border = c.cardBorder,
+                tray = c.panelFill,
+                trayDash = c.textSecondary.copy(alpha = 0.35f),
+                silhouette = c.textPrimary.copy(alpha = 0.14f),
+                silhouetteLine = c.textPrimary.copy(alpha = 0.6f),
+            )
+        }
+    }
 }
 
-/** Frosted board (like the app's cards): translucent fill, thin border, softly twinkling corner stars. */
-private fun DrawScope.drawFrostedBoard(r: Rect, twinkle: Float) {
+/** Board in the theme's card colours: fill, thin border, softly twinkling corner stars. */
+private fun DrawScope.drawFrostedBoard(r: Rect, twinkle: Float, colors: BoardColors) {
     val corner = CornerRadius(34f)
-    drawRoundRect(Color.White.copy(alpha = 0.07f), r.topLeft, r.size, corner)
-    drawRoundRect(FrostedUi.border, r.topLeft, r.size, corner, style = Stroke(width = 3f))
+    drawRoundRect(colors.fill, r.topLeft, r.size, corner)
+    drawRoundRect(colors.border, r.topLeft, r.size, corner, style = Stroke(width = 3f))
     val sr = r.width * 0.018f
     drawGoldStar(Offset(r.left + 36f, r.top + 36f), sr, alpha = 0.35f + 0.35f * twinkle)
     drawGoldStar(Offset(r.right - 36f, r.top + 36f), sr * 0.8f, alpha = 0.7f - 0.35f * twinkle)
@@ -572,13 +592,13 @@ private fun DrawScope.drawFrostedBoard(r: Rect, twinkle: Float) {
     drawGoldStar(Offset(r.right - 36f, r.bottom - 36f), sr, alpha = 0.35f + 0.35f * twinkle)
 }
 
-/** Frosted tray with a dashed inner line. */
-private fun DrawScope.drawFrostedTray(r: Rect) {
+/** Tray in the theme's panel colour with a dashed inner line. */
+private fun DrawScope.drawFrostedTray(r: Rect, colors: BoardColors) {
     val corner = CornerRadius(30f)
-    drawRoundRect(Color.White.copy(alpha = 0.10f), r.topLeft, r.size, corner)
-    drawRoundRect(FrostedUi.border, r.topLeft, r.size, corner, style = Stroke(width = 3f))
+    drawRoundRect(colors.tray, r.topLeft, r.size, corner)
+    drawRoundRect(colors.border, r.topLeft, r.size, corner, style = Stroke(width = 3f))
     drawRoundRect(
-        Color.White.copy(alpha = 0.18f),
+        colors.trayDash,
         r.topLeft + Offset(11f, 11f),
         Size(r.width - 22f, r.height - 22f),
         CornerRadius(22f),
@@ -700,7 +720,7 @@ internal fun AnimatedStar(earned: Boolean, delayMs: Long) {
     Icon(
         if (earned) Icons.Filled.Star else Icons.Outlined.StarOutline,
         contentDescription = null,
-        tint = if (earned) FrostedUi.star else Color.White.copy(alpha = 0.3f),
+        tint = if (earned) FrostedUi.star else FrostedUi.starEmpty,
         modifier = Modifier.size(52.dp).scale(scale.value),
     )
 }

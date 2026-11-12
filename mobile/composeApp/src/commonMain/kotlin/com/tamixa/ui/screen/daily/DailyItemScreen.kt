@@ -2,6 +2,7 @@ package com.tamixa.ui.screen.daily
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +46,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -65,18 +67,20 @@ import com.tamixa.network.ApiConfig
 import com.tamixa.network.DailyContentApi
 import com.tamixa.platform.rememberRhymeAudioPlayer
 import com.tamixa.ui.components.RewardEarnedPanel
+import com.tamixa.ui.components.ThemedChip
+import com.tamixa.ui.components.heritageCorners
 import com.tamixa.ui.components.platformIsLowEndDevice
 import com.tamixa.ui.components.platformIsReduceMotionEnabled
 import com.tamixa.ui.screen.puzzle.FantasyBackground
 import com.tamixa.ui.screen.puzzle.HubCardStyle
+import com.tamixa.ui.screen.puzzle.HubPanel
+import com.tamixa.ui.screen.puzzle.HubSkeleton
 import com.tamixa.ui.screen.puzzle.HubPalette
 import com.tamixa.ui.screen.puzzle.Play3DButton
 import com.tamixa.ui.screen.rhyme.catcher.CatcherHeroStyle
-import com.tamixa.ui.screen.rhyme.catcher.GlassChip
-import com.tamixa.ui.screen.rhyme.catcher.GlassPanel
-import com.tamixa.ui.screen.rhyme.catcher.Skeleton
 import com.tamixa.ui.screen.tangram.Confetti
 import com.tamixa.ui.strings.DailyStrings
+import com.tamixa.ui.theme.TamixaTheme
 import kotlinx.coroutines.launch
 
 /**
@@ -217,14 +221,14 @@ fun DailyItemScreen(
                 Spacer(Modifier.height(4.dp))
                 val it = item
                 when {
-                    failed && it == null -> GlassPanel(Modifier.fillMaxWidth()) {
+                    failed && it == null -> HubPanel(Modifier.fillMaxWidth()) {
                         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(s.loadFailed(), color = Color.White, style = TextStyle(fontSize = 16.sp), textAlign = TextAlign.Center)
+                            Text(s.loadFailed(), color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 16.sp), textAlign = TextAlign.Center)
                             Spacer(Modifier.height(12.dp))
                             Play3DButton(s.retry(), CatcherHeroStyle, { reload++ }, Modifier.width(220.dp))
                         }
                     }
-                    it == null -> repeat(4) { Skeleton(Modifier.fillMaxWidth().height(90.dp)) }
+                    it == null -> repeat(4) { HubSkeleton(Modifier.fillMaxWidth().height(90.dp)) }
                     it.category == DailyCategories.THIRUKKURAL -> KuralBody(
                         it, lang, band, s, completed, audioLoading, playingKey, audioError,
                         onListen = ::listen,
@@ -255,8 +259,8 @@ fun DailyItemScreen(
                         onListen = ::listen,
                         onDone = { complete(correct = null, attempts = 0) },
                     )
-                    else -> GlassPanel(Modifier.fillMaxWidth()) {
-                        Text(s.preparing(), color = Color.White, modifier = Modifier.padding(20.dp))
+                    else -> HubPanel(Modifier.fillMaxWidth()) {
+                        Text(s.preparing(), color = TamixaTheme.colors.textPrimary, modifier = Modifier.padding(20.dp))
                     }
                 }
                 Spacer(Modifier.height(16.dp))
@@ -273,16 +277,20 @@ private fun TopBar(
     onBack: () -> Unit, onLanguage: (String) -> Unit, onFavorite: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundIcon(onBack, s.back()) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(24.dp)) }
+        RoundIcon(onBack, s.back()) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = TamixaTheme.colors.iconButtonIcon, modifier = Modifier.size(24.dp)) }
         Spacer(Modifier.width(10.dp))
-        Text(title, color = Color.White, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold), maxLines = 1, modifier = Modifier.weight(1f))
-        GlassChip("த", selected = lang == "ta", onClick = { onLanguage("ta") })
+        Text(
+            title, color = TamixaTheme.colors.textOnBackground,
+            style = TextStyle(fontFamily = TamixaTheme.fonts.display, fontSize = 18.sp, fontWeight = FontWeight.Bold),
+            maxLines = 1, modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        ThemedChip("த", selected = lang == "ta", onClick = { onLanguage("ta") })
         Spacer(Modifier.width(6.dp))
-        GlassChip("En", selected = lang == "en", onClick = { onLanguage("en") })
+        ThemedChip("En", selected = lang == "en", onClick = { onLanguage("en") })
         if (showFavorite) {
             Spacer(Modifier.width(8.dp))
             RoundIcon(onFavorite, s.favorite()) {
-                Icon(if (favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, null, tint = if (favorite) Color(0xFFFF6B8A) else Color.White, modifier = Modifier.size(24.dp))
+                Icon(if (favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, null, tint = if (favorite) Color(0xFFE11D48) else TamixaTheme.colors.iconButtonIcon, modifier = Modifier.size(24.dp))
             }
         }
     }
@@ -292,8 +300,9 @@ private fun TopBar(
 @Composable
 private fun RoundIcon(onClick: () -> Unit, description: String, content: @Composable () -> Unit) {
     Surface(
-        onClick = onClick, shape = CircleShape, color = Color.White.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)),
+        onClick = onClick, shape = CircleShape, color = TamixaTheme.colors.iconButtonFill,
+        border = BorderStroke(if (TamixaTheme.isAncient) 2.dp else 1.dp, TamixaTheme.colors.iconButtonBorder),
+        shadowElevation = 4.dp,
         modifier = Modifier.size(48.dp).semantics { contentDescription = description },
     ) { Box(contentAlignment = Alignment.Center) { content() } }
 }
@@ -302,10 +311,10 @@ private fun RoundIcon(onClick: () -> Unit, description: String, content: @Compos
 @Composable
 private fun Section(title: String, text: String?, glow: Color, emphasize: Boolean = false) {
     if (text.isNullOrBlank()) return
-    GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 22.dp) {
+    HubPanel(Modifier.fillMaxWidth(), glow = glow, corner = 22.dp) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, color = glow, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold))
-            Text(text, color = Color.White, style = TextStyle(fontSize = if (emphasize) 18.sp else 16.sp, lineHeight = if (emphasize) 26.sp else 23.sp, fontWeight = if (emphasize) FontWeight.Bold else FontWeight.Normal))
+            Text(title, color = glowInk(glow), style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold))
+            Text(text, color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = if (emphasize) 18.sp else 16.sp, lineHeight = if (emphasize) 26.sp else 23.sp, fontWeight = if (emphasize) FontWeight.Bold else FontWeight.Normal))
         }
     }
 }
@@ -329,23 +338,23 @@ private fun KuralBody(
     val k = item.kural
     val glow = DailyStyle.kuralGlow
     val kuralEnglish = if (lang == "en") item.plain("translationEn") else null
-    GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 28.dp) {
+    HubPanel(Modifier.fillMaxWidth(), glow = glow, corner = 28.dp) {
         Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             EmojiBadge("📜", glow, 64)
             if (k != null) {
-                Text(s.kuralNumber(k.number), color = glow, style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold))
+                Text(s.kuralNumber(k.number), color = glowInk(glow), style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.ExtraBold))
                 Text(
                     s.chapter(k.chapterNumber, if (lang == "ta") k.chapterNameTa else k.chapterNameEn) + " · " + (if (lang == "ta") k.sectionNameTa else k.sectionNameEn),
                     color = HubPalette.textSoft, style = TextStyle(fontSize = 13.sp), textAlign = TextAlign.Center,
                 )
                 Box(
                     Modifier.fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(glow.copy(alpha = 0.2f), glow.copy(alpha = 0.04f))), RoundedCornerShape(20.dp))
+                        .verseBox(glow)
                         .padding(vertical = 18.dp, horizontal = 12.dp),
                 ) {
                     // English mode shows the translation; the verified Tamil couplet stays right below it.
                     Text(
-                        kuralEnglish ?: "${k.line1}\n${k.line2}", color = Color.White, textAlign = TextAlign.Center,
+                        kuralEnglish ?: "${k.line1}\n${k.line2}", color = TamixaTheme.colors.textPrimary, textAlign = TextAlign.Center,
                         style = TextStyle(fontSize = 22.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -362,12 +371,12 @@ private fun KuralBody(
     ListenButton(s.listenExplanation(), "explanation|$lang", audioLoading, playing, s, CatcherHeroStyle) { onListen("explanation", lang) }
     Section(s.moral(), item.text("moral", lang), DailyStyle.proverbGlow)
     Section(s.example(), item.text("example", lang), Color(0xFFF9A8D4))
-    GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 22.dp) {
+    HubPanel(Modifier.fillMaxWidth(), glow = glow, corner = 22.dp) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("🌱 ${s.activity()}", color = glow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
-            item.text("activity", lang)?.let { Text(it, color = Color.White, style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)) }
+            Text("🌱 ${s.activity()}", color = glowInk(glow), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
+            item.text("activity", lang)?.let { Text(it, color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)) }
             if (completed) {
-                Text(s.wellDone(), color = DailyStyle.done, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Text(s.wellDone(), color = TamixaTheme.colors.success, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             } else {
                 Play3DButton(s.didActivity(), kuralButton, onDone)
             }
@@ -387,24 +396,24 @@ private fun ProverbBody(
     val glow = DailyStyle.proverbGlow
     val p = item.proverb
     val proverbEnglish = if (lang == "en") item.text("literal", "en") else null
-    GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 28.dp) {
+    HubPanel(Modifier.fillMaxWidth(), glow = glow, corner = 28.dp) {
         Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             EmojiBadge("🌳", glow, 64)
             if (p != null) {
                 Box(
                     Modifier.fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(glow.copy(alpha = 0.2f), glow.copy(alpha = 0.04f))), RoundedCornerShape(20.dp))
+                        .verseBox(glow)
                         .padding(vertical = 18.dp, horizontal = 12.dp),
                 ) {
                     Text(
-                        proverbEnglish ?: p.text, color = Color.White, textAlign = TextAlign.Center,
+                        proverbEnglish ?: p.text, color = TamixaTheme.colors.textPrimary, textAlign = TextAlign.Center,
                         style = TextStyle(fontSize = 23.sp, lineHeight = 33.sp, fontWeight = FontWeight.ExtraBold),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 if (proverbEnglish != null) OriginalBlock(s, glow, p.text, item.plain("transliteration"))
                 else item.plain("transliteration")?.let { Text(it, color = HubPalette.textSoft, style = TextStyle(fontSize = 14.sp), textAlign = TextAlign.Center) }
-                p.note?.let { Text("${s.glossary()}: $it", color = glow, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center) }
+                p.note?.let { Text("${s.glossary()}: $it", color = glowInk(glow), style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center) }
             }
             ListenButton(s.listen(), "main|$lang", audioLoading, playing, s, proverbButton) { onListen("main", lang) }
             if (audioError) Text(s.audioFailed(), color = HubPalette.textSoft, style = TextStyle(fontSize = 13.sp))
@@ -425,8 +434,8 @@ private fun ProverbBody(
 @Composable
 private fun OriginalBlock(s: DailyStrings, glow: Color, tamil: String, transliteration: String?) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(s.originalTamil(), color = glow, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold))
-        Text(tamil, color = Color.White, textAlign = TextAlign.Center, style = TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold))
+        Text(s.originalTamil(), color = glowInk(glow), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold))
+        Text(tamil, color = TamixaTheme.colors.textPrimary, textAlign = TextAlign.Center, style = TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold))
         transliteration?.let { Text(it, color = HubPalette.textSoft, style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic), textAlign = TextAlign.Center) }
     }
 }
@@ -438,16 +447,16 @@ private fun HeroCard(
     audioLoading: String?, playing: String?, audioError: Boolean, onListen: (part: String, language: String) -> Unit,
     below: @Composable () -> Unit = {},
 ) {
-    GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 28.dp) {
+    HubPanel(Modifier.fillMaxWidth(), glow = glow, corner = 28.dp) {
         Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             EmojiBadge(emoji, glow, 64)
             if (!text.isNullOrBlank()) {
                 Box(
                     Modifier.fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(glow.copy(alpha = 0.2f), glow.copy(alpha = 0.04f))), RoundedCornerShape(20.dp))
+                        .verseBox(glow)
                         .padding(vertical = 18.dp, horizontal = 12.dp),
                 ) {
-                    Text(text, color = Color.White, textAlign = TextAlign.Center, style = TextStyle(fontSize = 21.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.fillMaxWidth())
+                    Text(text, color = TamixaTheme.colors.textPrimary, textAlign = TextAlign.Center, style = TextStyle(fontSize = 21.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.fillMaxWidth())
                 }
             }
             below()
@@ -488,26 +497,27 @@ private fun RiddleBody(
     val accepted = remember(item.id) { item.acceptedAnswers() }
     val finished = solved || revealed
     HeroCard("❓", item.text("question", lang), glow, lang, s, riddleButton, audioLoading, playing, audioError, onListen) {
-        if (!finished) Text(s.riddleThink(), color = glow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold))
+        if (!finished) Text(s.riddleThink(), color = glowInk(glow), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold))
     }
     if (!finished) HintPanel(item.id, item.text("hint", lang), s, glow, onHint)
-    GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 22.dp) {
+    HubPanel(Modifier.fillMaxWidth(), glow = glow, corner = 22.dp) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (!finished) {
                 OutlinedTextField(
                     value = input,
                     onValueChange = { input = it.take(60); lastWrong = false },
                     singleLine = true,
-                    placeholder = { Text(s.typeAnswer(), color = HubPalette.textSoft) },
-                    textStyle = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White),
+                    placeholder = { Text(s.typeAnswer(), color = TamixaTheme.colors.inputLabel) },
+                    textStyle = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = TamixaTheme.colors.inputText),
                     shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = glow, unfocusedBorderColor = Color.White.copy(alpha = 0.35f),
-                        cursorColor = glow, focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                        focusedBorderColor = TamixaTheme.colors.brand, unfocusedBorderColor = TamixaTheme.colors.inputBorder,
+                        cursorColor = TamixaTheme.colors.brand, focusedTextColor = TamixaTheme.colors.inputText, unfocusedTextColor = TamixaTheme.colors.inputText,
+                        focusedContainerColor = TamixaTheme.colors.inputFill, unfocusedContainerColor = TamixaTheme.colors.inputFill,
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (lastWrong) Text(s.notQuite(), color = DailyStyle.kuralGlow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                if (lastWrong) Text(s.notQuite(), color = TamixaTheme.colors.textHighlight, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 Play3DButton(s.check(), riddleButton, {
                     if (input.isBlank()) return@Play3DButton
                     attempts++
@@ -517,14 +527,14 @@ private fun RiddleBody(
                 })
                 // The answer can be revealed only after the child has tried at least once.
                 if (attempts >= 1) Play3DButton(s.showAnswer(), CatcherHeroStyle, { revealed = true; onRevealed() })
-                if (completed && attempts == 0) Text(s.done(), color = DailyStyle.done, style = TextStyle(fontSize = 13.sp))
+                if (completed && attempts == 0) Text(s.done(), color = TamixaTheme.colors.success, style = TextStyle(fontSize = 13.sp))
             } else {
                 if (input.isNotBlank()) Text(s.yourAnswer(input.trim()), color = HubPalette.textSoft, style = TextStyle(fontSize = 15.sp))
                 if (solved) {
-                    Text(s.correct(), color = DailyStyle.done, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    Text(s.correct(), color = TamixaTheme.colors.success, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     RewardEarnedPanel(rewardOutcome)
                 } else {
-                    Text(s.riddleWellDone(), color = DailyStyle.done, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    Text(s.riddleWellDone(), color = TamixaTheme.colors.success, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
             }
         }
@@ -576,16 +586,16 @@ private fun TongueTwisterBody(
 ) {
     val glow = DailyStyle.twisterGlow
     HeroCard("👅", item.text("twister", lang), glow, lang, s, twisterButton, audioLoading, playing, audioError, onListen) {
-        Text(s.practiceSteps(), color = glow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
+        Text(s.practiceSteps(), color = glowInk(glow), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
     }
     Section(s.pronunciation(), item.text("pronunciation", lang), glow)
     Section("${s.forYourAge()} · ${s.age(band)}", item.text("ageNotes.${band.key}", lang), Color(0xFF93C5FD))
-    GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 22.dp) {
+    HubPanel(Modifier.fillMaxWidth(), glow = glow, corner = 22.dp) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("🎯 ${s.practice()}", color = glow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
-            item.text("practice", lang)?.let { Text(it, color = Color.White, style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)) }
+            Text("🎯 ${s.practice()}", color = glowInk(glow), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
+            item.text("practice", lang)?.let { Text(it, color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)) }
             if (completed) {
-                Text(s.twisterWellDone(), color = DailyStyle.done, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Text(s.twisterWellDone(), color = TamixaTheme.colors.success, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             } else {
                 Play3DButton(s.saidIt(), twisterButton, onDone)
             }
@@ -612,22 +622,22 @@ private fun QuizPanel(
     var solved by remember(itemId) { mutableStateOf(false) }
     var revealed by remember(itemId) { mutableStateOf(false) }
     var lastWrong by remember(itemId) { mutableStateOf(false) }
-    GlassPanel(Modifier.fillMaxWidth(), glow = glow, corner = 24.dp) {
+    HubPanel(Modifier.fillMaxWidth(), glow = glow, corner = 24.dp) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, color = glow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
-            Text(choice.question, color = Color.White, style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold))
+            Text(title, color = glowInk(glow), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
+            Text(choice.question, color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold))
             choice.options.forEachIndexed { i, option ->
                 val isAnswer = (solved || revealed) && i == choice.correctIndex
                 OptionRow(option, selected = picked == i, highlight = isAnswer, enabled = !solved && !revealed) { picked = i; lastWrong = false }
             }
             when {
                 solved -> {
-                    Text(s.correct(), color = DailyStyle.done, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    Text(s.correct(), color = TamixaTheme.colors.success, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     RewardEarnedPanel(rewardOutcome)
                 }
-                revealed -> Text(s.answerWas(choice.options[choice.correctIndex]), color = DailyStyle.kuralGlow, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold))
+                revealed -> Text(s.answerWas(choice.options[choice.correctIndex]), color = TamixaTheme.colors.textHighlight, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold))
                 else -> {
-                    if (lastWrong) Text(s.tryAgain(), color = DailyStyle.kuralGlow, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    if (lastWrong) Text(s.tryAgain(), color = TamixaTheme.colors.textHighlight, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     Play3DButton(s.check(), buttonStyle, {
                         val choiceIndex = picked ?: return@Play3DButton
                         attempts++
@@ -638,7 +648,7 @@ private fun QuizPanel(
                     if (attempts >= 2) Play3DButton(s.showAnswer(), CatcherHeroStyle, { revealed = true; onRevealed() })
                 }
             }
-            if (alreadyDone && !solved && !revealed && attempts == 0) Text(s.done(), color = DailyStyle.done, style = TextStyle(fontSize = 13.sp))
+            if (alreadyDone && !solved && !revealed && attempts == 0) Text(s.done(), color = TamixaTheme.colors.success, style = TextStyle(fontSize = 13.sp))
         }
     }
 }
@@ -646,20 +656,21 @@ private fun QuizPanel(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun OptionRow(text: String, selected: Boolean, highlight: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val c = TamixaTheme.colors
     val border = when {
-        highlight -> DailyStyle.done
-        selected -> Color.White
-        else -> Color.White.copy(alpha = 0.25f)
+        highlight -> c.success
+        selected -> c.brand
+        else -> c.panelBorder
     }
     Surface(
         onClick = onClick, enabled = enabled, shape = RoundedCornerShape(16.dp),
-        color = if (highlight) DailyStyle.done.copy(alpha = 0.18f) else if (selected) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.06f),
+        color = if (highlight) c.success.copy(alpha = 0.14f) else if (selected) c.brandSoft else c.panelFill,
         border = BorderStroke(if (selected || highlight) 2.dp else 1.dp, border),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
             (if (highlight) "✓ " else if (selected) "● " else "○ ") + text,
-            color = Color.White, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+            color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
         )
     }
@@ -667,5 +678,38 @@ private fun OptionRow(text: String, selected: Boolean, highlight: Boolean, enabl
 
 @Composable
 private fun Note(text: String) {
-    Text(text, color = HubPalette.textSoft, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp))
+    Text(text, color = TamixaTheme.colors.textOnBackgroundSoft, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp))
+}
+
+/**
+ * Readable ink for a category glow on a light card: a deeper shade of the glow (Modern) or the heritage
+ * highlight / success colour (Ancient).
+ */
+@Composable
+private fun glowInk(glow: Color): Color {
+    val c = TamixaTheme.colors
+    if (glow == DailyStyle.done) return c.success
+    if (TamixaTheme.isAncient) return c.textHighlight
+    return when (glow) {
+        DailyStyle.kuralGlow -> Color(0xFFB45309)
+        DailyStyle.proverbGlow -> Color(0xFF047857)
+        DailyStyle.riddleGlow, Color(0xFF93C5FD) -> Color(0xFF1D4ED8)
+        DailyStyle.teaserGlow -> Color(0xFF7E22CE)
+        DailyStyle.twisterGlow, Color(0xFFF9A8D4) -> Color(0xFFBE185D)
+        Color(0xFFC4B5FD) -> Color(0xFF6D28D9)
+        Color(0xFFFDBA74) -> Color(0xFFC2410C)
+        else -> c.textHighlight
+    }
+}
+
+/** The verse / main-text box inside a card: soft glow tint (Modern) or a gold-rimmed parchment panel (Ancient). */
+@Composable
+private fun Modifier.verseBox(glow: Color): Modifier {
+    val c = TamixaTheme.colors
+    val shape = RoundedCornerShape(20.dp)
+    return if (TamixaTheme.isAncient) {
+        this.background(Brush.verticalGradient(listOf(c.cardFillStrong, c.panelFill)), shape).border(2.dp, c.panelBorder, shape).heritageCorners()
+    } else {
+        this.background(Brush.verticalGradient(listOf(glow.copy(alpha = 0.2f), glow.copy(alpha = 0.06f))), shape)
+    }
 }

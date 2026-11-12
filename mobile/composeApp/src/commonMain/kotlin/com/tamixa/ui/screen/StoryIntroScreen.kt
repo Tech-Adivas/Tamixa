@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,8 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,11 +35,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -57,8 +56,11 @@ import com.tamixa.ui.components.StoryCoverImage
 import com.tamixa.ui.components.TamixaScreenTopBar
 import com.tamixa.ui.edu.StoryCharacter
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
+import com.tamixa.ui.theme.verticalBrush
 
 /**
  * Point-of-view interactive story, before it starts: cover, title, summary and the characters written in Admin.
@@ -95,27 +97,17 @@ fun StoryIntroScreen(
                     .fillMaxWidth()
                     .padding(horizontal = TamixaDesignTokens.screenPadding, vertical = 12.dp),
             ) {
-                Button(
+                ThemedPrimaryButton(
+                    text = selected?.let { Strings.storyIntroPlayAs(it.name) } ?: Strings.storyIntroPickCharacterFirst(),
                     onClick = { selected?.let { onPlay(it.id) } },
                     enabled = selected != null,
-                    shape = RoundedCornerShape(18.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = TamixaColors.warmOrange,
-                        contentColor = Color.White,
-                        disabledContainerColor = Color.White.copy(alpha = 0.18f),
-                        disabledContentColor = Color.White.copy(alpha = 0.85f),
-                    ),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) {
-                    if (selected != null) Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = selected?.let { Strings.storyIntroPlayAs(it.name) } ?: Strings.storyIntroPickCharacterFirst(),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                    icon = if (selected != null) Icons.Filled.PlayArrow else null,
+                    textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    minHeight = 56.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .alpha(if (selected != null) 1f else 0.55f),
+                )
             }
         },
     ) { padding ->
@@ -136,23 +128,31 @@ fun StoryIntroScreen(
                         .clip(RoundedCornerShape(20.dp)),
                 )
                 summary?.trim()?.takeIf { it.isNotBlank() }?.let { text ->
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .themedCard()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                         Text(
                             text = Strings.storyIntroAboutStory(),
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = TamixaColors.cream.copy(alpha = 0.8f),
+                            color = TamixaTheme.colors.textHighlight,
                         )
                         Text(
                             text = text,
                             style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 24.sp),
-                            color = TamixaColors.cream,
+                            color = TamixaTheme.colors.textPrimary,
                         )
                     }
                 }
                 Text(
                     text = Strings.storyIntroChooseCharacter(),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = TamixaColors.cream,
+                    fontFamily = TamixaTheme.fonts.display,
+                    color = TamixaTheme.colors.textOnBackground,
+                    modifier = Modifier.semantics { heading() },
                 )
                 characters.forEach { character ->
                     CharacterCard(
@@ -177,14 +177,16 @@ private fun CharacterCard(
     apiBaseUrl: String?,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val c = TamixaTheme.colors
+    val shape = RoundedCornerShape(TamixaTheme.shapes.tileRadius)
     Surface(
         onClick = onClick,
         shape = shape,
-        color = if (selected) TamixaColors.warmOrange.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.08f),
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) TamixaColors.warmOrange else Color.White.copy(alpha = 0.24f)),
+        color = if (selected) c.brandSoft.copy(alpha = 0.55f) else Color.Transparent,
+        border = if (selected) BorderStroke(2.5.dp, c.brand) else null,
         modifier = Modifier
             .fillMaxWidth()
+            .themedCard(shape)
             .semantics {
                 role = Role.RadioButton
                 this.selected = selected
@@ -201,7 +203,7 @@ private fun CharacterCard(
                 Text(
                     text = character.name,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White,
+                    color = c.textPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -210,7 +212,7 @@ private fun CharacterCard(
                     Text(
                         text = character.about,
                         style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
-                        color = Color.White.copy(alpha = 0.85f),
+                        color = c.textSecondary,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -220,7 +222,7 @@ private fun CharacterCard(
                 Icon(
                     Icons.Filled.CheckCircle,
                     contentDescription = null,
-                    tint = TamixaColors.warmOrange,
+                    tint = c.brand,
                     modifier = Modifier.size(28.dp),
                 )
             }
@@ -243,19 +245,19 @@ private fun CharacterAvatar(character: StoryCharacter, apiBaseUrl: String?) {
             model = url,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = modifier.background(Color.White.copy(alpha = 0.1f)),
+            modifier = modifier.background(TamixaTheme.colors.panelFill),
             onError = { failed = true },
         )
     } else {
         Box(
-            modifier = modifier.background(TamixaColors.purple.copy(alpha = 0.85f)),
+            modifier = modifier.background(TamixaTheme.colors.primaryButton.verticalBrush()),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 // First grapheme-ish: Tamil letters with vowel signs are 2 chars, so take up to 2 when the 2nd combines.
                 text = character.name.trim().let { n -> if (n.length > 1 && !n[1].isLetter()) n.take(2) else n.take(1) },
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = TamixaTheme.colors.primaryButtonText,
             )
         }
     }

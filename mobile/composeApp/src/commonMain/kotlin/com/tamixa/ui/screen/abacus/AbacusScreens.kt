@@ -58,6 +58,7 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+import com.tamixa.ui.strings.AbacusStrings
 
 internal fun abacusToday(): LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())
 
@@ -83,44 +84,44 @@ fun AbacusHomeScreen(store: AbacusProgressStore, actions: AbacusHomeActions) {
     val animate = abacusAnimate(save.settings)
     AbacusFrame {
         AbacusPage {
-            AbacusTopBar("Abacus Speed Maths", actions.onBack) {
-                CircleIconButton(Icons.Filled.Settings, "Settings", actions.onSettings)
+            AbacusTopBar(AbacusStrings.gameTitle(), actions.onBack) {
+                CircleIconButton(Icons.Filled.Settings, AbacusStrings.settings(), actions.onSettings)
             }
             Hero(save, animate)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatBox("${save.totalStars}/${AbacusLevels.MAX_STARS}", "Stars", AbacusColors.yellow, Modifier.weight(1f))
-                StatBox("${save.completedLevels}/${AbacusLevels.COUNT}", "Levels", AbacusColors.turquoise, Modifier.weight(1f))
-                StatBox(save.rank, "Rank", AbacusColors.purple, Modifier.weight(1.3f).clickable(onClick = actions.onProgress))
+                StatBox("${save.totalStars}/${AbacusLevels.MAX_STARS}", AbacusStrings.stars(), AbacusColors.yellow, Modifier.weight(1f))
+                StatBox("${save.completedLevels}/${AbacusLevels.COUNT}", AbacusStrings.levels(), AbacusColors.turquoise, Modifier.weight(1f))
+                StatBox(save.rank, AbacusStrings.rank(), AbacusColors.purple, Modifier.weight(1.3f).clickable(onClick = actions.onProgress))
             }
             val next = save.nextLevel
             AbacusButton(
-                if (save.completedLevels == 0) "Start Learning · Level 1" else "Continue Learning · Level $next",
+                if (save.completedLevels == 0) AbacusStrings.startLearningLevel1() else AbacusStrings.continueLearningLevel(next),
                 { actions.onOpenLevel(next) },
                 Modifier.fillMaxWidth(),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AbacusGhostButton("Learn Abacus", actions.onLearn, Modifier.weight(1f), color = AbacusColors.turquoise)
-                AbacusGhostButton("Select Level", actions.onLevels, Modifier.weight(1f), color = AbacusColors.purple)
+                AbacusGhostButton(AbacusStrings.learnAbacus(), actions.onLearn, Modifier.weight(1f), color = AbacusColors.turquoise)
+                AbacusGhostButton(AbacusStrings.selectLevel(), actions.onLevels, Modifier.weight(1f), color = AbacusColors.purple)
             }
 
-            SectionTitle("Game modes")
+            SectionTitle(AbacusStrings.gameModesSection())
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ModeTile("⏱", "Time Attack", "Best ${save.mode(AbacusRunKind.TIME_ATTACK).bestScore}", AbacusColors.orange, Modifier.weight(1f)) { actions.onStartMode(AbacusRunKind.TIME_ATTACK) }
-                ModeTile("🎯", "Accuracy", "Best ${save.mode(AbacusRunKind.ACCURACY).bestAccuracy}%", AbacusColors.turquoise, Modifier.weight(1f), actions.onModes)
+                ModeTile("⏱", AbacusStrings.timeAttack(), AbacusStrings.bestValue(save.mode(AbacusRunKind.TIME_ATTACK).bestScore), AbacusColors.orange, Modifier.weight(1f)) { actions.onStartMode(AbacusRunKind.TIME_ATTACK) }
+                ModeTile("🎯", AbacusStrings.accuracy(), AbacusStrings.bestPercent(save.mode(AbacusRunKind.ACCURACY).bestAccuracy), AbacusColors.turquoise, Modifier.weight(1f), actions.onModes)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ModeTile("♾", "Endless", "Best ${save.mode(AbacusRunKind.ENDLESS).mostCorrect} solved", AbacusColors.purple, Modifier.weight(1f)) { actions.onStartMode(AbacusRunKind.ENDLESS) }
+                ModeTile("♾", AbacusStrings.endlessShort(), AbacusStrings.bestSolved(save.mode(AbacusRunKind.ENDLESS).mostCorrect), AbacusColors.purple, Modifier.weight(1f)) { actions.onStartMode(AbacusRunKind.ENDLESS) }
                 val today = abacusToday()
                 val done = save.dailyRecord(today.toString()) != null
-                ModeTile("📅", "Daily", if (done) "Done today ✓" else "Streak ${save.dailyStreak(today)}", AbacusColors.sky, Modifier.weight(1f), actions.onDaily)
+                ModeTile("📅", AbacusStrings.dailyShort(), if (done) AbacusStrings.doneToday() else AbacusStrings.streakValue(save.dailyStreak(today)), AbacusColors.sky, Modifier.weight(1f), actions.onDaily)
             }
 
-            SectionTitle("Your operations")
+            SectionTitle(AbacusStrings.yourOperations())
             for (op in AbacusOp.entries) OpProgressCard(save, op) { actions.onLevels() }
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AbacusGhostButton("How to play", actions.onHowToPlay, Modifier.weight(1f), color = AbacusColors.sky)
-                AbacusGhostButton("My progress", actions.onProgress, Modifier.weight(1f), color = AbacusColors.orangeDeep)
+                AbacusGhostButton(AbacusStrings.howToPlayButton(), actions.onHowToPlay, Modifier.weight(1f), color = AbacusColors.sky)
+                AbacusGhostButton(AbacusStrings.myProgressButton(), actions.onProgress, Modifier.weight(1f), color = AbacusColors.orangeDeep)
             }
         }
     }
@@ -142,15 +143,15 @@ private fun Hero(save: AbacusSave, animate: Boolean) {
     AbacusCard(Modifier.fillMaxWidth(), accent = AbacusColors.purple, padding = androidx.compose.foundation.layout.PaddingValues(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("ABACUS SPEED MATHS", color = AbacusColors.navy, fontSize = 22.sp, fontWeight = FontWeight.Black, lineHeight = 26.sp)
-                Text("Think Fast. Move Beads. Master Maths!", color = AbacusColors.orangeDeep, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(AbacusStrings.gameTitleCaps(), color = AbacusColors.navy, fontSize = 22.sp, fontWeight = FontWeight.Black, lineHeight = 26.sp)
+                Text(AbacusStrings.tagline(), color = AbacusColors.orangeDeep, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
             Pip(PipMood.Happy, 64.dp, animate)
         }
         Gap(10.dp)
         SorobanBoard(Soroban.of(shown), onChange = null, animate = animate, height = 150.dp, showLabels = false)
         Text(
-            "The beads show $shown",
+            AbacusStrings.beadsShow(shown),
             Modifier.fillMaxWidth().padding(top = 6.dp),
             color = AbacusColors.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
         )
@@ -178,7 +179,8 @@ private fun OpProgressCard(save: AbacusSave, op: AbacusOp, onClick: () -> Unit) 
                 Text(op.title, color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 16.sp)
                 val best = save.bestTime(op)
                 Text(
-                    "Levels ${AbacusLevels.firstLevelOf(op)}–${AbacusLevels.firstLevelOf(op) + 4} · $done/5 done" + (best?.let { " · best ${formatDuration(it)}" } ?: ""),
+                    best?.let { AbacusStrings.opLevelsDoneBest(AbacusLevels.firstLevelOf(op), AbacusLevels.firstLevelOf(op) + 4, done, formatDuration(it)) }
+                        ?: AbacusStrings.opLevelsDone(AbacusLevels.firstLevelOf(op), AbacusLevels.firstLevelOf(op) + 4, done),
                     color = AbacusColors.muted, fontSize = 12.sp,
                 )
                 ThinProgress(done / 5f, opColor(op))
@@ -196,15 +198,15 @@ fun AbacusHowToPlayScreen(onBack: () -> Unit, onLearn: () -> Unit) {
     PlatformBackHandler { onBack() }
     AbacusFrame {
         AbacusPage {
-            AbacusTopBar("How to Play", onBack)
+            AbacusTopBar(AbacusStrings.howToPlayTitle(), onBack)
             val steps = listOf(
-                "1. Pick a level" to "Levels 1–5 are addition, 6–10 subtraction, 11–15 multiplication and 16–20 division. Finish a level to open the next one.",
-                "2. Read the question" to "Each level has 10 new random questions and a countdown for all 10. The clock starts when you press Start.",
-                "3. Move the beads" to "Work out the answer on the abacus. Tap a bead, or drag it towards the beam to count it. You cannot type answers: the abacus is your pencil.",
-                "4. Submit" to "Press Submit Answer. The game reads the number from your beads.",
-                "5. Wrong? Keep going" to "You will see the right answer and how to get it. Fix your beads for half points, or move to the next question.",
-                "6. Earn stars" to "First-try answers give 100 points; fixed answers give 50. 90% first-try accuracy earns 3 stars, 70% earns 2, and finishing with any correct answer earns 1.",
-                "Pause" to "The pause button stops the clock and hides the question.",
+                AbacusStrings.howStep1Title() to AbacusStrings.howStep1Text(),
+                AbacusStrings.howStep2Title() to AbacusStrings.howStep2Text(),
+                AbacusStrings.howStep3Title() to AbacusStrings.howStep3Text(),
+                AbacusStrings.howStep4Title() to AbacusStrings.howStep4Text(),
+                AbacusStrings.howStep5Title() to AbacusStrings.howStep5Text(),
+                AbacusStrings.howStep6Title() to AbacusStrings.howStep6Text(),
+                AbacusStrings.pause() to AbacusStrings.howPauseText(),
             )
             for ((title, text) in steps) {
                 AbacusCard(Modifier.fillMaxWidth(), accent = AbacusColors.sky) {
@@ -213,12 +215,12 @@ fun AbacusHowToPlayScreen(onBack: () -> Unit, onLearn: () -> Unit) {
                 }
             }
             AbacusCard(Modifier.fillMaxWidth(), accent = AbacusColors.orange) {
-                Text("Reading the abacus", color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 16.sp)
-                BodyText("Orange heaven beads are worth 5, turquoise earth beads 1. Only beads touching the beam count. This abacus shows 38:")
+                Text(AbacusStrings.readingTheAbacus(), color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                BodyText(AbacusStrings.readingTheAbacusText())
                 Gap(8.dp)
                 SorobanBoard(Soroban.of(38), onChange = null, animate = false, height = 160.dp, showDigits = true, highlightRods = setOf(0, 1))
             }
-            AbacusButton("Learn the Soroban step by step", onLearn, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.turquoise, Color(0xFF16A394)))
+            AbacusButton(AbacusStrings.learnSorobanStepByStep(), onLearn, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.turquoise, Color(0xFF16A394)))
         }
     }
 }
@@ -226,16 +228,16 @@ fun AbacusHowToPlayScreen(onBack: () -> Unit, onLearn: () -> Unit) {
 // ---------------------------------------------------------------- Learn hub
 
 internal fun tutorialTitle(id: String): String = when (id) {
-    AbacusTutorials.BASICS -> "Soroban basics"
-    else -> AbacusOp.byKey(id)?.let { "${it.title} on the abacus" } ?: id
+    AbacusTutorials.BASICS -> AbacusStrings.tutorialBasicsTitle()
+    else -> AbacusOp.byKey(id)?.let { AbacusStrings.tutorialOpTitle(it.title) } ?: id
 }
 
 internal fun tutorialDetail(id: String): String = when (id) {
-    AbacusTutorials.BASICS -> "Beads, the beam, place value, and your first numbers"
-    "add" -> "Adding beads, 5's friends, 10's friends and carrying"
-    "sub" -> "Taking beads away, complements and borrowing"
-    "mul" -> "Repeated addition and partial products in their places"
-    "div" -> "Equal groups, dividend, divisor and quotient"
+    AbacusTutorials.BASICS -> AbacusStrings.tutorialBasicsDetail()
+    "add" -> AbacusStrings.tutorialAddDetail()
+    "sub" -> AbacusStrings.tutorialSubDetail()
+    "mul" -> AbacusStrings.tutorialMulDetail()
+    "div" -> AbacusStrings.tutorialDivDetail()
     else -> ""
 }
 
@@ -246,11 +248,11 @@ fun AbacusLearnScreen(store: AbacusProgressStore, onBack: () -> Unit, onOpenTuto
     PlatformBackHandler { onBack() }
     AbacusFrame {
         AbacusPage {
-            AbacusTopBar("Learn Abacus", onBack)
+            AbacusTopBar(AbacusStrings.learnAbacus(), onBack)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Pip(PipMood.Teaching, 72.dp, abacusAnimate(save.settings))
                 HGap(10.dp)
-                BodyText("Hi, I'm Pip! I'll show you every bead move. You can replay any lesson here whenever you like.", Modifier.weight(1f), color = AbacusColors.navy)
+                BodyText(AbacusStrings.learnIntro(), Modifier.weight(1f), color = AbacusColors.navy)
             }
             for (id in AbacusTutorials.all) {
                 val seen = id in save.tutorialsSeen
@@ -263,7 +265,7 @@ fun AbacusLearnScreen(store: AbacusProgressStore, onBack: () -> Unit, onOpenTuto
                             Text(tutorialTitle(id), color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 16.sp)
                             Text(tutorialDetail(id), color = AbacusColors.muted, fontSize = 13.sp)
                         }
-                        Text(if (seen) "✓ Seen" else "New", color = if (seen) AbacusColors.green else AbacusColors.orangeDeep, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                        Text(if (seen) AbacusStrings.seen() else AbacusStrings.new(), color = if (seen) AbacusColors.green else AbacusColors.orangeDeep, fontWeight = FontWeight.Black, fontSize = 13.sp)
                     }
                 }
             }
@@ -280,14 +282,14 @@ fun AbacusLevelsScreen(store: AbacusProgressStore, onBack: () -> Unit, onOpenLev
     PlatformBackHandler { onBack() }
     AbacusFrame {
         AbacusPage {
-            AbacusTopBar("Select Level", onBack) {
+            AbacusTopBar(AbacusStrings.selectLevel(), onBack) {
                 Text("★ ${save.totalStars}/${AbacusLevels.MAX_STARS}", color = AbacusColors.orangeDeep, fontWeight = FontWeight.Black, fontSize = 16.sp)
             }
             for (op in AbacusOp.entries) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
                     OpBadge(op, 34.dp)
                     HGap(10.dp)
-                    Text("World ${op.ordinal + 1} · ${op.title}", color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                    Text(AbacusStrings.worldTitle(op.ordinal + 1, op.title), color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 18.sp)
                 }
                 for (n in AbacusLevels.levelsOf(op)) LevelRow(save, n) { onOpenLevel(n) }
             }
@@ -302,7 +304,7 @@ private fun LevelRow(save: AbacusSave, n: Int, onOpen: () -> Unit) {
     val best = save.best(n)
     val color = opColor(spec.op)
     AbacusCard(
-        Modifier.fillMaxWidth().semantics { contentDescription = "Level $n, ${spec.range}, ${if (unlocked) "${best.stars} stars" else "locked"}" },
+        Modifier.fillMaxWidth().semantics { contentDescription = if (unlocked) AbacusStrings.levelRowDescriptionUnlocked(n, spec.range, best.stars) else AbacusStrings.levelRowDescriptionLocked(n, spec.range) },
         accent = if (unlocked) color else AbacusColors.locked,
         onClick = if (unlocked) onOpen else null,
         padding = androidx.compose.foundation.layout.PaddingValues(12.dp),
@@ -320,11 +322,11 @@ private fun LevelRow(save: AbacusSave, n: Int, onOpen: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text("${spec.difficulty} · ${spec.range}", color = AbacusColors.navy, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 Text(
-                    "e.g. ${spec.example} · 10 questions · ${formatClock(spec.timeLimitSeconds * 1000L)}" +
-                        if (best.score > 0) " · best ${best.score}" else "",
+                    if (best.score > 0) AbacusStrings.levelRowExampleBest(spec.example, formatClock(spec.timeLimitSeconds * 1000L), best.score)
+                    else AbacusStrings.levelRowExample(spec.example, formatClock(spec.timeLimitSeconds * 1000L)),
                     color = AbacusColors.muted, fontSize = 12.sp,
                 )
-                if (!unlocked) Text("Finish level ${n - 1} to open", color = AbacusColors.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                if (!unlocked) Text(AbacusStrings.finishLevelToOpen(n - 1), color = AbacusColors.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             if (unlocked) StarRow(best.stars, size = 18.dp)
         }
@@ -351,34 +353,34 @@ fun AbacusModesScreen(
     var timed by remember { mutableStateOf(false) }
     AbacusFrame {
         AbacusPage {
-            AbacusTopBar("Game Modes", onBack)
-            ModeCard("⏱ Time Attack", "Solve as many questions as you can in 60 seconds. All four operations, getting harder as you go.", AbacusColors.orange) {
+            AbacusTopBar(AbacusStrings.gameModesTitle(), onBack)
+            ModeCard(AbacusStrings.timeAttackCardTitle(), AbacusStrings.timeAttackCardText(), AbacusColors.orange) {
                 val m = save.mode(AbacusRunKind.TIME_ATTACK)
-                Text("Best score ${m.bestScore} · most correct ${m.mostCorrect} · best streak ${m.bestStreak}", color = AbacusColors.muted, fontSize = 13.sp)
-                AbacusButton("Start Time Attack", onStartTimeAttack, Modifier.fillMaxWidth())
+                Text(AbacusStrings.timeAttackStats(m.bestScore, m.mostCorrect, m.bestStreak), color = AbacusColors.muted, fontSize = 13.sp)
+                AbacusButton(AbacusStrings.startTimeAttack(), onStartTimeAttack, Modifier.fillMaxWidth())
             }
-            ModeCard("🎯 Accuracy Challenge", "10 mixed questions. Take your time and aim for every answer right first time.", AbacusColors.turquoise) {
+            ModeCard(AbacusStrings.accuracyCardTitle(), AbacusStrings.accuracyCardText(), AbacusColors.turquoise) {
                 val m = save.mode(AbacusRunKind.ACCURACY)
-                Text("Best accuracy ${m.bestAccuracy}% · best score ${m.bestScore}", color = AbacusColors.muted, fontSize = 13.sp)
+                Text(AbacusStrings.accuracyStats(m.bestAccuracy, m.bestScore), color = AbacusColors.muted, fontSize = 13.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (d in AccuracyDifficulty.entries) ChoicePill(d.title, d == difficulty, AbacusColors.turquoise, { difficulty = d }, Modifier.weight(1f))
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Use a timer", color = AbacusColors.navy, fontWeight = FontWeight.Bold)
-                        Text("3 minutes for all 10 (off by default)", color = AbacusColors.muted, fontSize = 12.sp)
+                        Text(AbacusStrings.useATimer(), color = AbacusColors.navy, fontWeight = FontWeight.Bold)
+                        Text(AbacusStrings.timerDetail(), color = AbacusColors.muted, fontSize = 12.sp)
                     }
                     Switch(timed, { timed = it }, colors = SwitchDefaults.colors(checkedTrackColor = AbacusColors.turquoise))
                 }
-                AbacusButton("Start Accuracy Challenge", { onStartAccuracy(difficulty, timed) }, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.turquoise, Color(0xFF16A394)))
+                AbacusButton(AbacusStrings.startAccuracyChallenge(), { onStartAccuracy(difficulty, timed) }, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.turquoise, Color(0xFF16A394)))
             }
-            ModeCard("♾ Endless Challenge", "Questions keep getting harder until your first wrong answer. Stop whenever you like.", AbacusColors.purple) {
+            ModeCard(AbacusStrings.endlessCardTitle(), AbacusStrings.endlessCardText(), AbacusColors.purple) {
                 val m = save.mode(AbacusRunKind.ENDLESS)
-                Text("Most solved ${m.mostCorrect} · best score ${m.bestScore} · longest streak ${m.bestStreak}", color = AbacusColors.muted, fontSize = 13.sp)
-                AbacusButton("Start Endless", onStartEndless, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.purple, Color(0xFF5B45D6)))
+                Text(AbacusStrings.endlessStats(m.mostCorrect, m.bestScore, m.bestStreak), color = AbacusColors.muted, fontSize = 13.sp)
+                AbacusButton(AbacusStrings.startEndless(), onStartEndless, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.purple, Color(0xFF5B45D6)))
             }
-            ModeCard("📅 Daily Abacus Challenge", "10 fresh questions every day, the same all day. One official score a day; practise as often as you like.", AbacusColors.sky) {
-                AbacusButton("Open today's challenge", onDaily, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.sky, Color(0xFF2A9DCC)))
+            ModeCard(AbacusStrings.dailyCardTitle(), AbacusStrings.dailyCardText(), AbacusColors.sky) {
+                AbacusButton(AbacusStrings.openTodaysChallenge(), onDaily, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.sky, Color(0xFF2A9DCC)))
             }
         }
     }
@@ -405,35 +407,35 @@ fun AbacusDailyScreen(store: AbacusProgressStore, onBack: () -> Unit, onPlay: (p
     val record = save.dailyRecord(today.toString())
     AbacusFrame {
         AbacusPage {
-            AbacusTopBar("Daily Abacus Challenge", onBack)
+            AbacusTopBar(AbacusStrings.dailyAbacusChallenge(), onBack)
             AbacusCard(Modifier.fillMaxWidth(), accent = AbacusColors.sky) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(today.toString(), color = AbacusColors.muted, fontWeight = FontWeight.Bold)
                         Text(
-                            if (record == null) "Today's 10 questions are ready" else "Done today! Score ${record.score}",
+                            if (record == null) AbacusStrings.dailyReady() else AbacusStrings.dailyDoneScore(record.score),
                             color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 18.sp,
                         )
                         BodyText(
-                            if (record == null) "All four operations. Your first finished try is your official score for today."
-                            else "${record.correct}/10 correct · ${record.accuracy}% first try · ${formatDuration(record.timeMs)}. Practise the same questions again; it won't change today's score.",
+                            if (record == null) AbacusStrings.dailyReadyDetail()
+                            else AbacusStrings.dailyDoneDetail(record.correct, record.accuracy, formatDuration(record.timeMs)),
                         )
                     }
                     Pip(if (record == null) PipMood.Excited else PipMood.Celebrating, 68.dp, abacusAnimate(save.settings))
                 }
                 Gap(10.dp)
-                if (record == null) AbacusButton("Play today's challenge", { onPlay(false) }, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.sky, Color(0xFF2A9DCC)))
-                else AbacusGhostButton("Practise today's questions", { onPlay(true) }, Modifier.fillMaxWidth(), color = AbacusColors.sky)
+                if (record == null) AbacusButton(AbacusStrings.playTodaysChallenge(), { onPlay(false) }, Modifier.fillMaxWidth(), colors = listOf(AbacusColors.sky, Color(0xFF2A9DCC)))
+                else AbacusGhostButton(AbacusStrings.practiseTodaysQuestions(), { onPlay(true) }, Modifier.fillMaxWidth(), color = AbacusColors.sky)
             }
             StatGrid(
                 listOf(
-                    Triple("${save.dailyStreak(today)}", "Current streak (days)", AbacusColors.orange),
-                    Triple("${save.longestDailyStreak}", "Longest streak", AbacusColors.purple),
-                    Triple("${save.daily.size}", "Days completed", AbacusColors.turquoise),
-                    Triple("${save.dailyBest}", "Personal best", AbacusColors.yellow),
+                    Triple("${save.dailyStreak(today)}", AbacusStrings.currentStreakDays(), AbacusColors.orange),
+                    Triple("${save.longestDailyStreak}", AbacusStrings.longestStreak(), AbacusColors.purple),
+                    Triple("${save.daily.size}", AbacusStrings.daysCompleted(), AbacusColors.turquoise),
+                    Triple("${save.dailyBest}", AbacusStrings.personalBest(), AbacusColors.yellow),
                 ),
             )
-            SectionTitle("Last 14 days")
+            SectionTitle(AbacusStrings.last14Days())
             DailyCalendar(save, today)
         }
     }
@@ -447,7 +449,7 @@ private fun DailyCalendar(save: AbacusSave, today: LocalDate) {
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 for (day in week) {
                     val done = save.dailyRecord(day.toString()) != null
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics { contentDescription = "$day ${if (done) "done" else "not played"}" }) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics { contentDescription = if (done) AbacusStrings.dayDone("$day") else AbacusStrings.dayNotPlayed("$day") }) {
                         Text(day.dayOfWeek.name.take(2).lowercase().replaceFirstChar { it.uppercase() }, color = AbacusColors.muted, fontSize = 11.sp)
                         Box(
                             Modifier.size(34.dp).clip(CircleShape).background(
@@ -476,30 +478,30 @@ fun AbacusProgressScreen(store: AbacusProgressStore, onBack: () -> Unit) {
     val today = abacusToday()
     AbacusFrame {
         AbacusPage {
-            AbacusTopBar("My Progress", onBack)
+            AbacusTopBar(AbacusStrings.myProgressTitle(), onBack)
             AbacusCard(Modifier.fillMaxWidth(), accent = AbacusColors.purple) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Rank", color = AbacusColors.muted, fontWeight = FontWeight.Bold)
+                        Text(AbacusStrings.rank(), color = AbacusColors.muted, fontWeight = FontWeight.Bold)
                         Text(save.rank, color = AbacusColors.purple, fontWeight = FontWeight.Black, fontSize = 22.sp)
                     }
                     Pip(PipMood.Celebrating, 64.dp, abacusAnimate(save.settings))
                 }
             }
-            SectionTitle("Overall")
+            SectionTitle(AbacusStrings.overall())
             StatGrid(
                 listOf(
-                    Triple("${save.completedLevels}/${AbacusLevels.COUNT}", "Levels completed", AbacusColors.turquoise),
-                    Triple("${save.totalStars}/${AbacusLevels.MAX_STARS}", "Stars", AbacusColors.yellow),
-                    Triple("${save.totalAttempted}", "Questions attempted", AbacusColors.sky),
-                    Triple("${save.totalFirstTry}", "Correct first try", AbacusColors.green),
-                    Triple("${save.accuracy}%", "Overall accuracy", AbacusColors.purple),
-                    Triple(formatDuration(save.practiceMs), "Practice time", AbacusColors.orange),
-                    Triple("${save.totalScore}", "Total score", AbacusColors.orangeDeep),
-                    Triple("${save.totalSolved}", "Questions solved", AbacusColors.turquoise),
+                    Triple("${save.completedLevels}/${AbacusLevels.COUNT}", AbacusStrings.levelsCompleted(), AbacusColors.turquoise),
+                    Triple("${save.totalStars}/${AbacusLevels.MAX_STARS}", AbacusStrings.stars(), AbacusColors.yellow),
+                    Triple("${save.totalAttempted}", AbacusStrings.questionsAttempted(), AbacusColors.sky),
+                    Triple("${save.totalFirstTry}", AbacusStrings.correctFirstTry(), AbacusColors.green),
+                    Triple("${save.accuracy}%", AbacusStrings.overallAccuracy(), AbacusColors.purple),
+                    Triple(formatDuration(save.practiceMs), AbacusStrings.practiceTime(), AbacusColors.orange),
+                    Triple("${save.totalScore}", AbacusStrings.totalScore(), AbacusColors.orangeDeep),
+                    Triple("${save.totalSolved}", AbacusStrings.questionsSolved(), AbacusColors.turquoise),
                 ),
             )
-            SectionTitle("By operation")
+            SectionTitle(AbacusStrings.byOperation())
             for (op in AbacusOp.entries) {
                 val stats = save.opStats(op)
                 AbacusCard(Modifier.fillMaxWidth(), accent = opColor(op), padding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
@@ -512,35 +514,35 @@ fun AbacusProgressScreen(store: AbacusProgressStore, onBack: () -> Unit) {
                     Gap(8.dp)
                     StatGrid(
                         listOf(
-                            Triple("${save.levelsCompleted(op)}/5", "Levels", opColor(op)),
-                            Triple("${stats.solved}", "Solved", opColor(op)),
-                            Triple("${stats.accuracy}%", "Accuracy", opColor(op)),
-                            Triple(save.bestTime(op)?.let { formatDuration(it) } ?: "–", "Best level time", opColor(op)),
+                            Triple("${save.levelsCompleted(op)}/5", AbacusStrings.levels(), opColor(op)),
+                            Triple("${stats.solved}", AbacusStrings.solved(), opColor(op)),
+                            Triple("${stats.accuracy}%", AbacusStrings.accuracy(), opColor(op)),
+                            Triple(save.bestTime(op)?.let { formatDuration(it) } ?: "–", AbacusStrings.bestLevelTime(), opColor(op)),
                         ),
                     )
                 }
             }
-            SectionTitle("Game modes")
+            SectionTitle(AbacusStrings.gameModesSection())
             val ta = save.mode(AbacusRunKind.TIME_ATTACK)
             val ac = save.mode(AbacusRunKind.ACCURACY)
             val en = save.mode(AbacusRunKind.ENDLESS)
             StatGrid(
                 listOf(
-                    Triple("${ta.bestScore}", "Time Attack best score", AbacusColors.orange),
-                    Triple("${ta.mostCorrect} · ${ta.bestStreak}", "Time Attack most correct · streak", AbacusColors.orange),
-                    Triple("${ac.bestAccuracy}%", "Accuracy best", AbacusColors.turquoise),
-                    Triple("${ac.bestScore}", "Accuracy best score", AbacusColors.turquoise),
-                    Triple("${en.mostCorrect}", "Endless most solved", AbacusColors.purple),
-                    Triple("${en.bestScore} · ${en.bestStreak}", "Endless best score · streak", AbacusColors.purple),
+                    Triple("${ta.bestScore}", AbacusStrings.timeAttackBestScore(), AbacusColors.orange),
+                    Triple("${ta.mostCorrect} · ${ta.bestStreak}", AbacusStrings.timeAttackMostCorrectStreak(), AbacusColors.orange),
+                    Triple("${ac.bestAccuracy}%", AbacusStrings.accuracyBest(), AbacusColors.turquoise),
+                    Triple("${ac.bestScore}", AbacusStrings.accuracyBestScore(), AbacusColors.turquoise),
+                    Triple("${en.mostCorrect}", AbacusStrings.endlessMostSolved(), AbacusColors.purple),
+                    Triple("${en.bestScore} · ${en.bestStreak}", AbacusStrings.endlessBestScoreStreak(), AbacusColors.purple),
                 ),
             )
-            SectionTitle("Daily challenge")
+            SectionTitle(AbacusStrings.dailyChallengeSection())
             StatGrid(
                 listOf(
-                    Triple("${save.daily.size}", "Days completed", AbacusColors.sky),
-                    Triple("${save.dailyStreak(today)}", "Current streak", AbacusColors.sky),
-                    Triple("${save.longestDailyStreak}", "Longest streak", AbacusColors.sky),
-                    Triple("${save.dailyBest}", "Personal best", AbacusColors.sky),
+                    Triple("${save.daily.size}", AbacusStrings.daysCompleted(), AbacusColors.sky),
+                    Triple("${save.dailyStreak(today)}", AbacusStrings.currentStreak(), AbacusColors.sky),
+                    Triple("${save.longestDailyStreak}", AbacusStrings.longestStreak(), AbacusColors.sky),
+                    Triple("${save.dailyBest}", AbacusStrings.personalBest(), AbacusColors.sky),
                 ),
             )
         }
@@ -558,26 +560,26 @@ fun AbacusSettingsScreen(store: AbacusProgressStore, onBack: () -> Unit) {
     val s = save.settings
     AbacusFrame {
         AbacusPage {
-            AbacusTopBar("Settings", onBack)
+            AbacusTopBar(AbacusStrings.settings(), onBack)
             AbacusCard(Modifier.fillMaxWidth()) {
-                ToggleRow("Sound effects", "Bead clicks, right and wrong answers, timer ticks", s.soundEffects) {
+                ToggleRow(AbacusStrings.soundEffects(), AbacusStrings.soundEffectsDetail(), s.soundEffects) {
                     scope.launch { store.setSettings(s.copy(soundEffects = it)) }
                 }
-                ToggleRow("Show the number under the abacus", "Turn off for extra practice reading the beads", s.showReadout) {
+                ToggleRow(AbacusStrings.showReadout(), AbacusStrings.showReadoutDetail(), s.showReadout) {
                     scope.launch { store.setSettings(s.copy(showReadout = it)) }
                 }
             }
             AbacusCard(Modifier.fillMaxWidth()) {
-                Text("Animation", color = AbacusColors.navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Gentle keeps bead movement but calms celebrations. Off stops all motion. Your phone's reduce-motion setting is always respected.", color = AbacusColors.muted, fontSize = 13.sp)
+                Text(AbacusStrings.animation(), color = AbacusColors.navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(AbacusStrings.animationDetail(), color = AbacusColors.muted, fontSize = 13.sp)
                 Gap(8.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (m in AbacusMotion.entries) ChoicePill(m.title, s.motion == m, AbacusColors.purple, { scope.launch { store.setSettings(s.copy(motion = m)) } }, Modifier.weight(1f))
                 }
             }
             AbacusCard(Modifier.fillMaxWidth(), accent = AbacusColors.locked) {
-                Text("Background music", color = AbacusColors.navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Not available yet: the app has no music track. Sound effects work.", color = AbacusColors.muted, fontSize = 13.sp)
+                Text(AbacusStrings.backgroundMusic(), color = AbacusColors.navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(AbacusStrings.backgroundMusicDetail(), color = AbacusColors.muted, fontSize = 13.sp)
             }
         }
     }

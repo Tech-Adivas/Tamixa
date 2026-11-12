@@ -1,6 +1,5 @@
 package com.tamixa.ui.screen.puzzle
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -28,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -44,10 +42,12 @@ import com.tamixa.ui.components.FrostedSurface
 import com.tamixa.ui.components.FrostedUi
 import com.tamixa.ui.components.TamixaMascot
 import com.tamixa.ui.components.TamixaScreenTopBar
+import com.tamixa.ui.components.themedCard
+import com.tamixa.ui.theme.TamixaTheme
 
 /**
- * Puzzle screens use the app's own chrome: transparent [TamixaScreenTopBar] with a back arrow over the
- * starry [AppScreenBackground], exactly like the Categories and Rhymes screens.
+ * Puzzle screens use the app's own chrome: the themed [TamixaScreenTopBar] over the themed [AppScreenBackground],
+ * exactly like the Categories and Rhymes screens.
  */
 @Composable
 internal fun PuzzleScaffold(
@@ -102,7 +102,7 @@ internal fun MascotBubble(title: String, body: String, modifier: Modifier = Modi
                 Text(
                     body,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = if (highlightBody) FontWeight.Bold else FontWeight.Normal),
-                    color = if (highlightBody) FrostedUi.star else FrostedUi.textSoft,
+                    color = if (highlightBody) FrostedUi.textHighlight else FrostedUi.textSoft,
                 )
             }
         }
@@ -114,8 +114,8 @@ internal fun MascotBubble(title: String, body: String, modifier: Modifier = Modi
 internal fun PuzzleProgressBar(fraction: Float, modifier: Modifier = Modifier) {
     LinearProgressIndicator(
         progress = { fraction.coerceIn(0f, 1f) },
-        color = FrostedUi.star,
-        trackColor = FrostedUi.surface,
+        color = TamixaTheme.colors.progressFill,
+        trackColor = TamixaTheme.colors.progressTrack,
         modifier = modifier.fillMaxWidth().height(8.dp),
     )
 }
@@ -127,7 +127,7 @@ internal fun StarRow(earned: Int, size: Dp = 16.dp, modifier: Modifier = Modifie
             Icon(
                 if (i < earned) Icons.Filled.Star else Icons.Outlined.StarOutline,
                 contentDescription = null,
-                tint = if (i < earned) FrostedUi.star else Color.White.copy(alpha = 0.55f),
+                tint = if (i < earned) FrostedUi.star else FrostedUi.starEmpty,
                 modifier = Modifier.size(size),
             )
         }
@@ -148,12 +148,8 @@ internal fun PuzzleOverlay(
         contentAlignment = Alignment.Center,
     ) {
         background()
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = FrostedUi.panel,
-            border = BorderStroke(1.dp, FrostedUi.borderStrong),
-            shadowElevation = 12.dp,
-            modifier = Modifier.padding(24.dp).widthIn(max = 420.dp).fillMaxWidth(),
+        Box(
+            Modifier.padding(24.dp).widthIn(max = 420.dp).fillMaxWidth().themedCard(RoundedCornerShape(28.dp)).background(FrostedUi.panel),
         ) {
             Column(
                 // Scrolls on small phones so no button is ever cut off.

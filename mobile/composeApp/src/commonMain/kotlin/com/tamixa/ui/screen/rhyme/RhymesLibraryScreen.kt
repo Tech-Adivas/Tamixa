@@ -63,7 +63,7 @@ import com.tamixa.ui.components.TamixaBottomBar
 import com.tamixa.ui.components.TamixaScreenTopBar
 import com.tamixa.ui.components.TamixaTab
 import com.tamixa.ui.strings.RhymeStrings
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.theme.TamixaDesignTokens
 
 /** Categories → Rhymes: searchable, filterable grid of published rhymes (all content from the server). */
@@ -139,9 +139,9 @@ fun RhymesLibraryScreen(
                         Text(
                             RhymeStrings.intro(),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, lineHeight = 26.sp),
-                            color = TamixaColors.cream,
+                            color = FrostedUi.onBackground,
                         )
-                        Text(RhymeStrings.spokenNote(), style = MaterialTheme.typography.bodySmall, color = FrostedUi.textSoft)
+                        Text(RhymeStrings.spokenNote(), style = MaterialTheme.typography.bodySmall, color = FrostedUi.onBackgroundSoft)
                     }
                 }
                 item(span = { GridItemSpan(maxLineSpan) }, key = "catcher") {
@@ -159,7 +159,7 @@ fun RhymesLibraryScreen(
                 when {
                     rhymes == null && !failed -> item(span = { GridItemSpan(maxLineSpan) }) {
                         Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = TamixaColors.terracotta)
+                            CircularProgressIndicator(color = TamixaTheme.colors.brand)
                         }
                     }
                     failed -> item(span = { GridItemSpan(maxLineSpan) }) {
@@ -200,8 +200,8 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
                     value = value,
                     onValueChange = { onChange(it.take(60)) },
                     singleLine = true,
-                    textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
-                    cursorBrush = SolidColor(TamixaColors.cream),
+                    textStyle = TextStyle(color = FrostedUi.text, fontSize = 16.sp),
+                    cursorBrush = SolidColor(TamixaTheme.colors.brand),
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = RhymeStrings.searchHint() },
                 )
             }
@@ -242,11 +242,11 @@ private fun RhymeCard(rhyme: RhymeSummary, coverUrl: String?, onPlay: () -> Unit
                 Text(
                     "${RhymeStrings.category(rhyme.category)} · ${RhymeStrings.ages(rhyme.ageMin, rhyme.ageMax)}",
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White,
+                    color = TamixaTheme.colors.chipText,
                     maxLines = 1,
                     modifier = Modifier
-                        .background(Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
-                        .border(1.dp, FrostedUi.border, RoundedCornerShape(50))
+                        .background(TamixaTheme.colors.chipFill, RoundedCornerShape(50))
+                        .border(1.dp, TamixaTheme.colors.chipBorder, RoundedCornerShape(50))
                         .padding(horizontal = 10.dp, vertical = 3.dp),
                 )
                 Spacer(Modifier.height(8.dp))
@@ -254,11 +254,12 @@ private fun RhymeCard(rhyme: RhymeSummary, coverUrl: String?, onPlay: () -> Unit
                 Text(
                     "🎧 ${com.tamixa.ui.strings.RhymeCatcherStrings.justListen()}",
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = FrostedUi.textSoft,
+                    color = TamixaTheme.colors.secondaryButtonText,
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .clickable(onClick = onListen)
-                        .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(50))
+                        .background(TamixaTheme.colors.secondaryButtonFill, RoundedCornerShape(50))
+                        .border(1.dp, TamixaTheme.colors.secondaryButtonBorder, RoundedCornerShape(50))
                         .padding(horizontal = 10.dp, vertical = 5.dp)
                         .semantics { contentDescription = "${com.tamixa.ui.strings.RhymeCatcherStrings.justListen()} ${rhyme.title}" },
                 )

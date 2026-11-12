@@ -21,6 +21,30 @@ class AppAnalytics(
         }
     }
 
+    /**
+     * Explore → Activities funnel ([event] e.g. activity_started, tutorial_step_completed), activity id and step.
+     * Never carries photos, observations or any child data.
+     */
+    fun trackActivity(event: String, activityId: String?, step: Int? = null) {
+        val name = listOfNotNull(event, activityId, step?.toString()).joinToString(":")
+        scope.launch {
+            runCatching { analyticsApi.trackAppEvent(eventType = "craft_activity", screenName = name) }
+                .onFailure { TamixaLog.w("AppAnalytics", "trackAppEvent craft_activity failed event=$name", it) }
+        }
+    }
+
+    /**
+     * "Do You Know?" events ([event] e.g. remember_review_correct), discovery id and an optional tag (day2 / day7),
+     * so Day-7 Remember? accuracy can be measured. Ids only — no content, answers or child data.
+     */
+    fun trackDiscovery(event: String, discoveryId: String?, tag: String? = null) {
+        val name = listOfNotNull(event, discoveryId, tag).joinToString(":")
+        scope.launch {
+            runCatching { analyticsApi.trackAppEvent(eventType = "do_you_know", screenName = name) }
+                .onFailure { TamixaLog.w("AppAnalytics", "trackAppEvent do_you_know failed event=$name", it) }
+        }
+    }
+
     fun trackScreenView(screenName: String) {
         scope.launch {
             runCatching {

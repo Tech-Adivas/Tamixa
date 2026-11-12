@@ -4,7 +4,7 @@ package com.tamixa.ui.strings
 object RewardStrings {
     private fun t(lang: String, ta: String, ka: String, ml: String, te: String, hi: String, en: String): String = when (lang) {
         "ta" -> ta
-        "ka" -> ka
+        "kn" -> ka
         "ml" -> ml
         "te" -> te
         "hi" -> hi

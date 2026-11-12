@@ -1,12 +1,11 @@
 package com.tamixa.ui.screen.puzzle
 
-import com.tamixa.ui.theme.TamixaPastel
+import com.tamixa.ui.components.ThemedChip
+import com.tamixa.ui.theme.TamixaTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,11 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
@@ -101,9 +96,9 @@ fun PuzzleGameCards(
         // Abacus Speed Maths: a Soroban game, 4 operations x 5 levels, 60 stars.
         PremiumGameCard(
             style = AbacusHubStyle,
-            title = "Abacus Speed Maths",
-            subtitle = "Think Fast. Move Beads. Master Maths!",
-            description = "Learn the Soroban and solve every question by moving its beads: 20 levels and 4 game modes.",
+            title = com.tamixa.ui.strings.HomeStrings.abacusSpeedMaths(),
+            subtitle = com.tamixa.ui.strings.UiStrings.abacusSubtitle(),
+            description = com.tamixa.ui.strings.UiStrings.abacusDescription(),
             levelCount = com.tamixa.game.abacus.AbacusLevels.COUNT,
             completed = abacus.completedLevels,
             stars = abacus.totalStars,
@@ -194,7 +189,6 @@ private fun PremiumGameCard(
     val pulse = rememberLoop(animate, durationMs = 2_200, reverse = true, still = 0.6f)
     val float = rememberLoop(animate, durationMs = 2_600, reverse = true)
     val corner = 30.dp
-    val shape = RoundedCornerShape(corner)
     val fraction = if (levelCount == 0) 0f else completed / levelCount.toFloat()
 
     Box(
@@ -204,12 +198,8 @@ private fun PremiumGameCard(
                 alpha = entrance.value
                 translationY = (1f - entrance.value) * 48.dp.toPx()
             }
-            .drawBehind { drawNeonBorder(style.glow, corner.toPx(), pulse.value) }
-            .clip(shape)
-            // Pastel Sky: frosted white tinted with the game's own colours (was dark glass).
-            .background(Color.White.copy(alpha = 0.86f))
-            .background(Brush.linearGradient(listOf(style.glow.copy(alpha = 0.20f), Color.White.copy(alpha = 0.3f), style.platform.copy(alpha = 0.16f))))
-            .border(1.5.dp, Brush.linearGradient(listOf(style.glow, style.glow.copy(alpha = 0.35f), style.glow)), shape),
+            // Modern: frosted white tinted with the game's own colours. Ancient: the heritage card.
+            .hubCard(style, corner, pulse),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             // Very narrow phones: illustration above the text instead of beside it.
@@ -236,7 +226,7 @@ private fun PremiumGameCard(
                     Text(
                         MemoryMatchStrings.levelsCompleted(completed, levelCount),
                         style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-                        color = TamixaPastel.inkSoft,
+                        color = TamixaTheme.colors.textSecondary,
                         textAlign = TextAlign.End,
                         maxLines = 2,
                         modifier = Modifier.weight(1f),
@@ -263,25 +253,16 @@ private fun CardText(title: String, subtitle: String, description: String, style
         Text(
             title,
             style = TextStyle(fontSize = 23.sp, fontWeight = FontWeight.ExtraBold),
-            color = TamixaPastel.ink,
+            color = TamixaTheme.colors.textPrimary,
         )
         Spacer(Modifier.height(2.dp))
         Text(subtitle, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 19.sp), color = style.buttonDepth)
         Spacer(Modifier.height(6.dp))
-        Text(description, style = TextStyle(fontSize = 14.sp, lineHeight = 19.sp), color = TamixaPastel.inkSoft)
+        Text(description, style = TextStyle(fontSize = 14.sp, lineHeight = 19.sp), color = TamixaTheme.colors.textSecondary)
     }
 }
 
 @Composable
 private fun StatChip(text: String) {
-    Text(
-        text,
-        style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold),
-        color = TamixaPastel.ink,
-        maxLines = 1,
-        modifier = Modifier
-            .background(Color.White.copy(alpha = 0.9f), RoundedCornerShape(50))
-            .border(1.dp, TamixaPastel.violet.copy(alpha = 0.2f), RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-    )
+    ThemedChip(text)
 }

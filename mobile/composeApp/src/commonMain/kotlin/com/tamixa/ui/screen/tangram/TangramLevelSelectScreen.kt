@@ -53,6 +53,7 @@ import com.tamixa.ui.screen.puzzle.PuzzleScaffold
 import com.tamixa.ui.screen.puzzle.StarRow
 import com.tamixa.ui.strings.TangramStrings
 import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.theme.TamixaDesignTokens
 
 internal fun TangramDifficulty.gradient(): List<Color> = when (this) {
@@ -166,7 +167,7 @@ private fun LevelTile(level: TangramLevel, progress: TangramProgress, onClick: (
                         drawLevelThumbnail(level, Rect(0f, 0f, size.width, size.height), Color.White)
                     }
                 } else {
-                    Icon(Icons.Filled.Lock, contentDescription = null, tint = FrostedUi.textSoft, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Filled.Lock, contentDescription = null, tint = TamixaTheme.colors.lockIcon, modifier = Modifier.size(24.dp))
                 }
             }
             StarRow(earned = result?.stars ?: 0, size = 15.dp)

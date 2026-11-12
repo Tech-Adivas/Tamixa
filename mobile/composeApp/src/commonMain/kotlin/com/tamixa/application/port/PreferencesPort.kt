@@ -63,6 +63,11 @@ interface PreferencesPort {
 
     suspend fun setVoiceAnswersEnabled(enabled: Boolean)
 
+    /** App visual theme key ([com.tamixa.ui.theme.TamixaThemeMode.storageKey]); empty when never chosen. */
+    suspend fun getThemeMode(): String
+
+    suspend fun setThemeMode(key: String)
+
     /** Library age filter: [com.tamixa.domain.AgeBand.key] (e.g. "7-8"), or empty for all ages. */
     suspend fun getStoryAgeBand(): String
 
@@ -141,4 +146,14 @@ interface PreferencesPort {
     suspend fun getAbacusProgress(): String
 
     suspend fun setAbacusProgress(value: String)
+
+    /** Explore → Activities: tutorial progress, creations, badges and parent settings (JSON). On-device only. */
+    suspend fun getActivitiesData(): String
+
+    suspend fun setActivitiesData(value: String)
+
+    /** "Do You Know?": per-profile daily assignment, history, reviews, queue and cached content (JSON). On-device only. */
+    suspend fun getDiscoveryData(): String
+
+    suspend fun setDiscoveryData(value: String)
 }

@@ -115,7 +115,12 @@ import com.tamixa.ui.components.AppScreenBackground
 import com.tamixa.ui.components.MagicLoadingOverlay
 import com.tamixa.ui.components.TamixaBottomBar
 import com.tamixa.ui.components.TamixaTab
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.ThemedChip
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.components.themedCard
+import com.tamixa.ui.theme.TamixaTheme
+import com.tamixa.ui.theme.verticalBrush
+import androidx.compose.runtime.ReadOnlyComposable
 import com.tamixa.ui.theme.TamixaDesignTokens
 import com.tamixa.ui.theme.TamixaDialogDefaults
 import com.tamixa.ui.components.NarrativeSceneOverlay
@@ -132,10 +137,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.shadow
 
-private val PlayerScreenInk = TamixaColors.cream
-private val PlayerScreenMuted = TamixaColors.grayText
-private val PlayerTrackMuted = Color.White.copy(alpha = 0.3f)
-private val PlayerCardStroke = TamixaColors.cream.copy(alpha = 0.34f)
+/** Text drawn straight on the screen background (title, section labels). */
+private val PlayerScreenInk: Color @Composable @ReadOnlyComposable get() = TamixaTheme.colors.textOnBackground
+private val PlayerScreenMuted: Color @Composable @ReadOnlyComposable get() = TamixaTheme.colors.textOnBackgroundSoft
+/** Text and icons on the player panel and story cards. */
+private val PlayerPanelInk: Color @Composable @ReadOnlyComposable get() = TamixaTheme.colors.textPrimary
+private val PlayerPanelMuted: Color @Composable @ReadOnlyComposable get() = TamixaTheme.colors.textSecondary
+private val PlayerTrackMuted: Color @Composable @ReadOnlyComposable get() = TamixaTheme.colors.progressTrack
 
 /** Circular hero chrome — uses [clickable] so taps work above video/cover layers. */
 @Composable
@@ -144,17 +152,19 @@ private fun PlayerHeroCircleButton(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
+    val c = TamixaTheme.colors
     Box(
         modifier = modifier
             .size(48.dp)
             .shadow(
                 elevation = 3.dp,
                 shape = CircleShape,
-                ambientColor = Color(0xFF2C2520).copy(alpha = 0.14f),
-                spotColor = Color.White.copy(alpha = 0.1f),
+                ambientColor = c.cardShadow,
+                spotColor = c.cardShadow,
             )
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.97f))
+            .background(c.iconButtonFill)
+            .border(if (TamixaTheme.isAncient) 2.dp else 1.dp, c.iconButtonBorder, CircleShape)
             .clickable(onClick = onClick, role = Role.Button),
         contentAlignment = Alignment.Center
     ) {
@@ -169,7 +179,7 @@ private fun AudioPlayerOverlayBack(onBack: () -> Unit, modifier: Modifier = Modi
         Icon(
             Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = Strings.back(),
-            tint = TamixaColors.onInputSurface,
+            tint = TamixaTheme.colors.iconButtonIcon,
             modifier = Modifier.size(24.dp)
         )
     }
@@ -318,14 +328,13 @@ fun AudioPlayerScreen(
                                         textAlign = TextAlign.Center
                                     )
                                     if (onRetryLoad != null) {
-                                        Button(
+                                        Spacer(Modifier.height(16.dp))
+                                        ThemedPrimaryButton(
+                                            text = Strings.retry(),
                                             onClick = onRetryLoad,
-                                            shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius)
-                                        ) {
-                                            Icon(Icons.Default.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(Strings.retry())
-                                        }
+                                            icon = Icons.Default.Replay,
+                                            minHeight = 48.dp,
+                                        )
                                     }
                                 }
                                 AudioPlayerOverlayBack(
@@ -341,7 +350,7 @@ fun AudioPlayerScreen(
                         isLoading -> {
                             Box(modifier = Modifier.fillMaxSize()) {
                                 MagicLoadingOverlay(
-                                    progressColor = com.tamixa.ui.theme.TamixaColors.goldAccent,
+                                    progressColor = TamixaTheme.colors.brand,
                                     message = loadingMessage
                                 )
                                 AudioPlayerOverlayBack(
@@ -728,7 +737,7 @@ private fun PlayerCompactAction(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = if (enabled) PlayerScreenMuted else PlayerScreenMuted.copy(alpha = 0.45f),
+            color = if (enabled) PlayerPanelMuted else PlayerPanelMuted.copy(alpha = 0.45f),
             maxLines = 1
         )
     }
@@ -820,7 +829,8 @@ private fun PlayerContent(
             null
         }
     }
-    val accent = com.tamixa.ui.theme.TamixaColors.goldAccent
+    val themeColors = TamixaTheme.colors
+    val accent = themeColors.brand
     var showRemixDialog by remember(story.id) { mutableStateOf(false) }
     var remixInstruction by remember(story.id) { mutableStateOf("") }
     val remixHandler = onRemix?.takeIf { story.parentId != 0L }
@@ -850,8 +860,8 @@ private fun PlayerContent(
     val scrollState = rememberScrollState()
     val posSec = (barProgress * barTotalSec).toInt()
     val seekSec = (TamixaConstants.SEEK_MS / 1000).toInt()
-    val snippetSurface = TamixaColors.nightSkySurface
-    val heroControlTint = TamixaColors.onInputSurface
+    val heroControlTint = themeColors.iconButtonIcon
+    val cardShape = RoundedCornerShape(TamixaTheme.shapes.cardRadius)
     val narrativeVisuals = narrativeScenes.orEmpty()
     val chapterTicks = remember(narrativeVisuals, questionMarks) {
         (narrativeVisuals.map { it.startProgress } + questionMarks).filter { it in 0.02f..0.98f }.distinct().sorted()
@@ -927,6 +937,7 @@ private fun PlayerContent(
                 Text(
                     text = story.title?.takeIf { it.isNotBlank() } ?: story.theme,
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    fontFamily = TamixaTheme.fonts.display,
                     color = PlayerScreenInk,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
@@ -1139,29 +1150,7 @@ private fun PlayerContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    Text(
-                        text = Strings.playerInteractivePracticeChip(),
-                        modifier = Modifier
-                            .shadow(
-                                4.dp,
-                                RoundedCornerShape(10.dp),
-                                ambientColor = Color.Black.copy(alpha = 0.12f),
-                                spotColor = Color.White.copy(alpha = 0.08f),
-                            )
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(
-                                Brush.horizontalGradient(
-                                    colors = listOf(
-                                        TamixaColors.deepTeal.copy(alpha = 0.92f),
-                                        TamixaColors.terracotta.copy(alpha = 0.88f),
-                                    ),
-                                ),
-                            )
-                            .border(1.dp, Color.White.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
-                        color = Color.White,
-                    )
+                    ThemedChip(text = Strings.playerInteractivePracticeChip(), selected = true)
                 }
             }
             if (showInteractivePracticeChip && transcriptForDisplay.isNotBlank()) {
@@ -1197,15 +1186,14 @@ private fun PlayerContent(
                 )
                 Spacer(Modifier.height(12.dp))
                 Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = snippetSurface,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, PlayerCardStroke),
-                    modifier = Modifier.fillMaxWidth(),
+                    shape = cardShape,
+                    color = Color.Transparent,
+                    modifier = Modifier.fillMaxWidth().themedCard(cardShape),
                 ) {
                     Text(
                         text = storyTextForDisplay,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = PlayerScreenInk.copy(alpha = 0.92f),
+                        color = PlayerPanelInk,
                         lineHeight = 26.sp,
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
                     )
@@ -1222,18 +1210,19 @@ private fun PlayerContent(
                     Text(
                         text = Strings.playerRelatedStories(),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        fontFamily = TamixaTheme.fonts.display,
                         color = PlayerScreenInk,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                     relatedStories.take(3).forEach { relatedStory ->
                         Surface(
                             onClick = { onRelatedStoryClick(relatedStory) },
-                            shape = RoundedCornerShape(TamixaDesignTokens.cardRadius),
-                            color = snippetSurface,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, PlayerCardStroke),
+                            shape = cardShape,
+                            color = Color.Transparent,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 6.dp)
+                                .themedCard(cardShape)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -1246,7 +1235,7 @@ private fun PlayerContent(
                                     modifier = Modifier
                                         .size(60.dp)
                                         .clip(RoundedCornerShape(12.dp))
-                                        .background(TamixaColors.warmSurfaceVariant)
+                                        .background(themeColors.panelFill)
                                 ) {
                                     StoryCoverImage(
                                         story = relatedStory,
@@ -1262,7 +1251,7 @@ private fun PlayerContent(
                                     Text(
                                         text = relatedStory.title?.takeIf { it.isNotBlank() } ?: relatedStory.theme,
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = PlayerScreenInk,
+                                        color = PlayerPanelInk,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -1275,19 +1264,19 @@ private fun PlayerContent(
                                             Text(
                                                 text = category,
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = PlayerScreenMuted
+                                                color = PlayerPanelMuted
                                             )
                                         }
                                         if (relatedStory.readingTimeMinutes > 0) {
                                             Text(
                                                 text = "•",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = PlayerScreenMuted
+                                                color = PlayerPanelMuted
                                             )
                                             Text(
                                                 text = "${relatedStory.readingTimeMinutes} min",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = PlayerScreenMuted
+                                                color = PlayerPanelMuted
                                             )
                                         }
                                     }
@@ -1314,9 +1303,13 @@ private fun PlayerContent(
             enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
             exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
         ) {
+        val panelShape = RoundedCornerShape(topStart = TamixaTheme.shapes.cardRadius, topEnd = TamixaTheme.shapes.cardRadius)
         Surface(
-            color = TamixaColors.nightSkyBg,
-            modifier = Modifier.fillMaxWidth()
+            color = Color.Transparent,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp)
+                .themedCard(panelShape)
         ) {
             Column(
                 modifier = Modifier
@@ -1330,7 +1323,7 @@ private fun PlayerContent(
                     Text(
                         text = formatPlaybackClock(posSec),
                         style = MaterialTheme.typography.labelMedium,
-                        color = PlayerScreenMuted,
+                        color = PlayerPanelMuted,
                         modifier = Modifier.width(44.dp),
                         maxLines = 1
                     )
@@ -1342,6 +1335,7 @@ private fun PlayerContent(
                     ) {
                         val frac = barProgress.coerceIn(0f, 1f)
                         val thumb = 14.dp
+                        val tickColor = PlayerPanelInk.copy(alpha = 0.45f)
                         if (chapterTicks.isNotEmpty()) {
                             Canvas(
                                 modifier = Modifier
@@ -1349,7 +1343,6 @@ private fun PlayerContent(
                                     .align(Alignment.Center)
                                     .height(10.dp)
                             ) {
-                                val tickColor = PlayerScreenInk.copy(alpha = 0.45f)
                                 val h = size.height
                                 chapterTicks.forEach { t ->
                                     val x = size.width * t.coerceIn(0f, 1f)
@@ -1368,7 +1361,7 @@ private fun PlayerContent(
                                 .align(Alignment.Center)
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(3.dp)),
-                            color = accent,
+                            color = themeColors.progressFill,
                             trackColor = PlayerTrackMuted
                         )
                         val offsetX = (maxWidth - thumb) * frac
@@ -1380,17 +1373,18 @@ private fun PlayerContent(
                                 .shadow(
                                     elevation = 4.dp,
                                     shape = CircleShape,
-                                    ambientColor = Color(0xFF2C2520).copy(alpha = 0.2f),
+                                    ambientColor = themeColors.cardShadow,
                                     spotColor = accent.copy(alpha = 0.35f),
                                 )
                                 .clip(CircleShape)
-                                .background(accent)
+                                .background(themeColors.progressFill)
+                                .border(2.dp, themeColors.cardFillStrong, CircleShape)
                         )
                     }
                     Text(
                         text = formatPlaybackClock(barTotalSec),
                         style = MaterialTheme.typography.labelMedium,
-                        color = PlayerScreenMuted,
+                        color = PlayerPanelMuted,
                         modifier = Modifier.width(44.dp),
                         maxLines = 1,
                         textAlign = TextAlign.End
@@ -1400,7 +1394,7 @@ private fun PlayerContent(
                     Text(
                         text = Strings.playerReflectionCue(),
                         style = MaterialTheme.typography.bodySmall,
-                        color = PlayerScreenInk.copy(alpha = 0.88f),
+                        color = PlayerPanelInk.copy(alpha = 0.88f),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 4.dp, vertical = 4.dp),
@@ -1418,7 +1412,7 @@ private fun PlayerContent(
                             onClick = onVolumeClick,
                             modifier = Modifier.size(40.dp)
                         ) {
-                            Icon(Icons.Default.GraphicEq, contentDescription = "Volume", tint = PlayerScreenInk, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Default.GraphicEq, contentDescription = "Volume", tint = PlayerPanelInk, modifier = Modifier.size(22.dp))
                         }
                     } else {
                         Spacer(Modifier.width(40.dp))
@@ -1428,34 +1422,46 @@ private fun PlayerContent(
                         enabled = isPlayerReady,
                         modifier = Modifier.size(40.dp)
                     ) {
-                        Icon(Icons.Default.Replay, contentDescription = Strings.playerSkipSeconds(seekSec), tint = PlayerScreenInk, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.Replay, contentDescription = Strings.playerSkipSeconds(seekSec), tint = PlayerPanelInk, modifier = Modifier.size(22.dp))
                     }
                     Surface(
                         onClick = { if (isPlayerReady) onPlayPause() },
                         shape = CircleShape,
-                        color = accent,
+                        color = Color.Transparent,
                         modifier = Modifier
                             .size(58.dp)
                             .shadow(
                                 elevation = 8.dp,
                                 shape = CircleShape,
-                                ambientColor = Color(0xFF2C2520).copy(alpha = 0.22f),
+                                ambientColor = themeColors.cardShadow,
                                 spotColor = accent.copy(alpha = 0.28f),
                             ),
                         shadowElevation = 0.dp
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(themeColors.primaryButton.verticalBrush(), CircleShape)
+                                .then(
+                                    if (themeColors.primaryButtonBorder != Color.Transparent) {
+                                        Modifier.border(2.dp, themeColors.primaryButtonBorder, CircleShape)
+                                    } else {
+                                        Modifier
+                                    }
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
                             if (isPlayerReady) {
                                 Icon(
                                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                                     contentDescription = if (isPlaying) Strings.pause() else Strings.play(),
-                                    tint = Color.White,
+                                    tint = themeColors.primaryButtonText,
                                     modifier = Modifier.size(34.dp)
                                 )
                             } else {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(28.dp),
-                                    color = Color.White,
+                                    color = themeColors.primaryButtonText,
                                     strokeWidth = 2.5.dp
                                 )
                             }
@@ -1466,20 +1472,20 @@ private fun PlayerContent(
                         enabled = isPlayerReady,
                         modifier = Modifier.size(40.dp)
                     ) {
-                        Icon(Icons.Default.FastForward, contentDescription = Strings.playerSkipSeconds(seekSec), tint = PlayerScreenInk, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.FastForward, contentDescription = Strings.playerSkipSeconds(seekSec), tint = PlayerPanelInk, modifier = Modifier.size(22.dp))
                     }
                     if (onShare != null) {
                         IconButton(onClick = onShare, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 Icons.Outlined.Share,
                                 contentDescription = Strings.playerShare(),
-                                tint = PlayerScreenInk,
+                                tint = PlayerPanelInk,
                                 modifier = Modifier.size(22.dp),
                             )
                         }
                     }
                     IconButton(onClick = onSleepTimer, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.Outlined.Schedule, contentDescription = Strings.sleepTimer(), tint = PlayerScreenInk, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Outlined.Schedule, contentDescription = Strings.sleepTimer(), tint = PlayerPanelInk, modifier = Modifier.size(22.dp))
                     }
                     if (remixHandler != null) {
                         IconButton(
@@ -1490,7 +1496,7 @@ private fun PlayerContent(
                             Icon(
                                 Icons.Default.Edit,
                                 contentDescription = Strings.editStory(),
-                                tint = if (isPlaying) PlayerScreenMuted.copy(alpha = 0.4f) else PlayerScreenInk,
+                                tint = if (isPlaying) PlayerPanelMuted.copy(alpha = 0.4f) else PlayerPanelInk,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -1506,21 +1512,21 @@ private fun PlayerContent(
                     PlayerCompactAction(
                         icon = if (isFavorite) Icons.Default.Check else Icons.AutoMirrored.Outlined.PlaylistAdd,
                         label = if (isFavorite) Strings.playerInList() else Strings.playerAddToList(),
-                        tint = if (isFavorite) accent else PlayerScreenInk,
+                        tint = if (isFavorite) accent else PlayerPanelInk,
                         enabled = onAddToList != null,
                         onClick = { onAddToList?.invoke() }
                     )
                     PlayerCompactAction(
                         icon = Icons.Default.Download,
                         label = Strings.download(),
-                        tint = PlayerScreenInk,
+                        tint = PlayerPanelInk,
                         enabled = onDownload != null,
                         onClick = { onDownload?.invoke() }
                     )
                     PlayerCompactAction(
                         icon = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         label = Strings.playerLike(),
-                        tint = if (isFavorite) accent else PlayerScreenInk,
+                        tint = if (isFavorite) accent else PlayerPanelInk,
                         enabled = onFavoriteToggle != null,
                         onClick = { onFavoriteToggle?.invoke() }
                     )
@@ -1538,8 +1544,8 @@ private fun PlayerContent(
                         Surface(
                             onClick = { speedMenuExpanded = true },
                             shape = RoundedCornerShape(16.dp),
-                            color = TamixaColors.nightSkySurfaceVariant.copy(alpha = 0.7f),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, PlayerCardStroke),
+                            color = themeColors.chipFill,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, themeColors.chipBorder),
                             modifier = Modifier.wrapContentSize()
                         ) {
                             Row(
@@ -1550,17 +1556,17 @@ private fun PlayerContent(
                                 Text(
                                     text = Strings.playerSpeed(),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = PlayerScreenMuted
+                                    color = PlayerPanelMuted
                                 )
                                 Text(
                                     text = "${playbackSpeed}x",
                                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                                    color = PlayerScreenInk
+                                    color = PlayerPanelInk
                                 )
                                 Icon(
                                     Icons.Default.ArrowDropDown,
                                     contentDescription = null,
-                                    tint = PlayerScreenInk,
+                                    tint = PlayerPanelInk,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -1969,7 +1975,7 @@ private fun StorySubtitleLine(
                 shown.words.forEachIndexed { i, word ->
                     if (i > 0) append(" ")
                     if (i == shown.highlight) {
-                        pushStyle(SpanStyle(color = TamixaColors.goldAccent))
+                        pushStyle(SpanStyle(color = SubtitleHighlight))
                         append(word)
                         pop()
                     } else {
@@ -1988,6 +1994,9 @@ private fun StorySubtitleLine(
         )
     }
 }
+
+/** Spoken-word highlight in the subtitle; it always sits on the dark fade over the picture. */
+private val SubtitleHighlight = Color(0xFFFFD166)
 
 private data class SubtitleLineState(val key: Int, val words: List<String>, val highlight: Int)
 
@@ -2029,9 +2038,9 @@ private fun StoryTranscriptSection(
     wordWeightedHeuristic: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val surfaceColor = com.tamixa.ui.theme.TamixaColors.nightSkySurfaceVariant.copy(alpha = 0.6f)
-    val textColor = com.tamixa.ui.theme.TamixaColors.cream
-    val highlightColor = com.tamixa.ui.theme.TamixaColors.goldAccent
+    val textColor = TamixaTheme.colors.textPrimary
+    val highlightColor = TamixaTheme.colors.brand
+    val transcriptShape = RoundedCornerShape(TamixaTheme.shapes.tileRadius)
 
     val readAlong = rememberReadAlongPosition(content, progress, wordTimings, durationSeconds, wordWeightedHeuristic)
     val sentences = readAlong.sentences
@@ -2044,17 +2053,18 @@ private fun StoryTranscriptSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Surface(
-            shape = RoundedCornerShape(TamixaDesignTokens.inputRadius),
-            color = surfaceColor,
+            shape = transcriptShape,
+            color = Color.Transparent,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 108.dp, max = 288.dp)
+                .themedCard(transcriptShape)
         ) {
             if (content.isNullOrBlank() || currentSentence.isBlank()) {
                 Text(
                     text = Strings.transcriptUnavailable(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = textColor.copy(alpha = 0.85f),
+                    color = TamixaTheme.colors.textSecondary,
                     modifier = Modifier.padding(TamixaDesignTokens.cardSpacing)
                 )
             } else {
@@ -2069,7 +2079,7 @@ private fun StoryTranscriptSection(
                         if (wordStart > searchStart) append(currentSentence.substring(searchStart, wordStart))
                         when {
                             wi < safeHighlightIndex -> {
-                                pushStyle(SpanStyle(color = textColor.copy(alpha = 0.45f)))
+                                pushStyle(SpanStyle(color = textColor.copy(alpha = 0.55f)))
                                 append(currentSentence.substring(wordStart, wordEnd))
                                 pop()
                             }
@@ -2080,7 +2090,7 @@ private fun StoryTranscriptSection(
                                 pop()
                             }
                             else -> {
-                                pushStyle(SpanStyle(color = textColor.copy(alpha = 0.7f)))
+                                pushStyle(SpanStyle(color = textColor.copy(alpha = 0.8f)))
                                 append(currentSentence.substring(wordStart, wordEnd))
                                 pop()
                             }
@@ -2094,7 +2104,7 @@ private fun StoryTranscriptSection(
                     if (searchStart < currentSentence.length) append(currentSentence.substring(searchStart))
                     if (nextSentence != null && nextSentence.isNotBlank()) {
                         append("\n\n")
-                        pushStyle(SpanStyle(color = textColor.copy(alpha = 0.5f)))
+                        pushStyle(SpanStyle(color = textColor.copy(alpha = 0.6f)))
                         append(nextSentence)
                         pop()
                     }

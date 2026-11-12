@@ -11,8 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.tamixa.ui.components.PastelPageHeader
-import com.tamixa.ui.components.PastelSkyBackground
+import com.tamixa.ui.components.ThemedPageHeader
+import com.tamixa.ui.components.ThemedScreenBackground
 import com.tamixa.ui.strings.HomeStrings
 
 /** Home → Explore Educational Games → See all: every Tamixa game on the Pastel Sky background. */
@@ -22,9 +22,9 @@ fun AllGamesScreen(
     gamesContent: @Composable (Modifier) -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
-        PastelSkyBackground()
+        ThemedScreenBackground()
         Column(Modifier.fillMaxSize()) {
-            PastelPageHeader(title = HomeStrings.allGames(), onBack = onBack)
+            ThemedPageHeader(title = HomeStrings.allGames(), onBack = onBack)
             Column(
                 modifier = Modifier
                     .fillMaxSize()

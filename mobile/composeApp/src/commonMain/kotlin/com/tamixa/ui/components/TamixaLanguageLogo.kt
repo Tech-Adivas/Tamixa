@@ -1,5 +1,7 @@
 package com.tamixa.ui.components
 
+import androidx.compose.ui.unit.sp
+import com.tamixa.ui.theme.TamixaTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,6 +21,11 @@ fun TamixaLanguageLogo(
     alignment: Alignment = Alignment.Center
 ) {
     Box(modifier = modifier, contentAlignment = alignment) {
-        TamixaFullLogo(size = size)
+        if (TamixaTheme.isAncient) {
+            // Gold heritage wordmark, about as wide as the Modern icon is tall.
+            HeritageWordmark(fontSize = (size.value * 0.2f).sp)
+        } else {
+            TamixaFullLogo(size = size)
+        }
     }
 }

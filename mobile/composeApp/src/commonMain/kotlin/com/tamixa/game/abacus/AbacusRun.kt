@@ -2,15 +2,25 @@ package com.tamixa.game.abacus
 
 import kotlinx.serialization.Serializable
 import kotlin.random.Random
+import com.tamixa.ui.strings.AbacusStrings
 
 /** What the player is playing. */
 @Serializable
-enum class AbacusRunKind(val key: String, val title: String) {
-    LEVEL("level", "Level"),
-    TIME_ATTACK("time-attack", "Time Attack"),
-    ACCURACY("accuracy", "Accuracy Challenge"),
-    ENDLESS("endless", "Endless Challenge"),
-    DAILY("daily", "Daily Abacus Challenge");
+enum class AbacusRunKind(val key: String) {
+    LEVEL("level"),
+    TIME_ATTACK("time-attack"),
+    ACCURACY("accuracy"),
+    ENDLESS("endless"),
+    DAILY("daily");
+
+    /** Display name in the app language. */
+    val title: String get() = when (this) {
+        LEVEL -> AbacusStrings.modeLevel()
+        TIME_ATTACK -> AbacusStrings.timeAttack()
+        ACCURACY -> AbacusStrings.accuracyChallenge()
+        ENDLESS -> AbacusStrings.endlessChallenge()
+        DAILY -> AbacusStrings.dailyAbacusChallenge()
+    }
 
     companion object {
         fun byKey(key: String): AbacusRunKind? = entries.firstOrNull { it.key == key }
@@ -129,7 +139,7 @@ object AbacusRuns {
             level = spec.number,
             answers = AbacusQuestionGenerator.levelQuestions(spec.number, random).map { AbacusAnswer(it) },
             limitMs = spec.timeLimitSeconds * 1_000L,
-            label = "Level ${spec.number}",
+            label = AbacusStrings.level(spec.number),
         )
     }
 
@@ -152,14 +162,14 @@ object AbacusRuns {
         kind = AbacusRunKind.ACCURACY,
         answers = AbacusQuestionGenerator.accuracyQuestions(difficulty, random).map { AbacusAnswer(it) },
         limitMs = if (timed) ACCURACY_TIMER_MS else null,
-        label = "${AbacusRunKind.ACCURACY.title} · ${difficulty.title}",
+        label = AbacusStrings.accuracyWithDifficulty(difficulty.title),
     )
 
     fun daily(dateIso: String, playerId: String, stage: Int, practice: Boolean): AbacusRun = AbacusRun(
         kind = AbacusRunKind.DAILY,
         answers = AbacusQuestionGenerator.dailyQuestions(dateIso, playerId, stage).map { AbacusAnswer(it) },
         practice = practice,
-        label = if (practice) "Daily practice" else "Daily challenge",
+        label = if (practice) AbacusStrings.dailyPractice() else AbacusStrings.dailyChallenge(),
     )
 
     /** Checks the number read from the abacus against the current question. */

@@ -51,6 +51,7 @@ import com.tamixa.ui.screen.puzzle.PuzzleScaffold
 import com.tamixa.ui.screen.puzzle.StarRow
 import com.tamixa.ui.strings.MemoryMatchStrings
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
 
 /** 20-level grid: locked / open / completed with stars. Completed levels can always be replayed. */
 @Composable
@@ -145,13 +146,13 @@ private fun LevelTile(level: MemoryLevel, progress: MemoryMatchProgress, onClick
                 color = if (unlocked) Color.White else FrostedUi.textSoft,
             )
             Box(
-                Modifier.size(40.dp).background(Color.White.copy(alpha = if (unlocked) 0.22f else 0.08f), CircleShape),
+                Modifier.size(40.dp).background(if (unlocked) Color.White.copy(alpha = 0.22f) else TamixaTheme.colors.lockBadge, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 if (unlocked) {
                     Text(level.theme.icon.glyph, fontSize = 22.sp)
                 } else {
-                    Icon(Icons.Filled.Lock, contentDescription = null, tint = FrostedUi.textSoft, modifier = Modifier.size(22.dp))
+                    Icon(Icons.Filled.Lock, contentDescription = null, tint = TamixaTheme.colors.lockIcon, modifier = Modifier.size(22.dp))
                 }
             }
             StarRow(earned = result?.stars ?: 0, size = 15.dp)

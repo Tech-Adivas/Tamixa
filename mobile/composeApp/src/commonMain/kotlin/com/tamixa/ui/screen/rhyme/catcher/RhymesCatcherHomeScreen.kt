@@ -2,7 +2,6 @@ package com.tamixa.ui.screen.rhyme.catcher
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
@@ -68,11 +66,15 @@ import com.tamixa.ui.screen.puzzle.GlowProgressBar
 import com.tamixa.ui.screen.puzzle.HubPalette
 import com.tamixa.ui.screen.puzzle.Play3DButton
 import com.tamixa.ui.screen.puzzle.SparklingStar
-import com.tamixa.ui.screen.puzzle.drawNeonBorder
+import com.tamixa.ui.screen.puzzle.HubPanel
+import com.tamixa.ui.screen.puzzle.HubSkeleton
+import com.tamixa.ui.screen.puzzle.StarRow
+import com.tamixa.ui.screen.puzzle.hubCard
 import com.tamixa.ui.screen.puzzle.rememberLoop
 import com.tamixa.ui.screen.rhyme.RhymeArt
 import com.tamixa.ui.strings.RhymeCatcherStrings
-import androidx.compose.ui.draw.drawBehind
+import com.tamixa.ui.components.ThemedChip
+import com.tamixa.ui.theme.TamixaTheme
 
 /** Rhyme length from the existing data (line count) — shown as Short / Medium / Long; no invented difficulty. */
 internal enum class RhymeLength { Short, Medium, Long }
@@ -189,7 +191,7 @@ fun RhymesCatcherHomeScreen(
             }
             when {
                 rhymes == null && !failed -> items(6, key = { "skeleton-$it" }) {
-                    Skeleton(Modifier.fillMaxWidth().aspectRatio(0.7f))
+                    HubSkeleton(Modifier.fillMaxWidth().aspectRatio(0.7f))
                 }
                 failed -> item(span = { GridItemSpan(maxLineSpan) }, key = "error") {
                     MessagePanel(RhymeCatcherStrings.loadFailed(), action = RhymeCatcherStrings.retry()) { reload++ }
@@ -221,16 +223,17 @@ private fun TopBar(onBack: () -> Unit) {
         Surface(
             onClick = onBack,
             shape = CircleShape,
-            color = Color.White.copy(alpha = 0.12f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)),
+            color = TamixaTheme.colors.iconButtonFill,
+            border = BorderStroke(if (TamixaTheme.isAncient) 2.dp else 1.dp, TamixaTheme.colors.iconButtonBorder),
+            shadowElevation = 4.dp,
             modifier = Modifier.size(48.dp).semantics { contentDescription = RhymeCatcherStrings.back() },
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = TamixaTheme.colors.iconButtonIcon, modifier = Modifier.size(24.dp))
             }
         }
         Spacer(Modifier.width(14.dp))
-        Text(RhymeCatcherStrings.title(), style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold), color = Color.White)
+        Text(RhymeCatcherStrings.title(), style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold), color = TamixaTheme.colors.textOnBackground)
     }
 }
 
@@ -242,7 +245,7 @@ private fun Header(animate: Boolean) {
         Text(
             RhymeCatcherStrings.header(),
             style = TextStyle(fontSize = 25.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold),
-            color = Color.White,
+            color = TamixaTheme.colors.textOnBackground,
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f, fill = false),
         )
@@ -254,23 +257,18 @@ private fun Header(animate: Boolean) {
 private fun HeroCard(balance: com.tamixa.domain.RewardBalance?, caught: Int, rhymeCount: Int, animate: Boolean) {
     val pulse = rememberLoop(animate, durationMs = 2_200, reverse = true, still = 0.6f)
     val style = CatcherHeroStyle
-    val shape = RoundedCornerShape(28.dp)
     Box(
         Modifier
             .fillMaxWidth()
-            .drawBehind { drawNeonBorder(style.glow, 28.dp.toPx(), pulse.value) }
-            .clip(shape)
-            .background(Brush.linearGradient(style.glass))
-            .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.16f), 0.4f to Color.Transparent))
-            .border(1.5.dp, Brush.linearGradient(listOf(style.glow, style.glow.copy(alpha = 0.35f), style.glow)), shape),
+            .hubCard(style, 28.dp, pulse),
     ) {
         Column(Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SingingMascot(size = 104.dp, animate = animate)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(RhymeCatcherStrings.title(), style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold), color = Color.White)
-                    Text(RhymeCatcherStrings.tagline(), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 19.sp), color = style.accentText)
+                    Text(RhymeCatcherStrings.title(), style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textPrimary)
+                    Text(RhymeCatcherStrings.tagline(), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 19.sp), color = style.buttonDepth)
                     Spacer(Modifier.height(6.dp))
                     Text(RhymeCatcherStrings.description(), style = TextStyle(fontSize = 14.sp, lineHeight = 19.sp), color = HubPalette.textSoft)
                 }
@@ -293,20 +291,20 @@ private fun HeroCard(balance: com.tamixa.domain.RewardBalance?, caught: Int, rhy
 
 @Composable
 private fun SearchField(value: String, onChange: (String) -> Unit) {
-    GlassPanel(Modifier.fillMaxWidth().height(52.dp), corner = 26.dp) {
+    HubPanel(Modifier.fillMaxWidth().height(52.dp), corner = 26.dp) {
         Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Search, contentDescription = null, tint = Color.White.copy(alpha = 0.8f))
+            Icon(Icons.Filled.Search, contentDescription = null, tint = TamixaTheme.colors.inputLabel)
             Spacer(Modifier.width(10.dp))
             Box(Modifier.weight(1f)) {
                 if (value.isEmpty()) {
-                    Text(RhymeCatcherStrings.search(), color = Color.White.copy(alpha = 0.55f), style = TextStyle(fontSize = 16.sp))
+                    Text(RhymeCatcherStrings.search(), color = TamixaTheme.colors.inputLabel, style = TextStyle(fontSize = 16.sp))
                 }
                 BasicTextField(
                     value = value,
                     onValueChange = { onChange(it.take(60)) },
                     singleLine = true,
-                    textStyle = TextStyle(fontSize = 16.sp, color = Color.White),
-                    cursorBrush = SolidColor(Color.White),
+                    textStyle = TextStyle(fontSize = 16.sp, color = TamixaTheme.colors.inputText),
+                    cursorBrush = SolidColor(TamixaTheme.colors.brand),
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = RhymeCatcherStrings.search() },
                 )
             }
@@ -317,17 +315,17 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
 @Composable
 private fun <T> FilterRow(options: List<T?>, selected: T?, label: (T?) -> String, onSelect: (T?) -> Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { o -> GlassChip(label(o), selected = o == selected, onClick = { onSelect(o) }) }
+        options.forEach { o -> ThemedChip(label(o), selected = o == selected, onClick = { onSelect(o) }) }
     }
 }
 
 @Composable
 private fun MessagePanel(text: String, action: String?, onAction: () -> Unit) {
-    GlassPanel(Modifier.fillMaxWidth()) {
+    HubPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("🎵", fontSize = 36.sp)
             Spacer(Modifier.height(8.dp))
-            Text(text, color = Color.White, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
+            Text(text, color = TamixaTheme.colors.textPrimary, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
             if (action != null) {
                 Spacer(Modifier.height(14.dp))
                 Play3DButton(action, CatcherHeroStyle, onAction, Modifier.width(200.dp))
@@ -342,7 +340,7 @@ private fun RhymeSelectionCard(rhyme: RhymeSummary, coverUrl: String?, progress:
     val style = CatcherCardStyles[styleIndex]
     val record = progress.recordFor(rhyme.id)
     val done = (record?.timesCompleted ?: 0) > 0
-    GlassPanel(Modifier.fillMaxWidth(), glow = style.glow) {
+    HubPanel(Modifier.fillMaxWidth(), glow = style.glow) {
         Column(Modifier.fillMaxWidth().padding(10.dp)) {
             Box {
                 RhymeArt(
@@ -366,7 +364,7 @@ private fun RhymeSelectionCard(rhyme: RhymeSummary, coverUrl: String?, progress:
             Text(
                 rhyme.title,
                 style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 20.sp),
-                color = Color.White,
+                color = TamixaTheme.colors.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -374,7 +372,7 @@ private fun RhymeSelectionCard(rhyme: RhymeSummary, coverUrl: String?, progress:
             Text(
                 "${rhyme.category.replaceFirstChar { it.uppercase() }} · ${rhyme.language.uppercase()} · ${RhymeCatcherStrings.ages(rhyme.ageMin, rhyme.ageMax)}",
                 style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                color = style.accentText,
+                color = style.buttonDepth,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -391,7 +389,7 @@ private fun RhymeSelectionCard(rhyme: RhymeSummary, coverUrl: String?, progress:
             )
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Stars(record?.stars ?: 0, size = 15.dp)
+                StarRow(record?.stars ?: 0, size = 15.dp)
                 Spacer(Modifier.weight(1f))
                 if (record != null && done) {
                     Text(
@@ -413,24 +411,19 @@ fun RhymesCatcherBanner(onOpen: () -> Unit) {
     val animate = !platformIsReduceMotionEnabled()
     val pulse = rememberLoop(animate, durationMs = 2_200, reverse = true, still = 0.6f)
     val style = CatcherHeroStyle
-    val shape = RoundedCornerShape(24.dp)
     Box(
         Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .drawBehind { drawNeonBorder(style.glow, 24.dp.toPx(), pulse.value) }
-            .clip(shape)
-            .background(Brush.linearGradient(listOf(Color(0xFF2A1260), Color(0xFF6D28D9), Color(0xFFBE185D))))
-            .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.16f), 0.45f to Color.Transparent))
-            .border(1.5.dp, Brush.linearGradient(listOf(style.glow, style.glow.copy(alpha = 0.35f), style.glow)), shape),
+            .hubCard(style, 24.dp, pulse),
     ) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SingingMascot(size = 76.dp, animate = animate)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(RhymeCatcherStrings.title(), style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold), color = Color.White)
-                    Text(RhymeCatcherStrings.tagline(), style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, lineHeight = 18.sp), color = style.accentText)
+                    Text(RhymeCatcherStrings.title(), style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold), color = TamixaTheme.colors.textPrimary)
+                    Text(RhymeCatcherStrings.tagline(), style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, lineHeight = 18.sp), color = style.buttonDepth)
                 }
             }
             Spacer(Modifier.height(10.dp))

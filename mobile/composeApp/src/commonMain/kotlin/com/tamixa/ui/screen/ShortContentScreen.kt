@@ -37,10 +37,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tamixa.network.ShortContentResponseDto
-import com.tamixa.ui.components.PastelChip
-import com.tamixa.ui.components.PastelPageHeader
-import com.tamixa.ui.components.PastelPillTabs
-import com.tamixa.ui.components.PastelSkyBackground
+import com.tamixa.ui.components.ThemedChip
+import com.tamixa.ui.components.ThemedPageHeader
+import com.tamixa.ui.components.ThemedSegmentedTabs
+import com.tamixa.ui.components.ThemedScreenBackground
 import com.tamixa.ui.components.TamixaBottomBar
 import com.tamixa.ui.components.TamixaTab
 import com.tamixa.ui.strings.Strings
@@ -90,11 +90,11 @@ fun ShortContentScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        PastelSkyBackground()
+        ThemedScreenBackground()
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = {
-                PastelPageHeader(
+                ThemedPageHeader(
                     title = Strings.funAndLearn(),
                     onBack = onBack,
                 )
@@ -127,7 +127,7 @@ fun ShortContentScreen(
                             }
                         }
                         if (tabs.size <= 3) {
-                            PastelPillTabs(
+                            ThemedSegmentedTabs(
                                 tabs = labels,
                                 selectedIndex = tabs.indexOf(selectedType).coerceAtLeast(0),
                                 onSelect = { selectedType = tabs[it] },
@@ -138,7 +138,7 @@ fun ShortContentScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 tabs.forEachIndexed { i, type ->
-                                    PastelChip(labels[i], selected = type == selectedType, onClick = { selectedType = type })
+                                    ThemedChip(labels[i], selected = type == selectedType, onClick = { selectedType = type })
                                 }
                             }
                         }

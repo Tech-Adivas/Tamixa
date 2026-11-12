@@ -29,6 +29,14 @@ class FakeTangramPreferences : PreferencesPort {
     override suspend fun getAbacusProgress(): String = abacus
     override suspend fun setAbacusProgress(value: String) { abacus = value }
 
+    var activities: String = ""
+    override suspend fun getActivitiesData(): String = activities
+    override suspend fun setActivitiesData(value: String) { activities = value }
+
+    var discovery: String = ""
+    override suspend fun getDiscoveryData(): String = discovery
+    override suspend fun setDiscoveryData(value: String) { discovery = value }
+
     override suspend fun getUseSystemTheme(): Boolean = false
     override suspend fun setUseSystemTheme(use: Boolean) {}
     override suspend fun getDarkMode(): Boolean = false
@@ -53,6 +61,8 @@ class FakeTangramPreferences : PreferencesPort {
     override suspend fun setStoryArtPersonalizationOptIn(optIn: Boolean) {}
     override suspend fun getVoiceAnswersEnabled(): Boolean = false
     override suspend fun setVoiceAnswersEnabled(enabled: Boolean) {}
+    override suspend fun getThemeMode(): String = ""
+    override suspend fun setThemeMode(key: String) {}
     override suspend fun getStoryAgeBand(): String = ""
     override suspend fun setStoryAgeBand(key: String) {}
     override suspend fun getApiBaseUrlOverride(): String = ""

@@ -42,7 +42,7 @@ import com.tamixa.ui.components.StoryCard
 import com.tamixa.ui.components.TamixaScreenTopBar
 import com.tamixa.ui.strings.Strings
 import androidx.compose.material3.MaterialTheme
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.theme.TamixaDesignTokens
 
 private const val MIN_SEARCH_QUERY_CHARS = 2
@@ -75,14 +75,15 @@ fun SearchScreen(
             )
         }
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+        val c = TamixaTheme.colors
+        Box(modifier = Modifier.fillMaxSize()) {
             AppScreenBackground(
                 showStars = true,
                 showClouds = true,
                 animateStars = true,
                 ambientPresence = true
             )
-            Column(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 // Search input with improved styling
                 OutlinedTextField(
                     value = searchQuery,
@@ -90,7 +91,7 @@ fun SearchScreen(
                     placeholder = { 
                         Text(
                             Strings.searchStories(), 
-                            color = TamixaColors.appHeading.copy(alpha = 0.5f),
+                            color = c.inputLabel,
                             style = MaterialTheme.typography.bodyLarge
                         ) 
                     },
@@ -98,7 +99,7 @@ fun SearchScreen(
                         Icon(
                             Icons.Default.Search, 
                             contentDescription = Strings.search(), 
-                            tint = TamixaColors.goldAccent
+                            tint = c.brand
                         ) 
                     },
                     singleLine = true,
@@ -113,16 +114,16 @@ fun SearchScreen(
                         }
                     }),
                     colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = TamixaColors.appHeading,
-                        unfocusedTextColor = TamixaColors.appHeading,
-                        cursorColor = TamixaColors.goldAccent,
-                        focusedBorderColor = TamixaColors.goldAccent,
-                        unfocusedBorderColor = TamixaColors.appHeading.copy(alpha = 0.3f),
-                        focusedContainerColor = TamixaColors.cream.copy(alpha = 0.95f),
-                        unfocusedContainerColor = TamixaColors.cream.copy(alpha = 0.9f)
+                        focusedTextColor = c.inputText,
+                        unfocusedTextColor = c.inputText,
+                        cursorColor = c.brand,
+                        focusedBorderColor = c.brand,
+                        unfocusedBorderColor = c.inputBorder,
+                        focusedContainerColor = c.inputFill,
+                        unfocusedContainerColor = c.inputFill
                     ),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = TamixaColors.appHeading)
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(TamixaTheme.shapes.tileRadius),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.inputText)
                 )
                 
                 Box(modifier = Modifier.weight(1f)) {
@@ -139,14 +140,14 @@ fun SearchScreen(
                                 TamixaEmojiDisplay(emoji = "🔍", fontSize = 64.sp)
                                 Spacer(modifier = Modifier.height(24.dp))
                                 CircularProgressIndicator(
-                                    color = TamixaColors.goldAccent,
+                                    color = c.brand,
                                     strokeWidth = 3.dp
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
                                     text = Strings.searchingStories(),
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = TamixaColors.cream
+                                    color = c.textOnBackground
                                 )
                             }
                         }
@@ -164,7 +165,7 @@ fun SearchScreen(
                                 Text(
                                     text = searchError,
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = TamixaColors.cream.copy(alpha = 0.9f),
+                                    color = c.textOnBackground,
                                     textAlign = TextAlign.Center
                                 )
                                 Spacer(modifier = Modifier.height(20.dp))
@@ -175,7 +176,7 @@ fun SearchScreen(
                                     ) {
                                         Text(
                                             Strings.retry(), 
-                                            color = TamixaColors.goldAccent,
+                                            color = c.link,
                                             style = MaterialTheme.typography.titleMedium
                                         )
                                     }
@@ -198,13 +199,15 @@ fun SearchScreen(
                                 Text(
                                     text = Strings.noSearchResults(),
                                     style = MaterialTheme.typography.headlineSmall,
-                                    color = TamixaColors.cream
+                                    fontFamily = TamixaTheme.fonts.display,
+                                    color = c.textOnBackground,
+                                    textAlign = TextAlign.Center
                                 )
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
                                     text = Strings.noSearchResultsHint(),
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = TamixaColors.cream.copy(alpha = 0.8f),
+                                    color = c.textOnBackgroundSoft,
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -223,14 +226,15 @@ fun SearchScreen(
                                 Text(
                                     text = Strings.discoverStories(),
                                     style = MaterialTheme.typography.headlineSmall,
-                                    color = TamixaColors.cream,
+                                    fontFamily = TamixaTheme.fonts.display,
+                                    color = c.textOnBackground,
                                     textAlign = TextAlign.Center
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
                                     text = Strings.searchWhatYouCanFindHint(),
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = TamixaColors.cream.copy(alpha = 0.8f),
+                                    color = c.textOnBackgroundSoft,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(horizontal = 32.dp)
                                 )
@@ -249,7 +253,8 @@ fun SearchScreen(
                                     Text(
                                         text = "${searchResults.size} ${if (searchResults.size == 1) Strings.storyFound() else Strings.storiesFound()}",
                                         style = MaterialTheme.typography.titleMedium,
-                                        color = TamixaColors.cream.copy(alpha = 0.9f),
+                                        fontFamily = TamixaTheme.fonts.display,
+                                        color = c.textOnBackground,
                                         modifier = Modifier.padding(bottom = 8.dp)
                                     )
                                 }

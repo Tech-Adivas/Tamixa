@@ -43,10 +43,12 @@ import com.tamixa.game.abacus.Soroban
 import com.tamixa.game.abacus.TutorialPage
 import com.tamixa.game.memory.MemoryTone
 import com.tamixa.platform.PlatformBackHandler
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.components.Pip
 import com.tamixa.ui.components.PipMood
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.tamixa.ui.strings.AbacusStrings
 
 /**
  * A lesson: the Soroban basics or one operation. Pages explain with animated beads, play worked examples bead move
@@ -80,7 +82,7 @@ fun AbacusTutorialScreen(
         AbacusPage {
             AbacusTopBar(tutorialTitle(tutorialId), onBack) {
                 Text(
-                    "Skip",
+                    AbacusStrings.skip(),
                     Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button) { complete() }.padding(horizontal = 12.dp, vertical = 10.dp),
                     color = AbacusColors.purple, fontWeight = FontWeight.Black, fontSize = 16.sp,
                 )
@@ -90,7 +92,7 @@ fun AbacusTutorialScreen(
                 return@AbacusPage
             }
             val page = pages[pageIndex]
-            Text("Step ${pageIndex + 1} of ${pages.size}", color = AbacusColors.muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(AbacusStrings.stepOf(pageIndex + 1, pages.size), color = AbacusColors.muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             ThinProgress((pageIndex + 1f) / pages.size, AbacusColors.purple)
             key(pageIndex, run) {
                 when (page) {
@@ -102,10 +104,10 @@ fun AbacusTutorialScreen(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AbacusGhostButton("Previous", { pageIndex-- }, Modifier.weight(1f), enabled = pageIndex > 0)
+                AbacusGhostButton(AbacusStrings.previous(), { pageIndex-- }, Modifier.weight(1f), enabled = pageIndex > 0)
                 val last = pageIndex == pages.lastIndex
                 AbacusButton(
-                    if (last) "Finish" else "Next",
+                    if (last) AbacusStrings.finish() else AbacusStrings.next(),
                     { abacusSfx(settings, MemoryTone.Tap); if (last) finished = true else pageIndex++ },
                     Modifier.weight(1f),
                     colors = listOf(AbacusColors.purple, Color(0xFF5B45D6)),
@@ -163,10 +165,10 @@ internal fun DemoPage(title: String, steps: List<AbacusStep>, settings: AbacusSe
         highlightPart = step.part,
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Move ${index + 1} of ${steps.size}", Modifier.weight(1f), color = AbacusColors.muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text(AbacusStrings.moveOf(index + 1, steps.size), Modifier.weight(1f), color = AbacusColors.muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         step.tally?.let {
             Text(
-                "Quotient so far: $it",
+                AbacusStrings.quotientSoFar(it),
                 Modifier.clip(RoundedCornerShape(50)).background(AbacusColors.orange.copy(alpha = 0.18f)).padding(horizontal = 12.dp, vertical = 6.dp),
                 color = AbacusColors.orangeDeep, fontWeight = FontWeight.Black, fontSize = 14.sp,
             )
@@ -177,7 +179,7 @@ internal fun DemoPage(title: String, steps: List<AbacusStep>, settings: AbacusSe
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         AbacusGhostButton("◀", { playing = false; index = (index - 1).coerceAtLeast(0) }, Modifier.weight(1f), color = AbacusColors.sky, enabled = index > 0)
         AbacusGhostButton(
-            when { playing -> "Pause"; index == steps.lastIndex -> "Replay"; else -> "Play" },
+            when { playing -> AbacusStrings.pause(); index == steps.lastIndex -> AbacusStrings.replay(); else -> AbacusStrings.play() },
             {
                 if (playing) playing = false
                 else { if (index == steps.lastIndex) index = 0; playing = true }
@@ -198,11 +200,11 @@ private fun TryPage(page: TutorialPage.Try, settings: AbacusSettings) {
     var board by remember { mutableStateOf(Soroban.empty()) }
     val done = board.value == page.target
     LaunchedEffect(done) { if (done) abacusSfx(settings, MemoryTone.Match) }
-    PipCard(page.title, if (done) "Brilliant! The abacus shows ${page.target}." else page.text, if (done) PipMood.Celebrating else PipMood.Curious, animate)
+    PipCard(page.title, if (done) AbacusStrings.brilliantAbacusShows(page.target) else page.text, if (done) PipMood.Celebrating else PipMood.Curious, animate)
     SorobanBoard(board, { board = it; abacusSfx(settings, MemoryTone.Bead) }, animate, height = 230.dp, showDigits = true)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Readout(board.value, Modifier.weight(1f), target = page.target)
-        AbacusGhostButton("Reset", { board = board.cleared() }, color = AbacusColors.sky)
+        AbacusGhostButton(AbacusStrings.reset(), { board = board.cleared() }, color = AbacusColors.sky)
     }
 }
 
@@ -217,9 +219,9 @@ private fun PracticePage(page: TutorialPage.Practice, settings: AbacusSettings) 
         Text(page.title.uppercase(), color = AbacusColors.muted, fontWeight = FontWeight.Black, fontSize = 13.sp)
         Text("$question = ?", Modifier.fillMaxWidth(), color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 34.sp, textAlign = TextAlign.Center)
         val message = when (result) {
-            true -> "Correct! $question = ${page.answer}."
-            false -> "Not yet: your abacus shows ${board.value}. Fix the beads and check again, or watch how."
-            null -> "Solve it on the abacus, then press Check."
+            true -> AbacusStrings.practiceCorrect(question, page.answer)
+            false -> AbacusStrings.practiceNotYet(board.value)
+            null -> AbacusStrings.practiceSolvePrompt()
         }
         Text(
             message, Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
@@ -228,18 +230,18 @@ private fun PracticePage(page: TutorialPage.Practice, settings: AbacusSettings) 
         )
     }
     if (showHow) {
-        DemoPage("How to solve $question", remember(page) { AbacusMethod.steps(page.op, page.a, page.b) }, settings, autoPlay = animate)
-        AbacusGhostButton("Back to my abacus", { showHow = false }, Modifier.fillMaxWidth(), color = AbacusColors.purple)
+        DemoPage(AbacusStrings.howToSolve(question), remember(page) { AbacusMethod.steps(page.op, page.a, page.b) }, settings, autoPlay = animate)
+        AbacusGhostButton(AbacusStrings.backToMyAbacus(), { showHow = false }, Modifier.fillMaxWidth(), color = AbacusColors.purple)
         return
     }
     SorobanBoard(board, { board = it; if (result == false) result = null; abacusSfx(settings, MemoryTone.Bead) }, animate, height = 230.dp, enabled = result != true)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (settings.showReadout) Readout(board.value, Modifier.weight(1f), compact = true) else Box(Modifier.weight(1f))
-        AbacusGhostButton("Reset", { board = board.cleared(); result = null }, color = AbacusColors.sky)
-        AbacusGhostButton("Show me how", { showHow = true }, color = AbacusColors.purple)
+        AbacusGhostButton(AbacusStrings.reset(), { board = board.cleared(); result = null }, color = AbacusColors.sky)
+        AbacusGhostButton(AbacusStrings.showMeHow(), { showHow = true }, color = AbacusColors.purple)
     }
     AbacusButton(
-        "Check",
+        AbacusStrings.check(),
         {
             val ok = board.value == page.answer
             result = ok
@@ -258,7 +260,7 @@ private fun FreePlayPage(page: TutorialPage.FreePlay, settings: AbacusSettings) 
     SorobanBoard(board, { board = it; abacusSfx(settings, MemoryTone.Bead) }, animate, height = 230.dp, showDigits = true)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Readout(board.value, Modifier.weight(1f))
-        AbacusGhostButton("Reset", { board = board.cleared() }, color = AbacusColors.sky)
+        AbacusGhostButton(AbacusStrings.reset(), { board = board.cleared() }, color = AbacusColors.sky)
     }
 }
 
@@ -267,12 +269,12 @@ private fun LessonComplete(id: String, nextLevel: Int?, animate: Boolean, onRepl
     AbacusCard(Modifier.fillMaxWidth(), accent = AbacusColors.yellow) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Pip(PipMood.Celebrating, 110.dp, animate)
-            Text("Lesson complete!", color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 26.sp)
-            BodyText("You finished “${tutorialTitle(id)}”. You can replay it any time from Learn Abacus.", color = AbacusColors.navy)
+            Text(AbacusStrings.lessonComplete(), color = AbacusColors.navy, fontWeight = FontWeight.Black, fontSize = 26.sp)
+            BodyText(AbacusStrings.lessonFinished(tutorialTitle(id)), color = AbacusColors.navy)
         }
     }
-    AbacusButton(if (nextLevel != null) "Start Level $nextLevel" else "Done", onContinue, Modifier.fillMaxWidth())
-    AbacusGhostButton("Replay lesson", onReplay, Modifier.fillMaxWidth())
+    AbacusButton(if (nextLevel != null) AbacusStrings.startLevel(nextLevel) else AbacusStrings.done(), onContinue, Modifier.fillMaxWidth())
+    AbacusGhostButton(AbacusStrings.replayLesson(), onReplay, Modifier.fillMaxWidth())
 }
 
 /** "The abacus shows 38", read from the beads. */
@@ -280,13 +282,13 @@ private fun LessonComplete(id: String, nextLevel: Int?, animate: Boolean, onRepl
 internal fun Readout(value: Int, modifier: Modifier = Modifier, target: Int? = null, compact: Boolean = false) {
     val match = target != null && value == target
     Text(
-        if (compact) "= $value" else "The abacus shows $value",
+        if (compact) "= $value" else AbacusStrings.abacusShows(value),
         modifier
             .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(50))
-            .background(if (match) AbacusColors.green.copy(alpha = 0.16f) else Color.White)
+            .background(if (match) AbacusColors.green.copy(alpha = 0.16f) else TamixaTheme.colors.cardFillStrong)
             .padding(horizontal = 14.dp, vertical = 8.dp),
-        color = if (match) AbacusColors.green else AbacusColors.navy,
+        color = if (match) AbacusColors.green else TamixaTheme.colors.textPrimary,
         fontWeight = FontWeight.Black, fontSize = if (compact) 18.sp else 16.sp,
     )
 }

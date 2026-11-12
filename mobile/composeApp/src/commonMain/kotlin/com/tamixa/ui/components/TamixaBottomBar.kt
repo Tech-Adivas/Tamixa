@@ -3,6 +3,7 @@ package com.tamixa.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,6 +39,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -49,8 +50,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaPastel
-import com.tamixa.ui.theme.luminance
+import com.tamixa.ui.theme.TamixaTheme
 
 enum class TamixaTab {
     Home,
@@ -87,7 +87,8 @@ private data class NavItem(val icon: ImageVector, val label: () -> String, val o
 
 /**
  * Floating notched nav: a rounded bar with a curved cut-out under the selected tab, which sits in a raised
- * circle. Day = white bar + Tamixa blue circle; night = black bar + lavender circle (follows the app theme).
+ * circle. Colours come from [TamixaTheme]: Modern = white/blue (black/lavender at night); Ancient = ivory bar with a
+ * gold outline and an emerald circle with a gold ring.
  */
 @Composable
 fun TamixaBottomBar(
@@ -98,11 +99,13 @@ fun TamixaBottomBar(
     onProfile: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val night = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val barColor = if (night) TamixaPastel.navBarNight else TamixaPastel.navBarDay
-    val bubbleColor = if (night) TamixaPastel.navBubbleNight else TamixaPastel.navBubbleDay
-    val bubbleIcon = if (night) TamixaPastel.navBarNight else Color.White
-    val idleIcon = if (night) Color.White.copy(alpha = 0.86f) else TamixaPastel.ink
+    val colors = TamixaTheme.colors
+    val barColor = colors.navBar
+    val bubbleColor = colors.navBubble
+    val bubbleIcon = colors.navBubbleIcon
+    val idleIcon = colors.navIcon
+    val barBorder = colors.navBarBorder
+    val bubbleBorder = colors.navBubbleBorder
 
     val items = listOf(
         NavItem(Icons.Filled.Home, Strings::home, onHome),
@@ -159,9 +162,12 @@ fun TamixaBottomBar(
             val shape = Path.combine(PathOperation.Difference, bar, notch)
             // Soft drop shadow, then the bar.
             translate(top = 1.5.dp.toPx()) {
-                drawPath(shape, (if (night) Color.Black else TamixaPastel.cardShadow).copy(alpha = if (night) 0.25f else 0.12f))
+                drawPath(shape, colors.navShadow)
             }
             drawPath(shape, barColor)
+            if (barBorder != Color.Transparent) {
+                drawPath(shape, barBorder, style = Stroke(width = 2.dp.toPx()))
+            }
         }
 
         Row(
@@ -205,6 +211,7 @@ fun TamixaBottomBar(
             shape = CircleShape,
             color = bubbleColor,
             shadowElevation = 6.dp,
+            border = if (bubbleBorder != Color.Transparent) BorderStroke(3.dp, bubbleBorder) else null,
             modifier = Modifier
                 .offset(x = centerX - BubbleSize / 2)
                 .size(BubbleSize),
