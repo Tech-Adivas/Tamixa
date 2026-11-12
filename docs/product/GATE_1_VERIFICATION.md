@@ -1,6 +1,6 @@
 # Gate 1 Foundation Verification
 
-Run against `feature/tamixa-mvp-foundation` based on source HEAD `a1be054445837f094705c1c7134937d50278e7de` on 2026-11-11.
+Run against `feature/tamixa-mvp-foundation` based on source HEAD `a1be054445837f094705c1c7134937d50278e7de` on 2026-11-12.
 
 ## Passing checks
 
@@ -10,13 +10,14 @@ Run against `feature/tamixa-mvp-foundation` based on source HEAD `a1be054445837f
 - Admin: `npm run lint` passed with a pre-existing React hook dependency warning; Jest passed (6 suites, 55 tests) with `--watchman=false --runInBand` because local Watchman could not set permissions under the user state directory; `npm run build` passed with network access for existing Google Font fetches.
 - Story pipeline: `npm run typecheck` and `npm run build` passed.
 - Android: `bash gradlew :mobile:composeApp:compileDevDebugKotlinAndroid --no-daemon` passed, with existing Kotlin hierarchy, SDK path, and deprecation warnings.
+- Backend: `bash gradlew :backend:test -Ptamixa.backendOnly=true --no-daemon -q` passed after fixing stale test fixtures and adding the missing JUnit Platform Suite dependency.
 
-## Failures and security findings
+## Security findings and CI follow-up
 
-- Backend: `bash gradlew :backend:test -Ptamixa.backendOnly=true --no-daemon -q` fails during `compileTestKotlin` on existing source errors, including `AuthServiceTest` constructor arguments, unresolved `measureTimeMillis`/`describedAs`, missing performance-suite dependencies/repository methods, and type mismatches in workflow tests. The Gate 1 change does not touch backend Kotlin sources.
-- Admin’s required CI audit (`npm audit --audit-level=critical`) fails: 21 advisories include a critical Next.js finding plus high findings in PostCSS, Sharp, and source-map-js. Other Jest dependency findings also include moderate advisories. The installed package tree is ignored and no lockfile upgrades were made.
-- Web audit reports 14 advisories, including high findings in source-map-js, undici, and Vite; remaining findings are moderate. No dependency changes were made.
-- Story-pipeline audit reports one high Zod advisory (and one low advisory); npm proposes a breaking Zod major upgrade for the high finding. No dependency changes were made.
+- Admin package ranges were refreshed within their declared versions and PostCSS was pinned to the patched 8.5.23+ line. Admin audit has no high or critical advisories; 21 moderate and 3 low advisories remain, primarily in Jest tooling. Admin lint reports an existing missing `activeLangTab` dependency warning.
+- Web lockfile updates resolve the reported high Vite, undici, and source-map-js advisories. Nine moderate advisories remain, including React Router 6 issues whose available fix requires a breaking major upgrade to v7.
+- Story-pipeline Zod was upgraded to v4.6.7; audit now reports zero vulnerabilities, and typecheck/build pass. Current schema code remains type-compatible.
+- GitHub Actions run 84 on the prior PR head failed in backend compilation, the obsolete Android SDK `tools` install, and the admin critical audit. Those causes have been fixed locally: backend tests pass, the workflow now uses `android-actions/setup-android@v4`, and admin’s critical audit passes. A new GitHub Actions run is still required to verify the pushed changes.
 - The first sandboxed admin build could not resolve `fonts.googleapis.com`; rerunning with network access passed. This is an existing build-time external font dependency.
 - Local project setup warns that `local.properties` points to an Android SDK directory that does not exist on this machine; Gradle used the available SDK environment sufficiently to compile.
 
