@@ -525,6 +525,11 @@ fun TamixaNavHost(
             }
             val openFunAndLearn = { navController.navigate(Screen.ShortContent.route) }
             val showComingSoon = { appMessageNotifier.show(Strings.comingSoon(), tag = "home_coming_soon") }
+            val doYouKnowHome = com.tamixa.ui.screen.discovery.rememberDoYouKnowHome(
+                repository = koinInject(),
+                onOpen = { id -> navController.navigate(Screen.DoYouKnow.with(id)) },
+                onMyDiscoveries = { navController.navigate(Screen.MyDiscoveries.route) },
+            )
             DashboardScreen(
                 greeting = timeBasedGreeting,
                 childName = dashboardChildName,
@@ -572,13 +577,8 @@ fun TamixaNavHost(
                 listeningStreakDays = settingsState.listeningStreakDays,
                 starsCount = rewardBalance?.stars,
                 kural = homeKural,
-                doYouKnow = {
-                    com.tamixa.ui.screen.discovery.DoYouKnowHomeSection(
-                        repository = koinInject(),
-                        onOpen = { id -> navController.navigate(Screen.DoYouKnow.with(id)) },
-                        onMyDiscoveries = { navController.navigate(Screen.MyDiscoveries.route) },
-                    )
-                },
+                doYouKnow = doYouKnowHome.slide,
+                doYouKnowReview = doYouKnowHome.review,
                 onOpenKural = { id -> navController.navigate(Screen.DailyItem.withId(id)) },
             )
         }

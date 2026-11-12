@@ -210,8 +210,10 @@ fun DashboardScreen(
     /** Today's Thirukkural; the banner is hidden while null (loading or unavailable). */
     kural: HomeKural? = null,
     onOpenKural: (Long) -> Unit = {},
-    /** Home → "Do You Know?" banner (+ Remember? card), shown under Today's Discovery carousel. */
-    doYouKnow: (@Composable () -> Unit)? = null,
+    /** "Do You Know?" page of the Today's Discovery carousel (after the Thirukkural); hidden while null. */
+    doYouKnow: HomeDoYouKnowSlide? = null,
+    /** 🧠 Remember? card under the carousel, only when a Do You Know? review is due. */
+    doYouKnowReview: (@Composable () -> Unit)? = null,
 ) {
     Box(Modifier.fillMaxSize()) {
         ThemedScreenBackground(home = true)
@@ -263,13 +265,14 @@ fun DashboardScreen(
                         DiscoveryCarousel(
                             kural = kural,
                             onOpenKural = onOpenKural,
+                            doYouKnow = doYouKnow,
                             onExplore = { onHomeDestination(HomeDestination.DailyDiscovery) },
                             onCreateStory = onNewStory,
                         )
                     }
-                    if (doYouKnow != null) {
-                        item(key = "do_you_know") {
-                            Box(Modifier.padding(top = 14.dp)) { doYouKnow() }
+                    if (doYouKnowReview != null) {
+                        item(key = "do_you_know_review") {
+                            Box(Modifier.padding(top = 14.dp)) { doYouKnowReview() }
                         }
                     }
                     item(key = "a_to_z") {
@@ -553,12 +556,30 @@ private data class DiscoverySlide(
     val art: DrawableResource = Res.drawable.discovery_octopus,
     /** Thirukkural slide: small temple icon, wider text column for the couplet, gold button. */
     val isKural: Boolean = false,
+    /** Drawn instead of [art] (e.g. the Do You Know? reveal animation), placed bottom-end. */
+    val customArt: (@Composable (Modifier) -> Unit)? = null,
+    /** Small 📚 button next to the main one (Do You Know? → My Discoveries). */
+    val secondaryLabel: String? = null,
+    val onSecondary: (() -> Unit)? = null,
+)
+
+/** "Do You Know?" page of the Today's Discovery carousel; built by `rememberDoYouKnowHome`. */
+class HomeDoYouKnowSlide(
+    val chipLabel: String,
+    val title: String,
+    val body: String,
+    val button: String,
+    val onOpen: () -> Unit,
+    val myDiscoveriesLabel: String,
+    val onMyDiscoveries: (() -> Unit)?,
+    val art: @Composable (Modifier) -> Unit,
 )
 
 @Composable
 private fun DiscoveryCarousel(
     kural: HomeKural?,
     onOpenKural: (Long) -> Unit,
+    doYouKnow: HomeDoYouKnowSlide?,
     onExplore: () -> Unit,
     onCreateStory: () -> Unit,
 ) {
@@ -576,7 +597,21 @@ private fun DiscoveryCarousel(
             isKural = true,
         )
     }
-    val slides = listOfNotNull(kuralSlide) + listOf(
+    val doYouKnowSlide = doYouKnow?.let { d ->
+        DiscoverySlide(
+            title = d.title,
+            body = d.body,
+            button = d.button,
+            background = listOf(Color(0xFFEFE7FF), Color(0xFFD9ECFF)),
+            onClick = d.onOpen,
+            chipEmoji = "✨",
+            chipLabel = d.chipLabel,
+            customArt = d.art,
+            secondaryLabel = d.onMyDiscoveries?.let { d.myDiscoveriesLabel },
+            onSecondary = d.onMyDiscoveries,
+        )
+    }
+    val slides = listOfNotNull(kuralSlide, doYouKnowSlide) + listOf(
         DiscoverySlide(
             HomeStrings.createStoryTitle(), HomeStrings.createStoryBody(), HomeStrings.create(),
             listOf(Color(0xFFF3EAFF), Color(0xFFDCC8FF)), onCreateStory,
@@ -670,6 +705,14 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
                     .padding(top = 14.dp, end = 14.dp)
                     .size(72.dp),
             )
+        } else if (slide.customArt != null) {
+            slide.customArt.invoke(
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 10.dp)
+                    .fillMaxWidth(0.42f)
+                    .aspectRatio(1f),
+            )
         } else {
             Image(
                 painter = painterResource(slide.art),
@@ -743,6 +786,7 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
                 )
             }
             Spacer(Modifier.weight(1f))
+            Row(verticalAlignment = Alignment.CenterVertically) {
             if (ancient) {
                 ThemedPrimaryButton(
                     text = slide.button,
@@ -771,6 +815,23 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
                 )
                 Spacer(Modifier.width(6.dp))
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = onButton, modifier = Modifier.size(16.dp))
+            }
+            val onSecondary = slide.onSecondary
+            if (onSecondary != null) {
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(if (ancient) c.panelFill else Color.White.copy(alpha = 0.9f))
+                        .border(1.5.dp, if (ancient) c.cardBorder else Color.White, CircleShape)
+                        .clickable(onClickLabel = slide.secondaryLabel, onClick = onSecondary)
+                        .semantics { contentDescription = slide.secondaryLabel.orEmpty() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("📚", fontSize = 20.sp)
+                }
+            }
             }
         }
     }
