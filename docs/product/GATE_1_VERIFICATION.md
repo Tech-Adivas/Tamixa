@@ -27,6 +27,12 @@ Reviewed the supplied `TAMIXA — MVP Risk Register and Release Gates.xlsx` (pre
 
 Workbook entries identify 14 release-blocking risks, 26 P0 controls not yet approved, nine decisions awaiting approval, a draft-only Charter, proposed/unassigned owner nominations, and missing actual-device GPU and child-usability evidence. These remain governance/evidence items, not completed controls.
 
+## R01–R05 development increment
+
+The user approved proceeding with R01–R05 development on 2026-11-12. Implemented the first shared mobile domain increment in `com.tamixa.village`: a fixed four-place route, typed authored interaction responses, adjacency-limited travel, activity-introduction checks, resettable in-memory progress, and route/interaction definition validation. It uses no child/profile fields, persistence, networking, or runtime-generated text. Five new common tests cover route connectivity, blocked movement, place-bound interaction, activity gating/reset, and invalid manifests. `:mobile:composeApp:testDevDebugUnitTest` passed 85 tests with zero failures.
+
+This increment establishes testable route/interaction logic; it is not a rendered exploration screen and does not test continuous spatial movement, collision safety, motion comfort, animation quality, cinematic fidelity, or supported-device performance. R01/R02 art approval, R03 observed navigation evidence, R04 production rig/animation, and R05 the target-device matrix and signed engine ADR remain outstanding.
+
 ## Evidence still required
 
 - The workbook's Charter decisions and risk dispositions remain unapproved. MD confirmation, named owners, specialist signoffs, actual device evidence, and later-gate privacy/safeguarding/learning evidence are still required before their respective gates can pass.

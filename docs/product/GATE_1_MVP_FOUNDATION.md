@@ -35,6 +35,8 @@ At source HEAD `a1be054445837f094705c1c7134937d50278e7de` (`feature/tamixa-enhan
 
 The workbook `MVP Gate`, `Risk Register`, `MVP Controls`, `Evidence Log`, `Decision Log`, and `Gate 1 Owners` sheets are the source for the proposed boundary and gate/control traceability. The machine-readable mirror lives in [`gate1-controls.json`](gate1-controls.json): it tracks all 18 workbook risks (R01–R18), all 26 P0 controls (C01–C26), accountable roles, gates, source status, and reciprocal risk/control mappings. CI checks that required source IDs, mappings, and restrictions remain present; passing that check does not approve any control. `.github/workflows/ci.yml` runs these checks for pull requests to the enhancements branch and existing default targets.
 
+The user explicitly approved proceeding with development for R01–R05 on 2026-11-12. This is recorded as development authorization only. Control evidence, specialist signoff, residual-risk acceptance, and release approval remain separate and pending.
+
 ## Gate exit checks
 
 1. The Managing Director approves the Charter decisions and scope; named accountable people accept ownership. The workbook currently records a draft Charter, proposed role coverage, pending approvals, and NO-GO.

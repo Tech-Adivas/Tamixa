@@ -14,6 +14,12 @@
     "reason": "Workbook records release blockers and P0 controls without approved evidence/signoff.",
     "milestones": ["internal-fictional-data-demo", "supervised-child-pilot", "public-child-facing-mvp"]
   },
+  "developmentApproval": {
+    "approvedRiskIds": ["R01", "R02", "R03", "R04", "R05"],
+    "approvalSource": "Explicit user approval in the project conversation",
+    "approvedOn": "2026-11-12",
+    "meaning": "Proceed with development of risk treatments; this does not approve control evidence, residual-risk acceptance, or release gates."
+  },
   "defaults": {
     "fictionalContentOnly": true,
     "collectChildPersonalData": false,

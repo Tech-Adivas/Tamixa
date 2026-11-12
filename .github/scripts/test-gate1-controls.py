@@ -58,6 +58,16 @@ class Gate1ControlsTest(unittest.TestCase):
             MODULE.validate(self.policy),
         )
 
+    def test_risk_development_approval_does_not_approve_release_scope(self):
+        self.assertEqual(
+            "pending",
+            self.policy["proposedScope"]["approvalStatus"],
+        )
+        self.assertEqual(
+            "NO-GO",
+            self.policy["releasePosture"]["decision"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

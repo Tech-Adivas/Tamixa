@@ -51,6 +51,12 @@ def validate(policy: dict) -> list[str]:
 
     if policy.get("releasePosture", {}).get("decision") != "NO-GO":
         errors.append("releasePosture.decision must remain NO-GO until release approvals are evidenced")
+    if set(policy.get("developmentApproval", {}).get("approvedRiskIds", [])) != {
+        "R01", "R02", "R03", "R04", "R05"
+    }:
+        errors.append("developmentApproval must record user authorization for R01-R05")
+    if policy.get("proposedScope", {}).get("approvalStatus") != "pending":
+        errors.append("proposedScope.approvalStatus must remain pending until Gate 1 product approval")
 
     risk_prefix = policy.get("sourceRiskIds", [])
     control_prefix = policy.get("sourceControlIds", [])

@@ -4,6 +4,8 @@
 
 One 8–12-minute age 6–8 episode follows Village → Pottery → Bridge → Riverbank. It has three story-integrated learning activities and a continuous, guided journey. The workbook’s Decision Log marks the age band, release target, world/story scope, and narration strategy as under review or open; this is a planning baseline, not signed product scope. Keep internal fictional-data demonstration, supervised child pilot, and public child-facing release as separate milestones.
 
+Development of mitigations for R01–R05 is approved by the user. This starts implementation work; it does not mark any of those release risks or controls as resolved.
+
 ## Experience architecture
 
 Reuse the current mobile app shell, auth/session boundary, Compose navigation and audio playback where they fit. Add a dedicated exploration module behind an explicit parent-controlled entry point. Keep world content in a versioned, curated asset bundle so the first slice needs no child profile data or online generation.
