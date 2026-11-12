@@ -49,6 +49,9 @@ expect fun FamilyVoiceRecordDialog(
  */
 expect fun isLocalVoiceRecordingTestEnabled(): Boolean
 
+/** Internal fictional-data village prototype. True only in Android dev debug builds. */
+expect fun isVillagePrototypeEnabled(): Boolean
+
 /** A voice recording saved on the device by the local recording test. */
 data class LocalVoiceRecording(
     /** file:// URI, usable with rememberLocalFileController. */

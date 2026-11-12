@@ -152,6 +152,9 @@ actual fun FamilyVoiceRecordDialog(
 actual fun isLocalVoiceRecordingTestEnabled(): Boolean =
     BuildConfig.DEBUG && BuildConfig.TAMIXA_ENVIRONMENT == "dev"
 
+actual fun isVillagePrototypeEnabled(): Boolean =
+    BuildConfig.DEBUG && BuildConfig.TAMIXA_ENVIRONMENT == "dev"
+
 // Local test media (voice recordings, avatar photos) lives in filesDir (not cacheDir, which Android may clear),
 // one file per save: <prefix><epochMillis>.<ext>. The timestamp in the name is the creation time.
 private const val LOCAL_VOICE_DIR = "voice_recordings"

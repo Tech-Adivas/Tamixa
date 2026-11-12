@@ -781,6 +781,8 @@ fun TamixaNavHost(
                     }
                 },
                 onNavigateToLifeReadiness = { navController.navigate(Screen.LifeReadiness.route) },
+                showVillagePrototypeEntry = com.tamixa.platform.isVillagePrototypeEnabled(),
+                onOpenVillagePrototype = { navController.navigate(Screen.LivingVillagePrototype.route) },
                 onBack = { navController.popBackStack() }
             )
         }
@@ -2483,6 +2485,11 @@ fun TamixaNavHost(
                     navController.popBackStack()
                 }
             )
+        }
+        if (com.tamixa.platform.isVillagePrototypeEnabled()) {
+            composable(Screen.LivingVillagePrototype.route) {
+                LivingVillagePrototypeScreen(onBack = { navController.popBackStack() })
+            }
         }
     }
         SnackbarHost(

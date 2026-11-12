@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -112,6 +113,8 @@ fun ProfileScreen(
     onNavigateToVocabulary: () -> Unit = {},
     onNavigateToClassroom: () -> Unit = {},
     onNavigateToLifeReadiness: () -> Unit = {},
+    showVillagePrototypeEntry: Boolean = false,
+    onOpenVillagePrototype: () -> Unit = {},
     onBack: () -> Unit
 ) {
     val user = userState.dataOrNull()
@@ -183,6 +186,26 @@ fun ProfileScreen(
                                 onUpdateProfile = onUpdateProfile
                             ) 
                         }
+                    }
+                }
+
+                if (showVillagePrototypeEntry) {
+                    ProfileSectionCard(
+                        title = "Internal development",
+                        icon = Icons.Filled.Map
+                    ) {
+                        ProfileMenuItem(
+                            icon = Icons.Filled.Map,
+                            label = "Living Tamil Village prototype",
+                            onClick = onOpenVillagePrototype,
+                            compact = true,
+                        )
+                        Text(
+                            text = "Offline graybox. Scene art and release approvals are pending.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TamixaContentColors.cardSecondary(),
+                            modifier = Modifier.padding(horizontal = TamixaDesignTokens.contentPaddingHorizontal),
+                        )
                     }
                 }
                 

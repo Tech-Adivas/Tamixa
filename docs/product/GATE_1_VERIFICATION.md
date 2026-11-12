@@ -31,7 +31,9 @@ Workbook entries identify 14 release-blocking risks, 26 P0 controls not yet appr
 
 The user approved proceeding with R01–R05 development on 2026-11-12. Implemented the first shared mobile domain increment in `com.tamixa.village`: a fixed four-place route, typed authored interaction responses, adjacency-limited travel, activity-introduction checks, resettable in-memory progress, and route/interaction definition validation. It uses no child/profile fields, persistence, networking, or runtime-generated text. Five new common tests cover route connectivity, blocked movement, place-bound interaction, activity gating/reset, and invalid manifests. `:mobile:composeApp:testDevDebugUnitTest` passed 85 tests with zero failures.
 
-This increment establishes testable route/interaction logic; it is not a rendered exploration screen and does not test continuous spatial movement, collision safety, motion comfort, animation quality, cinematic fidelity, or supported-device performance. R01/R02 art approval, R03 observed navigation evidence, R04 production rig/animation, and R05 the target-device matrix and signed engine ADR remain outstanding.
+The shared domain increment establishes testable route/interaction logic; it does not test continuous spatial movement, collision safety, motion comfort, animation quality, cinematic fidelity, or supported-device performance. R01/R02 art approval, R03 observed navigation evidence, R04 production rig/animation, and R05 the target-device matrix and signed engine ADR remain outstanding.
+
+The next increment adds a Compose graybox screen reachable from Profile only in Android `devDebug`. It provides a draggable route-progress control, accessible step controls, a location-bound interaction placeholder, activity completion state, and session reset. It deliberately shows an art-pending state and a schematic route map, not a fabricated village scene. No production/QA/iOS entry point is enabled. The mobile unit task passed again after this screen was added; no emulator/device visual review was performed.
 
 ## Evidence still required
 
