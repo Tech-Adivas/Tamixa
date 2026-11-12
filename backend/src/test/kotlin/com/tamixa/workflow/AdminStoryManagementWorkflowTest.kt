@@ -154,7 +154,7 @@ class AdminStoryManagementWorkflowTest : IntegrationTestBase() {
         
         val pipelineStatus = pipelineStatusResponse.body!!["pipelineStatus"] as Map<*, *>
         // Should have status for multiple languages
-        assertThat(pipelineStatus).containsKeys("ta", "en", "hi", "te", "kn", "ml")
+        assertThat(pipelineStatus.keys).contains("ta", "en", "hi", "te", "kn", "ml")
         
         // Step 5: Simulate pipeline completion (in real scenario, this would be async)
         // For testing, we'll check if we can retrieve the story

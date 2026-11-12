@@ -121,7 +121,7 @@ class StoryDiscoveryPlaybackWorkflowTest : IntegrationTestBase() {
         funStories.forEach { story ->
             val storyMap = story as Map<*, *>
             // Category should be fun-related
-            assertThat(storyMap).containsKey("category")
+            assertThat(storyMap.keys).contains("category")
         }
         
         // Step 4: Filter by language (Tamil)
@@ -426,8 +426,8 @@ class StoryDiscoveryPlaybackWorkflowTest : IntegrationTestBase() {
             // Story with progress should appear in continue adventure
             if (continueAdventure.isNotEmpty()) {
                 val firstItem = continueAdventure[0] as Map<*, *>
-                assertThat(firstItem).containsKey("progress")
-                assertThat(firstItem).containsKey("lastPlayedAt")
+                assertThat(firstItem.keys).contains("progress")
+                assertThat(firstItem.keys).contains("lastPlayedAt")
             }
         }
     }
