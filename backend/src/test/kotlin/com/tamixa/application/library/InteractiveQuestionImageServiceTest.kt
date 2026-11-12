@@ -99,7 +99,8 @@ class InteractiveQuestionImageServiceTest {
 
         val result = service.generateQuestionImages(7, listOf("hook"), null)
 
-        verify(imageGeneration, times(2)).generateImage(any())
+        // 3 tries of the scene prompt (rate-limit retries), then the fallback prompt.
+        verify(imageGeneration, times(4)).generateImage(any())
         assertEquals(listOf("hook"), result.failed.map { it.segmentId })
         verify(repository, never()).update(any())
     }
