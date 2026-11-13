@@ -401,7 +401,15 @@ app:
     elevenlabs-stability: ${NARRATION_ELEVENLABS_STABILITY:0.7}
     elevenlabs-similarity-boost: ${NARRATION_ELEVENLABS_SIMILARITY_BOOST:0.9}
     elevenlabs-speed: ${NARRATION_ELEVENLABS_SPEED:0.9}
-    # TTS provider: tamixa | google | openai | elevenlabs | sample | simulated. tamixa/sample = SAME pre-recorded audio for ALL stories (no story narration). For story-specific narration use google (or openai). Set NARRATION_TTS_PROVIDER=google and GOOGLE_CLOUD_TTS_API_KEY.
+    # Gemini TTS narrator (NARRATION_TTS_PROVIDER=gemini): uses GEMINI_API_KEY / GEMINI_BASE_URL (Vertex: us-central1).
+    # Prebuilt voices e.g. Sulafat (warm female), Kore (firm female), Leda (youthful), Charon (male), Puck (upbeat).
+    gemini-tts-model: ${NARRATION_GEMINI_TTS_MODEL:gemini-2.5-flash-tts}
+    gemini-tts-voice: ${NARRATION_GEMINI_TTS_VOICE:Sulafat}
+    # Tamixa, the story companion; blank = the narrator voice.
+    gemini-tts-companion-voice: ${NARRATION_GEMINI_TTS_COMPANION_VOICE:Leda}
+    # Optional reading instruction sent before the text; blank = native storyteller of the story's language.
+    gemini-tts-style: ${NARRATION_GEMINI_TTS_STYLE:}
+    # TTS provider: tamixa | google | openai | elevenlabs | gemini | sample | simulated. tamixa/sample = SAME pre-recorded audio for ALL stories (no story narration). For story-specific narration use google (or openai). Set NARRATION_TTS_PROVIDER=google and GOOGLE_CLOUD_TTS_API_KEY.
     tts-provider: ${NARRATION_TTS_PROVIDER:tamixa}
     # Backup TTS when tts-provider=google fails (billing, key, quota, outage): openai | none. Requires OPENAI_API_KEY.
     tts-fallback: ${NARRATION_TTS_FALLBACK:none}

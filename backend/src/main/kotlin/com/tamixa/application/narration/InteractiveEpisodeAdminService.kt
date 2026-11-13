@@ -102,7 +102,8 @@ class InteractiveEpisodeAdminService(
         if (segments.isEmpty()) {
             throw IllegalArgumentException("At least one segment is required for audio generation")
         }
-        log.info("Interactive segment audio batch storyId={} lang={} segmentCount={}", storyId, safeLang, segments.size)
+        val audioTag = audioKeyTag(root)
+        log.info("Interactive segment audio batch storyId={} lang={} segmentCount={} tag={}", storyId, safeLang, segments.size, audioTag)
         val generated = mutableListOf<SegmentAudioResult>()
         val skipped = mutableListOf<SegmentAudioResult>()
         val failed = mutableListOf<SegmentAudioResult>()
@@ -135,7 +136,7 @@ class InteractiveEpisodeAdminService(
                 val key = audioStorageService.uploadNarrationAudio(
                     storyId,
                     safeLang,
-                    "interactive_${slug(sid)}_${slug(safeVoiceProfile)}",
+                    "interactive_${slug(sid)}_${slug(safeVoiceProfile)}_$audioTag",
                     bytes
                 )
                 // Store the full CDN URL (e.g. https://d1ga398w5nxxhc.cloudfront.net/stories/...)
@@ -428,6 +429,20 @@ previous scene. Plain $langName text only: no title, no scene id, no markdown, n
     }
 
 
+    /**
+     * The story's audio file tag (graph root `audioKeyTag`), made once and kept in the graph. The shared bucket holds
+     * several databases' stories under the same numeric ids (`stories/78/...` can be another team's story 78), so a
+     * plain `interactive_{segment}_{voice}` key could overwrite someone else's narration; the tag keeps keys unique.
+     * It is the same for every segment and language, so a language's audio is still found by swapping the language
+     * folder ([com.tamixa.application.storylibrary.InteractiveGraphPlaybackPathRewrite]).
+     */
+    internal fun audioKeyTag(root: ObjectNode): String {
+        root.path(AUDIO_KEY_TAG_FIELD).asText("").trim().takeIf { AUDIO_KEY_TAG.matches(it) }?.let { return it }
+        val tag = java.util.UUID.randomUUID().toString().replace("-", "").take(10)
+        root.put(AUDIO_KEY_TAG_FIELD, tag)
+        return tag
+    }
+
     private fun slug(value: String): String =
         value.replace(Regex("[^a-zA-Z0-9_-]"), "_").take(50).ifBlank { "segment" }
 
@@ -549,3 +564,7 @@ private const val MIN_SEGMENT_WORDS = 60
 
 /** Output cap for one scene's narration (~150 Tamil words fit comfortably). */
 private const val SEGMENT_NARRATION_MAX_TOKENS = 3_000
+
+/** Graph root field holding the story's audio file tag (see InteractiveEpisodeAdminService.audioKeyTag). */
+private const val AUDIO_KEY_TAG_FIELD = "audioKeyTag"
+private val AUDIO_KEY_TAG = Regex("[a-z0-9]{6,32}")
