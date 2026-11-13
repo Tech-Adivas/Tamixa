@@ -50,10 +50,14 @@ enum class TamixaThemeMode(val storageKey: String) {
     MODERN("modern"),
 
     /** Tamil heritage UI: emerald, warm ivory and restrained gold. */
-    ANCIENT("ancient");
+    ANCIENT("ancient"),
+
+    /** Open-world "Twilight" UI: deep navy, glass cards and warm gold glow (default since the Open World redesign). */
+    TWILIGHT("twilight");
 
     companion object {
-        val Default = MODERN
+        /** Used when the user never picked a theme (new installs and users who kept the default). */
+        val Default = TWILIGHT
         fun fromStorageKey(key: String?): TamixaThemeMode = entries.firstOrNull { it.storageKey == key } ?: Default
     }
 }
@@ -217,6 +221,7 @@ object TamixaTheme {
     val fonts: TamixaFontTokens @Composable @ReadOnlyComposable get() = LocalTamixaDesign.current.fonts
     val assets: TamixaAssets @Composable @ReadOnlyComposable get() = LocalTamixaDesign.current.assets
     val isAncient: Boolean @Composable @ReadOnlyComposable get() = LocalTamixaDesign.current.mode == TamixaThemeMode.ANCIENT
+    val isTwilight: Boolean @Composable @ReadOnlyComposable get() = LocalTamixaDesign.current.mode == TamixaThemeMode.TWILIGHT
 }
 
 fun List<Color>.verticalBrush(): Brush = if (size == 1) Brush.verticalGradient(listOf(first(), first())) else Brush.verticalGradient(this)
@@ -224,6 +229,7 @@ fun List<Color>.verticalBrush(): Brush = if (size == 1) Brush.verticalGradient(l
 fun tamixaDesign(mode: TamixaThemeMode, darkTheme: Boolean): TamixaDesign = when (mode) {
     TamixaThemeMode.MODERN -> modernDesign(darkTheme)
     TamixaThemeMode.ANCIENT -> AncientDesign
+    TamixaThemeMode.TWILIGHT -> TwilightDesign
 }
 
 // ---------- Modern (Pastel Sky — values identical to the shipped UI) ----------
@@ -458,6 +464,133 @@ private val AncientDesign: TamixaDesign = run {
             actionHistory = Res.drawable.ancient_action_history,
             scrollIcon = Res.drawable.ancient_scroll,
             kuralTemple = Res.drawable.ancient_gopuram,
+        ),
+        lightSystemBarIcons = true,
+    )
+}
+
+// ---------- Twilight (Open World: deep navy, glass cards, gold glow) ----------
+
+/** Raw Twilight palette. Screens should use [TamixaTheme.colors], not these. */
+object TwilightPalette {
+    // Approved Open World reference palette.
+    val night = Color(0xFF031A2B)
+    val navy = Color(0xFF082B43)
+    val navyMid = Color(0xFF0B3350)
+    val navyLight = Color(0xFF16466A)
+    val glass = Color(0xFF102C46)
+    val glassStrong = Color(0xFF143756)
+    val gold = Color(0xFFFFC94A)
+    val goldBright = Color(0xFFFFE18B)
+    val goldDeep = Color(0xFFD9961C)
+    val goldText = Color(0xFF2B1A00)
+    val ivory = Color(0xFFFFFFFF)
+    val mist = Color(0xFFBCCAD7)
+    val teal = Color(0xFF31D7EF)
+    val violet = Color(0xFF8B5CF6)
+}
+
+private val TwilightDesign: TamixaDesign = run {
+    val t = TwilightPalette
+    TamixaDesign(
+        mode = TamixaThemeMode.TWILIGHT,
+        colors = TamixaColorTokens(
+            screenBackground = t.navy,
+            textOnBackground = t.ivory,
+            textOnBackgroundSoft = t.mist,
+            textPrimary = t.ivory,
+            textSecondary = t.mist,
+            textHighlight = t.goldBright,
+            link = t.gold,
+            brand = t.gold,
+            brandSoft = t.navyLight,
+            cardFill = t.glass.copy(alpha = 0.92f),
+            cardFillStrong = t.glassStrong,
+            cardBorder = t.gold.copy(alpha = 0.35f),
+            cardShadow = Color.Black.copy(alpha = 0.5f),
+            panelFill = t.navyMid,
+            panelBorder = t.gold.copy(alpha = 0.25f),
+            divider = t.mist.copy(alpha = 0.18f),
+            primaryButton = listOf(t.goldBright, t.gold, t.goldDeep),
+            primaryButtonText = t.goldText,
+            primaryButtonBorder = t.goldBright,
+            secondaryButtonFill = t.navyMid,
+            secondaryButtonText = t.goldBright,
+            secondaryButtonBorder = t.gold.copy(alpha = 0.7f),
+            chipFill = t.navyMid,
+            chipText = t.ivory,
+            chipBorder = t.gold.copy(alpha = 0.35f),
+            chipSelectedFill = t.gold,
+            chipSelectedText = t.goldText,
+            chipSelectedBorder = t.goldBright,
+            chipMutedFill = t.navyMid,
+            chipMutedText = t.mist,
+            tabTrackFill = t.navyMid,
+            tabTrackBorder = t.gold.copy(alpha = 0.3f),
+            tabSelected = listOf(t.goldBright, t.gold),
+            tabSelectedText = t.goldText,
+            tabText = t.mist,
+            iconButtonFill = Color.Transparent,
+            iconButtonBorder = Color.Transparent,
+            iconButtonIcon = t.ivory,
+            iconBadgeFill = t.navyLight,
+            iconBadgeBorder = t.gold.copy(alpha = 0.4f),
+            iconBadgeIcon = t.goldBright,
+            headerFill = Color.Transparent,
+            headerBorder = Color.Transparent,
+            headerText = t.ivory,
+            headerTextSoft = t.mist,
+            navBar = Color(0xFF0E1C3D),
+            navBarBorder = t.gold.copy(alpha = 0.35f),
+            navBubble = t.gold,
+            navBubbleBorder = t.goldBright,
+            navBubbleIcon = t.goldText,
+            navIcon = t.ivory,
+            navShadow = Color.Black.copy(alpha = 0.55f),
+            progressTrack = t.navyLight,
+            progressFill = t.gold,
+            inputFill = t.navyMid,
+            inputBorder = t.gold.copy(alpha = 0.4f),
+            inputText = t.ivory,
+            inputLabel = t.mist,
+            success = Color(0xFF4ADE80),
+            lockBadge = t.navyMid,
+            lockIcon = t.goldBright,
+        ),
+        shapes = TamixaShapeTokens(
+            cardRadius = 22.dp,
+            tileRadius = 18.dp,
+            buttonRadius = 50.dp,
+            cardBorderWidth = 1.dp,
+            tileBorderWidth = 1.dp,
+            cardElevation = 10.dp,
+        ),
+        fonts = TamixaFontTokens(display = FontFamily.Serif),
+        assets = TamixaAssets(
+            logo = Res.drawable.home_logo_tamixa,
+            homeBackground = null,
+            screenBackground = null,
+            homeHero = Res.drawable.home_mascot_pointing,
+            avatarDefault = Res.drawable.home_avatar_default,
+            giftBox = Res.drawable.home_gift_box,
+            kuralArt = Res.drawable.cat_thirukkural,
+            kuralArtIsScene = false,
+            exploreTales = Res.drawable.az_tales,
+            exploreRhymes = Res.drawable.az_rhymes,
+            exploreSeries = Res.drawable.az_series,
+            explorePov = Res.drawable.az_pov,
+            exploreLearn = Res.drawable.az_learn_tamixa,
+            exploreActivities = Res.drawable.az_activities,
+            categoryTalesScene = null,
+            categoryPovScene = null,
+            categorySeriesScene = null,
+            categoryLearnScene = null,
+            categoryRhymesScene = null,
+            actionVoice = null,
+            actionFavorites = null,
+            actionHistory = null,
+            scrollIcon = null,
+            kuralTemple = null,
         ),
         lightSystemBarIcons = true,
     )

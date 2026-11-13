@@ -316,7 +316,7 @@ internal fun CraftSceneView(
         }
     }
     val measurer = rememberTextMeasurer()
-    val ink = TamixaPastel.ink
+    val ink = TamixaTheme.colors.textPrimary
     val accent = TamixaTheme.colors.link
     Canvas(modifier) {
         val t = progress.value

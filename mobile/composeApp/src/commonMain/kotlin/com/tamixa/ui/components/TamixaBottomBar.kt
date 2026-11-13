@@ -99,6 +99,10 @@ fun TamixaBottomBar(
     onProfile: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (TamixaTheme.isTwilight) {
+        TwilightBottomBar(selectedTab, onHome, onLibrary, onFunAndLearn, onProfile, modifier)
+        return
+    }
     val colors = TamixaTheme.colors
     val barColor = colors.navBar
     val bubbleColor = colors.navBubble

@@ -315,6 +315,7 @@ fun TamixaTheme(
     val colorScheme = when (themeMode) {
         TamixaThemeMode.ANCIENT -> HeritageScheme
         TamixaThemeMode.MODERN -> PastelScheme
+        TamixaThemeMode.TWILIGHT -> TwilightScheme
     }
     val fontFamily = tamixaFontFamily()
     val design = androidx.compose.runtime.remember(themeMode, darkTheme) { tamixaDesign(themeMode, darkTheme) }
@@ -356,6 +357,38 @@ private val HeritageScheme = lightColorScheme(
     surfaceContainerHighest = HeritagePalette.parchment,
     inverseSurface = HeritagePalette.emeraldDeep,
     inverseOnSurface = HeritagePalette.ivory,
+)
+
+/** Material scheme for the Twilight (Open World) theme: gold accents, ivory text on deep navy glass. */
+private val TwilightScheme = darkColorScheme(
+    primary = TwilightPalette.gold,
+    onPrimary = TwilightPalette.goldText,
+    primaryContainer = TwilightPalette.navyLight,
+    onPrimaryContainer = TwilightPalette.goldBright,
+    secondary = TwilightPalette.teal,
+    onSecondary = TwilightPalette.night,
+    secondaryContainer = TwilightPalette.navyMid,
+    onSecondaryContainer = TwilightPalette.ivory,
+    tertiary = TwilightPalette.violet,
+    onTertiary = Color.White,
+    background = TwilightPalette.navy,
+    onBackground = TwilightPalette.ivory,
+    surface = TwilightPalette.glass,
+    onSurface = TwilightPalette.ivory,
+    surfaceVariant = TwilightPalette.navyMid,
+    onSurfaceVariant = TwilightPalette.mist,
+    outline = TwilightPalette.gold.copy(alpha = 0.45f),
+    outlineVariant = TwilightPalette.mist.copy(alpha = 0.2f),
+    error = Color(0xFFF87171),
+    onError = Color(0xFF450A0A),
+    surfaceContainerLowest = TwilightPalette.night,
+    surfaceContainerLow = TwilightPalette.navy,
+    surfaceContainer = TwilightPalette.glass,
+    surfaceContainerHigh = TwilightPalette.glassStrong,
+    surfaceContainerHighest = TwilightPalette.navyLight,
+    inverseSurface = TwilightPalette.ivory,
+    inverseOnSurface = TwilightPalette.navy,
+    scrim = Color.Black,
 )
 
 /** Material scheme for the Modern (Pastel Sky) theme: violet accents, ink text, white surfaces on the sky. */

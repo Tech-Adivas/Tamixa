@@ -231,6 +231,14 @@ fun TamixaNavHost(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+    // Twilight bottom bar: the centre Tamixa AI star (story creator for now).
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.tamixa.ui.components.LocalTwilightNavActions provides remember(navController) {
+            com.tamixa.ui.components.TwilightNavActions(
+                onTamixaAi = { navController.navigate(Screen.StoryGeneration.route) },
+            )
+        },
+    ) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -577,6 +585,8 @@ fun TamixaNavHost(
                         HomeDestination.Series,
                         HomeDestination.Notifications,
                         -> showComingSoon()
+                        HomeDestination.OpenWorld -> navController.navigate(Screen.OpenWorld.route) { launchSingleTop = true }
+                        HomeDestination.Settings -> navController.navigate(Screen.Settings.route)
                     }
                 },
                 onNavigateToSearch = { navController.navigate(Screen.Search.route) },
@@ -1336,6 +1346,12 @@ fun TamixaNavHost(
                         modifier = modifier,
                     )
                 },
+            )
+        }
+        composable(Screen.OpenWorld.route) {
+            com.tamixa.ui.screen.OpenWorldComingSoonScreen(
+                onBack = { navController.popBackStack() },
+                onPlayStory = { navController.navigate(Screen.Library.withHub(Screen.Library.HUB_SIMULATOR)) },
             )
         }
         composable(Screen.AllGames.route) {
@@ -3016,6 +3032,7 @@ fun TamixaNavHost(
                 }
             )
         }
+    }
     }
         SnackbarHost(
             hostState = snackbarHostState,

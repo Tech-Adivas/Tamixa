@@ -36,11 +36,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tamixa.ui.strings.AppearanceStrings
 import com.tamixa.ui.theme.HeritagePalette
+import com.tamixa.ui.theme.TwilightPalette
 import com.tamixa.ui.theme.TamixaPastel
 import com.tamixa.ui.theme.TamixaThemeMode
 
 /**
- * Settings → Appearance: two preview cards (Modern / Ancient). Selecting one applies the theme to the whole app at
+ * Settings → Appearance: three preview cards (Modern / Ancient / Twilight). Selecting one applies the theme to the whole app at
  * once and persists it. The previews show each theme's own colours regardless of the active theme.
  */
 @Composable
@@ -89,6 +90,18 @@ fun ThemeModePicker(
                 previewBorder = HeritagePalette.gold,
                 accent = HeritagePalette.green,
                 onClick = { onSelect(TamixaThemeMode.ANCIENT) },
+                modifier = Modifier.weight(1f),
+            )
+            ThemeOption(
+                title = AppearanceStrings.twilight(),
+                hint = AppearanceStrings.twilightHint(),
+                selected = selected == TamixaThemeMode.TWILIGHT,
+                previewBackground = Brush.verticalGradient(listOf(TwilightPalette.night, TwilightPalette.navyMid)),
+                previewCard = TwilightPalette.glassStrong,
+                previewAccent = TwilightPalette.gold,
+                previewBorder = TwilightPalette.gold,
+                accent = TwilightPalette.gold,
+                onClick = { onSelect(TamixaThemeMode.TWILIGHT) },
                 modifier = Modifier.weight(1f),
             )
         }

@@ -2,6 +2,8 @@ package com.tamixa.ui.screen
 
 import com.tamixa.ui.components.HeritageHeaderStyle
 import com.tamixa.ui.theme.TamixaTheme
+import androidx.compose.ui.graphics.compositeOver
+import com.tamixa.ui.theme.TwilightPalette
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -218,12 +220,17 @@ private fun PlayTheStoryTile(badge: String?, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .semantics { contentDescription = listOfNotNull(title, subtitle, badge).joinToString(". ") }
-            .shadow(8.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow),
+            .shadow(8.dp, shape, ambientColor = TamixaTheme.colors.cardShadow, spotColor = TamixaTheme.colors.cardShadow),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.linearGradient(listOf(TamixaPastel.violet, TamixaPastel.violetDeep)))
+                .background(
+                    Brush.linearGradient(
+                        if (TamixaTheme.isTwilight) listOf(Color(0xFF4C2F9E), TwilightPalette.navyLight)
+                        else listOf(TamixaTheme.colors.brand, TamixaTheme.colors.secondaryButtonText),
+                    ),
+                )
                 .padding(horizontal = 18.dp, vertical = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -275,13 +282,21 @@ private fun CategoryTile(
     val style = category.style()
     val title = style.title()
     val shape = RoundedCornerShape(28.dp)
+    val twilight = TamixaTheme.isTwilight
     Column(
         modifier = modifier
             .aspectRatio(0.82f)
-            .shadow(8.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+            .shadow(8.dp, shape, ambientColor = TamixaTheme.colors.cardShadow, spotColor = TamixaTheme.colors.cardShadow)
             .clip(shape)
-            .background(Brush.verticalGradient(style.tint))
-            .border(2.dp, Color.White, shape)
+            .then(
+                // Twilight: dark glass tinted with the category colour (the pastel tile would hide its white title).
+                if (twilight) Modifier
+                    .background(Brush.verticalGradient(listOf(style.tint.last().copy(alpha = 0.28f).compositeOver(TwilightPalette.glassStrong), TwilightPalette.glass)))
+                    .border(1.dp, style.tint.last().copy(alpha = 0.6f), shape)
+                else Modifier
+                    .background(Brush.verticalGradient(style.tint))
+                    .border(2.dp, Color.White, shape),
+            )
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = listOfNotNull(title, badge).joinToString(". ") }
             .padding(14.dp),
@@ -292,7 +307,7 @@ private fun CategoryTile(
             modifier = Modifier
                 .size(80.dp)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.7f)),
+                .background(Color.White.copy(alpha = if (twilight) 0.12f else 0.7f)),
             contentAlignment = Alignment.Center,
         ) {
             Image(painterResource(style.art), contentDescription = null, modifier = Modifier.size(60.dp))
@@ -301,7 +316,7 @@ private fun CategoryTile(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 21.sp),
-            color = TamixaPastel.ink,
+            color = TamixaTheme.colors.textPrimary,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

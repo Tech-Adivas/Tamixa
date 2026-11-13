@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.Constraints
 import com.tamixa.ui.components.ThemedPrimaryButton
 import com.tamixa.ui.theme.HeritagePalette
 import com.tamixa.ui.theme.TamixaTheme
+import com.tamixa.ui.theme.TwilightPalette
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -38,8 +39,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -99,6 +102,7 @@ import com.tamixa.ui.components.StoryCoverImage
 import com.tamixa.ui.components.TamixaBottomBar
 import com.tamixa.ui.components.TamixaTab
 import com.tamixa.ui.strings.HomeStrings
+import com.tamixa.ui.strings.TwilightStrings
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.theme.TamixaPastel
 import org.jetbrains.compose.resources.DrawableResource
@@ -110,6 +114,10 @@ enum class HomeDestination {
     Tales, Rhymes, Series, Pov, LearnWithTamixa, Activities,
     Tangram, Abacus,
     DailyDiscovery, DailyChallenge, Notifications, ListeningHistory, AllCategories, AllGames,
+    /** Tamixa Open World (Godot game); a coming-soon screen until the game is in the app. */
+    OpenWorld,
+    /** Twilight header menu. */
+    Settings,
 }
 
 data class RecentPlaybackItem(
@@ -215,6 +223,7 @@ fun DashboardScreen(
     /** 🧠 Remember? card under the carousel, only when a Do You Know? review is due. */
     doYouKnowReview: (@Composable () -> Unit)? = null,
 ) {
+    val twilight = TamixaTheme.isTwilight
     Box(Modifier.fillMaxSize()) {
         ThemedScreenBackground(home = true)
         Scaffold(
@@ -238,6 +247,40 @@ fun DashboardScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 24.dp),
                 ) {
+                    if (twilight) {
+                        item(key = "tw_header") {
+                            TwilightHomeHeader(
+                                onMenu = { onHomeDestination(HomeDestination.Settings) },
+                                onSearch = onNavigateToSearch,
+                                onNotifications = { onHomeDestination(HomeDestination.Notifications) },
+                                onAvatar = onNavigateToProfile,
+                            )
+                        }
+                        item(key = "tw_hero") {
+                            OpenWorldHero(onEnter = { onHomeDestination(HomeDestination.OpenWorld) })
+                        }
+                        item(key = "tw_tiles") { TwilightQuickTiles(onHomeDestination) }
+                        // Continue: only when the child has a story to go back to.
+                        recentPlayback.firstOrNull()?.let { latest ->
+                            item(key = "tw_continue") {
+                                TwilightSectionHeader(
+                                    TwilightStrings.continueJourney(),
+                                    Icons.Filled.SportsEsports,
+                                    onSeeAll = { onHomeDestination(HomeDestination.ListeningHistory) },
+                                )
+                                ContinueStoryCard(latest, apiBaseUrl, onClick = { onStoryClick(latest.story) })
+                            }
+                        }
+                        item(key = "tw_featured") {
+                            TwilightSectionHeader(TwilightStrings.featured(), Icons.Filled.WorkspacePremium, onSeeAll = { onHomeDestination(HomeDestination.AllCategories) })
+                            TwilightFeaturedRow(onHomeDestination)
+                        }
+                        item(key = "tw_themes") {
+                            TwilightSectionHeader(TwilightStrings.exploreByTheme(), Icons.Filled.Explore, onSeeAll = { onHomeDestination(HomeDestination.AllCategories) })
+                            TwilightThemeRow(onHomeDestination)
+                        }
+                        return@LazyColumn
+                    }
                     item(key = "header") {
                         if (TamixaTheme.isAncient) {
                             HeritageHomeHeader(
@@ -401,7 +444,7 @@ private fun HomeHeader(
                 Text(
                     text = "$greeting,",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = TamixaPastel.ink,
+                    color = TamixaTheme.colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -409,7 +452,7 @@ private fun HomeHeader(
                     Text(
                         text = "$childName! 👋",
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                        color = TamixaPastel.violet,
+                        color = TamixaTheme.colors.brand,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -417,7 +460,7 @@ private fun HomeHeader(
                 Text(
                     text = HomeStrings.readyForAdventure(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = TamixaPastel.inkSoft,
+                    color = TamixaTheme.colors.textSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -464,13 +507,13 @@ private fun HomeStatsCard(streakDays: Int, stars: Int?) {
                             Modifier
                                 .size(15.dp)
                                 .clip(CircleShape)
-                                .background(if (i < filled) TamixaPastel.violet else TamixaPastel.violetSoft),
+                                .background(if (i < filled) TamixaTheme.colors.brand else TamixaTheme.colors.brandSoft),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 Icons.Filled.Star,
                                 contentDescription = null,
-                                tint = if (i < filled) Color.White else TamixaPastel.violet.copy(alpha = 0.45f),
+                                tint = if (i < filled) Color.White else TamixaTheme.colors.brand.copy(alpha = 0.45f),
                                 modifier = Modifier.size(10.dp),
                             )
                         }
@@ -519,7 +562,7 @@ private fun StatDivider() {
             .padding(horizontal = 4.dp)
             .width(1.dp)
             .height(40.dp)
-            .background(if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaPastel.ink.copy(alpha = 0.12f)),
+            .background(if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaTheme.colors.textPrimary.copy(alpha = 0.12f)),
     )
 }
 
@@ -537,7 +580,7 @@ private fun KeepLearningPill() {
             Text(
                 HomeStrings.keepLearning(),
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = TamixaPastel.ink,
+                color = TamixaTheme.colors.textPrimary,
             )
         }
     }
@@ -646,8 +689,8 @@ private fun DiscoveryCarousel(
                             when {
                                 TamixaTheme.isAncient && active -> TamixaTheme.colors.link
                                 TamixaTheme.isAncient -> TamixaTheme.colors.cardFill.copy(alpha = 0.85f)
-                                active -> TamixaPastel.violet
-                                else -> TamixaPastel.violet.copy(alpha = 0.25f)
+                                active -> TamixaTheme.colors.brand
+                                else -> TamixaTheme.colors.brand.copy(alpha = 0.25f)
                             },
                         ),
                 )
@@ -667,8 +710,14 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
             .height(if (ancient) 214.dp else 196.dp)
             .then(
                 if (ancient) Modifier.themedCard(shape)
+                // Twilight: dark glass with a gold rim (the pastel slide colours would hide its ivory text).
+                else if (TamixaTheme.isTwilight) Modifier
+                    .shadow(10.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
+                    .clip(shape)
+                    .background(Brush.linearGradient(listOf(TwilightPalette.glassStrong, TwilightPalette.navyMid, Color(0xFF2A1F5C))))
+                    .border(1.dp, TwilightPalette.gold.copy(alpha = 0.5f), shape)
                 else Modifier
-                    .shadow(10.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+                    .shadow(10.dp, shape, ambientColor = TamixaTheme.colors.cardShadow, spotColor = TamixaTheme.colors.cardShadow)
                     .clip(shape)
                     .background(Brush.linearGradient(slide.background))
                     .border(2.dp, Color.White, shape),
@@ -744,7 +793,8 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
                 Text(
                     slide.chipLabel,
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (ancient) 14.sp else MaterialTheme.typography.labelMedium.fontSize),
-                    color = c.textPrimary,
+                    // The light-yellow chip keeps dark text in Twilight too (its ivory text would vanish).
+                    color = if (TamixaTheme.isTwilight) TwilightPalette.goldText else c.textPrimary,
                     maxLines = 1,
                 )
             }
@@ -807,7 +857,7 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
                     .padding(horizontal = 18.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val onButton = if (slide.isKural) TamixaPastel.ink else Color.White
+                val onButton = if (slide.isKural) TamixaTheme.colors.textPrimary else Color.White
                 Text(
                     slide.button,
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
@@ -881,7 +931,7 @@ private fun CategoryTile(tile: HomeTile, modifier: Modifier, onClick: () -> Unit
             .then(
                 if (ancient) Modifier.themedCard(shape)
                 else Modifier
-                    .shadow(4.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+                    .shadow(4.dp, shape, ambientColor = TamixaTheme.colors.cardShadow, spotColor = TamixaTheme.colors.cardShadow)
                     .clip(shape)
                     .background(Brush.verticalGradient(tile.tint))
                     .border(1.5.dp, Color.White, shape),
@@ -986,7 +1036,7 @@ private fun ContinueStoryCard(item: RecentPlaybackItem, apiBaseUrl: String?, onC
                 .size(52.dp)
                 .shadow(6.dp, CircleShape, spotColor = TamixaTheme.colors.brand)
                 .clip(CircleShape)
-                .background(if (TamixaTheme.isAncient) Brush.verticalGradient(TamixaTheme.colors.primaryButton) else TamixaPastel.violetButtonBrush()),
+                .background(if (TamixaTheme.isAncient || TamixaTheme.isTwilight) Brush.verticalGradient(TamixaTheme.colors.primaryButton) else TamixaPastel.violetButtonBrush()),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
@@ -1004,7 +1054,7 @@ private fun GameCard(game: HomeGame, modifier: Modifier, onClick: () -> Unit) {
             .then(
                 if (TamixaTheme.isAncient) Modifier.themedCard(shape)
                 else Modifier
-                    .shadow(4.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+                    .shadow(4.dp, shape, ambientColor = TamixaTheme.colors.cardShadow, spotColor = TamixaTheme.colors.cardShadow)
                     .clip(shape)
                     .background(Brush.verticalGradient(game.tint))
                     .border(1.5.dp, Color.White, shape),
@@ -1096,11 +1146,11 @@ private fun DailyChallengeBar(onStart: () -> Unit) {
             Text(
                 HomeStrings.startChallenge(),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, letterSpacing = 0.sp),
-                color = TamixaPastel.ink,
+                color = TamixaTheme.colors.textPrimary,
                 maxLines = 1,
             )
             Spacer(Modifier.width(4.dp))
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = TamixaPastel.ink, modifier = Modifier.size(14.dp))
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = TamixaTheme.colors.textPrimary, modifier = Modifier.size(14.dp))
         }
     }
 }

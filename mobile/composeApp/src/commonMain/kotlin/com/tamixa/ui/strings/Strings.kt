@@ -2572,16 +2572,6 @@ object Strings {
         else -> "Transcript"
     }
 
-    /** Interactive library: text shown matches the current segment audio, not the full story body. */
-    fun playerInteractiveSceneTranscriptTitle(): String = when (languageCode) {
-        "ta" -> "இந்த காட்சி — கேட்கும் உரை"
-        "hi" -> "यह दृश्य — सुनी जा रही पंक्तियाँ"
-        "te" -> "ఈ సన్నివేశం — మీరు వింటున్నది"
-        "kn" -> "ಈ ದೃಶ್ಯ — ನೀವು ಕೇಳುತ್ತಿರುವುದು"
-        "ml" -> "ഈ രംഗം — നിങ്ങൾ കേൾക്കുന്നത്"
-        else -> "This scene — what you hear"
-    }
-
     fun transcriptUnavailable(): String = when (languageCode) {
         "ta" -> "உரை இல்லை"
         "hi" -> "पाठ उपलब्ध नहीं"
@@ -4534,16 +4524,6 @@ object Strings {
         "kn" -> "ಆಯ್ಕೆಗಳಿರುವ ಸಂವಾದಾತ್ಮಕ ಲೈಬ್ರರಿ ಕಥೆಗಳು—ಅವುಗಳದೇ ಆದ ವಿಭಾಗದಲ್ಲಿ."
         "ml" -> "തിരഞ്ഞെടുപ്പുകളുള്ള ഇന്ററാക്ടീവ് ലൈബ്രറി കഥകൾ—അവയുടെ സ്വന്തം ഇടത്തിൽ."
         else -> "Interactive library stories with choices—in their own hub."
-    }
-
-    /** Library story with interactive graph: parent-facing player cue. */
-    fun playerInteractivePracticeChip(): String = when (languageCode) {
-        "ta" -> "பயிற்சிக் கதை · தேர்வுகள்"
-        "hi" -> "अभ्यास कहानी · विकल्प"
-        "te" -> "సాధన కథ · ఎంపికలు"
-        "kn" -> "ಅಭ್ಯಾಸ ಕಥೆ · ಆಯ್ಕೆಗಳು"
-        "ml" -> "പരിശീലന കഥ · തിരഞ്ഞെടുപ്പുകൾ"
-        else -> "Practice story · choices"
     }
 
     fun openLibraryForMore(): String = when (languageCode) {

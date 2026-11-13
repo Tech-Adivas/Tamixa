@@ -49,6 +49,7 @@ import com.tamixa.ui.theme.TamixaColors
 import com.tamixa.ui.theme.TamixaContentColors
 import com.tamixa.ui.theme.TamixaDesignTokens
 import com.tamixa.ui.theme.TamixaPastel
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.viewmodel.ShortContentViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -185,7 +186,7 @@ fun ShortContentScreen(
                                 Text(
                                     text = error.orEmpty(),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TamixaPastel.inkSoft
+                                    color = TamixaTheme.colors.textSecondary
                                 )
                                 Spacer(Modifier.height(16.dp))
                                 TextButton(onClick = { shortContentViewModel.loadList(selectedType, languageCode) }) {
@@ -206,14 +207,14 @@ fun ShortContentScreen(
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
                                     ),
-                                    color = TamixaPastel.ink,
+                                    color = TamixaTheme.colors.textPrimary,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
                                 Spacer(Modifier.height(10.dp))
                                 Text(
                                     text = Strings.noShortContentHint(),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TamixaPastel.inkSoft,
+                                    color = TamixaTheme.colors.textSecondary,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
                             }
