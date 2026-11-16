@@ -1,0 +1,61 @@
+package com.tamixa.api.admin
+
+import com.tamixa.api.ApiVersion
+import com.tamixa.application.library.InteractiveSceneClipService
+import jakarta.validation.Valid
+import jakarta.validation.constraints.Max
+import jakarta.validation.constraints.Min
+import jakarta.validation.constraints.NotEmpty
+import jakarta.validation.constraints.Size
+import org.slf4j.LoggerFactory
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
+import org.springframework.validation.annotation.Validated
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+
+/**
+ * Moving clips for a story's picture-book scene pictures (see [InteractiveSceneClipService]). Synchronous: one clip
+ * takes about 1–3 minutes, so keep [GenerateSceneClipsRequest.maxClips] small.
+ */
+@RestController
+@Validated
+@RequestMapping("${ApiVersion.V1}/admin/stories/{id}/interactive-segments")
+class InteractiveSceneClipAdminController(
+    private val sceneClips: InteractiveSceneClipService,
+) {
+    private val log = LoggerFactory.getLogger(javaClass)
+
+    @PostMapping("/generate-clips")
+    @PreAuthorize("@adminAuth.hasPermission('MANAGE_STORIES')")
+    fun generateClips(
+        @PathVariable id: Long,
+        @Valid @RequestBody request: GenerateSceneClipsRequest,
+    ): ResponseEntity<Any> = try {
+        val result = sceneClips.generateSceneClips(id, request.segmentIds, request.maxClips, request.overwrite, request.motionNote)
+        ResponseEntity.ok(result)
+    } catch (e: IllegalArgumentException) {
+        ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON).body(mapOf("message" to (e.message ?: "Invalid request")))
+    } catch (e: Exception) {
+        log.error("Scene clip generation failed storyId={}: {}", id, e.message, e)
+        ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).contentType(MediaType.APPLICATION_JSON)
+            .body(mapOf("message" to "Could not generate scene clips. Check the video provider configuration and retry."))
+    }
+}
+
+data class GenerateSceneClipsRequest(
+    @field:NotEmpty
+    @field:Size(max = 20)
+    val segmentIds: List<@Size(max = 100) String> = emptyList(),
+    @field:Min(1)
+    @field:Max(8)
+    val maxClips: Int? = null,
+    val overwrite: Boolean = false,
+    @field:Size(max = 300)
+    val motionNote: String? = null,
+)

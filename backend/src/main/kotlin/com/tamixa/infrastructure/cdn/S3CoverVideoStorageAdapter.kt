@@ -87,6 +87,27 @@ class S3CoverVideoStorageAdapter(
         }
     }
 
+    override fun storeSceneClip(libraryStoryId: Long, name: String, clipBytes: ByteArray): String? {
+        val safeName = name.replace(Regex("[^A-Za-z0-9_-]"), "_").take(80)
+        val suffix = java.util.UUID.randomUUID().toString().replace("-", "").take(12)
+        val key = "interactive_images/$libraryStoryId/${safeName}_clip_$suffix.mp4"
+        return try {
+            s3Client.putObject(
+                PutObjectRequest.builder()
+                    .bucket(bucket)
+                    .key(key)
+                    .contentType("video/mp4")
+                    .build(),
+                RequestBody.fromBytes(clipBytes)
+            )
+            log.info("Stored scene clip for story {} at {} ({} bytes)", libraryStoryId, key, clipBytes.size)
+            key
+        } catch (e: Exception) {
+            log.warn("Failed to store scene clip for story {}: {}", libraryStoryId, e.message)
+            null
+        }
+    }
+
     override fun deleteCuratedCoverVideo(storageKey: String?) {
         if (storageKey.isNullOrBlank()) return
         val key = storageKey.trim()

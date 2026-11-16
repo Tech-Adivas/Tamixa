@@ -207,11 +207,18 @@ class InteractiveQuestionImageService(
             val seg = segments?.get(segmentId) as? ObjectNode ?: return@forEach
             val earlier = seg.path(PICTURES_FIELD).takeIf { it.isArray }?.toList().orEmpty()
             val beats = beatsByScene[segmentId].orEmpty()
+            // A redrawn picture loses its moving clip (it showed the old picture); a kept picture keeps its clip.
             val merged = beats.indices.mapNotNull { i ->
-                made[i] ?: earlier.getOrNull(i)?.path("imageUrl")?.asText("")?.takeIf { it.isNotBlank() }?.let { it to beats[i].at }
+                made[i]?.let { (url, at) -> Triple(url, at, null) }
+                    ?: earlier.getOrNull(i)?.let { old ->
+                        old.path("imageUrl").asText("").takeIf { it.isNotBlank() }
+                            ?.let { Triple(it, beats[i].at, old.path(InteractiveSceneClipService.VIDEO_URL_FIELD).asText("").takeIf { v -> v.isNotBlank() }) }
+                    }
             }
             val array = seg.putArray(PICTURES_FIELD)
-            merged.sortedBy { it.second }.forEach { (url, at) -> array.addObject().put("imageUrl", url).put("at", at) }
+            merged.sortedBy { it.second }.forEach { (url, at, video) ->
+                array.addObject().put("imageUrl", url).put("at", at).also { p -> video?.let { p.put(InteractiveSceneClipService.VIDEO_URL_FIELD, it) } }
+            }
         }
         val graph = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root)
         if (generated.isNotEmpty()) repository.update(latest.copy(interactiveGraphJson = graph))
