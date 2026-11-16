@@ -128,7 +128,7 @@ actual fun CoverVideoSurface(
 }
 
 /** Scales the video inside this view to fill it, cropping the overflow (center-crop). */
-private fun android.view.TextureView.centerCropTo(videoWidth: Int, videoHeight: Int) {
+internal fun android.view.TextureView.centerCropTo(videoWidth: Int, videoHeight: Int) {
     val viewW = width.toFloat()
     val viewH = height.toFloat()
     if (viewW <= 0f || viewH <= 0f || videoWidth <= 0 || videoHeight <= 0) return

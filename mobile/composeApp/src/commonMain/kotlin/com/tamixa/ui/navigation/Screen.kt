@@ -117,6 +117,30 @@ sealed class Screen(val route: String) {
     data object AllGames : Screen("puzzle/all")
     /** Tamixa Open World (Godot game) — coming-soon screen until the game is embedded. */
     data object OpenWorld : Screen("open-world")
+    /** Home "கற்போம்": school lessons, pick a class (1–5). */
+    data object SchoolClasses : Screen("school/classes")
+    /** One class's subjects. */
+    data object SchoolClass : Screen("school/class/{grade}") {
+        fun withGrade(grade: Int) = "school/class/$grade"
+    }
+    /** A class's Tamil topics (Class 1: உயிரெழுத்துகள்). */
+    data object SchoolTamilTopics : Screen("school/class/{grade}/tamil") {
+        fun withGrade(grade: Int) = "school/class/$grade/tamil"
+    }
+    /** Tamil vowels: letter + five picture words, Previous / Next. */
+    data object SchoolTamilVowels : Screen("school/tamil/uyir-eluthukkal")
+    /** Topic 2: match vowels to pictures — the level list. */
+    data object SchoolVowelMatching : Screen("school/tamil/uyir-eluthukkal/match")
+    /** Topic 3: handwriting practice — the letter list. */
+    data object SchoolTracingLetters : Screen("school/tamil/uyir-eluthukkal/write")
+    /** One letter's handwriting lesson (Watch → Trace → Write). */
+    data object SchoolTracingLetter : Screen("school/tamil/uyir-eluthukkal/write/{letter}") {
+        fun withLetter(letter: String) = "school/tamil/uyir-eluthukkal/write/${com.tamixa.school.TamilTracingLessons.LETTERS.indexOf(letter).coerceAtLeast(0)}"
+    }
+    /** One matching level (1–7). */
+    data object SchoolVowelMatchingLevel : Screen("school/tamil/uyir-eluthukkal/match/{level}") {
+        fun withLevel(level: Int) = "school/tamil/uyir-eluthukkal/match/$level"
+    }
     data object AbacusHome : Screen("puzzle/abacus")
     data object AbacusHowTo : Screen("puzzle/abacus/how-to-play")
     data object AbacusLearn : Screen("puzzle/abacus/learn")

@@ -112,10 +112,14 @@ import org.jetbrains.compose.resources.painterResource
 enum class HomeDestination {
     Riddles, TongueTwisters, DidYouKnow, BrainTeasers, Proverbs, Thirukkural,
     Tales, Rhymes, Series, Pov, LearnWithTamixa, Activities,
+    /** All story kinds in one place (Tales, POV, Play the story, Series, Learn with Tamixa, Rhymes): the Stories hub. */
+    StoryCategories,
     Tangram, Abacus,
     DailyDiscovery, DailyChallenge, Notifications, ListeningHistory, AllCategories, AllGames,
     /** Tamixa Open World (Godot game); a coming-soon screen until the game is in the app. */
     OpenWorld,
+    /** Home "கற்போம்" tile: school lessons by class (1–5). */
+    SchoolClasses,
     /** Twilight header menu. */
     Settings,
 }
@@ -222,6 +226,8 @@ fun DashboardScreen(
     doYouKnow: HomeDoYouKnowSlide? = null,
     /** 🧠 Remember? card under the carousel, only when a Do You Know? review is due. */
     doYouKnowReview: (@Composable () -> Unit)? = null,
+    /** Twilight featured row: real library stories shown as poster cards (Learn with Tamixa first); empty = fixed cards. */
+    featuredStories: List<Story> = emptyList(),
 ) {
     val twilight = TamixaTheme.isTwilight
     Box(Modifier.fillMaxSize()) {
@@ -272,8 +278,8 @@ fun DashboardScreen(
                             }
                         }
                         item(key = "tw_featured") {
-                            TwilightSectionHeader(TwilightStrings.featured(), Icons.Filled.WorkspacePremium, onSeeAll = { onHomeDestination(HomeDestination.AllCategories) })
-                            TwilightFeaturedRow(onHomeDestination)
+                            TwilightSectionHeader(TwilightStrings.playTheStory(), Icons.Filled.WorkspacePremium, onSeeAll = { onHomeDestination(HomeDestination.LearnWithTamixa) })
+                            TwilightFeaturedRow(onHomeDestination, featuredStories, apiBaseUrl, onStoryClick)
                         }
                         item(key = "tw_themes") {
                             TwilightSectionHeader(TwilightStrings.exploreByTheme(), Icons.Filled.Explore, onSeeAll = { onHomeDestination(HomeDestination.AllCategories) })

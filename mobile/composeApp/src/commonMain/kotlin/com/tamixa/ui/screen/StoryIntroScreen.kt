@@ -150,15 +150,6 @@ fun StoryIntroScreen(
                 )
             } else {
                 Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = Strings.storyIntroChooseCharacter(),
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
-                        color = TamixaColors.cream,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = TamixaDesignTokens.screenPadding, vertical = 8.dp),
-                    )
                     CharacterSelectStage(
                         characters = characters,
                         index = shownIndex,

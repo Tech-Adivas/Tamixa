@@ -3001,16 +3001,6 @@ object Strings {
         else -> "Which story world shall we visit today?"
     }
 
-    /** Story intro (point-of-view stories): heading above the character cards. */
-    fun storyIntroChooseCharacter(): String = when (languageCode) {
-        "ta" -> "நீ யாராக விளையாடப் போகிறாய்?"
-        "kn" -> "ನೀನು ಯಾರಾಗಿ ಆಡುತ್ತೀಯ?"
-        "ml" -> "നീ ആരായി കളിക്കും?"
-        "te" -> "నువ్వు ఎవరిలా ఆడతావు?"
-        "hi" -> "तुम किसके रूप में खेलोगे?"
-        else -> "Who will you play as?"
-    }
-
     /** Story intro: start button once a character is chosen, e.g. "குரங்காக விளையாடு". */
     fun storyIntroPlayAs(name: String): String = when (languageCode) {
         "ta" -> "$name ஆக விளையாடு"
@@ -3039,16 +3029,6 @@ object Strings {
         "te" -> "తరువాత"
         "hi" -> "आगे"
         else -> "Next"
-    }
-
-    /** Character select: hint under the character, who can be turned all round by dragging. */
-    fun characterSelectTurnHint(): String = when (languageCode) {
-        "ta" -> "இழுத்துச் சுற்றிப் பார்"
-        "kn" -> "ಎಳೆದು ತಿರುಗಿಸು"
-        "ml" -> "വലിച്ച് തിരിക്കൂ"
-        "te" -> "లాగి తిప్పు"
-        "hi" -> "खींचकर घुमाओ"
-        else -> "Drag to spin"
     }
 
     /** Character select: arrow to the next character (screen readers). */
@@ -3322,7 +3302,7 @@ object Strings {
     // ── Play the story (become a character, decide by tapping the picture) ──
 
     fun categoryPlayTheStory(): String = when (languageCode) {
-        "ta" -> "கதையாக மாறு"
+        "ta" -> "மாற்றி யோசி"
         else -> "Play the Story"
     }
 

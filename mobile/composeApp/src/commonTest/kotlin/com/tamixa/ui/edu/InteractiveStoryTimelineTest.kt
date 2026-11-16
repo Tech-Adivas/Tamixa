@@ -53,6 +53,16 @@ class InteractiveStoryTimelineTest {
     }
 
     @Test
+    fun reopenedStoryKeepsItsFullLength() {
+        // Reopened at "long": the hook was played before (not timed now). A 15 s "long" (30 words) -> 0.5 s/word,
+        // 100 words -> 50 s — not 15 s scaled as if the hook had taken 0 s.
+        assertEquals(
+            50,
+            timeline.durationSeconds(listOf("hook"), "long", playedSeconds = 0, currentClipSeconds = 15, timedPlayed = emptyList()),
+        )
+    }
+
+    @Test
     fun questionMarksSitWhereScenesEndWithAQuestion() {
         assertEquals(listOf(0.4f), timeline.questionMarks(emptyList(), "hook"))
         val marks = timeline.questionMarks(listOf("hook"), "long")

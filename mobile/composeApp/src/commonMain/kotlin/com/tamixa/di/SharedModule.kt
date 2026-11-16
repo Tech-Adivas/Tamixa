@@ -96,6 +96,8 @@ fun sharedModule(
     single<com.tamixa.activities.photo.CraftObservationService> { com.tamixa.activities.photo.MockCraftObservationService() }
     single { com.tamixa.activities.photo.CreationPhotoFlow(get(), get(), get(), get(), get(), get()) }
     single { com.tamixa.game.memory.MemoryProgressStore(get()) }
+    single { com.tamixa.school.MatchingProgressRepository(get()) }
+    single { com.tamixa.school.TracingProgressRepository(get()) }
     single { com.tamixa.game.rhymecatcher.RhymeCatcherProgressStore(get()) }
     single { com.tamixa.network.RewardsApi(get()) }
     single { com.tamixa.game.rewards.TamixaRewardRepository(get<com.tamixa.network.RewardsApi>(), get()) }

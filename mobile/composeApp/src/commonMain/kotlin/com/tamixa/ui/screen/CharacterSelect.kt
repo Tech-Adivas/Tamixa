@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -209,17 +210,11 @@ fun CharacterSelectStage(
                         onTap = { onSelect(character.id) },
                         // Room for the side arrows; the figure keeps its shape inside this space.
                         modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 40.dp),
+                        // Name sits just above the figure, in the free space at the top of its frame.
+                        header = { CharacterNamePlate(character = character) },
                     )
-                    CharacterNamePlate(character = character)
                 }
             }
-            Text(
-                text = Strings.characterSelectTurnHint(),
-                style = MaterialTheme.typography.labelLarge,
-                color = TamixaColors.cream.copy(alpha = 0.7f),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 4.dp),
-            )
             if (count > 1) {
                 CharacterRoster(
                     characters = characters,
@@ -281,12 +276,12 @@ private fun Spotlight(modifier: Modifier) {
     }
 }
 
-/** Big game-style name with a short line about the character underneath. */
+/** Big game-style name shown above the character on the stage. */
 @Composable
 private fun CharacterNamePlate(character: StoryCharacter) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp, start = 24.dp, end = 24.dp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
             text = character.name,
@@ -299,17 +294,6 @@ private fun CharacterNamePlate(character: StoryCharacter) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        character.about.trim().takeIf { it.isNotBlank() }?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodyMedium,
-                color = TamixaColors.cream.copy(alpha = 0.85f),
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
     }
 }
 
@@ -411,6 +395,7 @@ private fun CharacterFigure(
     apiBaseUrl: String?,
     onTap: () -> Unit,
     modifier: Modifier,
+    header: @Composable () -> Unit = {},
 ) {
     val turnUrls = remember(character, apiBaseUrl) { TURN_ANGLES.map { resolveUrl(character.poses["turn_$it"], apiBaseUrl) } }
     val helloUrls = remember(character, apiBaseUrl) { (1..3).map { resolveUrl(character.poses["hello_$it"], apiBaseUrl) } }
@@ -587,6 +572,12 @@ private fun CharacterFigure(
                     .padding(bottom = 18.dp)
                     .graphicsLayer { translationY = bob * density.density },
             ) { figure(false) }
+            // The frame is 1 : 1.25 and the figure square sits at the bottom, so the top fifth is free.
+            Box(
+                contentAlignment = Alignment.BottomCenter,
+                // Bottom padding = the figure square's 18 dp lift plus a small gap above the ring (and its bob).
+                modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(0.2f).padding(bottom = 30.dp),
+            ) { header() }
         }
     }
 }

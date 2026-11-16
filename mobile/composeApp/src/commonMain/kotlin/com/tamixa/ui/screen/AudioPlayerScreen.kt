@@ -1045,7 +1045,8 @@ private fun PlayerContent(
                         scenes = narrativeVisuals,
                         apiBaseUrl = apiBaseUrl,
                         reduceMotion = platformIsReduceMotionEnabled(),
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
+                        isPlaying = isPlaying,
                     )
                 }
                 if (storytellingAvatarVideoContent != null) {

@@ -44,14 +44,22 @@ class InteractiveStoryTimeline(private val graph: InteractiveStoryGraph) {
     }
 
     /**
-     * Estimated whole-story length in seconds, scaled up from what is known: [playedSeconds] for the played scenes
-     * and [currentClipSeconds] for the current clip. Null while the current clip's length isn't known yet.
+     * Estimated whole-story length in seconds, scaled up from what is known: [playedSeconds] for the scenes in
+     * [timedPlayed] (played in this session, so their length was measured) and [currentClipSeconds] for the current
+     * clip. Scenes of [played] not in [timedPlayed] (played before the story was reopened) still count towards the
+     * story's size. Null while the current clip's length isn't known yet.
      */
-    fun durationSeconds(played: List<String>, current: String, playedSeconds: Int, currentClipSeconds: Int): Int? {
+    fun durationSeconds(
+        played: List<String>,
+        current: String,
+        playedSeconds: Int,
+        currentClipSeconds: Int,
+        timedPlayed: List<String> = played,
+    ): Int? {
         if (currentClipSeconds <= 0) return null
-        val known = played.sumOf { weight(it).toDouble() }.toFloat() + weight(current)
+        val known = timedPlayed.sumOf { weight(it).toDouble() }.toFloat() + weight(current)
         if (known <= 0f) return null
-        val total = known + remainingAfter(current)
+        val total = played.sumOf { weight(it).toDouble() }.toFloat() + weight(current) + remainingAfter(current)
         return ((playedSeconds + currentClipSeconds) * total / known).roundToInt().coerceAtLeast(1)
     }
 

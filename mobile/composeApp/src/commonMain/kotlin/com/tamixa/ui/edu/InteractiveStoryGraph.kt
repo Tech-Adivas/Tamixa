@@ -61,6 +61,9 @@ fun isPlayTheStoryGraph(graph: JsonObject?): Boolean = graphFormat(graph) == Sto
 
 val InteractiveStoryGraph.isPlayTheStory: Boolean get() = format?.trim() == StoryFormat.PLAY_THE_STORY
 
+/** Learn with Tamixa lessons start from the first scene every time they are opened, with all activities again. */
+val InteractiveStoryGraph.isLearnWithTamixa: Boolean get() = format?.trim() == StoryFormat.LEARN_WITH_TAMIXA
+
 /** End-of-story reward for learning questions; `{count}` / `{total}` are replaced in [message]. */
 @Serializable
 data class StoryReward(val message: String = "")
@@ -103,6 +106,12 @@ object StoryActivityType {
     const val COUNTING = "counting"
     const val LOGIC_PUZZLE = "logic_puzzle"
     const val CHOICE = "choice"
+    /** Type a word into a (pretend) library catalogue and pick the right book from the results. */
+    const val CATALOGUE_SEARCH = "catalogue_search"
+    /** Tap the right area on a room plan seen from above (e.g. a library shelf). */
+    const val FLOOR_PLAN = "floor_plan"
+    /** Tap the right day on one month of a calendar (e.g. a return date). */
+    const val CALENDAR_DATE = "calendar_date"
 }
 
 /**
@@ -396,13 +405,15 @@ fun parseInteractiveStoryGraph(obj: JsonObject?): InteractiveStoryGraph? =
 
 /**
  * One picture of a picture-book scene: shown from [at] (0..1 of the scene's narration) until the next picture, with a
- * slow camera [motion] ([PictureMotion]; null = alternating by position).
+ * slow camera [motion] ([PictureMotion]; null = alternating by position). [videoUrl]: optional moving clip made from the
+ * picture, played over it.
  */
 @Serializable
 data class ScenePicture(
     val imageUrl: String,
     val at: Float = 0f,
     val motion: String? = null,
+    val videoUrl: String? = null,
 )
 
 /** Slow camera moves for picture-book pictures (one continuous move per picture, paced by the narration). */
@@ -432,6 +443,7 @@ fun InteractiveSegment.pictureBookShots(resolveUrl: (String) -> String?): List<c
                 startProgress = if (i == 0) 0f else p.at.coerceIn(0f, 1f),
                 illustrationUrl = url,
                 movement = p.motion?.takeIf { it.isNotBlank() } ?: PictureMotion.ALTERNATING[i % PictureMotion.ALTERNATING.size],
+                videoUrl = p.videoUrl?.trim()?.takeIf { it.isNotBlank() }?.let(resolveUrl),
             )
         }
     }

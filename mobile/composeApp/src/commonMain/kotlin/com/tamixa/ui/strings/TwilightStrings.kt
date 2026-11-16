@@ -37,6 +37,10 @@ object TwilightStrings {
     // Bottom bar
     fun navExplore() = t("ஆராய்", "Explore", hi = "खोजो", te = "అన్వేషణ", kn = "ಅನ್ವೇಷಣೆ", ml = "കണ്ടെത്തൂ")
     fun navTamixaAi() = t("Tamixa AI", "Tamixa AI")
+
+    // Tamixa AI chooser (centre star)
+    fun aiChooserTitle() = t("Tamixa AI உடன் என்ன செய்வோம்?", "What shall we do with Tamixa AI?", hi = "Tamixa AI के साथ क्या करें?", te = "Tamixa AI తో ఏం చేద్దాం?", kn = "Tamixa AI ಜೊತೆ ಏನು ಮಾಡೋಣ?", ml = "Tamixa AI-യോടൊപ്പം എന്ത് ചെയ്യാം?")
+    fun aiMakeStory() = t("கதை உருவாக்கு", "Make a story", hi = "कहानी बनाओ", te = "కథ తయారు చేయి", kn = "ಕಥೆ ರಚಿಸು", ml = "കഥ ഉണ്ടാക്കൂ")
     fun navLibrary() = t("நூலகம்", "Library", hi = "पुस्तकालय", te = "గ్రంథాలయం", kn = "ಗ್ರಂಥಾಲಯ", ml = "ലൈബ്രറി")
 
     // Open World coming soon

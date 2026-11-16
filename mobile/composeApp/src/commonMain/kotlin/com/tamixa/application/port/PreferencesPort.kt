@@ -127,6 +127,16 @@ interface PreferencesPort {
 
     suspend fun setMemoryMatchProgress(value: String)
 
+    /** Class 1 Tamil vowel matching game progress ([com.tamixa.school.VowelMatchingProgress.encode]); empty when none. On-device only. */
+    suspend fun getVowelMatchingProgress(): String
+
+    suspend fun setVowelMatchingProgress(value: String)
+
+    /** Class 1 Tamil handwriting practice: completed letters ([com.tamixa.school.TracingProgress.encode]); empty when none. On-device only. */
+    suspend fun getTracingProgress(): String
+
+    suspend fun setTracingProgress(value: String)
+
     /** Rhymes Catcher progress per rhyme ID (JSON, [com.tamixa.game.rhymecatcher.RhymeCatcherProgress]); empty when none. On-device only. */
     suspend fun getRhymeCatcherProgress(): String
 

@@ -13,6 +13,14 @@ class FakeTangramPreferences : PreferencesPort {
     override suspend fun getMemoryMatchProgress(): String = memoryMatch
     override suspend fun setMemoryMatchProgress(value: String) { memoryMatch = value }
 
+    var vowelMatching: String = ""
+    override suspend fun getVowelMatchingProgress(): String = vowelMatching
+    override suspend fun setVowelMatchingProgress(value: String) { vowelMatching = value }
+
+    var tracing: String = ""
+    override suspend fun getTracingProgress(): String = tracing
+    override suspend fun setTracingProgress(value: String) { tracing = value }
+
     var rhymeCatcher: String = ""
     override suspend fun getRhymeCatcherProgress(): String = rhymeCatcher
     override suspend fun setRhymeCatcherProgress(value: String) { rhymeCatcher = value }

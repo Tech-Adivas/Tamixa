@@ -42,6 +42,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.Eco
@@ -360,8 +361,8 @@ private data class QuickTile(val label: () -> String, val icon: QuickIcon, val c
 
 /** Tile colours match the approved reference tiles. */
 private val quickTiles = listOf(
-    QuickTile(TwilightStrings::stories, QuickIcon.Stories, listOf(Color(0xFFAE5A32), Color(0xFF963E18)), HomeDestination.Tales),
-    QuickTile(TwilightStrings::learn, QuickIcon.Learn, listOf(Color(0xFF0C3FA1), Color(0xFF143092)), HomeDestination.LearnWithTamixa),
+    QuickTile(TwilightStrings::stories, QuickIcon.Stories, listOf(Color(0xFFAE5A32), Color(0xFF963E18)), HomeDestination.StoryCategories),
+    QuickTile(TwilightStrings::learn, QuickIcon.Learn, listOf(Color(0xFF0C3FA1), Color(0xFF143092)), HomeDestination.SchoolClasses),
     QuickTile(TwilightStrings::quizzes, QuickIcon.Quizzes, listOf(Color(0xFF713494), Color(0xFF3E267C)), HomeDestination.DailyChallenge),
     QuickTile(TwilightStrings::audio, QuickIcon.Audio, listOf(Color(0xFF076668), Color(0xFF0F5C70)), HomeDestination.Rhymes),
     QuickTile(TwilightStrings::progress, QuickIcon.Progress, listOf(Color(0xFF825E2E), Color(0xFF634827)), HomeDestination.ListeningHistory),
@@ -494,27 +495,44 @@ private val featureCards = listOf(
 )
 
 @Composable
-internal fun TwilightFeaturedRow(onOpen: (HomeDestination) -> Unit) {
+internal fun TwilightFeaturedRow(
+    onOpen: (HomeDestination) -> Unit,
+    stories: List<com.tamixa.domain.Story> = emptyList(),
+    apiBaseUrl: String? = null,
+    onStory: (com.tamixa.domain.Story) -> Unit = {},
+) {
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        featureCards.forEach { card ->
+        // Real stories first (their own covers); the fixed cards only when none are loaded (e.g. offline).
+        stories.forEach { story -> FeaturedStoryPoster(story, apiBaseUrl) { onStory(story) } }
+        if (stories.isEmpty()) featureCards.forEach { card ->
             val shape = RoundedCornerShape(18.dp)
-            Column(
+            // Poster card: the picture fills the whole card and the title sits on it, over a soft fade at the bottom.
+            Box(
                 Modifier
                     .width(168.dp)
+                    .height(232.dp)
                     .pressable { onOpen(card.destination) }
-                    .shadow(8.dp, shape)
+                    .shadow(10.dp, shape)
                     .clip(shape)
                     .background(TwilightPalette.glass)
                     .border(1.dp, TwilightPalette.gold.copy(alpha = 0.45f), shape),
+                contentAlignment = Alignment.BottomStart,
             ) {
-                Box(Modifier.fillMaxWidth().height(96.dp)) {
-                    Image(painterResource(card.art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to TwilightPalette.glass)))
-                }
-                Column(Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp)) {
+                Image(painterResource(card.art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                Box(
+                    Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            0.45f to Color.Transparent,
+                            0.75f to Color.Black.copy(alpha = 0.55f),
+                            1f to Color.Black.copy(alpha = 0.88f),
+                        ),
+                    ),
+                )
+                Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
                     Text(
                         card.title(),
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, lineHeight = 19.sp),
@@ -539,6 +557,20 @@ internal fun TwilightFeaturedRow(onOpen: (HomeDestination) -> Unit) {
             }
         }
     }
+}
+
+/** A library story as a poster card: its cover fills the card, the title and length sit on a soft fade at the bottom. */
+@Composable
+private fun FeaturedStoryPoster(story: com.tamixa.domain.Story, apiBaseUrl: String?, onClick: () -> Unit) {
+    val title = (story.title ?: story.theme).substringBefore(" — ").removePrefix("[டெமோ]").trim()
+    com.tamixa.ui.components.CinematicStoryCover(
+        story = story,
+        title = title,
+        footerIcon = Icons.Filled.School,
+        footer = "${TwilightStrings.learn()} • ${TwilightStrings.minutes(kotlin.math.max(1, story.readingTimeMinutes.toInt()))}",
+        apiBaseUrl = apiBaseUrl,
+        modifier = Modifier.pressable(onClick),
+    )
 }
 
 private data class ThemeCard(val title: () -> String, val art: DrawableResource, val destination: HomeDestination)

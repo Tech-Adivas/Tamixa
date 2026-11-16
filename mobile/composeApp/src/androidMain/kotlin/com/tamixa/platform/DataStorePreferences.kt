@@ -231,6 +231,20 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         context.dataStore.edit { prefs -> prefs[MEMORY_MATCH_PROGRESS_KEY] = value }
     }
 
+    override suspend fun getVowelMatchingProgress(): String =
+        context.dataStore.data.first()[VOWEL_MATCHING_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setVowelMatchingProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[VOWEL_MATCHING_PROGRESS_KEY] = value }
+    }
+
+    override suspend fun getTracingProgress(): String =
+        context.dataStore.data.first()[TRACING_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setTracingProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[TRACING_PROGRESS_KEY] = value }
+    }
+
     override suspend fun getRhymeCatcherProgress(): String =
         context.dataStore.data.first()[RHYME_CATCHER_PROGRESS_KEY].orEmpty()
 
@@ -279,6 +293,8 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         private val ABACUS_PROGRESS_KEY = stringPreferencesKey("abacus_progress")
         private val TANGRAM_PROGRESS_KEY = stringPreferencesKey("tangram_progress")
         private val MEMORY_MATCH_PROGRESS_KEY = stringPreferencesKey("memory_match_progress")
+        private val VOWEL_MATCHING_PROGRESS_KEY = stringPreferencesKey("vowel_matching_progress")
+        private val TRACING_PROGRESS_KEY = stringPreferencesKey("tracing_progress")
         private val RHYME_CATCHER_PROGRESS_KEY = stringPreferencesKey("rhyme_catcher_progress")
         private val PENDING_REWARD_EVENTS_KEY = stringPreferencesKey("pending_reward_events")
         private val WORD_DETECTIVE_PROGRESS_KEY = stringPreferencesKey("word_detective_progress")

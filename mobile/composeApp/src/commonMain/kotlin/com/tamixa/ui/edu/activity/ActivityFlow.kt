@@ -85,6 +85,16 @@ fun ActivityFlow(
         LaunchedEffect(activity) { onDone(ActivityResult(emptySet(), skipped = true)) }
         return
     }
+    if (isCinematicBookSelection(activity)) {
+        // Library story: the books appear inside the scene instead of a card with Tamixa (legacy = the card below).
+        CinematicBookShelfFlow(activity, intro, retry, success, apiBaseUrl, onDone)
+        return
+    }
+    if (isEnvironmentalActivity(activity)) {
+        // Library story: the game is played inside a piece of the scene (monitor, map, counter, calendar, board).
+        EnvironmentalActivityFlow(activity, game, intro, retry, success, apiBaseUrl, onDone)
+        return
+    }
     if (game.isImmersive(activity)) {
         // The game is a full story environment: the companion lives inside it (no card, no dark overlay).
         ImmersiveActivityFlow(activity, game, intro, retry, success, completion, apiBaseUrl, onDone, chapter)
