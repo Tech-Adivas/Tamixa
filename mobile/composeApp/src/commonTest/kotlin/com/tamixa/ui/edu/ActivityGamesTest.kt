@@ -47,6 +47,8 @@ class ActivityGamesTest {
         val all = listOf(
             "fill_form", "hidden_object", "drag_and_drop", "path_building", "maze", "color_matching", "shape_matching",
             "jigsaw_puzzle", "memory_game", "object_matching", "counting", "logic_puzzle", "choice",
+            // Library story activities (LibraryGames.kt).
+            "catalogue_search", "floor_plan", "calendar_date",
         )
         assertEquals(all.toSet(), ActivityRegistry.types)
     }
