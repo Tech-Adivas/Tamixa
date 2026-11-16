@@ -1413,7 +1413,11 @@ fun TamixaNavHost(
                 onOpenVowels = { navController.navigate(Screen.SchoolTamilVowels.route) },
                 onOpenMatching = { navController.navigate(Screen.SchoolVowelMatching.route) },
                 onOpenWriting = { navController.navigate(Screen.SchoolTracingLetters.route) },
+                onOpenMissingVowel = { navController.navigate(Screen.SchoolMissingVowel.route) },
             )
+        }
+        composable(Screen.SchoolMissingVowel.route) {
+            com.tamixa.ui.screen.school.MissingVowelScreen(onBack = { navController.popBackStack() })
         }
         composable(Screen.SchoolTracingLetters.route) {
             com.tamixa.ui.screen.school.TracingLettersScreen(

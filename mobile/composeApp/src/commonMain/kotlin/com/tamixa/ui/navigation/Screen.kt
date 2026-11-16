@@ -133,6 +133,8 @@ sealed class Screen(val route: String) {
     data object SchoolVowelMatching : Screen("school/tamil/uyir-eluthukkal/match")
     /** Topic 3: handwriting practice — the letter list. */
     data object SchoolTracingLetters : Screen("school/tamil/uyir-eluthukkal/write")
+    /** Topic 4: find the missing vowel in a word. */
+    data object SchoolMissingVowel : Screen("school/tamil/uyir-eluthukkal/missing-vowel")
     /** One letter's handwriting lesson (Watch → Trace → Write). */
     data object SchoolTracingLetter : Screen("school/tamil/uyir-eluthukkal/write/{letter}") {
         fun withLetter(letter: String) = "school/tamil/uyir-eluthukkal/write/${com.tamixa.school.TamilTracingLessons.LETTERS.indexOf(letter).coerceAtLeast(0)}"

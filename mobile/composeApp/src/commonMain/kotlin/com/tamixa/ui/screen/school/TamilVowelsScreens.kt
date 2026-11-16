@@ -138,7 +138,14 @@ private fun LoadingOrError(loading: Boolean) {
 
 /** Class 1 → தமிழ்: the Tamil topics. For now one topic, உயிரெழுத்துகள். */
 @Composable
-fun SchoolTamilTopicsScreen(grade: Int, onBack: () -> Unit, onOpenVowels: () -> Unit, onOpenMatching: () -> Unit, onOpenWriting: () -> Unit) {
+fun SchoolTamilTopicsScreen(
+    grade: Int,
+    onBack: () -> Unit,
+    onOpenVowels: () -> Unit,
+    onOpenMatching: () -> Unit,
+    onOpenWriting: () -> Unit,
+    onOpenMissingVowel: () -> Unit,
+) {
     val (loading, lesson) = rememberLesson()
     Box(Modifier.fillMaxSize()) {
         TwilightBackground()
@@ -164,6 +171,9 @@ fun SchoolTamilTopicsScreen(grade: Int, onBack: () -> Unit, onOpenVowels: () -> 
                 Spacer(Modifier.height(12.dp))
                 // Topic 3: handwriting practice.
                 WritingTopicCard(onClick = onOpenWriting, modifier = Modifier.padding(horizontal = Gutter))
+                Spacer(Modifier.height(12.dp))
+                // Topic 4: find the missing vowel.
+                MissingVowelTopicCard(onClick = onOpenMissingVowel, modifier = Modifier.padding(horizontal = Gutter))
             }
         }
     }

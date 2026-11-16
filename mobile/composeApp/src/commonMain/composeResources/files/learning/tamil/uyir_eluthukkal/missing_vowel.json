@@ -1,0 +1,26 @@
+{
+  "id": "class1_tamil_uyir_missing_vowel",
+  "title": "விடுபட்ட எழுத்தை நிரப்புவோம்",
+  "titleEn": "Fill in the missing letter",
+  "note": "Each word is stored as vowel + rest (word = vowel + rest); only the leading independent vowel is hidden. Pictures and words are the approved Topic 1 vocabulary (content.json). 'items' are the pictures in screen order (4 top, 1 left, 1 right, 4 bottom); 'playable' is the question order (empty = screen order). Levels follow the vowel pairs of the other உயிரெழுத்துகள் activities.",
+  "levels": [
+    {
+      "level": 1,
+      "vowels": ["அ", "ஆ"],
+      "choices": ["அ", "ஆ", "இ"],
+      "playable": ["ஆடு", "அணில்", "ஆமை", "அம்மா", "ஆறு", "அப்பளம்", "ஆந்தை", "அன்னம்", "ஆலமரம்", "அல்லி"],
+      "items": [
+        { "word": "அப்பளம்", "vowel": "அ", "rest": "ப்பளம்", "meaning": "Papad", "image": "images/a/appalam.webp" },
+        { "word": "ஆறு", "vowel": "ஆ", "rest": "று", "meaning": "River", "image": "images/aa/aaru.webp" },
+        { "word": "அணில்", "vowel": "அ", "rest": "ணில்", "meaning": "Squirrel", "image": "images/a/anil.webp" },
+        { "word": "ஆந்தை", "vowel": "ஆ", "rest": "ந்தை", "meaning": "Owl", "image": "images/aa/aanthai.webp" },
+        { "word": "அல்லி", "vowel": "அ", "rest": "ல்லி", "meaning": "Water lily", "image": "images/a/alli.webp" },
+        { "word": "ஆலமரம்", "vowel": "ஆ", "rest": "லமரம்", "meaning": "Banyan tree", "image": "images/aa/aalamaram.webp" },
+        { "word": "ஆமை", "vowel": "ஆ", "rest": "மை", "meaning": "Tortoise", "image": "images/aa/aamai.webp" },
+        { "word": "அம்மா", "vowel": "அ", "rest": "ம்மா", "meaning": "Mother", "image": "images/a/amma.webp" },
+        { "word": "அன்னம்", "vowel": "அ", "rest": "ன்னம்", "meaning": "Swan", "image": "images/a/annam.webp" },
+        { "word": "ஆடு", "vowel": "ஆ", "rest": "டு", "meaning": "Goat", "image": "images/aa/aadu.webp" }
+      ]
+    }
+  ]
+}
