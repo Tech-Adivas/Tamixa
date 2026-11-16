@@ -1,5 +1,5 @@
 /** Tangram palette — mobile `TangramArt.kt` piece colours and `TangramDifficulty.gradient()`. */
-import { CONFETTI_COLORS } from "../shared/PuzzleUi";
+import { CONFETTI_COLORS } from "../shared/palette";
 import type { Vec2 } from "./geometry";
 import type { TangramDifficulty, TangramLevel } from "./model";
 

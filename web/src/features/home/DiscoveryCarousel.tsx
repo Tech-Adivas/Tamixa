@@ -4,7 +4,8 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTheme, img } from "../../kid/theme";
-import { Icons, useReducedMotion } from "../../kid/ui";
+import { Icons } from "../../kid/icons";
+import { useReducedMotion } from "../../kid/useReducedMotion";
 import { Common } from "../../kid/i18n";
 import type { HomeKural } from "../daily/todayKural";
 import type { DoYouKnowHomeSlide } from "../discovery/home";

@@ -5,15 +5,14 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { Common } from "../../kid/i18n";
-import { Icons, Modal, Page } from "../../kid/ui";
+import { Modal, Page } from "../../kid/ui";
+import { Icons } from "../../kid/icons";
 import "./activities.css";
 import { ActivityMediaRegistry } from "./catalog";
-import { creationDateLabel, newGateQuestion, smooth } from "./helpers";
-import { AdultHelp, argbToCss, resolveL, type CraftActivity, type Creation } from "./model";
+import { creationDateLabel, newGateQuestion, smooth, tintGradient } from "./helpers";
+import { AdultHelp, resolveL, type CraftActivity, type Creation } from "./model";
 import { usePhotoUrl } from "./photoStorage";
 import { ActivitiesStrings as S } from "./strings";
-
-export const tintGradient = (tint: readonly [number, number]) => `linear-gradient(180deg, ${argbToCss(tint[0])}, ${argbToCss(tint[1])})`;
 
 /** Screen frame shared by every Activities screen: themed header + content. */
 export function ActivitiesScreen({ title, subtitle, onBack, closeIcon, actions, narrow = true, children }: { title: string; subtitle?: string; onBack?: () => void; closeIcon?: boolean; actions?: ReactNode; narrow?: boolean; children: ReactNode }) {

@@ -7,7 +7,8 @@ import { CatcherHeroStyle, rhymeTheme, styleVars, type HubStyle } from "./styles
 import { resolveCoverUrl } from "../../lib/api";
 import { useRewardBalance } from "../../kid/rewards";
 import { Common } from "../../kid/i18n";
-import { Icons, useReducedMotion } from "../../kid/ui";
+import { Icons } from "../../kid/icons";
+import { useReducedMotion } from "../../kid/useReducedMotion";
 import "./rhymes.css";
 
 // ------------------------------------------------------------------------------------------ pieces

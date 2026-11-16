@@ -2,7 +2,9 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { KidPaths } from "../../kid/paths";
-import { Chip, Icons, Page, PrimaryButton, ScreenHeader, Skeleton, useReducedMotion } from "../../kid/ui";
+import { Chip, Page, PrimaryButton, ScreenHeader, Skeleton } from "../../kid/ui";
+import { Icons } from "../../kid/icons";
+import { useReducedMotion } from "../../kid/useReducedMotion";
 import type { RhymeSummary } from "./api";
 import { Play3DButton, RhymeArt, SearchField, SingingMascot } from "./art";
 import { filterRhymes, useRhymeList } from "./library";

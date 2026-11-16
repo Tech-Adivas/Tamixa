@@ -9,7 +9,8 @@ import { Common, useLanguage } from "./i18n";
 import { useTheme } from "./theme";
 import { refreshRewardSummary } from "./rewards";
 import { KidPaths } from "./paths";
-import { Icons, ToastHost } from "./ui";
+import { ToastHost } from "./ui";
+import { Icons } from "./icons";
 
 const tabs = [
   { to: KidPaths.home, label: Common.home, Icon: Icons.Home },

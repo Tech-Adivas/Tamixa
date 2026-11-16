@@ -3,7 +3,7 @@
  * creation date labels, the grown-up gate question, the tutorial scene timing and the read-aloud text.
  */
 import { getLanguage } from "../../kid/i18n";
-import { resolveL, type LText, type P } from "./model";
+import { argbToCss, resolveL, type LText, type P } from "./model";
 import { ActivitiesStrings } from "./strings";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -88,3 +88,6 @@ export function spokenText(text: string): LText {
   const lang = getLanguage();
   return lang === "en" ? { en: text } : { en: text, [lang]: text };
 }
+
+/** Vertical gradient between an activity's two ARGB tint colours. */
+export const tintGradient = (tint: readonly [number, number]) => `linear-gradient(180deg, ${argbToCss(tint[0])}, ${argbToCss(tint[1])})`;

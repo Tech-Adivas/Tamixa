@@ -8,24 +8,12 @@ import "../shared/puzzles.css";
 import "./wordDetective.css";
 import { KidPaths } from "../../../kid/paths";
 import { TamixaGames, refreshRewardSummary, reportCompletion, type RewardOutcome } from "../../../kid/rewards";
-import { Icons, ScreenHeader, useReducedMotion } from "../../../kid/ui";
+import { ScreenHeader } from "../../../kid/ui";
+import { Icons } from "../../../kid/icons";
+import { useReducedMotion } from "../../../kid/useReducedMotion";
 import { useGoBack } from "../shared/hooks";
-import {
-  AnimatedStars,
-  BalanceChip,
-  CONFETTI_COLORS,
-  CatcherHeroStyle,
-  DetectiveStyle,
-  EnglishCardStyle,
-  GlowProgressBar,
-  HUB_GOLD,
-  HubPanel,
-  Play3DButton,
-  PuzzleOverlay,
-  RewardPanel,
-  StarShape,
-  TamilCardStyle,
-} from "../shared/PuzzleUi";
+import { AnimatedStars, BalanceChip, GlowProgressBar, HUB_GOLD, HubPanel, Play3DButton, PuzzleOverlay, RewardPanel, StarShape } from "../shared/PuzzleUi";
+import { CONFETTI_COLORS, CatcherHeroStyle, DetectiveStyle, EnglishCardStyle, TamilCardStyle } from "../shared/palette";
 import { playTone } from "../shared/tones";
 import { DetectiveEngine, DetectiveLevels, currentMystery, detectiveLevelKey, findCategory, isCompleted } from "./engine";
 import { selectionLine } from "./generator";

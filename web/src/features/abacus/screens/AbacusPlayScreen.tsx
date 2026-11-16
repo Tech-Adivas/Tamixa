@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Icons } from "../../../kid/ui";
+import { Icons } from "../../../kid/icons";
 import { reportCompletion, TamixaGames, type RewardOutcome } from "../../../kid/rewards";
 import { logger } from "../../../lib/logger";
 import { AbacusStrings as S } from "../strings";

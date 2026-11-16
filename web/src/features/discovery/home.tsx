@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { getLanguage } from "../../kid/i18n";
 import { KidPaths } from "../../kid/paths";
-import { useReducedMotion } from "../../kid/ui";
+import { useReducedMotion } from "../../kid/useReducedMotion";
 import { logger } from "../../lib/logger";
 import { resolve, version, type Discovery } from "./model";
 import type { DiscoveryProfile, TodayState } from "./repository";

@@ -6,7 +6,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Chip, Icons, Page, Skeleton } from "../../kid/ui";
+import { Chip, Page, Skeleton } from "../../kid/ui";
+import { Icons } from "../../kid/icons";
 import { KidPaths } from "../../kid/paths";
 import { reportCompletion, TamixaGames, type RewardOutcome } from "../../kid/rewards";
 import { logger } from "../../lib/logger";

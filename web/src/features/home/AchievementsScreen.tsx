@@ -3,7 +3,8 @@
  * earned ones ticked.
  */
 import { Common } from "../../kid/i18n";
-import { EmptyState, ErrorState, Icons, Page, ScreenHeader, Skeleton } from "../../kid/ui";
+import { EmptyState, ErrorState, Page, ScreenHeader, Skeleton } from "../../kid/ui";
+import { Icons } from "../../kid/icons";
 import { fetchMyAchievements } from "./api";
 import { S } from "./strings";
 import { useAsync } from "./useAsync";

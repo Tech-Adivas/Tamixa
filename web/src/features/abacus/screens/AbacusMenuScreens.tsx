@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { Icons } from "../../../kid/ui";
+import { Icons } from "../../../kid/icons";
 import { getLanguage } from "../../../kid/i18n";
 import { AbacusStrings as S } from "../strings";
 import { ABACUS_OPS, ACCURACY_DIFFICULTIES, AbacusLevels, AccuracyInfo, OpInfo, type AccuracyDifficulty } from "../logic/questions";

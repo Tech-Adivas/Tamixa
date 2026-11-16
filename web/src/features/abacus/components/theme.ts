@@ -1,6 +1,6 @@
 /** Abacus Speed Maths palette, motion and sound helpers (mobile `AbacusColors`, `abacusAnimate`, `abacusSfx`). */
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "../../../kid/ui";
+import { useReducedMotion } from "../../../kid/useReducedMotion";
 import type { AbacusOp } from "../logic/questions";
 import type { AbacusSettings } from "../logic/progress";
 import { playTone, type AbacusTone } from "../sound";

@@ -4,7 +4,8 @@
  * RewardEarnedPanel and Confetti).
  */
 import { useMemo, type CSSProperties, type ReactNode } from "react";
-import { Icons, useReducedMotion } from "../../kid/ui";
+import { Icons } from "../../kid/icons";
+import { useReducedMotion } from "../../kid/useReducedMotion";
 import type { RewardOutcome } from "../../kid/rewards";
 import { RewardText } from "./strings";
 import { useGlowInk, type ButtonStyle, type CssVars } from "./styles";

@@ -1,7 +1,7 @@
 /** Abacus Speed Maths home — port of mobile `AbacusHomeScreen` (AbacusScreens.kt). */
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Icons } from "../../../kid/ui";
+import { Icons } from "../../../kid/icons";
 import { KidPaths } from "../../../kid/paths";
 import { AbacusStrings as S } from "../strings";
 import { ABACUS_OPS, AbacusLevels, OpInfo, type AbacusOp } from "../logic/questions";

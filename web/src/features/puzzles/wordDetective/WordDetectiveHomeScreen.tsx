@@ -10,22 +10,11 @@ import "./wordDetective.css";
 import { getLanguage } from "../../../kid/i18n";
 import { KidPaths } from "../../../kid/paths";
 import { TamixaGames, refreshRewardSummary, type GameAchievement } from "../../../kid/rewards";
-import { Chip, Icons, ScreenHeader } from "../../../kid/ui";
+import { Chip, ScreenHeader } from "../../../kid/ui";
+import { Icons } from "../../../kid/icons";
 import { useGoBack, useServerLevelStars } from "../shared/hooks";
-import {
-  BalanceChip,
-  CatcherHeroStyle,
-  DetectiveStyle,
-  EnglishCardStyle,
-  GlowProgressBar,
-  HUB_GOLD,
-  HubCard,
-  HubPanel,
-  Play3DButton,
-  PzStarRow,
-  TamilCardStyle,
-  type HubStyle,
-} from "../shared/PuzzleUi";
+import { BalanceChip, GlowProgressBar, HUB_GOLD, HubCard, HubPanel, Play3DButton, PzStarRow } from "../shared/PuzzleUi";
+import { CatcherHeroStyle, DetectiveStyle, EnglishCardStyle, TamilCardStyle, type HubStyle } from "../shared/palette";
 import { RewardStrings } from "../shared/rewardStrings";
 import { CATEGORIES } from "./catalog";
 import { DetectiveLevels, findCategory } from "./engine";

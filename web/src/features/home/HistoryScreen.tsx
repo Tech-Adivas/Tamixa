@@ -5,7 +5,8 @@
 import { useNavigate } from "react-router-dom";
 import { apiJson, type PlaybackPositionEnriched } from "../../lib/api";
 import { Common } from "../../kid/i18n";
-import { EmptyState, ErrorState, Icons, Page, ScreenHeader, Skeleton } from "../../kid/ui";
+import { EmptyState, ErrorState, Page, ScreenHeader, Skeleton } from "../../kid/ui";
+import { Icons } from "../../kid/icons";
 import { StoryRow } from "./common";
 import { splitMinutesSeconds, StoryLinks } from "./homeLogic";
 import { S } from "./strings";

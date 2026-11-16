@@ -1,6 +1,6 @@
 /** Word Detective art — port of mobile `WordDetectiveArt.kt`: the detective mascot and the Mystery Picture silhouette. */
 import type { CSSProperties } from "react";
-import { useReducedMotion } from "../../../kid/ui";
+import { useReducedMotion } from "../../../kid/useReducedMotion";
 import { Mascot } from "../shared/PuzzleUi";
 
 /** One mascot for the whole game; its face changes with what it is doing. */

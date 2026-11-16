@@ -3,14 +3,16 @@
  */
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { Icons, ProgressBar } from "../../kid/ui";
+import { ProgressBar } from "../../kid/ui";
+import { Icons } from "../../kid/icons";
 import { activitiesInCategory, allActivities, easyPicks, findActivity } from "./catalog";
 import { AdultHelp, CATEGORY_ENTRIES, categoryEmoji, categoryFromKey, resolveL, type CraftActivity, type CraftMaterial } from "./model";
 import { trackActivity } from "./narrator";
 import { ActivityPaths } from "./paths";
 import { ActivitiesSaves, useActivitiesSave } from "./store";
 import { ActivitiesStrings as S } from "./strings";
-import { ActivitiesScreen, ActivityArt, ActivityCard, BigButton, CreationTile, EmojiTile, InfoCard, PressableCard, SectionTitle, SoftButton, tintGradient } from "./ui";
+import { ActivitiesScreen, ActivityArt, ActivityCard, BigButton, CreationTile, EmojiTile, InfoCard, PressableCard, SectionTitle, SoftButton } from "./ui";
+import { tintGradient } from "./helpers";
 
 /** Soft two-colour tints of the category tiles (hard-coded on mobile). */
 const CATEGORY_TINTS: ReadonlyArray<readonly [string, string]> = [

@@ -8,9 +8,11 @@ import { useNavigate, useParams } from "react-router-dom";
 import { KidPaths } from "../../../kid/paths";
 import { reportCompletion, TamixaGames, type RewardOutcome } from "../../../kid/rewards";
 import { useStore } from "../../../kid/storage";
-import { Icons, Modal, PrimaryButton, ProgressBar, ScreenHeader } from "../../../kid/ui";
+import { Modal, PrimaryButton, ProgressBar, ScreenHeader } from "../../../kid/ui";
+import { Icons } from "../../../kid/icons";
 import { useGoBack } from "../shared/hooks";
-import { AnimatedStars, ControlButton, Mascot, Pill, PuzzleOverlay, PzIcons, PzStarRow, RewardPanel, StatChip } from "../shared/PuzzleUi";
+import { AnimatedStars, ControlButton, Mascot, Pill, PuzzleOverlay, PzStarRow, RewardPanel, StatChip } from "../shared/PuzzleUi";
+import { PzIcons } from "../shared/pzIcons";
 import { playTone, type Tone } from "../shared/tones";
 import { faceTint } from "./colors";
 import {

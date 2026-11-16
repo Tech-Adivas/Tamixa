@@ -4,7 +4,7 @@
  */
 import { useMemo, type ReactNode } from "react";
 import type { RewardOutcome } from "../../kid/rewards";
-import { useReducedMotion } from "../../kid/ui";
+import { useReducedMotion } from "../../kid/useReducedMotion";
 import { Play3DButton } from "./art";
 import { RewardStrings } from "./strings";
 import { CatcherHeroStyle, styleVars, type HubStyle } from "./styles";

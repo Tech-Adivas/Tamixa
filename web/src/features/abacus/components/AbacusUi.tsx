@@ -4,7 +4,7 @@
  * Styling lives in `../abacus.css`; text roles follow the active kid theme.
  */
 import type { CSSProperties, ReactNode } from "react";
-import { Icons } from "../../../kid/ui";
+import { Icons } from "../../../kid/icons";
 import { pick } from "../../../kid/i18n";
 import type { RewardOutcome } from "../../../kid/rewards";
 import { AbacusStrings as S } from "../strings";

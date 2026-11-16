@@ -6,7 +6,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useLanguage } from "../../kid/i18n";
-import { Icons, ProgressBar, useReducedMotion } from "../../kid/ui";
+import { ProgressBar } from "../../kid/ui";
+import { Icons } from "../../kid/icons";
+import { useReducedMotion } from "../../kid/useReducedMotion";
 import { ActivityMediaRegistry, findActivity } from "./catalog";
 import { CraftSceneView } from "./CraftSceneView";
 import { resolveL, type CraftActivity } from "./model";
