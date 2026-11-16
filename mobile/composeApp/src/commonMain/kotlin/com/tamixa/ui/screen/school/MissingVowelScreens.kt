@@ -66,6 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -94,6 +95,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tamixa.composeapp.generated.resources.Res
@@ -187,18 +189,27 @@ fun MissingVowelScreen(onBack: () -> Unit) {
     val lesson by produceState<MissingVowelLesson?>(null) { value = MissingVowelContent.load() }
     Box(Modifier.fillMaxSize()) {
         TwilightBackground()
-        val level = lesson?.levels?.firstOrNull()
+        // All levels are open for now (saved progress / locking comes later); the child moves on with "Next level"
+        // or by tapping a level dot.
+        var levelIndex by remember { mutableStateOf(0) }
+        val levels = lesson?.levels.orEmpty()
+        val level = levels.getOrNull(levelIndex)
         if (level == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = TwilightPalette.gold) }
         } else {
             val game = remember(level) { MissingVowelGame(level) }
-            MissingVowelGameContent(game = game, levelCount = 6, onBack = onBack)
+            MissingVowelGameContent(
+                game = game,
+                levelCount = levels.size,
+                onBack = onBack,
+                onLevel = { n -> if (n in 1..levels.size) levelIndex = n - 1 },
+            )
         }
     }
 }
 
 @Composable
-private fun MissingVowelGameContent(game: MissingVowelGame, levelCount: Int, onBack: () -> Unit) {
+private fun MissingVowelGameContent(game: MissingVowelGame, levelCount: Int, onBack: () -> Unit, onLevel: (Int) -> Unit) {
     var message by remember(game) { mutableStateOf<Pair<String, Boolean>?>(null) }
     var hintOn by remember(game) { mutableStateOf(false) }
     var celebrate by remember(game) { mutableStateOf(false) }
@@ -209,7 +220,14 @@ private fun MissingVowelGameContent(game: MissingVowelGame, levelCount: Int, onB
             onBack = onBack,
             onReplay = { game.restart(); message = null; hintOn = false; celebrate = false },
         )
-        ProgressRow(level = game.level.level, levelCount = levelCount, done = game.completed.size, question = game.questionIndex + 1, total = game.questionCount)
+        ProgressRow(
+            level = game.level.level,
+            levelCount = levelCount,
+            done = game.completed.size,
+            question = game.questionIndex + 1,
+            total = game.questionCount,
+            onLevel = onLevel,
+        )
         Box(Modifier.weight(1f).fillMaxWidth()) {
         PictureArea(
             game = game,
@@ -224,6 +242,7 @@ private fun MissingVowelGameContent(game: MissingVowelGame, levelCount: Int, onB
                 level = game.level.level,
                 stars = game.completed.size,
                 onPlayAgain = { game.restart(); message = null; hintOn = false; celebrate = false },
+                onNextLevel = if (game.level.level < levelCount) ({ onLevel(game.level.level + 1) }) else null,
                 modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
             )
         }
@@ -301,18 +320,30 @@ private fun Header(level: Int, stars: Int, onBack: () -> Unit, onReplay: () -> U
 }
 
 @Composable
-private fun ProgressRow(level: Int, levelCount: Int, done: Int, question: Int, total: Int) {
+private fun ProgressRow(level: Int, levelCount: Int, done: Int, question: Int, total: Int, onLevel: (Int) -> Unit) {
     val fraction by animateFloatAsState(if (total == 0) 0f else done.toFloat() / total, label = "progress")
     // `question` is the 1-based question being played (stays put until Next).
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(start = 76.dp, end = 14.dp, top = 2.dp, bottom = 4.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
             repeat(levelCount) { i ->
+                // Small dot inside a larger touch target so a child can jump to a level.
                 Box(
-                    Modifier
-                        .size(width = if (i + 1 == level) 22.dp else 9.dp, height = 9.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(if (i + 1 <= level) SelectGold else Color.White.copy(alpha = 0.35f)),
-                )
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(width = if (i + 1 == level) 28.dp else 16.dp, height = 28.dp)
+                        .clickable(role = Role.Button) { onLevel(i + 1) }
+                        .semantics {
+                            contentDescription = SchoolStrings.level(i + 1)
+                            selected = i + 1 == level
+                        },
+                ) {
+                    Box(
+                        Modifier
+                            .size(width = if (i + 1 == level) 22.dp else 9.dp, height = 9.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(if (i + 1 <= level) SelectGold else Color.White.copy(alpha = 0.35f)),
+                    )
+                }
             }
         }
         Spacer(Modifier.width(10.dp))
@@ -353,11 +384,20 @@ private fun PictureArea(game: MissingVowelGame, hintVowel: String?, onPick: (Int
         val vowel = pic * 1.05f
         // Screen-order positions (centre x, centre y) as fractions: four on top, one each side of the vowel circles,
         // four below.
-        val spots = listOf(
-            0.125f to 0.15f, 0.375f to 0.13f, 0.625f to 0.13f, 0.875f to 0.15f,
-            0.11f to 0.5f, 0.89f to 0.5f,
-            0.125f to 0.85f, 0.375f to 0.87f, 0.625f to 0.87f, 0.875f to 0.85f,
-        )
+        // Level 6 has only 7 pictures (ஔ has two words): three on top, one each side, two below.
+        val spots = if (game.level.items.size <= 7) {
+            listOf(
+                0.2f to 0.14f, 0.5f to 0.12f, 0.8f to 0.14f,
+                0.11f to 0.5f, 0.89f to 0.5f,
+                0.33f to 0.86f, 0.67f to 0.86f,
+            )
+        } else {
+            listOf(
+                0.125f to 0.15f, 0.375f to 0.13f, 0.625f to 0.13f, 0.875f to 0.15f,
+                0.11f to 0.5f, 0.89f to 0.5f,
+                0.125f to 0.85f, 0.375f to 0.87f, 0.625f to 0.87f, 0.875f to 0.85f,
+            )
+        }
         val vowelSpots = listOf(0.36f to 0.5f, 0.64f to 0.5f)
 
         game.level.vowels.forEachIndexed { i, letter ->
@@ -500,7 +540,7 @@ private fun SelectionRays(modifier: Modifier) {
 
 /** Small celebration after the last question of a level. */
 @Composable
-private fun LevelDoneCard(level: Int, stars: Int, onPlayAgain: () -> Unit, modifier: Modifier) {
+private fun LevelDoneCard(level: Int, stars: Int, onPlayAgain: () -> Unit, onNextLevel: (() -> Unit)?, modifier: Modifier) {
     val pop = remember { Animatable(0.6f) }
     LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)) }
     val shape = RoundedCornerShape(28.dp)
@@ -530,11 +570,23 @@ private fun LevelDoneCard(level: Int, stars: Int, onPlayAgain: () -> Unit, modif
         Spacer(Modifier.height(4.dp))
         Text(SchoolStrings.starsLabel(stars), color = TwilightPalette.mist, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
+        if (onNextLevel != null) {
+            PillButton(
+                text = SchoolStrings.nextLevel(),
+                icon = Icons.AutoMirrored.Filled.ArrowForward,
+                iconTint = SelectGold,
+                style = PillStyle.Purple,
+                enabled = true,
+                onClick = onNextLevel,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(10.dp))
+        }
         PillButton(
             text = SchoolStrings.playAgain(),
             icon = Icons.Filled.Refresh,
             iconTint = SelectGold,
-            style = PillStyle.Purple,
+            style = if (onNextLevel != null) PillStyle.Outline else PillStyle.Purple,
             enabled = true,
             onClick = onPlayAgain,
             modifier = Modifier.fillMaxWidth(),
@@ -681,7 +733,7 @@ private fun WordSlot(item: MissingVowelItem?, chosen: String?, answer: AnswerSta
             Text(SchoolStrings.missingSubtitle(), color = InkNavy, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         } else if (answer == AnswerState.Correct) {
             // Completed: the whole word as one piece of text (no gap where the slot was).
-            Text(item.word, color = InkNavy, fontSize = 50.sp, fontWeight = FontWeight.Black, maxLines = 1)
+            FitWordText(item.word)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -716,7 +768,7 @@ private fun WordSlot(item: MissingVowelItem?, chosen: String?, answer: AnswerSta
                         )
                     }
                 }
-                Text(item.rest, color = InkNavy, fontSize = 50.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                FitWordText(item.rest)
             }
             // Brief gold sparkle around the completed word.
             if (sparkle.value in 0.01f..0.99f) {
@@ -757,6 +809,33 @@ private fun LetterTile(letter: String, picked: Boolean, enabled: Boolean, onClic
     ) {
         Text(letter, color = TileText, fontSize = 40.sp, fontWeight = FontWeight.Black, maxLines = 1)
     }
+}
+
+/**
+ * Word text on one line that shrinks until it fits the space it gets, so long words (ஒட்டகச்சிவிங்கி,
+ * உருளைக்கிழங்கு) are never cut off on a narrow phone. Short words stay at [maxSize]. Not drawn until it fits,
+ * so the child never sees a clipped word flash.
+ */
+@Composable
+private fun FitWordText(text: String, maxSize: TextUnit = 50.sp, minSize: TextUnit = 18.sp) {
+    var size by remember(text, maxSize) { mutableStateOf(maxSize) }
+    var fits by remember(text, maxSize) { mutableStateOf(false) }
+    Text(
+        text,
+        color = InkNavy,
+        fontSize = size,
+        fontWeight = FontWeight.Black,
+        maxLines = 1,
+        softWrap = false,
+        modifier = Modifier.drawWithContent { if (fits) drawContent() },
+        onTextLayout = { layout ->
+            if (layout.didOverflowWidth && size.value > minSize.value) {
+                size = (size.value * 0.9f).coerceAtLeast(minSize.value).sp
+            } else {
+                fits = true
+            }
+        },
+    )
 }
 
 private enum class PillStyle { Outline, Purple }

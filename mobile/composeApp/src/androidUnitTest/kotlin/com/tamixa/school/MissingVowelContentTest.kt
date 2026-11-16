@@ -19,11 +19,19 @@ class MissingVowelContentTest {
     }
 
     @Test
-    fun levels_follow_the_vowel_pairs_with_ten_pictures_five_per_vowel() {
+    fun there_are_six_levels_in_order() {
+        assertEquals((1..MatchingLevel.FIXED_PAIRS.size).toList(), lesson.levels.map { it.level })
+    }
+
+    @Test
+    fun levels_follow_the_vowel_pairs_with_five_pictures_per_vowel() {
         lesson.levels.forEach { level ->
             assertEquals(MatchingLevel.FIXED_PAIRS[level.level - 1], level.vowels, "level ${level.level}")
-            assertEquals(10, level.items.size, "level ${level.level}")
-            level.vowels.forEach { v -> assertEquals(5, level.items.count { it.vowel == v }, "level ${level.level} $v") }
+            // Five Topic 1 words per vowel, except ஔ which has only two (so Level 6 has 7 pictures).
+            level.vowels.forEach { v ->
+                assertEquals(if (v == "ஔ") 2 else 5, level.items.count { it.vowel == v }, "level ${level.level} $v")
+            }
+            assertEquals(level.items.size, level.items.map { it.word }.toSet().size, "no repeated words")
             assertEquals(level.items.map { it.word }.toSet(), level.playable.toSet(), "every picture is a question")
             assertTrue(level.choices.containsAll(level.vowels), "tiles must include the level's vowels")
             assertEquals(3, level.choices.size)
