@@ -1396,6 +1396,8 @@ fun TamixaNavHost(
                     when (subject) {
                         com.tamixa.ui.screen.school.SchoolSubject.Tamil ->
                             navController.navigate(Screen.SchoolTamilTopics.withGrade(grade))
+                        com.tamixa.ui.screen.school.SchoolSubject.English ->
+                            navController.navigate(Screen.SchoolEnglishTopics.withGrade(grade))
                         else -> Unit
                     }
                 },
@@ -1415,6 +1417,21 @@ fun TamixaNavHost(
                 onOpenWriting = { navController.navigate(Screen.SchoolTracingLetters.route) },
                 onOpenMissingVowel = { navController.navigate(Screen.SchoolMissingVowel.route) },
             )
+        }
+        composable(
+            Screen.SchoolEnglishTopics.route,
+            arguments = listOf(navArgument("grade") { type = NavType.IntType }),
+        ) { entry ->
+            val grade = (entry.arguments?.getInt("grade") ?: com.tamixa.ui.screen.school.SCHOOL_MIN_GRADE)
+                .coerceIn(com.tamixa.ui.screen.school.SCHOOL_MIN_GRADE, com.tamixa.ui.screen.school.SCHOOL_MAX_GRADE)
+            com.tamixa.ui.screen.school.SchoolEnglishTopicsScreen(
+                grade = grade,
+                onBack = { navController.popBackStack() },
+                onOpenAlphabet = { navController.navigate(Screen.SchoolEnglishLetters.route) },
+            )
+        }
+        composable(Screen.SchoolEnglishLetters.route) {
+            com.tamixa.ui.screen.school.EnglishLettersScreen(onBack = { navController.popBackStack() })
         }
         composable(Screen.SchoolMissingVowel.route) {
             com.tamixa.ui.screen.school.MissingVowelScreen(onBack = { navController.popBackStack() })

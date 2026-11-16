@@ -88,7 +88,8 @@ private data class Subject(
 )
 
 /** Subjects that have lessons in the app so far (the rest show "Soon"). */
-private fun hasLessons(grade: Int, subject: SchoolSubject): Boolean = grade == 1 && subject == SchoolSubject.Tamil
+private fun hasLessons(grade: Int, subject: SchoolSubject): Boolean =
+    grade == 1 && (subject == SchoolSubject.Tamil || subject == SchoolSubject.English)
 
 /**
  * Subjects per class, following the Tamil Nadu primary syllabus: Classes 1–2 learn science and social together as

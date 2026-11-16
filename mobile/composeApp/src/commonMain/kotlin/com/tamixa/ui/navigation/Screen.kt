@@ -127,6 +127,12 @@ sealed class Screen(val route: String) {
     data object SchoolTamilTopics : Screen("school/class/{grade}/tamil") {
         fun withGrade(grade: Int) = "school/class/$grade/tamil"
     }
+    /** A class's English topics (Class 1: Alphabet Learning). */
+    data object SchoolEnglishTopics : Screen("school/class/{grade}/english") {
+        fun withGrade(grade: Int) = "school/class/$grade/english"
+    }
+    /** English alphabet: letter (A a) + five picture words, Previous / Next. */
+    data object SchoolEnglishLetters : Screen("school/english/alphabet/letters")
     /** Tamil vowels: letter + five picture words, Previous / Next. */
     data object SchoolTamilVowels : Screen("school/tamil/uyir-eluthukkal")
     /** Topic 2: match vowels to pictures — the level list. */

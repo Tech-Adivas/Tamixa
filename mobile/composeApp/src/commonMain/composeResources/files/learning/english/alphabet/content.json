@@ -1,0 +1,54 @@
+{
+  "id": "class1_english_alphabet",
+  "grade": 1,
+  "subject": "english",
+  "title": "Alphabet Learning",
+  "subtitle": "Letters and Pictures",
+  "note": "One page per letter: uppercase + lowercase, five picture words. letterName is the letter NAME (A = /eɪ/); phonics is the common SOUND at the start of the example words (A = /æ/ as in Apple) and is never mixed with the name. Audio comes in Phase 2 (no audio files yet). Pictures are original; ant.webp reuses the Tamil எறும்பு picture.",
+  "imageStyle": "High-quality 3D rendered children's educational illustration, like a still from a modern animated film: soft, realistic materials and textures, gentle depth and soft shadows; attractive but not overly cartoonish; bright, natural colours. Exactly one clearly recognizable subject, centred, filling about 70 percent of the frame. Full-bleed square image: a plain soft light-cream background that fills the whole canvas edge to edge, with a gentle shadow under the subject. No frame, no border, no rounded card or app-icon shape, no black edges. Soft, consistent studio lighting from the upper left. Absolutely no text, letters, numbers, labels, logos or watermarks anywhere in the image.",
+  "letters": [
+    {
+      "upper": "A",
+      "lower": "a",
+      "key": "a",
+      "title": "Let's learn 'A'",
+      "letterName": "/eɪ/",
+      "phonics": {
+        "sound": "/æ/",
+        "example": "Apple"
+      },
+      "words": [
+        {
+          "word": "Apple",
+          "image": "images/a/apple.webp",
+          "initialSound": "/æ/",
+          "prompt": "One shiny red apple with a short brown stem and one small green leaf"
+        },
+        {
+          "word": "Ant",
+          "image": "images/a/ant.webp",
+          "initialSound": "/æ/",
+          "prompt": "(reused from Tamil எறும்பு) One friendly red-brown ant standing, side view"
+        },
+        {
+          "word": "Axe",
+          "image": "images/a/axe.webp",
+          "initialSound": "/æ/",
+          "prompt": "A small woodcutter axe with a smooth wooden handle and a dull grey metal head, resting flat on a short tree log, no person"
+        },
+        {
+          "word": "Alligator",
+          "image": "images/a/alligator.webp",
+          "initialSound": "/æ/",
+          "prompt": "One friendly-looking green alligator lying on the ground, mouth closed, gentle smiling expression, full body side view"
+        },
+        {
+          "word": "Ambulance",
+          "image": "images/a/ambulance.webp",
+          "initialSound": "/æ/",
+          "prompt": "One white ambulance van with a red stripe and a blue light on the roof, three-quarter front view, no symbols or lettering"
+        }
+      ]
+    }
+  ]
+}
