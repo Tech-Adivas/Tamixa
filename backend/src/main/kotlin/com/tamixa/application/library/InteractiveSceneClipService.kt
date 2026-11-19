@@ -110,6 +110,59 @@ class InteractiveSceneClipService(
         return SceneClipsResult(generated, failed, skipped)
     }
 
+    data class CoverClipResult(val storyId: Long, val coverVideoUrl: String?, val status: String, val message: String? = null)
+
+    /**
+     * Animated cover: a short looping clip made from the story's own cover picture (image-to-video), saved as the
+     * story's `coverVideoUrl`. The app plays it on the cover card over the still picture. A story that already has a
+     * cover clip is skipped unless [overwrite]. [motionNote] is added to the prompt.
+     */
+    fun generateCoverClip(storyId: Long, overwrite: Boolean, motionNote: String?): CoverClipResult {
+        val generator = clipGeneration
+            ?: throw IllegalArgumentException("Video clips are turned off (set SCENE_CLIPS_ENABLED=true)")
+        val storage = clipStorage ?: throw IllegalArgumentException("No video storage configured")
+        val story = repository.findById(storyId) ?: throw IllegalArgumentException("Story not found")
+        if (!overwrite && !story.coverVideoUrl.isNullOrBlank()) {
+            return CoverClipResult(storyId, story.coverVideoUrl, "SKIPPED", "Already has a cover clip")
+        }
+        val coverKey = storageKey(story.coverImageUrl)
+            ?: throw IllegalArgumentException("Story has no cover picture")
+        val image = proxyStorage?.getObject(coverKey)
+            ?: return CoverClipResult(storyId, null, "FAILED", "Cover picture not found in storage")
+        log.info("Cover clip storyId={} from cover={}", storyId, coverKey)
+        val clip = generator.generateSceneClip(image, coverMotionPrompt(motionNote))
+            ?: return CoverClipResult(storyId, null, "FAILED", "Video generation failed")
+        val key = storage.storeUploadedCoverClip(storyId, clip, "mp4")
+            ?: return CoverClipResult(storyId, null, "FAILED", "Video storage failed")
+        // Re-read: the clip takes minutes and the story may have been saved meanwhile.
+        val latest = repository.findById(storyId) ?: throw IllegalArgumentException("Story not found")
+        repository.update(latest.copy(coverVideoUrl = key))
+        log.info("Cover clip set storyId={} key={} bytes={} previous={}", storyId, key, clip.size, latest.coverVideoUrl ?: "none")
+        return CoverClipResult(storyId, key, "GENERATED")
+    }
+
+    internal fun coverMotionPrompt(motionNote: String?): String = buildString {
+        append(
+            "Turn this children's storybook picture into a magical animated movie-poster shot with a rich 3D feel. " +
+                "Slow, smooth camera dolly-in with parallax: foreground, characters and background separate in depth " +
+                "like a 3D animated film. The characters come alive: they blink, smile and make small happy gestures. " +
+                "Hair, clothes, leaves, flags, lanterns, water and clouds move softly; warm glowing light rays and " +
+                "floating golden sparkles drift through the air. Keep the exact characters, faces, clothes, colours and " +
+                "art style of the picture; every character keeps its exact species, shape and size. Add no new " +
+                "characters, no text, no letters and no scene cuts. End close to how the shot began so it loops " +
+                "smoothly. Child-friendly, joyful and wonder-filled, nothing scary or violent.",
+        )
+        motionNote?.trim()?.takeIf { it.isNotBlank() }?.let { append(" Note: ").append(it.take(NOTE_MAX_CHARS)) }
+    }
+
+    /** Storage key for a stored picture: a bare key (`interactive_images/...`) or a `/api/v1/covers/<key>` path. */
+    private fun storageKey(url: String?): String? {
+        val trimmed = url?.trim()?.takeIf { it.isNotBlank() } ?: return null
+        val prefix = "${ApiVersion.V1}/covers/"
+        val key = if (trimmed.contains(prefix)) trimmed.substringAfter(prefix) else trimmed.removePrefix("/")
+        return key.substringBefore('?').takeIf { it.isNotBlank() && !it.startsWith("http") }
+    }
+
     /**
      * Writes the clips into the latest graph (each clip takes minutes and the story may have been saved meanwhile).
      * A clip is only attached to the picture it was made from: if that picture was replaced meanwhile, it is dropped.

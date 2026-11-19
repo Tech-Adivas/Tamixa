@@ -124,4 +124,51 @@ class InteractiveSceneClipServiceTest {
         assertTrue(prompt.contains("no new characters"))
         assertFalse(service.motionPrompt(null, null, null).contains("The moment:"))
     }
+
+    private fun coverStory(cover: String? = "interactive_images/7/s1__pic_1.jpg", clip: String? = null) =
+        story().copy(coverImageUrl = cover, coverVideoUrl = clip)
+
+    @Test
+    fun coverClipIsMadeFromTheCoverPicture_andSavedAsCoverVideo() {
+        whenever(repository.findById(7)).thenReturn(coverStory())
+        whenever(proxy.getObject("interactive_images/7/s1__pic_1.jpg")).thenReturn(byteArrayOf(9))
+        whenever(generator.generateSceneClip(any(), any())).thenReturn(byteArrayOf(1, 2))
+        whenever(storage.storeUploadedCoverClip(7L, byteArrayOf(1, 2), "mp4")).thenReturn("curated_cover_videos/7_ab.mp4")
+
+        val result = service.generateCoverClip(7, overwrite = false, motionNote = null)
+
+        assertEquals("GENERATED", result.status)
+        val saved = argumentCaptor<LibraryStory>()
+        verify(repository).update(saved.capture())
+        assertEquals("curated_cover_videos/7_ab.mp4", saved.firstValue.coverVideoUrl)
+    }
+
+    @Test
+    fun coverClipSkipsStoriesThatHaveOne_unlessOverwrite() {
+        whenever(repository.findById(7)).thenReturn(coverStory(clip = "curated_cover_videos/7_old.mp4"))
+
+        assertEquals("SKIPPED", service.generateCoverClip(7, overwrite = false, motionNote = null).status)
+        verify(generator, never()).generateSceneClip(any(), any())
+    }
+
+    @Test
+    fun coverClipReadsCoversPathKeys_andReportsFailures() {
+        whenever(repository.findById(7)).thenReturn(coverStory(cover = "/api/v1/covers/curated_covers/c.jpg?v=3"))
+        whenever(proxy.getObject("curated_covers/c.jpg")).thenReturn(byteArrayOf(9))
+        whenever(generator.generateSceneClip(any(), any())).thenReturn(null)
+
+        assertEquals("FAILED", service.generateCoverClip(7, overwrite = true, motionNote = null).status)
+        verify(repository, never()).update(any())
+        whenever(repository.findById(7)).thenReturn(coverStory(cover = null))
+        assertThrows<IllegalArgumentException> { service.generateCoverClip(7, overwrite = true, motionNote = null) }
+    }
+
+    @Test
+    fun coverMotionPromptAsksFor3dDepthAndALoop_withoutText() {
+        val prompt = service.coverMotionPrompt("extra sparkles")
+        assertTrue(prompt.contains("3D"))
+        assertTrue(prompt.contains("no text"))
+        assertTrue(prompt.contains("loops"))
+        assertTrue(prompt.contains("extra sparkles"))
+    }
 }
