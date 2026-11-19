@@ -3,7 +3,7 @@ import type { KidRoute } from "../../kid/routes";
 import { KidPaths } from "../../kid/paths";
 import { Page, Skeleton } from "../../kid/ui";
 
-const HomeScreen = lazy(() => import("./HomeScreen"));
+const HomeScreen = lazy(() => import("../heritage/HeritageHome"));
 const CategoriesScreen = lazy(() => import("./CategoriesScreen"));
 const ProfileScreen = lazy(() => import("./ProfileScreen"));
 const SearchScreen = lazy(() => import("./SearchScreen"));

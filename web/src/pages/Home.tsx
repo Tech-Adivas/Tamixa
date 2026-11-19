@@ -1,19 +1,31 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { MotionConfig } from "motion/react";
-import { AdventureSection } from "./home/AdventureSection";
-import { AlphabetPlayground } from "./home/AlphabetPlayground";
-import { CultureSection } from "./home/CultureSection";
+import { FamilyBand, HomeFooter } from "./home/HomeFooter";
 import { HeroSection } from "./home/HeroSection";
+import { WelcomeSection } from "./home/WelcomeSection";
 import { HomeNav } from "./home/HomeNav";
-import { MotionPrefsProvider, useMotionPrefs } from "./home/motionPrefs";
-import { HomeFooter, ParentSection } from "./home/ParentsAndFooter";
-import { SongSection } from "./home/SongSection";
-import { StorySection } from "./home/StorySection";
-import { TreasureLibrary } from "./home/TreasureLibrary";
+import { MotionPrefsProvider, useMotionPrefs } from "./home/MotionPrefsProvider";
+import { AboutSection } from "./home/AboutSection";
+import { AppSection } from "./home/AppSection";
+import { ScriptSection } from "./home/ScriptSection";
+import { TraditionsSection } from "./home/TraditionsSection";
 import "./home/home.css";
 
 function HomeShell() {
   const { paused, reduced } = useMotionPrefs();
+  const shellRef = useRef<HTMLDivElement>(null);
+
+  // Pause each section's looping CSS animations while it is off-screen.
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (!shell || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.classList.toggle("is-offscreen", !e.isIntersecting)),
+      { rootMargin: "200px 0px" },
+    );
+    shell.querySelectorAll("main > section, .tx-footer").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     if (reduced) return;
@@ -27,20 +39,19 @@ function HomeShell() {
 
   return (
     <MotionConfig reducedMotion={reduced ? "always" : "user"}>
-      <div className={`tx-home${paused ? " is-paused" : ""}`}>
+      <div ref={shellRef} className={`tx-home${paused ? " is-paused" : ""}`}>
         <a href="#main" className="tx-skip">
           Skip to content
         </a>
         <HomeNav />
         <main id="main">
+          <WelcomeSection />
           <HeroSection />
-          <AdventureSection />
-          <TreasureLibrary />
-          <StorySection />
-          <SongSection />
-          <AlphabetPlayground />
-          <CultureSection />
-          <ParentSection />
+          <AppSection />
+          <AboutSection />
+          <TraditionsSection />
+          <ScriptSection />
+          <FamilyBand />
         </main>
         <HomeFooter />
       </div>

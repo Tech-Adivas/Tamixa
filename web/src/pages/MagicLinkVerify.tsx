@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { authStorage, getMe, verifyPasswordlessCode } from "../lib/api";
 import { useAuth } from "../contexts/AuthContext";
+import { AuthGlassCard } from "../components/AuthGlassCard";
 
 const TOKEN_RE = /^[a-fA-F0-9]{32}$/;
 
@@ -51,14 +52,14 @@ export default function MagicLinkVerify() {
     return (
       <div className="auth-shell auth-shell--minimal">
         <div className="auth-shell-panel auth-shell-panel--solo">
-          <div className="auth-card auth-card--pro auth-card--compact">
+          <AuthGlassCard className="auth-card auth-card--pro auth-card--compact">
             <p className="auth-card-eyebrow">Tamixa</p>
             <h1 className="auth-card-title">Signing you in</h1>
             <p className="muted auth-card-subtitle">Verifying your link—this only takes a moment.</p>
             <div className="auth-verify-spinner-wrap" aria-busy="true" aria-live="polite">
               <div className="auth-verify-spinner" />
             </div>
-          </div>
+          </AuthGlassCard>
         </div>
       </div>
     );
@@ -68,7 +69,7 @@ export default function MagicLinkVerify() {
     return (
       <div className="auth-shell auth-shell--minimal">
         <div className="auth-shell-panel auth-shell-panel--solo">
-          <div className="auth-card auth-card--pro auth-card--compact">
+          <AuthGlassCard className="auth-card auth-card--pro auth-card--compact">
             <p className="auth-card-eyebrow">Tamixa</p>
             <h1 className="auth-card-title">Couldn&apos;t sign you in</h1>
             <p className="error">{errorMessage}</p>
@@ -78,7 +79,7 @@ export default function MagicLinkVerify() {
             <Link to="/login" className="btn btn-primary btn-block">
               Go to login
             </Link>
-          </div>
+          </AuthGlassCard>
         </div>
       </div>
     );

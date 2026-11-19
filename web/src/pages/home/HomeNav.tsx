@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
+import { useOptionalAuth } from "../../contexts/AuthContext";
+import { KidPaths } from "../../kid/paths";
 
 const LINKS = [
   { id: "top", label: "Home" },
-  { id: "stories", label: "Stories" },
-  { id: "songs", label: "Songs" },
-  { id: "alphabet", label: "Learn Tamil" },
-  { id: "culture", label: "Explore Culture" },
+  { id: "app", label: "App" },
+  { id: "about", label: "About" },
+  { id: "traditions", label: "Culture" },
+  { id: "script", label: "Script" },
 ];
 
 function useActiveSection(ids: string[]) {
@@ -35,6 +37,7 @@ function useActiveSection(ids: string[]) {
 const IDS = LINKS.map((l) => l.id);
 
 export function HomeNav() {
+  const signedIn = Boolean(useOptionalAuth()?.user);
   const active = useActiveSection(IDS);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -66,10 +69,7 @@ export function HomeNav() {
         <Link to="/" className="tx-logo" aria-label="Tamixa home">
           <span className="tx-logo-mark">
             <img src="/tamixa-app-icon.png" alt="" width={40} height={40} />
-            <span className="tx-logo-badge" lang="ta" aria-hidden>
-              அ
-            </span>
-          </span>
+                      </span>
           <span className="tx-logo-word">Tamixa</span>
         </Link>
 
@@ -85,12 +85,20 @@ export function HomeNav() {
         </ul>
 
         <div className="tx-nav-actions">
-          <Link to="/login" className="tx-nav-signin">
-            Sign In
-          </Link>
-          <Link to="/register" className="tx-btn tx-btn--primary tx-btn--sm">
-            Join Free
-          </Link>
+          {signedIn ? (
+            <Link to={KidPaths.home} className="tx-btn tx-btn--primary tx-btn--sm">
+              My library
+            </Link>
+          ) : (
+            <>
+              <Link to="/login" className="tx-nav-signin">
+                Sign In
+              </Link>
+              <Link to="/register" className="tx-btn tx-btn--primary tx-btn--sm">
+                Get started
+              </Link>
+            </>
+          )}
           <button
             ref={menuButton}
             type="button"
@@ -125,12 +133,20 @@ export function HomeNav() {
               ))}
             </ul>
             <div className="tx-mobile-actions">
-              <Link to="/login" className="tx-btn tx-btn--ghost">
-                Sign In
-              </Link>
-              <Link to="/register" className="tx-btn tx-btn--primary">
-                Join Free
-              </Link>
+              {signedIn ? (
+                <Link to={KidPaths.home} className="tx-btn tx-btn--primary">
+                  My library
+                </Link>
+              ) : (
+                <>
+                  <Link to="/login" className="tx-btn tx-btn--ghost">
+                    Sign In
+                  </Link>
+                  <Link to="/register" className="tx-btn tx-btn--primary">
+                    Get started
+                  </Link>
+                </>
+              )}
             </div>
           </motion.div>
         )}

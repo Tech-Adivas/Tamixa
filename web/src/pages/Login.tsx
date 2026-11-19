@@ -9,6 +9,7 @@ import {
 } from "../lib/api";
 import { useAuth } from "../contexts/AuthContext";
 import { logger } from "../lib/logger";
+import { AuthGlassCard } from "../components/AuthGlassCard";
 
 const OTP_LENGTH = 6;
 const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
@@ -196,7 +197,7 @@ export default function Login() {
       </div>
 
       <div className="auth-shell-panel">
-        <div className="auth-card auth-card--pro">
+        <AuthGlassCard className="auth-card auth-card--pro">
           <p className="auth-card-eyebrow">Glad you&apos;re here</p>
           <h1 id="login-heading" className="auth-card-title">
             Sign in
@@ -345,7 +346,7 @@ export default function Login() {
           <p className="auth-back">
             <Link to="/">← Back to home</Link>
           </p>
-        </div>
+        </AuthGlassCard>
       </div>
     </main>
   );

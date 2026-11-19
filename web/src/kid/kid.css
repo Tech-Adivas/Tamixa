@@ -3,12 +3,8 @@
  * Everything is scoped under .kid-app so the existing parent pages (index.css) are unaffected.
  * Components use the role variables below, never raw theme colours.
  */
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("/app/font/plus_jakarta_sans_variable.ttf") format("truetype");
-  font-weight: 200 800;
-  font-display: swap;
-}
+/* Fonts match the website home page: Inter for text, Fraunces for headings, Noto Serif Tamil for Tamil
+   (all loaded in index.html). */
 
 .kid-app {
   /* ---- Modern (Pastel Sky) ---- */
@@ -78,7 +74,7 @@
   --k-card-radius: 24px;
   --k-tile-radius: 20px;
   --k-border-w: 1.5px;
-  --k-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --k-display: "Fraunces", "Noto Serif Tamil", Georgia, "Times New Roman", serif;
 
   /* tile tints (top → bottom) */
   --k-tint-yellow: linear-gradient(180deg, #fff4d6, #ffe9b8);
@@ -96,7 +92,7 @@
   min-height: 100dvh;
   color: var(--k-text);
   background: var(--k-screen-bg);
-  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", "Noto Sans Tamil", "Noto Sans", sans-serif;
+  font-family: "Inter", "Noto Serif Tamil", system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -154,7 +150,7 @@
   --k-card-radius: 22px;
   --k-tile-radius: 18px;
   --k-border-w: 2px;
-  --k-display: Georgia, "Noto Serif Tamil", "Times New Roman", serif;
+  --k-display: "Fraunces", "Noto Serif Tamil", Georgia, "Times New Roman", serif;
 }
 
 .kid-app *,
@@ -661,4 +657,9 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Tamil text uses the same face as the home page. */
+.kid-app [lang="ta"] {
+  font-family: "Noto Serif Tamil", "Nirmala UI", "Latha", serif;
 }

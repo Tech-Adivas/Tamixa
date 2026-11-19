@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeAll, beforeEach } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { describe, it, expect, beforeAll, vi } from "vitest";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import Home from "./Home";
-import { ISLANDS, challengeForDay, islandStars, levelFor, resetProgressForTests, type ProgressState } from "./home/progress";
+import { COLLECTIONS, CONSONANTS, ERAS, THINAI, VOWELS } from "./home/reference";
 
 const routerFuture = { v7_startTransition: true, v7_relativeSplatPath: true } as const;
 
@@ -29,6 +29,7 @@ beforeAll(() => {
   })) as typeof window.matchMedia;
   HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
   window.scrollTo = () => {};
+  Element.prototype.scrollIntoView = () => {};
   class VisibleObserver {
     constructor(private cb: IntersectionObserverCallback) {}
     observe(target: Element) {
@@ -43,75 +44,120 @@ beforeAll(() => {
   window.IntersectionObserver = VisibleObserver as unknown as typeof IntersectionObserver;
 });
 
-beforeEach(() => {
-  window.localStorage.clear();
-  resetProgressForTests();
-});
-
 describe("Home page", () => {
-  it("greets kids in Tamil and links sign-up and sign-in", () => {
+  it("introduces the Tamil literature reference with navigation to each section", () => {
     renderHome();
     const h1 = screen.getByRole("heading", { level: 1 });
-    expect(h1).toHaveTextContent("தமிழோடு விளையாடு!");
-    expect(h1).toHaveTextContent("Discover the Magic of Tamil Stories & Songs");
-    expect(screen.getByRole("link", { name: "Start Your Adventure" })).toHaveAttribute("href", "/register");
-    expect(screen.getAllByRole("link", { name: "Sign In" })[0]).toHaveAttribute("href", "/login");
+    expect(h1).toHaveTextContent("Welcome to Tamixa");
+    expect(h1).toHaveTextContent("தமிக்ஸாவிற்கு வரவேற்கிறோம்");
+    expect(screen.getByRole("link", { name: /Explore culture/ })).toHaveAttribute("href", "#traditions");
     const nav = screen.getByRole("navigation", { name: "Main" });
-    for (const label of ["Home", "Stories", "Songs", "Learn Tamil", "Explore Culture"]) {
-      expect(within(nav).getByRole("link", { name: label })).toBeInTheDocument();
+    for (const [label, anchor] of [["App", "#app"], ["About", "#about"], ["Culture", "#traditions"], ["Script", "#script"]]) {
+      expect(within(nav).getByRole("link", { name: label })).toHaveAttribute("href", anchor);
+    }
+    expect(screen.getAllByRole("link", { name: "Sign In" })[0]).toHaveAttribute("href", "/login");
+  });
+
+  it("rotates through the five landscapes in the hero carousel", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    const hero = document.getElementById("landscapes") as HTMLElement;
+    expect(within(hero).getByText("01 / 05")).toBeInTheDocument();
+    expect(hero.querySelector(".tx-hero-name")).toHaveTextContent("Kurinji");
+
+    await user.click(within(hero).getByRole("button", { name: "Next landscape" }));
+    expect(within(hero).getByText("02 / 05")).toBeInTheDocument();
+    expect(hero.querySelector(".tx-hero-name")).toHaveTextContent("Mullai");
+
+    await new Promise((r) => setTimeout(r, 700));
+    await user.click(within(hero).getByRole("button", { name: "Previous landscape" }));
+    await new Promise((r) => setTimeout(r, 700));
+    await user.click(within(hero).getByRole("button", { name: "Previous landscape" }));
+    expect(within(hero).getByText("05 / 05")).toBeInTheDocument();
+    expect(hero.querySelector(".tx-hero-name")).toHaveTextContent("Paalai");
+  });
+});
+
+describe("hero carousel", () => {
+  it("stays on a landscape until the visitor moves it", () => {
+    vi.useFakeTimers();
+    try {
+      renderHome();
+      const hero = document.getElementById("landscapes") as HTMLElement;
+      act(() => vi.advanceTimersByTime(30000));
+      expect(within(hero).getByText("01 / 05")).toBeInTheDocument();
+      expect(within(hero).getByRole("button", { name: "Next landscape" })).toBeInTheDocument();
+      expect(within(hero).getByRole("button", { name: "Previous landscape" })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("about section", () => {
+  it("replaces the poets section and links to each part of the page", () => {
+    renderHome();
+    expect(document.getElementById("poets")).toBeNull();
+    const about = document.getElementById("about") as HTMLElement;
+    expect(within(about).getByRole("heading", { level: 2 })).toHaveTextContent(/தமிக்ஸா பற்றி\s*About Tamixa/);
+    for (const href of ["#landscapes", "#app", "#traditions", "#script"]) {
+      expect(about.querySelector(`a[href="${href}"]`)).not.toBeNull();
+    }
+  });
+});
+
+describe("app section", () => {
+  it("describes the mobile app's features, games, safety and plans in Tamil and English", () => {
+    renderHome();
+    const app = document.getElementById("app") as HTMLElement;
+    expect(within(app).getByRole("heading", { level: 2 })).toHaveTextContent(/கேள் · கற்றுக் கொள் · ஒளிர்\s*Listen · Learn · Shine/);
+    for (const game of ["Word Detective", "Abacus Speed Maths", "Tangram", "Memory Match", "Rhymes Catcher"]) {
+      expect(within(app).getByRole("heading", { level: 4, name: new RegExp(game) })).toBeInTheDocument();
+    }
+    expect(within(app).getByRole("list", { name: "Languages" }).children).toHaveLength(6);
+    expect(within(app).getByText("No ads anywhere in the app.")).toBeInTheDocument();
+    expect(within(app).getByText("What ages is Tamixa for?")).toBeInTheDocument();
+  });
+});
+
+describe("hero landscape photos", () => {
+  it("puts each landscape's photo behind the carousel, loading only the front ones up front", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    expect(document.getElementById("culture")).toBeNull();
+    const photo = (id: string) => document.querySelector<HTMLElement>(`#landscapes [data-photo="${id}"]`)!;
+    expect(photo("kurinji").style.backgroundImage).toContain("/landscapes/kurinji.webp");
+    expect(photo("kurinji").style.opacity).toBe("1");
+    expect(photo("marutham").style.backgroundImage).toBe("");
+
+    await user.click(screen.getByRole("button", { name: "Next landscape" }));
+    expect(photo("mullai").style.opacity).toBe("1");
+    expect(photo("mullai").style.backgroundImage).toContain("/landscapes/mullai.webp");
+    expect(photo("marutham").style.backgroundImage).toContain("/landscapes/marutham.webp");
+  });
+});
+
+describe("reference data", () => {
+  it("has unique ids and complete entries", () => {
+    const ids = COLLECTIONS.flatMap((c) => c.works.map((w) => w.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const c of COLLECTIONS) {
+      expect(c.works.length).toBeGreaterThan(0);
+      for (const w of c.works) {
+        expect(w.title && w.tamil && w.author && w.summary).toBeTruthy();
+        if (w.verse) expect(w.verse.source).toBeTruthy();
+      }
     }
   });
 
-  it("opens a treasure book preview with the real verse and earns a Wisdom Mountain star", async () => {
-    const user = userEvent.setup();
-    renderHome();
-    await user.click(screen.getByRole("button", { name: "Explore Thirukkural" }));
-    expect(screen.getByText("எண்ணென்ப ஏனை எழுத்தென்ப இவ்விரண்டும்")).toBeInTheDocument();
-    expect(screen.getByText("Kural 392")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Wisdom Mountain: 1 of 3 stars/ })).toBeInTheDocument();
-  });
-
-  it("shows a word for a tapped letter and unlocks the First Letter badge", async () => {
-    const user = userEvent.setup();
-    renderHome();
-    await user.click(screen.getByRole("button", { name: "Letter aa, as in aadu" }));
-    expect(await screen.findByText("aadu · goat")).toBeInTheDocument();
-    const badge = screen.getByText("First Letter").closest("li");
-    expect(badge).toHaveClass("is-earned");
-  });
-
-  it("celebrates a correct answer in the letter match game", async () => {
-    const user = userEvent.setup();
-    renderHome();
-    // Round 0 asks about இலை (ilai), which starts with இ.
-    expect(screen.getByText("இலை")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Letter i" }));
-    expect(screen.getByText(/Yes! Well done!/)).toBeInTheDocument();
-  });
-
-  it("steps through story scenes", async () => {
-    const user = userEvent.setup();
-    renderHome();
-    expect(screen.getByText("In the city of Poompuhar lived Kannagi and Kovalan.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Next scene" }));
-    expect(await screen.findByText("They travelled to Madurai to start a new life.")).toBeInTheDocument();
-  });
-});
-
-describe("learning progress rules", () => {
-  const base: ProgressState = { seen: {}, matches: 0, day: "2026-11-16", today: {}, todayMatches: 0 };
-
-  it("awards island stars at each threshold", () => {
-    const stories = ISLANDS.find((i) => i.id === "stories")!;
-    expect(islandStars(stories, base)).toBe(0);
-    expect(islandStars(stories, { ...base, seen: { "story:kannagi": true } })).toBe(1);
-    expect(islandStars(stories, { ...base, seen: { "story:kannagi": true, "story:amudhasurabhi": true, "story:suttapazham": true } })).toBe(3);
-  });
-
-  it("grows a level every three stars and picks a stable daily challenge", () => {
-    expect(levelFor(0).name).toBe("Seed");
-    expect(levelFor(3).name).toBe("Sprout");
-    expect(levelFor(15).nextAt).toBeNull();
-    expect(challengeForDay("2026-11-16").id).toBe(challengeForDay("2026-11-16").id);
+  it("matches the classical counts", () => {
+    expect(COLLECTIONS.find((c) => c.id === "ettuthokai")!.works).toHaveLength(8);
+    expect(COLLECTIONS.find((c) => c.id === "pathuppattu")!.works).toHaveLength(10);
+    expect(COLLECTIONS.find((c) => c.id === "kilkanakku")!.works).toHaveLength(18);
+    expect(COLLECTIONS.find((c) => c.id === "epics")!.works).toHaveLength(5);
+    expect(COLLECTIONS.find((c) => c.id === "minor-epics")!.works).toHaveLength(5);
+    expect(THINAI).toHaveLength(5);
+    expect(VOWELS.length + CONSONANTS.length + VOWELS.length * CONSONANTS.length + 1).toBe(247);
+    expect(ERAS.length).toBeGreaterThan(0);
   });
 });

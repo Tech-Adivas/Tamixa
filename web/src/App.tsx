@@ -2,10 +2,8 @@ import { useState, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 
+/** The website home page is open to everyone; signed-in readers reach their library from its nav. */
 function RootRoute() {
-  const { user, loading } = useAuth();
-  if (loading) return <AppLoading />;
-  if (user) return <Navigate to={KidPaths.home} replace />;
   return <Home />;
 }
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -18,6 +16,7 @@ import Register from "./pages/Register";
 import MagicLinkVerify from "./pages/MagicLinkVerify";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
+import NotFound from "./pages/NotFound";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Stories = lazy(() => import("./pages/Stories"));
@@ -142,6 +141,8 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+      {/* Any address the app does not know. */}
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

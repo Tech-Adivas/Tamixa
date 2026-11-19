@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { register, authStorage, getMe } from "../lib/api";
 import { useAuth } from "../contexts/AuthContext";
+import { AuthGlassCard } from "../components/AuthGlassCard";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -67,7 +68,7 @@ export default function Register() {
       </div>
 
       <div className="auth-shell-panel">
-        <div className="auth-card auth-card--pro">
+        <AuthGlassCard className="auth-card auth-card--pro">
           <p className="auth-card-eyebrow">Tamixa</p>
           <h1 id="register-heading" className="auth-card-title">
             Create account
@@ -162,7 +163,7 @@ export default function Register() {
           <p className="auth-back">
             <Link to="/">← Back to home</Link>
           </p>
-        </div>
+        </AuthGlassCard>
       </div>
     </main>
   );
