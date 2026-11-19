@@ -112,6 +112,8 @@ import org.jetbrains.compose.resources.painterResource
 enum class HomeDestination {
     Riddles, TongueTwisters, DidYouKnow, BrainTeasers, Proverbs, Thirukkural,
     Tales, Rhymes, Series, Pov, LearnWithTamixa, Activities,
+    /** Play the Story hub (the child becomes a character and decides by tapping the picture). */
+    PlayTheStory,
     /** All story kinds in one place (Tales, POV, Play the story, Series, Learn with Tamixa, Rhymes): the Stories hub. */
     StoryCategories,
     Tangram, Abacus,
@@ -262,10 +264,8 @@ fun DashboardScreen(
                                 onAvatar = onNavigateToProfile,
                             )
                         }
-                        item(key = "tw_hero") {
-                            OpenWorldHero(onEnter = { onHomeDestination(HomeDestination.OpenWorld) })
-                        }
-                        item(key = "tw_tiles") { TwilightQuickTiles(onHomeDestination) }
+                        // The category book replaces the old hero picture and the quick-tile row.
+                        item(key = "tw_book") { TwilightCategoryBook(onHomeDestination) }
                         // Continue: only when the child has a story to go back to.
                         recentPlayback.firstOrNull()?.let { latest ->
                             item(key = "tw_continue") {
@@ -278,7 +278,7 @@ fun DashboardScreen(
                             }
                         }
                         item(key = "tw_featured") {
-                            TwilightSectionHeader(TwilightStrings.playTheStory(), Icons.Filled.WorkspacePremium, onSeeAll = { onHomeDestination(HomeDestination.LearnWithTamixa) })
+                            TwilightSectionHeader(TwilightStrings.playTheStory(), Icons.Filled.WorkspacePremium, onSeeAll = { onHomeDestination(HomeDestination.PlayTheStory) })
                             TwilightFeaturedRow(onHomeDestination, featuredStories, apiBaseUrl, onStoryClick)
                         }
                         item(key = "tw_themes") {

@@ -490,9 +490,13 @@ fun TamixaNavHost(
             LaunchedEffect(Unit) { appAnalytics.trackScreenView("dashboard") }
             val recentPlaybackWithStories by storyViewModel.recentPlaybackWithStories.collectAsState()
             val dashboardRefreshing by storyViewModel.dashboardRefreshing.collectAsState()
-            // Home featured row: the Learn with Tamixa stories from the library (more categories can join later).
-            val homeLibraryStories by storyViewModel.libraryStories.collectAsState()
-            val homeFeaturedStories = remember(homeLibraryStories) { homeLibraryStories.filter { com.tamixa.ui.isLearnWithTamixaStory(it) } }
+            // Home "Play the Story" row: Play the Story stories first, then Learn with Tamixa ones (both are played, not just heard).
+            // All ages: there are only a few of these stories, so the age band would leave the row nearly empty.
+            val homeLibraryStories by storyViewModel.allAgesLibraryStories.collectAsState()
+            val homeFeaturedStories = remember(homeLibraryStories) {
+                homeLibraryStories.filter { com.tamixa.ui.isPlayTheStoryStory(it) } +
+                    homeLibraryStories.filter { com.tamixa.ui.isLearnWithTamixaStory(it) }
+            }
             val prefLang = settingsState.languageCode.ifEmpty { TamixaConstants.DEFAULT_LANGUAGE }
             LaunchedEffect(prefLang) {
                 storyViewModel.loadLibraryStories(prefLang)
@@ -596,6 +600,12 @@ fun TamixaNavHost(
                         // Learn with Tamixa = short stories where Tamixa teaches one small skill (e.g. a bank slip).
                         HomeDestination.LearnWithTamixa ->
                             navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_WITH_TAMIXA))
+                        HomeDestination.PlayTheStory ->
+                            if (com.tamixa.ui.edu.InteractiveFeatures.PLAY_THE_STORY) {
+                                navController.navigate(Screen.Library.withHub(Screen.Library.HUB_PLAY_THE_STORY))
+                            } else {
+                                navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_WITH_TAMIXA))
+                            }
                         // POV = the interactive stories (choose a character, questions, activities).
                         HomeDestination.Pov -> navController.navigate(Screen.Library.withHub(Screen.Library.HUB_SIMULATOR))
                         HomeDestination.AllGames -> navController.navigate(Screen.AllGames.route)
@@ -1428,10 +1438,60 @@ fun TamixaNavHost(
                 grade = grade,
                 onBack = { navController.popBackStack() },
                 onOpenAlphabet = { navController.navigate(Screen.SchoolEnglishLetters.route) },
+                onOpenWriting = { navController.navigate(Screen.SchoolEnglishTracingLetters.route) },
+                onOpenSpeaking = { navController.navigate(Screen.SchoolEnglishSpeak.route) },
+                onOpenLookAndSay = { navController.navigate(Screen.SchoolEnglishLookAndSay.route) },
+                onOpenMatching = { navController.navigate(Screen.SchoolEnglishMatching.route) },
             )
+        }
+        composable(Screen.SchoolEnglishMatching.route) {
+            com.tamixa.ui.screen.school.EnglishMatchingScreen(
+                onBack = { navController.popBackStack() },
+                onOpenLevel = { level -> navController.navigate(Screen.SchoolEnglishMatchingLevel.withLevel(level)) },
+            )
+        }
+        composable(
+            Screen.SchoolEnglishMatchingLevel.route,
+            arguments = listOf(navArgument("level") { type = NavType.IntType }),
+        ) { entry ->
+            val level = (entry.arguments?.getInt("level") ?: 1).coerceIn(1, com.tamixa.school.EnglishMatching.course.count)
+            com.tamixa.ui.screen.school.EnglishMatchingLevelScreen(
+                levelNumber = level,
+                onBack = { navController.popBackStack() },
+                onLevels = { navController.popBackStack() },
+                // Next level replaces this one, so Back returns to the level list.
+                onNextLevel = { next ->
+                    navController.navigate(Screen.SchoolEnglishMatchingLevel.withLevel(next)) {
+                        popUpTo(Screen.SchoolEnglishMatchingLevel.route) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable(Screen.SchoolEnglishLookAndSay.route) {
+            com.tamixa.ui.screen.school.LookAndSayScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Screen.SchoolEnglishSpeak.route) {
+            com.tamixa.ui.screen.school.SpeakAndCompleteScreen(onBack = { navController.popBackStack() })
         }
         composable(Screen.SchoolEnglishLetters.route) {
             com.tamixa.ui.screen.school.EnglishLettersScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Screen.SchoolEnglishTracingLetters.route) {
+            com.tamixa.ui.screen.school.EnglishTracingLettersScreen(
+                onBack = { navController.popBackStack() },
+                onOpenLetter = { letter -> navController.navigate(Screen.SchoolEnglishTracingLetter.withLetter(letter)) },
+            )
+        }
+        composable(
+            Screen.SchoolEnglishTracingLetter.route,
+            arguments = listOf(navArgument("letter") { type = NavType.IntType }),
+        ) { entry ->
+            val letter = com.tamixa.school.EnglishTracingLessons.LETTERS.getOrElse(entry.arguments?.getInt("letter") ?: 0) { "A" }
+            com.tamixa.ui.screen.school.EnglishTracingScreen(
+                letter = letter,
+                onBack = { navController.popBackStack() },
+                onLetters = { navController.popBackStack() },
+            )
         }
         composable(Screen.SchoolMissingVowel.route) {
             com.tamixa.ui.screen.school.MissingVowelScreen(onBack = { navController.popBackStack() })

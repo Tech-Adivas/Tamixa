@@ -77,7 +77,7 @@ private fun rememberAlphabet(): Pair<Boolean, AlphabetLesson?> {
 
 /** Class 1 → English: the English topics. For now one topic, Alphabet Learning. */
 @Composable
-fun SchoolEnglishTopicsScreen(grade: Int, onBack: () -> Unit, onOpenAlphabet: () -> Unit) {
+fun SchoolEnglishTopicsScreen(grade: Int, onBack: () -> Unit, onOpenAlphabet: () -> Unit, onOpenWriting: () -> Unit, onOpenSpeaking: () -> Unit, onOpenLookAndSay: () -> Unit, onOpenMatching: () -> Unit) {
     val (loading, lesson) = rememberAlphabet()
     Box(Modifier.fillMaxSize()) {
         TwilightBackground()
@@ -97,6 +97,22 @@ fun SchoolEnglishTopicsScreen(grade: Int, onBack: () -> Unit, onOpenAlphabet: ()
                 SchoolLoadingOrError(loading)
             } else {
                 AlphabetTopicCard(lesson, onClick = onOpenAlphabet, modifier = Modifier.padding(horizontal = SchoolGutter))
+                Spacer(Modifier.height(12.dp))
+                // Match letters and pictures (same game as the Tamil topic): A B … Y Z + revision.
+                MatchingTopicCard(
+                    onClick = onOpenMatching,
+                    modifier = Modifier.padding(horizontal = SchoolGutter),
+                    levelCount = com.tamixa.school.EnglishMatching.course.count,
+                )
+                Spacer(Modifier.height(12.dp))
+                // Topic 2: handwriting practice (same lesson as the Tamil topic).
+                WritingTopicCard(onClick = onOpenWriting, modifier = Modifier.padding(horizontal = SchoolGutter))
+                Spacer(Modifier.height(12.dp))
+                // Topic 3: Speak & Complete ("A for …", the child says the word).
+                SpeakTopicCard(onClick = onOpenSpeaking, modifier = Modifier.padding(horizontal = SchoolGutter))
+                Spacer(Modifier.height(12.dp))
+                // Look and Say: picture scene with tappable word labels.
+                LookAndSayTopicCard(onClick = onOpenLookAndSay, modifier = Modifier.padding(horizontal = SchoolGutter))
             }
         }
     }

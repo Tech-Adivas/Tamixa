@@ -8,7 +8,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -22,6 +21,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,12 +35,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -48,50 +58,49 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tamixa.domain.Story
-import kotlin.math.PI
-import kotlin.math.sin
 
 /**
- * How a cover's title is dressed: colours of the title's gradient fill, its outline, an ornament above it and whether
- * it sits on a wooden plaque. Picked from the story's theme ([coverTitleThemeFor]), so new stories get a fitting look
- * without per-story code.
+ * How a cover's title is dressed: see-through glass letters with a tinted 3D edge. [tint] colours the glass and its
+ * edge; picked from the story's theme ([coverTitleThemeFor]), so new stories get a fitting look without per-story code.
+ * No board behind the title: the picture (or clip) shows around and through the letters.
  */
 data class CoverTitleTheme(
-    val fill: List<Color>,
-    val outline: Color,
-    val ornament: String,
-    val plaque: Boolean = false,
-    /** Floating motes over the picture (e.g. dust in a library, pollen over a field). */
-    val mote: Color = Color(0xFFFFF1CC),
+    val tint: Color,
+    /** The deepest colour of the extruded 3D edge. */
+    val depth: Color,
 )
 
-private val GoldPlaque = CoverTitleTheme(listOf(Color(0xFFFFF0B3), Color(0xFFF5C24C), Color(0xFFC98A1E)), Color(0xFF3B2410), "✦", plaque = true)
-private val LibraryRed = CoverTitleTheme(listOf(Color(0xFFFFE08A), Color(0xFFF5B83C), Color(0xFFE0502E)), Color(0xFF3A0E0A), "📖")
-private val FarmGreen = CoverTitleTheme(listOf(Color(0xFFF7F3A0), Color(0xFFB9E05A), Color(0xFF3FA34D)), Color(0xFF13321A), "🌾", mote = Color(0xFFFFF6B0))
-private val CityColour = CoverTitleTheme(listOf(Color(0xFFFFE066), Color(0xFFFF8A3D), Color(0xFFE94F8A)), Color(0xFF1B1F4A), "🚦", mote = Color(0xFFBFE8FF))
-private val Mystery = CoverTitleTheme(listOf(Color(0xFFFFF3C4), Color(0xFFF2C14E), Color(0xFFB57A1A)), Color(0xFF1A1033), "🔔", mote = Color(0xFFFFE9A8))
+private val GoldGlass = CoverTitleTheme(tint = Color(0xFFFFC94A), depth = Color(0xFF5A3200))
+private val SkyGlass = CoverTitleTheme(tint = Color(0xFF7FD4FF), depth = Color(0xFF0E3A6B))
 
-/** The title look for [story], from words in its theme / category (falls back to the gold plaque). */
+/** The title look for [story], from words in its theme / category: royal and history stories get gold glass. */
 fun coverTitleThemeFor(story: Story): CoverTitleTheme {
     val t = (story.theme + " " + story.category.orEmpty()).lowercase()
     return when {
-        "library" in t -> LibraryRed
-        "farm" in t -> FarmGreen
-        "city" in t || "safety" in t -> CityColour
-        "play the story" in t -> Mystery
-        else -> GoldPlaque
+        "library" in t || "farm" in t || "city" in t || "safety" in t || "play the story" in t -> SkyGlass
+        "festival" in t || "village" in t || "forest" in t || "nature" in t -> SkyGlass
+        else -> GoldGlass
     }
 }
 
+// Painted wood and paper colours shared by the plaque, the button and the time badge.
+private val WoodLight = Color(0xFFA9672C)
+private val WoodMid = Color(0xFF85491B)
+private val WoodDark = Color(0xFF5E3110)
+private val WoodEdge = Color(0xFF3A1C07)
+private val WoodGrain = Color(0xFF3A1C07)
+private val Cream = Color(0xFFFFF4D8)
+
 /**
- * A story cover as a living movie poster: the cover (or its looping cover clip) fills the card and drifts slowly
- * (zoom 1.00–1.04 with a little parallax), a soft beam of light sweeps across and a few motes float; the Tamil title
- * sits large on the lower part, outlined and shaded, and settles in once when the card first shows. Motion runs only
- * while the card is on screen, and never with reduced motion. The caller handles taps (and the press effect).
+ * A story cover as an illustrated storybook poster: the cover (or its looping cover clip) fills the card and drifts
+ * very slowly; the Tamil title sits on a parchment scroll or a wooden sign, with a wooden "play" button below and a
+ * wooden time badge in the corner. The title settles in once when the card first shows. Motion runs only while the
+ * card is on screen, and never with reduced motion. The caller handles taps (and the press effect).
  */
 @Composable
 fun CinematicStoryCover(
@@ -101,16 +110,23 @@ fun CinematicStoryCover(
     footer: String,
     apiBaseUrl: String?,
     modifier: Modifier = Modifier,
-    width: Dp = 168.dp,
-    height: Dp = 232.dp,
+    /** Small badge in the top-right corner (e.g. "10 நிமி"), shown with a clock icon; none when null. */
+    cornerLabel: String? = null,
+    width: Dp = 200.dp,
+    height: Dp = 280.dp,
     theme: CoverTitleTheme = coverTitleThemeFor(story),
     /** 0 = still, 1 = full gentle motion. */
     motion: Float = 1f,
+    /**
+     * This card is the one in focus (e.g. centred in a carousel). Only the active card plays its cover clip, so at
+     * most one video player runs; side cards show the still picture.
+     */
+    active: Boolean = true,
 ) {
     val reduceMotion = platformIsReduceMotionEnabled()
     var onScreen by remember { mutableStateOf(false) }
     val animate = onScreen && !reduceMotion && motion > 0f
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(20.dp)
     Box(
         modifier
             .width(width)
@@ -119,7 +135,7 @@ fun CinematicStoryCover(
             .shadow(10.dp, shape)
             .clip(shape)
             .background(Color(0xFF1A2238))
-            .border(1.dp, Color(0xFFF5C24C).copy(alpha = 0.5f), shape),
+            .border(1.5.dp, Color(0xFFE9C987).copy(alpha = 0.8f), shape),
         contentAlignment = Alignment.BottomCenter,
     ) {
         // Living background: slow zoom and drift (offscreen / reduced motion = still).
@@ -137,77 +153,90 @@ fun CinematicStoryCover(
                 translationY = (0.5f - drift) * 6f * motion
             },
         ) {
-            // Only an on-screen card may play its cover clip; offscreen ones show the still picture.
+            // Only the on-screen, active card plays its cover clip (looping, muted); others show the still picture.
             StoryCoverImage(
-                story = if (animate) story else story.copy(coverVideoUrl = null),
+                story = if (animate && active) story else story.copy(coverVideoUrl = null),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
                 apiBaseUrl = apiBaseUrl,
             )
         }
-        if (animate) LightAndMotes(theme.mote, motion)
-        // Fade so the title reads on any picture, without a separate panel.
+        // A soft shade under the lower part so the glass title and the button read on any picture.
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
                     0f to Color.Transparent,
-                    0.40f to Color.Transparent,
-                    0.72f to Color.Black.copy(alpha = 0.45f),
-                    1f to Color.Black.copy(alpha = 0.85f),
+                    0.45f to Color.Transparent,
+                    0.75f to Color.Black.copy(alpha = 0.3f),
+                    1f to Color.Black.copy(alpha = 0.55f),
                 ),
             ),
         )
         PosterTitle(title, theme, footerIcon, footer, entrance = onScreen, still = reduceMotion)
-    }
-}
-
-/** A sweeping beam of sunlight and a few floating motes; cheap canvas drawing, no blur. */
-@Composable
-private fun LightAndMotes(mote: Color, motion: Float) {
-    val t by rememberInfiniteTransition(label = "coverLight").animateFloat(
-        0f, 1f, infiniteRepeatable(tween(9_000, easing = LinearEasing)), label = "coverLightValue",
-    )
-    Canvas(Modifier.fillMaxSize()) {
-        // Beam: a soft diagonal band moving across.
-        val x = -size.width + t * size.width * 3f
-        drawRect(
-            Brush.linearGradient(
-                0f to Color.Transparent,
-                0.5f to Color.White.copy(alpha = 0.13f * motion),
-                1f to Color.Transparent,
-                start = Offset(x, 0f),
-                end = Offset(x + size.width * 0.6f, size.height),
-            ),
-        )
-        repeat(6) { i ->
-            val seed = i * 0.6180339f
-            val px = (seed % 1f)
-            val py = ((seed * 1.7f + 0.2f) % 1f) - t * (0.25f + 0.1f * i)
-            val y = ((py % 1f) + 1f) % 1f
-            val sway = sin(2f * PI.toFloat() * (t * 2f + seed)) * 0.03f
-            val fade = (minOf(y, 1f - y) * 5f).coerceIn(0f, 1f)
-            drawCircle(
-                mote.copy(alpha = 0.35f * fade * motion),
-                radius = size.minDimension * (0.006f + 0.004f * (i % 3)),
-                center = Offset((px + sway) * size.width, y * size.height * 0.75f),
-            )
+        cornerLabel?.let { label ->
+            Row(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(10.dp)
+                    .background(
+                        Brush.verticalGradient(listOf(WoodDark.copy(alpha = 0.92f), WoodEdge.copy(alpha = 0.92f))),
+                        RoundedCornerShape(50),
+                    )
+                    .border(1.dp, Color(0xFFD9A866).copy(alpha = 0.8f), RoundedCornerShape(50))
+                    .padding(start = 6.dp, end = 9.dp, top = 3.dp, bottom = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.Schedule, null, tint = Cream, modifier = Modifier.size(13.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(label, color = Cream, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
         }
     }
 }
 
-/** Large Tamil title: outline + gradient fill + shadow, an ornament above, the footer (category • time) below. */
+/**
+ * Large Tamil title in see-through 3D glass: a soft drop shadow on the picture, a tinted extruded edge stepping down
+ * behind the letters, a translucent face, a crisp white rim and a gloss on the top half of every line. No board: the
+ * cover shows around and through it. The wooden play button sits below. Settles in once; no shine sweep, no glow.
+ */
 @Composable
-private fun PosterTitle(title: String, theme: CoverTitleTheme, footerIcon: ImageVector, footer: String, entrance: Boolean, still: Boolean) {
+private fun PosterTitle(
+    title: String,
+    theme: CoverTitleTheme,
+    footerIcon: ImageVector,
+    footer: String,
+    entrance: Boolean,
+    still: Boolean,
+) {
     val shown = remember { Animatable(if (still) 1f else 0f) }
-    LaunchedEffect(entrance) { if (entrance && shown.value < 1f) shown.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(entrance) { if (entrance && shown.value < 1f) shown.animateTo(1f, tween(800, easing = FastOutSlowInEasing)) }
+    // Sized so the longest word fits on a line: Tamil words never break in the middle.
+    val longest = title.split(' ').maxOfOrNull { it.length } ?: 0
     val size = when {
-        title.length > 22 -> 19.sp
-        title.length > 14 -> 21.sp
+        longest > 13 -> 17.sp
+        longest > 10 || title.length > 26 -> 19.sp
+        title.length > 18 -> 21.sp
         else -> 24.sp
     }
-    val base = TextStyle(fontSize = size, lineHeight = size * 1.25f, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+    val lineHeight = size * 1.22f
+    val linePx = with(LocalDensity.current) { lineHeight.toPx() }
+    val base = TextStyle(fontSize = size, lineHeight = lineHeight, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+    // Gradients repeat every line, so each line gets its own face shading and gloss.
+    val face = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = 0.62f),
+        0.55f to theme.tint.copy(alpha = 0.28f),
+        1f to Color.White.copy(alpha = 0.42f),
+        startY = 0f, endY = linePx, tileMode = TileMode.Repeated,
+    )
+    val gloss = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = 0.9f),
+        0.42f to Color.White.copy(alpha = 0.15f),
+        0.5f to Color.Transparent,
+        1f to Color.Transparent,
+        startY = 0f, endY = linePx, tileMode = TileMode.Repeated,
+    )
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp).graphicsLayer {
+        Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 12.dp).graphicsLayer {
             alpha = shown.value
             val s = 0.9f + 0.1f * shown.value
             scaleX = s
@@ -216,41 +245,94 @@ private fun PosterTitle(title: String, theme: CoverTitleTheme, footerIcon: Image
         },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            "${theme.ornament}  ━━  ${theme.ornament}",
-            color = theme.fill[1].copy(alpha = 0.9f), fontSize = 11.sp,
-            style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 2f), 4f)),
-        )
-        Spacer(Modifier.height(2.dp))
-        Box(
-            Modifier
-                .then(
-                    if (theme.plaque) Modifier
-                        .background(Brush.verticalGradient(listOf(Color(0xCC6B4423), Color(0xCC3E2614))), RoundedCornerShape(12.dp))
-                        .border(1.dp, Color(0xFFE8C98E).copy(alpha = 0.7f), RoundedCornerShape(12.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                    else Modifier,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            // Outline (drawn as a stroke) under the gradient-filled, shadowed letters: readable on any picture.
+        Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp), contentAlignment = Alignment.Center) {
+            // 1. Soft drop shadow on the picture.
             Text(
-                title, maxLines = 3,
-                style = base.copy(color = theme.outline, drawStyle = Stroke(width = 7f, join = StrokeJoin.Round)),
-            )
-            Text(
-                title, maxLines = 3,
+                title, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.graphicsLayer { translationY = 9f; translationX = 2f },
                 style = base.copy(
-                    brush = Brush.verticalGradient(theme.fill),
-                    shadow = Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 3f), 6f),
+                    color = Color.Black.copy(alpha = 0.35f),
+                    shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset.Zero, 10f),
                 ),
             )
+            // 2. Extruded edge: copies stepping down and right, from the tint into the deep colour (back to front).
+            for (step in ExtrudeSteps downTo 1) {
+                val k = step / ExtrudeSteps.toFloat()
+                Text(
+                    title, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.graphicsLayer { translationY = step * 1.4f; translationX = step * 0.5f },
+                    style = base.copy(color = lerp(theme.tint, theme.depth, 0.35f + 0.65f * k).copy(alpha = 0.9f)),
+                )
+            }
+            // 3a. Thin dark edge round each letter, so see-through letters still read on bright pictures.
+            Text(
+                title, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                style = base.copy(color = theme.depth.copy(alpha = 0.85f), drawStyle = Stroke(width = 7f, join = StrokeJoin.Round)),
+            )
+            // 3. Translucent glass face.
+            Text(title, maxLines = 3, overflow = TextOverflow.Ellipsis, style = base.copy(brush = face))
+            // 4. Crisp white rim.
+            Text(
+                title, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                style = base.copy(color = Color.White.copy(alpha = 0.95f), drawStyle = Stroke(width = 2.6f, join = StrokeJoin.Round)),
+            )
+            // 5. Gloss over the top half of each line.
+            Text(title, maxLines = 3, overflow = TextOverflow.Ellipsis, style = base.copy(brush = gloss))
         }
-        Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(footerIcon, null, tint = Color(0xFFF5C24C), modifier = Modifier.size(13.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(footer, color = Color(0xFFE8EAF2), fontSize = 11.sp, maxLines = 1)
+        Spacer(Modifier.height(10.dp))
+        WoodenPlayButton(footerIcon, footer)
+    }
+}
+
+/** How many layers make the 3D edge (each ~1.4 px deeper). */
+private const val ExtrudeSteps = 5
+
+/** Rounded wooden button: icon, label and a ▶; purely visual (the whole card is the tap target). */
+@Composable
+private fun WoodenPlayButton(icon: ImageVector, label: String) {
+    val shape = RoundedCornerShape(50)
+    Row(
+        Modifier
+            .fillMaxWidth(0.92f)
+            .height(38.dp)
+            .shadow(4.dp, shape)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(WoodLight, WoodMid, WoodDark)))
+            .drawBehind {
+                // Wood grain and a soft top highlight, so it reads as carved wood rather than a flat pill.
+                grainLines(count = 3, alpha = 0.18f)
+                drawRect(Color.White.copy(alpha = 0.14f), size = Size(size.width, size.height * 0.35f))
+            }
+            .border(2.dp, WoodEdge, shape)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = Cream, modifier = Modifier.size(19.dp))
+        Text(
+            label,
+            color = Cream,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.ExtraBold,
+            softWrap = false,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+            style = TextStyle(shadow = Shadow(WoodEdge, Offset(0f, 2f), 2f)),
+            modifier = Modifier.weight(1f),
+        )
+        Icon(Icons.Filled.PlayArrow, null, tint = Cream, modifier = Modifier.size(19.dp))
+    }
+}
+
+/** Gently wavy horizontal grain lines across the current draw area. */
+private fun DrawScope.grainLines(count: Int, alpha: Float) {
+    repeat(count) { i ->
+        val y = size.height * (i + 1) / (count + 1)
+        val wobble = size.height * 0.05f * if (i % 2 == 0) 1f else -1f
+        val path = Path().apply {
+            moveTo(0f, y)
+            quadraticTo(size.width * 0.3f, y + wobble, size.width * 0.55f, y)
+            quadraticTo(size.width * 0.8f, y - wobble, size.width, y + wobble * 0.5f)
         }
+        drawPath(path, WoodGrain.copy(alpha = alpha), style = Stroke(1.dp.toPx()))
     }
 }

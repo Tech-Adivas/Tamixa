@@ -34,13 +34,34 @@ data class MatchingLevel(val number: Int, val rounds: List<List<String>>, val is
         )
         val COUNT = FIXED_PAIRS.size + 1
 
-        fun forNumber(number: Int, random: Random = Random.Default): MatchingLevel =
-            if (number in 1..FIXED_PAIRS.size) {
-                MatchingLevel(number, listOf(FIXED_PAIRS[number - 1]))
-            } else {
-                // All 12 vowels, shuffled into six rounds of two.
-                MatchingLevel(REVISION_LEVEL, FIXED_PAIRS.flatten().shuffled(random).chunked(2), isRevision = true)
-            }
+        /** Tamil vowel levels ([MatchingCourse.TamilVowels]). */
+        fun forNumber(number: Int, random: Random = Random.Default): MatchingLevel = MatchingCourse.TamilVowels.level(number, random)
+    }
+}
+
+/**
+ * A set of matching levels: fixed letter pairs in order, then one mixed revision level (reshuffled on every play)
+ * of up to [revisionRounds] rounds. Tamil vowels and the English alphabet are two courses on the same game.
+ */
+data class MatchingCourse(val id: String, val pairs: List<List<String>>, val revisionRounds: Int) {
+    val count: Int get() = pairs.size + 1
+    val revisionLevel: Int get() = count
+
+    /** The letters of a fixed level, or null for the revision level. */
+    fun lettersOf(number: Int): List<String>? = pairs.getOrNull(number - 1)
+
+    /** [revisionLetters]: letters the revision may use (default all; English passes only letters with pictures). */
+    fun level(number: Int, random: Random = Random.Default, revisionLetters: List<String> = pairs.flatten()): MatchingLevel =
+        if (number in 1..pairs.size) {
+            MatchingLevel(number, listOf(pairs[number - 1]))
+        } else {
+            val rounds = revisionLetters.shuffled(random).take(revisionRounds * 2).chunked(2).filter { it.size == 2 }
+            MatchingLevel(revisionLevel, rounds, isRevision = true)
+        }
+
+    companion object {
+        /** Tamil: six vowel pairs, then all 12 vowels shuffled into six rounds of two. */
+        val TamilVowels = MatchingCourse("tamil_vowels", MatchingLevel.FIXED_PAIRS, revisionRounds = 6)
     }
 }
 

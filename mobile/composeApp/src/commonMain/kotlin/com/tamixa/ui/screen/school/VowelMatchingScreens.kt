@@ -90,6 +90,8 @@ import com.tamixa.school.MatchingLevel
 import com.tamixa.school.MatchingProgressRepository
 import com.tamixa.school.TamilVowelsContent
 import com.tamixa.school.VowelLesson
+import com.tamixa.school.MatchingCourse
+import com.tamixa.school.VowelWord
 import com.tamixa.ui.components.TwilightBackground
 import com.tamixa.ui.strings.SchoolStrings
 import com.tamixa.ui.strings.TwilightStrings
@@ -110,6 +112,11 @@ private val Gutter = 16.dp
 
 /** Line / ring colour per letter on the board (first, second). */
 private val LetterColors = listOf(Color(0xFFFF8FB1), Color(0xFF7FD3FF))
+
+/** Loads a picture for a word on the board (Tamil vowels by default; the English course provides its own). */
+internal val LocalMatchPictureLoader = androidx.compose.runtime.staticCompositionLocalOf<suspend (VowelWord) -> ImageBitmap?> {
+    { word -> TamilVowelsContent.picture(word) }
+}
 
 private fun Modifier.matchGlass(shape: RoundedCornerShape = RoundedCornerShape(22.dp)): Modifier =
     this
@@ -168,14 +175,14 @@ private fun GoldPill(text: String, icon: androidx.compose.ui.graphics.vector.Ima
 
 /** Topic 2 card for [SchoolTamilTopicsScreen]. */
 @Composable
-internal fun MatchingTopicCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun MatchingTopicCard(onClick: () -> Unit, modifier: Modifier = Modifier, levelCount: Int = MatchingLevel.COUNT) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .matchGlass()
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = "${SchoolStrings.matchingTitle()}, ${SchoolStrings.levelCount(MatchingLevel.COUNT)}" }
+            .semantics(mergeDescendants = true) { contentDescription = "${SchoolStrings.matchingTitle()}, ${SchoolStrings.levelCount(levelCount)}" }
             .padding(16.dp),
     ) {
         Box(
@@ -190,7 +197,7 @@ internal fun MatchingTopicCard(onClick: () -> Unit, modifier: Modifier = Modifie
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(SchoolStrings.matchingTitle(), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = TwilightPalette.ivory)
-            Text(SchoolStrings.levelCount(MatchingLevel.COUNT), style = MaterialTheme.typography.bodySmall, color = TwilightPalette.mist)
+            Text(SchoolStrings.levelCount(levelCount), style = MaterialTheme.typography.bodySmall, color = TwilightPalette.mist)
         }
         Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = TwilightPalette.gold, modifier = Modifier.size(22.dp))
     }
@@ -203,6 +210,25 @@ internal fun MatchingTopicCard(onClick: () -> Unit, modifier: Modifier = Modifie
 fun VowelMatchingScreen(repository: MatchingProgressRepository, onBack: () -> Unit, onOpenLevel: (Int) -> Unit) {
     LaunchedEffect(Unit) { repository.load() }
     val progress by repository.progress.collectAsState()
+    MatchingLevelList(
+        course = MatchingCourse.TamilVowels,
+        isUnlocked = progress::isUnlocked,
+        isCompleted = progress::isCompleted,
+        onBack = onBack,
+        onOpenLevel = onOpenLevel,
+    )
+}
+
+/** Level list shared by the Tamil and English matching topics; [isAvailable] false shows "Soon" (e.g. pictures missing). */
+@Composable
+internal fun MatchingLevelList(
+    course: MatchingCourse,
+    isUnlocked: (Int) -> Boolean,
+    isCompleted: (Int) -> Boolean,
+    onBack: () -> Unit,
+    onOpenLevel: (Int) -> Unit,
+    isAvailable: (Int) -> Boolean = { true },
+) {
     Box(Modifier.fillMaxSize()) {
         TwilightBackground()
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(bottom = 24.dp)) {
@@ -214,13 +240,15 @@ fun VowelMatchingScreen(repository: MatchingProgressRepository, onBack: () -> Un
                 modifier = Modifier.padding(horizontal = Gutter, vertical = 8.dp),
             )
             Spacer(Modifier.height(8.dp))
-            (1..MatchingLevel.COUNT).chunked(2).forEach { row ->
+            (1..course.count).chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
                     row.forEach { n ->
                         LevelTile(
+                            course = course,
                             number = n,
-                            unlocked = progress.isUnlocked(n),
-                            completed = progress.isCompleted(n),
+                            unlocked = isUnlocked(n) && isAvailable(n),
+                            completed = isCompleted(n),
+                            soon = !isAvailable(n),
                             onClick = { onOpenLevel(n) },
                             modifier = Modifier.weight(1f),
                         )
@@ -233,10 +261,12 @@ fun VowelMatchingScreen(repository: MatchingProgressRepository, onBack: () -> Un
 }
 
 @Composable
-private fun LevelTile(number: Int, unlocked: Boolean, completed: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val letters = if (number <= MatchingLevel.FIXED_PAIRS.size) MatchingLevel.FIXED_PAIRS[number - 1].joinToString("  ") else SchoolStrings.revision()
+private fun LevelTile(course: MatchingCourse, number: Int, unlocked: Boolean, completed: Boolean, soon: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val pair = course.lettersOf(number)
+    val letters = pair?.joinToString("  ") ?: SchoolStrings.revision()
     val state = when {
         completed -> SchoolStrings.completed()
+        soon -> SchoolStrings.comingSoon()
         !unlocked -> SchoolStrings.locked()
         else -> null
     }
@@ -259,6 +289,7 @@ private fun LevelTile(number: Int, unlocked: Boolean, completed: Boolean, onClic
                 completed -> Box(Modifier.size(20.dp).clip(CircleShape).background(Color(0xFF66BB6A)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(14.dp))
                 }
+                soon -> Text(SchoolStrings.comingSoon(), color = TwilightPalette.goldBright.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
                 !unlocked -> Icon(Icons.Filled.Lock, null, tint = TwilightPalette.mist.copy(alpha = 0.6f), modifier = Modifier.size(18.dp))
             }
         }
@@ -266,7 +297,7 @@ private fun LevelTile(number: Int, unlocked: Boolean, completed: Boolean, onClic
         Text(
             letters,
             color = if (unlocked) TwilightPalette.ivory else TwilightPalette.mist.copy(alpha = 0.45f),
-            fontSize = if (number <= MatchingLevel.FIXED_PAIRS.size) 34.sp else 18.sp,
+            fontSize = if (pair != null) 34.sp else 18.sp,
             fontWeight = FontWeight.Black,
             textAlign = TextAlign.Center,
             maxLines = 2,
@@ -285,7 +316,33 @@ fun VowelMatchingLevelScreen(
     onLevels: () -> Unit,
     onNextLevel: (Int) -> Unit,
 ) {
-    val lesson by produceState<VowelLesson?>(null) { value = TamilVowelsContent.load() }
+    MatchingLevelHost(
+        course = MatchingCourse.TamilVowels,
+        levelNumber = levelNumber,
+        loadLesson = { TamilVowelsContent.load() },
+        onLevelCompleted = { repository.markCompleted(levelNumber) },
+        onBack = onBack,
+        onLevels = onLevels,
+        onNextLevel = onNextLevel,
+    )
+}
+
+/**
+ * One level of any [MatchingCourse]: loads the lesson (letters + words in [VowelLesson] form) and runs the board.
+ * [revisionLetters] picks the letters the revision level may use from the loaded lesson (default: all of the course).
+ */
+@Composable
+internal fun MatchingLevelHost(
+    course: MatchingCourse,
+    levelNumber: Int,
+    loadLesson: suspend () -> VowelLesson?,
+    onLevelCompleted: suspend () -> Unit,
+    onBack: () -> Unit,
+    onLevels: () -> Unit,
+    onNextLevel: (Int) -> Unit,
+    revisionLetters: ((VowelLesson) -> List<String>)? = null,
+) {
+    val lesson by produceState<VowelLesson?>(null) { value = loadLesson() }
     Box(Modifier.fillMaxSize()) {
         TwilightBackground()
         val loaded = lesson
@@ -294,11 +351,16 @@ fun VowelMatchingLevelScreen(
         } else {
             // A fresh game (new shuffle) whenever the level changes or is replayed.
             var playId by remember { mutableStateOf(0) }
-            val state = remember(levelNumber, playId) { MatchingGameState(MatchingLevel.forNumber(levelNumber), loaded) }
+            val state = remember(levelNumber, playId) {
+                val allowed = revisionLetters?.invoke(loaded)
+                val level = if (allowed != null) course.level(levelNumber, revisionLetters = allowed) else course.level(levelNumber)
+                MatchingGameState(level, loaded)
+            }
             MatchingLevelContent(
                 state = state,
+                course = course,
                 onBack = onBack,
-                onLevelCompleted = { repository.markCompleted(levelNumber) },
+                onLevelCompleted = onLevelCompleted,
                 onPlayAgain = { playId++ },
                 onLevels = onLevels,
                 onNextLevel = { onNextLevel(levelNumber + 1) },
@@ -310,6 +372,7 @@ fun VowelMatchingLevelScreen(
 @Composable
 private fun MatchingLevelContent(
     state: MatchingGameState,
+    course: MatchingCourse,
     onBack: () -> Unit,
     onLevelCompleted: suspend () -> Unit,
     onPlayAgain: () -> Unit,
@@ -335,7 +398,7 @@ private fun MatchingLevelContent(
         // Progress: level dots + matched count (+ round for the revision level).
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                repeat(MatchingLevel.COUNT) { i ->
+                repeat(course.count) { i ->
                     Box(
                         Modifier
                             .size(width = if (i + 1 == level.number) 18.dp else 8.dp, height = 8.dp)
@@ -360,7 +423,7 @@ private fun MatchingLevelContent(
                 CompletionCard(
                     levelNumber = level.number,
                     levelDone = levelDone,
-                    hasNextLevel = level.number < MatchingLevel.COUNT,
+                    hasNextLevel = level.number < course.count,
                     onNextRound = { state.nextRound(); feedback = null },
                     onNextLevel = onNextLevel,
                     onPlayAgain = onPlayAgain,
@@ -632,7 +695,8 @@ private fun PictureNode(
     onActivate: () -> Unit,
 ) {
     val density = LocalDensity.current
-    val bitmap by produceState<ImageBitmap?>(null, picture.word.image) { value = TamilVowelsContent.picture(picture.word) }
+    val loadPicture = LocalMatchPictureLoader.current
+    val bitmap by produceState<ImageBitmap?>(null, picture.word.image) { value = loadPicture(picture.word) }
     val shake = remember { Animatable(0f) }
     LaunchedEffect(wrong) {
         if (wrong) {

@@ -133,6 +133,22 @@ sealed class Screen(val route: String) {
     }
     /** English alphabet: letter (A a) + five picture words, Previous / Next. */
     data object SchoolEnglishLetters : Screen("school/english/alphabet/letters")
+    /** English: Speak & Complete ("A for …", the child says the word). */
+    data object SchoolEnglishSpeak : Screen("school/english/alphabet/speak")
+    /** English: match letters and pictures — the level list (A B … Y Z + revision). */
+    data object SchoolEnglishMatching : Screen("school/english/alphabet/match")
+    /** One English matching level. */
+    data object SchoolEnglishMatchingLevel : Screen("school/english/alphabet/match/{level}") {
+        fun withLevel(level: Int) = "school/english/alphabet/match/$level"
+    }
+    /** English: Look and Say — a picture scene with tappable word labels. */
+    data object SchoolEnglishLookAndSay : Screen("school/english/look-and-say")
+    /** English Topic 2: handwriting practice — capital and small letters. */
+    data object SchoolEnglishTracingLetters : Screen("school/english/alphabet/write")
+    /** One English letter's handwriting lesson; index into [com.tamixa.school.EnglishTracingLessons.LETTERS]. */
+    data object SchoolEnglishTracingLetter : Screen("school/english/alphabet/write/{letter}") {
+        fun withLetter(letter: String) = "school/english/alphabet/write/${com.tamixa.school.EnglishTracingLessons.LETTERS.indexOf(letter).coerceAtLeast(0)}"
+    }
     /** Tamil vowels: letter + five picture words, Previous / Next. */
     data object SchoolTamilVowels : Screen("school/tamil/uyir-eluthukkal")
     /** Topic 2: match vowels to pictures — the level list. */

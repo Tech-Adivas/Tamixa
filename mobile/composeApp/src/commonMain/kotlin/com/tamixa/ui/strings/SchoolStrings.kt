@@ -72,7 +72,9 @@ object SchoolStrings {
     fun backToLetters() = t("எழுத்துகள்", "Letters", hi = "अक्षर", te = "అక్షరాలు", kn = "ಅಕ್ಷರಗಳು", ml = "അക്ഷരങ്ങൾ")
     fun traceNotYet() = t("புள்ளிகளின் மேலேயே முழுசா எழுதிப் பார்!", "Trace over the whole dotted letter!", hi = "पूरे बिंदु वाले अक्षर पर लिखो!", te = "చుక్కల అక్షరం మొత్తం మీద దిద్దు!", kn = "ಚುಕ್ಕೆ ಅಕ್ಷರದ ಮೇಲೆ ಪೂರ್ತಿ ತಿದ್ದು!", ml = "കുത്തുകളുള്ള അക്ഷരം മുഴുവൻ തൊട്ടെഴുതൂ!")
     fun continueStep() = t("தொடர்", "Continue", hi = "आगे", te = "కొనసాగించు", kn = "ಮುಂದುವರಿಸು", ml = "തുടരൂ")
-    fun stepOf(n: Int, of: Int) = t("படி $n / $of", "Step $n / $of", hi = "चरण $n / $of", te = "దశ $n / $of", kn = "ಹಂತ $n / $of", ml = "ഘട്ടം $n / $of")
+    fun capitalLetters() = t("பெரிய எழுத்துகள்", "Capital letters", hi = "बड़े अक्षर", te = "పెద్ద అక్షరాలు", kn = "ದೊಡ್ಡ ಅಕ್ಷರಗಳು", ml = "വലിയ അക്ഷരങ്ങൾ")
+    fun smallLetters() = t("சிறிய எழுத்துகள்", "Small letters", hi = "छोटे अक्षर", te = "చిన్న అక్షరాలు", kn = "ಸಣ್ಣ ಅಕ್ಷರಗಳು", ml = "ചെറിയ അക്ഷരങ്ങൾ")
+    fun stepOf(n: Int, of: Int) =t("படி $n / $of", "Step $n / $of", hi = "चरण $n / $of", te = "దశ $n / $of", kn = "ಹಂತ $n / $of", ml = "ഘട്ടം $n / $of")
 
     // Missing vowel game (Topic 4)
     fun missingTitle() = t("விடுபட்ட எழுத்தை நிரப்புவோம்", "Fill in the missing letter", hi = "छूटा अक्षर भरो", te = "తప్పిన అక్షరం నింపుదాం", kn = "ಬಿಟ್ಟ ಅಕ್ಷರ ತುಂಬೋಣ", ml = "വിട്ടുപോയ അക്ഷരം നിറയ്ക്കാം")

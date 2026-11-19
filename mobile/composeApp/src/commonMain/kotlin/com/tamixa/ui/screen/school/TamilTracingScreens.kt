@@ -179,6 +179,29 @@ internal fun WritingTopicCard(onClick: () -> Unit, modifier: Modifier = Modifier
 fun TracingLettersScreen(repository: TracingProgressRepository, onBack: () -> Unit, onOpenLetter: (String) -> Unit) {
     LaunchedEffect(Unit) { repository.load() }
     val progress by repository.progress.collectAsState()
+    TracingLetterGrid(
+        sections = listOf(TracingLetterSection(null, TamilTracingLessons.LETTERS)),
+        perRow = 3,
+        isAvailable = TamilTracingLessons::isAvailable,
+        isCompleted = progress::isCompleted,
+        onBack = onBack,
+        onOpenLetter = onOpenLetter,
+    )
+}
+
+/** A titled group of letters on the letter grid (title null = no heading). */
+internal data class TracingLetterSection(val title: String?, val letters: List<String>)
+
+/** Letter grid shared by the Tamil and English handwriting topics. */
+@Composable
+internal fun TracingLetterGrid(
+    sections: List<TracingLetterSection>,
+    perRow: Int,
+    isAvailable: (String) -> Boolean,
+    isCompleted: (String) -> Boolean,
+    onBack: () -> Unit,
+    onOpenLetter: (String) -> Unit,
+) {
     Box(Modifier.fillMaxSize()) {
         TwilightBackground()
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(bottom = 24.dp)) {
@@ -189,39 +212,51 @@ fun TracingLettersScreen(repository: TracingProgressRepository, onBack: () -> Un
                 color = TwilightPalette.ivory,
                 modifier = Modifier.padding(horizontal = Gutter, vertical = 12.dp),
             )
-            TamilTracingLessons.LETTERS.chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
-                    row.forEach { letter ->
-                        val available = TamilTracingLessons.isAvailable(letter)
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1f)
-                                .writingGlass()
-                                .clickable(enabled = available, role = Role.Button) { onOpenLetter(letter) }
-                                .semantics(mergeDescendants = true) {
-                                    contentDescription = if (available) SchoolStrings.letterLabel(letter) else "${SchoolStrings.letterLabel(letter)}, ${SchoolStrings.comingSoon()}"
-                                    if (!available) disabled()
-                                }
-                                .padding(8.dp),
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Text(
-                                letter,
-                                color = if (available) TwilightPalette.ivory else TwilightPalette.mist.copy(alpha = 0.4f),
-                                fontSize = 40.sp,
-                                fontWeight = FontWeight.Black,
-                                maxLines = 1,
-                            )
-                            if (!available) {
-                                Text(SchoolStrings.comingSoon(), color = TwilightPalette.goldBright.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
-                            } else if (progress.isCompleted(letter)) {
-                                Box(Modifier.size(22.dp).clip(CircleShape).background(Color(0xFF66BB6A)), contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Filled.Check, SchoolStrings.completed(), tint = Color.White, modifier = Modifier.size(16.dp))
+            sections.forEach { section ->
+                if (section.title != null) {
+                    Text(
+                        section.title,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = TwilightPalette.goldBright,
+                        modifier = Modifier.padding(start = Gutter, end = Gutter, top = 14.dp, bottom = 4.dp).semantics { heading() },
+                    )
+                }
+                section.letters.chunked(perRow).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
+                        row.forEach { letter ->
+                            val available = isAvailable(letter)
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f)
+                                    .writingGlass()
+                                    .clickable(enabled = available, role = Role.Button) { onOpenLetter(letter) }
+                                    .semantics(mergeDescendants = true) {
+                                        contentDescription = if (available) SchoolStrings.letterLabel(letter) else "${SchoolStrings.letterLabel(letter)}, ${SchoolStrings.comingSoon()}"
+                                        if (!available) disabled()
+                                    }
+                                    .padding(8.dp),
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Text(
+                                    letter,
+                                    color = if (available) TwilightPalette.ivory else TwilightPalette.mist.copy(alpha = 0.4f),
+                                    fontSize = 40.sp,
+                                    fontWeight = FontWeight.Black,
+                                    maxLines = 1,
+                                )
+                                if (!available) {
+                                    Text(SchoolStrings.comingSoon(), color = TwilightPalette.goldBright.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
+                                } else if (isCompleted(letter)) {
+                                    Box(Modifier.size(22.dp).clip(CircleShape).background(Color(0xFF66BB6A)), contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Filled.Check, SchoolStrings.completed(), tint = Color.White, modifier = Modifier.size(16.dp))
+                                    }
                                 }
                             }
                         }
+                        // Keep tiles the same size on a short last row.
+                        repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
@@ -234,9 +269,15 @@ fun TracingLettersScreen(repository: TracingProgressRepository, onBack: () -> Un
 /** One letter's handwriting lesson: Watch, then Trace the dotted letter (checked against its shape). */
 @Composable
 fun TamilTracingScreen(letter: String, repository: TracingProgressRepository, onBack: () -> Unit, onLetters: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    TracingLessonScreen(letter, onCompleted = { scope.launch { repository.markCompleted(letter) } }, onBack = onBack, onLetters = onLetters)
+}
+
+/** Watch → Trace lesson shared by the Tamil and English handwriting topics; [onCompleted] runs when the trace passes. */
+@Composable
+internal fun TracingLessonScreen(letter: String, onCompleted: () -> Unit, onBack: () -> Unit, onLetters: () -> Unit) {
     var stageName by rememberSaveable(letter) { mutableStageName(TracingStage.Watch) }
     var finished by rememberSaveable(letter) { androidx.compose.runtime.mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
     val stage = TracingStage.valueOf(stageName)
     // The letter's shape as a small grid, drawn exactly like the dotted guide (same font, size and centring).
     val measurer = rememberTextMeasurer()
@@ -302,7 +343,7 @@ fun TamilTracingScreen(letter: String, repository: TracingProgressRepository, on
                         onClick = {
                             if (inkMatches(traceInk, CheckMode.InPlace, SchoolStrings.traceNotYet())) {
                                 finished = true
-                                scope.launch { repository.markCompleted(letter) }
+                                onCompleted()
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),

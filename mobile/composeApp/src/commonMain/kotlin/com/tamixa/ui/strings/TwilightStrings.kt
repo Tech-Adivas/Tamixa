@@ -10,6 +10,7 @@ object TwilightStrings {
 
     // Quick tiles
     fun stories() = t("கதைகள்", "Stories", hi = "कहानियाँ", te = "కథలు", kn = "ಕಥೆಗಳು", ml = "കഥകൾ")
+    fun play() = t("விளையாடு", "Play", hi = "खेलो", te = "ఆడు", kn = "ಆಡು", ml = "കളിക്കൂ")
     fun learn() = t("கற்போம்", "Learn", hi = "सीखो", te = "నేర్చుకో", kn = "ಕಲಿ", ml = "പഠിക്കൂ")
     fun quizzes() = t("வினா", "Quizzes", hi = "क्विज़", te = "క్విజ్‌లు", kn = "ರಸಪ್ರಶ್ನೆ", ml = "ക്വിസ്")
     fun audio() = t("பாடல்கள்", "Audio", hi = "ऑडियो", te = "ఆడియో", kn = "ಆಡಿಯೋ", ml = "ഓഡിയോ")
@@ -73,4 +74,24 @@ object TwilightStrings {
     fun tagScience() = t("அறிவியல்", "Science", hi = "विज्ञान", te = "విజ్ఞానం", kn = "ವಿಜ್ಞಾನ", ml = "ശാസ്ത്രം")
     fun themeNature() = t("இயற்கையும் சூழலும்", "Nature & Environment", hi = "प्रकृति और पर्यावरण", te = "ప్రకృతి & పర్యావరణం", kn = "ಪ್ರಕೃತಿ & ಪರಿಸರ", ml = "പ്രകൃതിയും പരിസ്ഥിതിയും")
     fun themeScience() = t("அறிவியலும் விண்வெளியும்", "Science & Space", hi = "विज्ञान और अंतरिक्ष", te = "విజ్ఞానం & అంతరిక్షం", kn = "ವಿಜ್ಞಾನ & ಬಾಹ್ಯಾಕಾಶ", ml = "ശാസ്ത്രവും ബഹിരാകാശവും")
+
+    // Home book (one spread per category)
+    fun bookEducation() = t("கல்வி", "Learning", hi = "शिक्षा", te = "విద్య", kn = "ಶಿಕ್ಷಣ", ml = "പഠനം")
+    fun bookEducationSub() = t("விளையாடிக் கற்போம்!", "Let's learn by playing!")
+    fun bookEducationAction() = t("கற்போம்", "Learn", hi = "सीखो", te = "నేర్చుకో", kn = "ಕಲಿ", ml = "പഠിക്കൂ")
+    fun bookKnowledge() = t("பொது அறிவு", "General Knowledge", hi = "सामान्य ज्ञान", te = "సాధారణ జ్ఞానం", kn = "ಸಾಮಾನ್ಯ ಜ್ಞಾನ", ml = "പൊതുവിജ്ഞാനം")
+    fun bookKnowledgeSub() = t("உலகத்தை அறிந்து கொள்வோம்!", "Let's get to know the world!")
+    fun bookKnowledgeAction() = t("ஆராயலாம்", "Explore")
+    fun bookStories() = t("கதைகள்", "Stories", hi = "कहानियाँ", te = "కథలు", kn = "ಕಥೆಗಳು", ml = "കഥകൾ")
+    fun bookStoriesSub() = t("கதைகளின் உலகில் பயணிப்போம்!", "Let's travel into the world of stories!")
+    fun bookStoriesAction() = t("கதைகள் கேட்கலாம்", "Listen to stories")
+    fun bookPlay() = t("கதையோடு விளையாடு", "Play the Story")
+    fun bookPlaySub() = t("கதைக்குள் சென்று விளையாடலாம்!", "Step into the story and play!")
+    fun bookPlayAction() = t("விளையாடலாம்", "Let's play")
+    fun bookQuiz() = t("வினா", "Quiz", hi = "क्विज़", te = "క్విజ్", kn = "ರಸಪ್ರಶ್ನೆ", ml = "ക്വിസ്")
+    fun bookQuizSub() = t("யோசித்து விடை சொல்வோம்!", "Think and answer!")
+    fun bookQuizAction() = t("விடை சொல்லலாம்", "Answer now")
+    fun bookSongs() = t("பாடல்கள்", "Songs", hi = "गाने", te = "పాటలు", kn = "ಹಾಡುಗಳು", ml = "പാട്ടുകൾ")
+    fun bookSongsSub() = t("பாடி மகிழ்வோம்!", "Let's sing and have fun!")
+    fun bookSongsAction() = t("கேட்கலாம்", "Listen")
 }

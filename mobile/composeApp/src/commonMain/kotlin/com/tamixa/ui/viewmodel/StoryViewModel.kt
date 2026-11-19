@@ -42,6 +42,10 @@ class StoryViewModel(
     private val _libraryStories = MutableStateFlow<List<Story>>(emptyList())
     val libraryStories: StateFlow<List<Story>> = _libraryStories.asStateFlow()
 
+    /** All library stories, not filtered by the child's age band (for the Home "Play the Story" row). */
+    private val _allAgesLibraryStories = MutableStateFlow<List<Story>>(emptyList())
+    val allAgesLibraryStories: StateFlow<List<Story>> = _allAgesLibraryStories.asStateFlow()
+
     /** Listener age band chosen by the parent; null = all ages. Filters library lists and recommendations. */
     private val _ageBand = MutableStateFlow<AgeBand?>(null)
     val ageBand: StateFlow<AgeBand?> = _ageBand.asStateFlow()
@@ -65,6 +69,7 @@ class StoryViewModel(
 
     private fun setLibraryStories(stories: List<Story>) {
         allLibraryStories = stories
+        _allAgesLibraryStories.value = stories
         _libraryStories.value = stories.filterByAgeBand(_ageBand.value)
     }
 
