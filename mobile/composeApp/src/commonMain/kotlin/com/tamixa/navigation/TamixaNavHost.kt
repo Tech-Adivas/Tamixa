@@ -251,6 +251,7 @@ fun TamixaNavHost(
         com.tamixa.ui.components.LocalTwilightNavActions provides remember(navController) {
             com.tamixa.ui.components.TwilightNavActions(
                 onTamixaAi = { tamixaAiChooserOpen = true },
+                onNotes = { navController.navigate(Screen.Notes.route) { launchSingleTop = true } },
             )
         },
     ) {
@@ -494,8 +495,15 @@ fun TamixaNavHost(
             // All ages: there are only a few of these stories, so the age band would leave the row nearly empty.
             val homeLibraryStories by storyViewModel.allAgesLibraryStories.collectAsState()
             val homeFeaturedStories = remember(homeLibraryStories) {
-                homeLibraryStories.filter { com.tamixa.ui.isPlayTheStoryStory(it) } +
-                    homeLibraryStories.filter { com.tamixa.ui.isLearnWithTamixaStory(it) }
+                homeLibraryStories.filter { com.tamixa.ui.isPlayTheStoryStory(it) }
+            }
+            // Home "Tamixa உடன் கற்போம்" arc-fan row: the Learn with Tamixa stories (own row since 2026-11-19).
+            val homeLearnStories = remember(homeLibraryStories) {
+                homeLibraryStories.filter { com.tamixa.ui.isLearnWithTamixaStory(it) }
+            }
+            // Home "நீதிக் கதைகள்" row: plain library stories (no interactive graph), newest first.
+            val homeMoralStories = remember(homeLibraryStories) {
+                homeLibraryStories.filterNot { com.tamixa.ui.isInteractivePracticeLibraryStory(it) }.sortedByDescending { it.id }
             }
             val prefLang = settingsState.languageCode.ifEmpty { TamixaConstants.DEFAULT_LANGUAGE }
             LaunchedEffect(prefLang) {
@@ -573,6 +581,8 @@ fun TamixaNavHost(
                 childName = dashboardChildName,
                 onStoryClick = { story -> navController.openHomeStory(story.id, story.parentId == 0L, curated, story) },
                 featuredStories = homeFeaturedStories,
+                learnStories = homeLearnStories,
+                moralStories = homeMoralStories,
                 onNewStory = { navController.navigate(Screen.StoryGeneration.route) },
                 onRefresh = {
                     storyViewModel.refreshDashboard(prefLang)
@@ -587,6 +597,8 @@ fun TamixaNavHost(
                         HomeDestination.DailyChallenge,
                         -> openFunAndLearn()
                         HomeDestination.Activities -> navController.navigate(Screen.ActivitiesHome.route)
+                        // Home storybook "General Knowledge" page: the World globe quiz.
+                        HomeDestination.GeneralKnowledge -> navController.navigate(Screen.WorldGlobe.route) { launchSingleTop = true }
                         // Today's Thirukkural directly when it is loaded (same as the banner's Read), else Fun & Learn.
                         HomeDestination.Thirukkural ->
                             homeKural?.let { navController.navigate(Screen.DailyItem.withId(it.itemId)) } ?: openFunAndLearn()
@@ -904,6 +916,8 @@ fun TamixaNavHost(
         }
         activitiesGraph(navController)
         discoveryGraph(navController)
+        worldGraph(navController)
+        notesGraph(navController)
         composable(Screen.AbacusHome.route) {
             val store: com.tamixa.game.abacus.AbacusProgressStore = koinInject()
             com.tamixa.ui.screen.abacus.AbacusHomeScreen(

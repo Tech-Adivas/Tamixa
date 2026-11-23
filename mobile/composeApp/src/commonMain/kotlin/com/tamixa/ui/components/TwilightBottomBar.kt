@@ -1,6 +1,7 @@
 package com.tamixa.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -11,7 +12,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,16 +35,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.automirrored.outlined.Notes
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -52,10 +53,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -64,7 +61,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -73,10 +69,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tamixa.composeapp.generated.resources.Res
-import com.tamixa.composeapp.generated.resources.tw_star_dock
-import org.jetbrains.compose.resources.painterResource
+import androidx.compose.ui.graphics.drawscope.clipPath
+import kotlin.math.PI
 import com.tamixa.ui.strings.Strings
+import com.tamixa.ui.strings.NotesStrings
 import com.tamixa.ui.strings.TwilightStrings
 
 /**
@@ -86,6 +82,8 @@ import com.tamixa.ui.strings.TwilightStrings
 @Immutable
 data class TwilightNavActions(
     val onTamixaAi: () -> Unit = {},
+    /** Notes tab (took the place of Explore in the Twilight bar). */
+    val onNotes: () -> Unit = {},
 )
 
 val LocalTwilightNavActions = staticCompositionLocalOf { TwilightNavActions() }
@@ -115,9 +113,10 @@ private data class DockItem(
 )
 
 /**
- * Twilight bottom bar: a floating navy glass dock with a cyan edge. Five tabs — Home, Explore, Tamixa AI (the glowing
- * star, raised in the centre), Library, Profile. The Open World game is entered from the Home hero. The active tab is gold with a
- * gold underline that slides between tabs. Explore = Fun & Learn, Library = the story library.
+ * Twilight bottom bar: a floating navy glass dock with a cyan edge. Five tabs — Home, Notes, Tamixa AI (a full moon,
+ * raised in the centre), Library, Profile. The Open World game is entered from the Home hero. The active tab is gold and a
+ * small 3D moon rolls along the top of the dock to it. Library = the story library. Fun & Learn (the old Explore tab)
+ * is reached from Home; the bar keeps its onFunAndLearn parameter for the classic bar.
  */
 @Composable
 internal fun TwilightBottomBar(
@@ -132,23 +131,32 @@ internal fun TwilightBottomBar(
     // Slot 2 (the centre) is the Tamixa AI star, drawn separately; null keeps the slot indices.
     val items: List<DockItem?> = listOf(
         DockItem(Icons.Outlined.Home, Icons.Filled.Home, Strings::home, onHome),
-        DockItem(Icons.Outlined.Explore, Icons.Filled.Explore, TwilightStrings::navExplore, onFunAndLearn),
+        DockItem(Icons.AutoMirrored.Outlined.Notes, Icons.AutoMirrored.Filled.Notes, NotesStrings::tab, actions.onNotes),
         null,
         DockItem(Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook, TwilightStrings::navLibrary, onLibrary),
         DockItem(Icons.Outlined.Person, Icons.Filled.Person, Strings::profile, onProfile),
     )
+    // -1 = no tab lit (Fun & Learn lost its tab to Notes; it is still reached from Home).
     val selectedIndex = when (selectedTab) {
         TamixaTab.Home -> 0
-        TamixaTab.FunAndLearn -> 1
+        TamixaTab.Notes -> 1
+        TamixaTab.FunAndLearn -> -1
         TamixaTab.Library -> 3
         TamixaTab.Profile, TamixaTab.MyVoiceAndAvatar, TamixaTab.Settings -> 4
     }
     val reduceMotion = platformIsReduceMotionEnabled()
-    val underline by animateFloatAsState(
-        targetValue = selectedIndex.toFloat(),
-        animationSpec = if (reduceMotion) tween(0) else spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
-        label = "dockUnderline",
-    )
+    // Each screen draws its own bar, so the moon starts where the previous screen's bar left it and rolls from there.
+    val moonPos = remember { Animatable(DockMoonMemory.lastIndex?.toFloat() ?: selectedIndex.coerceAtLeast(0).toFloat()) }
+    LaunchedEffect(selectedIndex, reduceMotion) {
+        if (selectedIndex < 0) return@LaunchedEffect
+        DockMoonMemory.lastIndex = selectedIndex
+        if (reduceMotion) moonPos.snapTo(selectedIndex.toFloat())
+        else moonPos.animateTo(
+            selectedIndex.toFloat(),
+            spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow),
+        )
+    }
+    val underline by moonPos.asState()
     val shape = RoundedCornerShape(Dock.radius)
 
     BoxWithConstraints(
@@ -173,30 +181,31 @@ internal fun TwilightBottomBar(
                     shape,
                 ),
         )
-        // Warm light under the active icon and the gold underline that slides between tabs.
-        Canvas(Modifier.fillMaxSize()) {
-            val cx = slot.toPx() * (underline + 0.5f)
-            val glowCenter = Offset(cx, size.height * 0.4f)
+        // The rolling moon: sits on the top edge of the dock above the active tab and rolls there when the tab changes
+        // (craters turn with the roll, a small hop over each tab it passes, then the spring's bounce). It casts a soft
+        // shadow on the dock and a pool of moonlight into it. Drawn only in the draw phase, so nothing recomposes.
+        if (selectedIndex >= 0) Canvas(Modifier.fillMaxSize()) {
+            val slotPx = slot.toPx()
+            val r = RollingMoonRadius.toPx()
+            val cx = slotPx * (underline + 0.5f)
+            val between = underline - kotlin.math.floor(underline)
+            val hop = if (reduceMotion) 0f else kotlin.math.sin(PI.toFloat() * between) * 7.dp.toPx()
+            val cy = -r + 1.dp.toPx() - hop
+            // Moonlight pooled inside the dock under the moon.
+            val pool = Offset(cx, size.height * 0.42f)
             drawCircle(
-                Brush.radialGradient(listOf(Dock.gold.copy(alpha = 0.22f), Color.Transparent), center = glowCenter, radius = 30.dp.toPx()),
-                radius = 30.dp.toPx(),
-                center = glowCenter,
+                Brush.radialGradient(listOf(Moon.light.copy(alpha = 0.20f), Color.Transparent), center = pool, radius = 34.dp.toPx()),
+                radius = 34.dp.toPx(),
+                center = pool,
             )
-            val w = 22.dp.toPx()
-            val h = 3.dp.toPx()
-            val top = size.height - 9.dp.toPx()
-            drawRoundRect(
-                Dock.gold.copy(alpha = 0.25f),
-                topLeft = Offset(cx - w / 2 - 3.dp.toPx(), top - 2.dp.toPx()),
-                size = Size(w + 6.dp.toPx(), h + 4.dp.toPx()),
-                cornerRadius = CornerRadius(h),
+            // Contact shadow on the dock's top edge (fades as the moon hops).
+            val shadowAlpha = 0.38f * (1f - hop / 10.dp.toPx())
+            drawOval(
+                Color.Black.copy(alpha = shadowAlpha),
+                topLeft = Offset(cx - r * 0.9f, 1.dp.toPx()),
+                size = Size(r * 1.8f, 4.dp.toPx()),
             )
-            drawRoundRect(
-                Brush.horizontalGradient(listOf(Dock.goldHighlight, Dock.gold), startX = cx - w / 2, endX = cx + w / 2),
-                topLeft = Offset(cx - w / 2, top),
-                size = Size(w, h),
-                cornerRadius = CornerRadius(h / 2),
-            )
+            drawMoon(Offset(cx, cy), r, warm = 0.2f, spin = cx / r * 0.16f, haloAlpha = 0.8f)
         }
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             items.forEachIndexed { index, item ->
@@ -257,13 +266,12 @@ private fun DockSlot(item: DockItem, selected: Boolean, modifier: Modifier) {
  */
 @Composable
 private fun TamixaAiSlot(onClick: () -> Unit, reduceMotion: Boolean, modifier: Modifier) {
-    val pulse by rememberInfiniteTransition(label = "aiGlow").animateFloat(
+    val pulse = rememberInfiniteTransition(label = "aiGlow").animateFloat(
         initialValue = 0.6f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Reverse),
         label = "aiGlowAlpha",
     )
-    val glow = if (reduceMotion) 0.85f else pulse
     Box(
         modifier
             .clickable(
@@ -275,32 +283,19 @@ private fun TamixaAiSlot(onClick: () -> Unit, reduceMotion: Boolean, modifier: M
             .semantics { contentDescription = TwilightStrings.navTamixaAi() },
         contentAlignment = Alignment.TopCenter,
     ) {
-        Box(Modifier.offset(y = (-14).dp).size(Dock.mascot), contentAlignment = Alignment.Center) {
-            val star = painterResource(Res.drawable.tw_star_dock)
-            // Neon yellow glow: a wide soft halo, then blurred yellow copies of the star shape behind the star itself.
-            // (Blur needs Android 12+; older phones still get the tinted halo and the radial glow.)
-            Canvas(Modifier.size(Dock.mascot + 44.dp)) {
-                drawCircle(
-                    Brush.radialGradient(
-                        listOf(Dock.neon.copy(alpha = 0.75f * glow), Dock.neon.copy(alpha = 0.35f * glow), Dock.gold.copy(alpha = 0.12f * glow), Color.Transparent),
-                    ),
-                )
-            }
-            Image(
-                star,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                colorFilter = ColorFilter.tint(Dock.neon),
-                modifier = Modifier.fillMaxSize().scale(1.45f).blur(14.dp, BlurredEdgeTreatment.Unbounded).alpha(glow),
+        // Full moon with a small gold star; the halo breathes (read only while drawing).
+        Canvas(Modifier.offset(y = (-14).dp).size(Dock.mascot)) {
+            val g = if (reduceMotion) 0.85f else pulse.value
+            val c = Offset(size.width / 2f, size.height / 2f)
+            val r = size.minDimension * 0.46f
+            drawMoon(c, r, warm = 0.25f, spin = 0f, haloAlpha = 0.55f + 0.45f * g)
+            val sc = Offset(c.x + r * 0.95f, c.y - r * 0.9f)
+            drawCircle(
+                Brush.radialGradient(listOf(Moon.starGold.copy(alpha = 0.7f * g), Color.Transparent), center = sc, radius = 9.dp.toPx()),
+                radius = 9.dp.toPx(),
+                center = sc,
             )
-            Image(
-                star,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                colorFilter = ColorFilter.tint(Dock.neonCore),
-                modifier = Modifier.fillMaxSize().scale(1.14f).blur(5.dp, BlurredEdgeTreatment.Unbounded).alpha(glow),
-            )
-            Image(star, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            drawPath(starPath(sc, 5.dp.toPx(), 2.2.dp.toPx()), Moon.starGold)
         }
         Text(
             TwilightStrings.navTamixaAi(),
@@ -310,4 +305,96 @@ private fun TamixaAiSlot(onClick: () -> Unit, reduceMotion: Boolean, modifier: M
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
         )
     }
+}
+
+private val RollingMoonRadius = 13.dp
+
+/** Last tab the rolling moon rested on (shared across screens' bars, UI-only). */
+private object DockMoonMemory {
+    var lastIndex: Int? = null
+}
+
+/** Moon colours (shared by the rolling moon and the centre Tamixa AI moon). */
+private object Moon {
+    val light = Color(0xFFFFFCEC)
+    val lightWarm = Color(0xFFFFECAA)
+    val edge = Color(0xFFD6CEB6)
+    val edgeWarm = Color(0xFFE6B45A)
+    val crater = Color(0xFFBEB6A0)
+    val halo = Color(0xFFFFEEBE)
+    val starGold = Color(0xFFFFD76A)
+}
+
+/** Crater layout as fractions of the radius: x, y, crater radius. */
+private val MoonCraters = floatArrayOf(
+    -0.35f, -0.25f, 0.20f,
+    0.30f, 0.10f, 0.16f,
+    -0.05f, 0.40f, 0.13f,
+    0.20f, -0.45f, 0.10f,
+    -0.50f, 0.25f, 0.09f,
+    0.50f, -0.15f, 0.08f,
+)
+
+/**
+ * A shaded moon with craters. [spin] slides the craters sideways (wrapping round), which reads as the moon turning;
+ * craters squeeze towards the edge like on a sphere. [warm] 0..1 tints it towards gold.
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMoon(center: Offset, r: Float, warm: Float, spin: Float, haloAlpha: Float) {
+    drawCircle(
+        Brush.radialGradient(listOf(Moon.halo.copy(alpha = 0.32f * haloAlpha), Color.Transparent), center = center, radius = r * 2.6f),
+        radius = r * 2.6f,
+        center = center,
+    )
+    drawCircle(
+        Brush.radialGradient(
+            listOf(lerpColor(Moon.light, Moon.lightWarm, warm), lerpColor(Moon.edge, Moon.edgeWarm, warm)),
+            center = Offset(center.x - r * 0.35f, center.y - r * 0.35f),
+            radius = r * 1.25f,
+        ),
+        radius = r,
+        center = center,
+    )
+    val clip = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(center, r)) }
+    clipPath(clip) {
+        var i = 0
+        while (i < MoonCraters.size) {
+            val raw = MoonCraters[i] + spin
+            val px = (((raw + 1f) % 2f) + 2f) % 2f - 1f
+            val py = MoonCraters[i + 1]
+            val cr = MoonCraters[i + 2] * r
+            val squeeze = kotlin.math.sqrt((1f - px * px).coerceAtLeast(0f))
+            val w = cr * squeeze
+            if (w > 0.3f) {
+                drawOval(
+                    Moon.crater.copy(alpha = 0.55f),
+                    topLeft = Offset(center.x + px * r - w, center.y + py * r - cr),
+                    size = Size(w * 2f, cr * 2f),
+                )
+            }
+            i += 3
+        }
+        // Soft shading towards the lower right so it reads as a sphere.
+        drawCircle(
+            Brush.radialGradient(
+                0.6f to Color.Transparent, 1f to Color(0x47000020),
+                center = Offset(center.x - r * 0.3f, center.y - r * 0.3f),
+                radius = r * 1.35f,
+            ),
+            radius = r,
+            center = center,
+        )
+    }
+}
+
+private fun lerpColor(a: Color, b: Color, t: Float): Color = androidx.compose.ui.graphics.lerp(a, b, t.coerceIn(0f, 1f))
+
+private fun starPath(c: Offset, outer: Float, inner: Float): androidx.compose.ui.graphics.Path = androidx.compose.ui.graphics.Path().apply {
+    for (k in 0 until 10) {
+        val a = -PI.toFloat() / 2f + k * PI.toFloat() / 5f
+        val rad = if (k % 2 == 0) outer else inner
+        val x = c.x + kotlin.math.cos(a) * rad
+        val y = c.y + kotlin.math.sin(a) * rad
+        if (k == 0) moveTo(x, y) else lineTo(x, y)
+    }
+    close()
 }

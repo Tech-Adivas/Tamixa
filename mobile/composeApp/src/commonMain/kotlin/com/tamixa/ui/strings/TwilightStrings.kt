@@ -20,13 +20,17 @@ object TwilightStrings {
     // Sections
     fun continueJourney() = t("பயணத்தைத் தொடரு", "Continue Your Journey", hi = "अपनी यात्रा जारी रखो", te = "నీ ప్రయాణం కొనసాగించు", kn = "ನಿನ್ನ ಪ್ರಯಾಣ ಮುಂದುವರಿಸು", ml = "യാത്ര തുടരൂ")
     fun featured() = t("சிறப்புக் கற்றல் அனுபவங்கள்", "Featured Learning Experiences", hi = "खास सीखने के अनुभव", te = "ప్రత్యేక అభ్యాస అనుభవాలు", kn = "ವಿಶೇಷ ಕಲಿಕಾ ಅನುಭವಗಳು", ml = "പ്രത്യേക പഠന അനുഭവങ്ങൾ")
-    fun exploreByTheme() = t("தலைப்பு வாரியாக ஆராய்", "Explore by Theme", hi = "विषय से खोजो", te = "అంశాల వారీగా అన్వేషించు", kn = "ವಿಷಯವಾರು ಅನ್ವೇಷಿಸು", ml = "വിഷയമനുസരിച്ച് കണ്ടെത്തൂ")
+    fun moralStories() = t("நீதிக் கதைகள்", "Moral Stories", hi = "नीति कथाएँ", te = "నీతి కథలు", kn = "ನೀತಿ ಕಥೆಗಳು", ml = "ഗുണപാഠ കഥകൾ")
+    fun listen() = t("கேள்", "Listen", hi = "सुनो", te = "విను", kn = "ಕೇಳು", ml = "കേൾക്കൂ")
+    fun exploreByTheme() =t("தலைப்பு வாரியாக ஆராய்", "Explore by Theme", hi = "विषय से खोजो", te = "అంశాల వారీగా అన్వేషించు", kn = "ವಿಷಯವಾರು ಅನ್ವೇಷಿಸು", ml = "വിഷയമനുസരിച്ച് കണ്ടെത്തൂ")
     fun themeHeritage() = t("தமிழ் மரபு", "Tamil Heritage", hi = "तमिल विरासत", te = "తమిళ వారసత్వం", kn = "ತಮಿಳು ಪರಂಪರೆ", ml = "തമിഴ് പൈതൃകം")
     fun themeFolktales() = t("நாட்டுப்புறக் கதைகள்", "Folktales", hi = "लोककथाएँ", te = "జానపద కథలు", kn = "ಜಾನಪದ ಕಥೆಗಳು", ml = "നാടോടിക്കഥകൾ")
     fun themeLifeSkills() = t("வாழ்க்கைத் திறன்கள்", "Life Skills", hi = "जीवन कौशल", te = "జీవన నైపుణ్యాలు", kn = "ಜೀವನ ಕೌಶಲಗಳು", ml = "ജീവിത നൈപുണ്യങ്ങൾ")
     fun themeGames() = t("விளையாட்டும் புதிரும்", "Games & Puzzles", hi = "खेल और पहेलियाँ", te = "ఆటలు & పజిల్స్", kn = "ಆಟಗಳು & ಒಗಟುಗಳು", ml = "കളികളും പസിലുകളും")
     fun themeActivities() = t("செயல்பாடுகள்", "Activities", hi = "गतिविधियाँ", te = "కార్యకలాపాలు", kn = "ಚಟುವಟಿಕೆಗಳು", ml = "പ്രവർത്തനങ്ങൾ")
     fun playTheStory() = t("கதையோடு விளையாடு", "Play the Story", hi = "कहानी खेलो", te = "కథతో ఆడు", kn = "ಕಥೆಯೊಂದಿಗೆ ಆಡು", ml = "കഥയോടൊപ്പം കളിക്കൂ")
+    /** Home section heading for the Play the Story row. */
+    fun storyArena() = t("கதைக்களம்", "Story Arena", hi = "कहानी मंच", te = "కథా వేదిక", kn = "ಕಥಾ ವೇದಿಕೆ", ml = "കഥാവേദി")
     fun rhymes() = t("பாடல்கள்", "Rhymes", hi = "कविताएँ", te = "పాటలు", kn = "ಪದ್ಯಗಳು", ml = "പാട്ടുകൾ")
     fun learnWithTamixa() = t("Tamixa உடன் கற்போம்", "Learn with Tamixa", hi = "Tamixa के साथ सीखो", te = "Tamixa తో నేర్చుకో", kn = "Tamixa ಜೊತೆ ಕಲಿ", ml = "Tamixa-യോടൊപ്പം പഠിക്കൂ")
     fun thirukkural() = t("திருக்குறள்", "Thirukkural", hi = "तिरुक्कुरल", te = "తిరుక్కురళ్", kn = "ತಿರುಕ್ಕುರಳ್", ml = "തിരുക്കുറൾ")

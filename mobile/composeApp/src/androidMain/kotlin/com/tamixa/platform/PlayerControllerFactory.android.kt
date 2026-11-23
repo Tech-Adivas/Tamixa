@@ -76,6 +76,11 @@ actual fun rememberAvatarVideoController(
  * transparent until the first video frame is rendered (then fades in), so the cover picture shows instead of a black
  * box while the clip loads. The clip is center-cropped to fill the box, like the picture's ContentScale.Crop, so the
  * picture underneath never shows around it.
+ *
+ * Clips are kept in an on-device cache (see [CoverVideoCache]) so they start at once after the first download and
+ * survive a slow server; downloads wait up to 30 s and retry twice. At most [CoverVideoSlots.MAX] clips play at the
+ * same time; other cards keep their still picture until a slot frees up (too many players at once ran a phone out of
+ * memory and made every download time out).
  */
 @Composable
 actual fun CoverVideoSurface(
@@ -83,6 +88,18 @@ actual fun CoverVideoSurface(
     modifier: Modifier
 ) {
     if (videoUrl.isNullOrBlank()) return
+    val token = remember(videoUrl) { Any() }
+    DisposableEffect(token) {
+        CoverVideoSlots.queue.add(token)
+        onDispose { CoverVideoSlots.queue.remove(token) }
+    }
+    val granted = CoverVideoSlots.queue.indexOf(token).let { it in 0 until CoverVideoSlots.MAX }
+    if (!granted) return
+    CoverVideoPlayer(videoUrl, modifier)
+}
+
+@Composable
+private fun CoverVideoPlayer(videoUrl: String, modifier: Modifier) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var firstFrameShown by androidx.compose.runtime.remember(videoUrl) { androidx.compose.runtime.mutableStateOf(false) }
     val alpha by androidx.compose.animation.core.animateFloatAsState(
@@ -92,22 +109,35 @@ actual fun CoverVideoSurface(
     )
     val textureView = remember(videoUrl) { android.view.TextureView(context) }
     val player = remember(videoUrl) {
-        ExoPlayer.Builder(context).build().apply {
-            setMediaItem(MediaItem.fromUri(videoUrl))
-            repeatMode = Player.REPEAT_MODE_ALL
-            volume = 0f
-            playWhenReady = true
-            setVideoTextureView(textureView)
-            prepare()
-        }
+        ExoPlayer.Builder(context)
+            .setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(CoverVideoCache.dataSourceFactory(context)))
+            .build().apply {
+                setMediaItem(MediaItem.fromUri(videoUrl))
+                repeatMode = Player.REPEAT_MODE_ALL
+                volume = 0f
+                playWhenReady = true
+                setVideoTextureView(textureView)
+                prepare()
+            }
     }
     DisposableEffect(videoUrl) {
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        var retries = 0
         val listener = object : Player.Listener {
             override fun onRenderedFirstFrame() {
                 firstFrameShown = true
             }
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
                 textureView.centerCropTo(videoSize.width, videoSize.height)
+            }
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                // A slow or dropped download: try again a little later (the still picture stays meanwhile).
+                if (retries < 2) {
+                    retries++
+                    handler.postDelayed({ player.prepare() }, 2_000L * retries)
+                } else {
+                    android.util.Log.w("CoverVideo", "Cover clip failed after retries: ${error.errorCodeName}")
+                }
             }
         }
         val relayout = android.view.View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
@@ -116,6 +146,7 @@ actual fun CoverVideoSurface(
         player.addListener(listener)
         textureView.addOnLayoutChangeListener(relayout)
         onDispose {
+            handler.removeCallbacksAndMessages(null)
             textureView.removeOnLayoutChangeListener(relayout)
             player.removeListener(listener)
             player.release()
@@ -125,6 +156,41 @@ actual fun CoverVideoSurface(
         modifier = modifier.graphicsLayer { this.alpha = alpha },
         factory = { textureView },
     )
+}
+
+/** Cover clips waiting to play, in arrival order; the first [MAX] may play. */
+internal object CoverVideoSlots {
+    const val MAX = 3
+    val queue = androidx.compose.runtime.mutableStateListOf<Any>()
+}
+
+/** One shared on-device cache for cover clips (least recently used are dropped past 100 MB). */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+internal object CoverVideoCache {
+    private const val MAX_BYTES = 100L * 1024 * 1024
+    private const val TIMEOUT_MS = 30_000
+    @Volatile private var cache: androidx.media3.datasource.cache.SimpleCache? = null
+
+    private fun cache(context: android.content.Context): androidx.media3.datasource.cache.SimpleCache =
+        cache ?: synchronized(this) {
+            cache ?: androidx.media3.datasource.cache.SimpleCache(
+                java.io.File(context.applicationContext.cacheDir, "cover_videos"),
+                androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor(MAX_BYTES),
+                androidx.media3.database.StandaloneDatabaseProvider(context.applicationContext),
+            ).also { cache = it }
+        }
+
+    fun dataSourceFactory(context: android.content.Context): androidx.media3.datasource.DataSource.Factory {
+        val http = androidx.media3.datasource.DefaultHttpDataSource.Factory()
+            .setConnectTimeoutMs(TIMEOUT_MS)
+            .setReadTimeoutMs(TIMEOUT_MS)
+            .setAllowCrossProtocolRedirects(true)
+        val upstream = androidx.media3.datasource.DefaultDataSource.Factory(context, http)
+        return androidx.media3.datasource.cache.CacheDataSource.Factory()
+            .setCache(cache(context))
+            .setUpstreamDataSourceFactory(upstream)
+            .setFlags(androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+    }
 }
 
 /** Scales the video inside this view to fill it, cropping the overflow (center-crop). */

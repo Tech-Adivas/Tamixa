@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Explore
@@ -248,7 +249,7 @@ internal fun GoldButton(text: String, icon: ImageVector, onClick: () -> Unit, mo
 internal fun TwilightCategoryBook(onOpen: (HomeDestination) -> Unit) {
     val categories = listOf(
         BookPageSpec(TwilightStrings.bookEducation(), TwilightStrings.bookEducationSub(), TwilightStrings.bookEducationAction(), Res.drawable.tw_featured_magic_book, tabIcon = Icons.Filled.School, tabColor = Color(0xFF2E5AA8)) to HomeDestination.SchoolClasses,
-        BookPageSpec(TwilightStrings.bookKnowledge(), TwilightStrings.bookKnowledgeSub(), TwilightStrings.bookKnowledgeAction(), Res.drawable.tw_featured_solar_system, tabIcon = Icons.Filled.Public, tabColor = Color(0xFF1F7A6D)) to HomeDestination.DailyDiscovery,
+        BookPageSpec(TwilightStrings.bookKnowledge(), TwilightStrings.bookKnowledgeSub(), TwilightStrings.bookKnowledgeAction(), Res.drawable.tw_featured_solar_system, tabIcon = Icons.Filled.Public, tabColor = Color(0xFF1F7A6D)) to HomeDestination.GeneralKnowledge,
         BookPageSpec(TwilightStrings.bookStories(), TwilightStrings.bookStoriesSub(), TwilightStrings.bookStoriesAction(), Res.drawable.tw_theme_folktales, tabIcon = Icons.Filled.AutoStories, tabColor = Color(0xFFB8641E)) to HomeDestination.StoryCategories,
         BookPageSpec(TwilightStrings.bookPlay(), TwilightStrings.bookPlaySub(), TwilightStrings.bookPlayAction(), Res.drawable.tw_hero_open_world, tabIcon = Icons.Filled.SportsEsports, tabColor = Color(0xFF6A3FA0)) to HomeDestination.PlayTheStory,
         BookPageSpec(TwilightStrings.bookQuiz(), TwilightStrings.bookQuizSub(), TwilightStrings.bookQuizAction(), Res.drawable.tw_featured_clever_elephant, tabIcon = Icons.Filled.Quiz, tabColor = Color(0xFF3C7A2E)) to HomeDestination.DailyChallenge,
@@ -257,14 +258,29 @@ internal fun TwilightCategoryBook(onOpen: (HomeDestination) -> Unit) {
     StoryBook(
         pages = categories.map { it.first },
         onOpen = { onOpen(categories[it].second) },
-        modifier = Modifier.padding(top = 6.dp, bottom = 10.dp),
+        modifier = Modifier.padding(top = 32.dp, bottom = 10.dp),
     )
 }
 
 // ---------- Sections ----------
 
 @Composable
-internal fun TwilightSectionHeader(title: String, icon: ImageVector, onSeeAll: (() -> Unit)? = null) {
+internal fun TwilightSectionHeader(
+    title: String,
+    icon: ImageVector,
+    onSeeAll: (() -> Unit)? = null,
+    /** When set, the title is written on toy blocks in these colours (like the storybook title) instead of plain text. */
+    blockColors: List<Color>? = null,
+) {
+    if (blockColors != null) {
+        // Toy-block heading: centred on its own, no icon and no "see all" link (kept clean, like the storybook title).
+        com.tamixa.ui.components.book.ToyBlockHeading(
+            title,
+            blockColors,
+            Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 20.dp, bottom = 12.dp),
+        )
+        return
+    }
     Row(
         Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 18.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -385,12 +401,21 @@ internal fun TwilightFeaturedRow(
 private fun FeaturedStoryPoster(story: com.tamixa.domain.Story, apiBaseUrl: String?, active: Boolean = true, onClick: () -> Unit) {
     val title = (story.title ?: story.theme).substringBefore(" — ").removePrefix("[டெமோ]").trim()
     val playStory = com.tamixa.ui.isPlayTheStoryStory(story)
+    val interactive = com.tamixa.ui.isInteractivePracticeLibraryStory(story)
     com.tamixa.ui.components.CinematicStoryCover(
         story = story,
         title = title,
-        // Play the Story cards say "Play", Learn with Tamixa ones say "Learn".
-        footerIcon = if (playStory) Icons.Filled.SportsEsports else Icons.Filled.School,
-        footer = if (playStory) TwilightStrings.play() else TwilightStrings.learn(),
+        // Play the Story cards say "Play", Learn with Tamixa ones "Learn", plain (moral) stories "Listen".
+        footerIcon = when {
+            playStory -> Icons.Filled.SportsEsports
+            interactive -> Icons.Filled.School
+            else -> Icons.Filled.Headphones
+        },
+        footer = when {
+            playStory -> TwilightStrings.play()
+            interactive -> TwilightStrings.learn()
+            else -> TwilightStrings.listen()
+        },
         cornerLabel = TwilightStrings.minutes(kotlin.math.max(1, story.readingTimeMinutes.toInt())),
         apiBaseUrl = apiBaseUrl,
         modifier = Modifier.pressable(onClick),
@@ -398,53 +423,23 @@ private fun FeaturedStoryPoster(story: com.tamixa.domain.Story, apiBaseUrl: Stri
     )
 }
 
-private data class ThemeCard(val title: () -> String, val art: DrawableResource, val destination: HomeDestination)
-
-private val themeCards = listOf(
-    ThemeCard(TwilightStrings::themeHeritage, Res.drawable.tw_theme_tamil_heritage, HomeDestination.Thirukkural),
-    ThemeCard(TwilightStrings::themeNature, Res.drawable.tw_theme_nature, HomeDestination.DailyDiscovery),
-    ThemeCard(TwilightStrings::themeScience, Res.drawable.tw_theme_science, HomeDestination.DailyDiscovery),
-    ThemeCard(TwilightStrings::themeLifeSkills, Res.drawable.tw_theme_life_skills, HomeDestination.LearnWithTamixa),
-    ThemeCard(TwilightStrings::themeFolktales, Res.drawable.tw_theme_folktales, HomeDestination.Tales),
-)
-
+/**
+ * Home "நீதிக் கதைகள்" row: the published plain (non-interactive) library stories as a festival lantern string
+ * ([com.tamixa.ui.components.LanternStoryRow]). Comes from the backend, so new moral stories get a lantern without an
+ * app update.
+ */
 @Composable
-internal fun TwilightThemeRow(onOpen: (HomeDestination) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        themeCards.forEach { card ->
-            ArtTile(card.title(), card.art, width = 140.dp, height = 104.dp) { onOpen(card.destination) }
-        }
-    }
-}
-
-@Composable
-private fun ArtTile(title: String, art: DrawableResource, width: Dp, height: Dp, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
-    Box(
-        Modifier
-            .width(width)
-            .height(height)
-            .pressable(onClick)
-            .shadow(8.dp, shape)
-            .clip(shape)
-            .background(TwilightPalette.glass)
-            .border(1.dp, TwilightPalette.gold.copy(alpha = 0.45f), shape),
-    ) {
-        Image(painterResource(art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f))))
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, lineHeight = 18.sp),
-            color = Color.White,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 8.dp, vertical = 8.dp),
-        )
-    }
+internal fun TwilightMoralRow(
+    stories: List<com.tamixa.domain.Story>,
+    apiBaseUrl: String?,
+    onStory: (com.tamixa.domain.Story) -> Unit,
+) {
+    com.tamixa.ui.components.LanternStoryRow(
+        stories = stories,
+        apiBaseUrl = apiBaseUrl,
+        listenLabel = TwilightStrings.listen(),
+        onOpen = onStory,
+    )
 }
 
 // ---------- Open World coming soon ----------

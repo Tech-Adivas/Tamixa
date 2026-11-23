@@ -61,7 +61,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -78,6 +80,11 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontFamily
@@ -134,6 +141,19 @@ private val TitleInk = Color(0xFF4A1C10)
 private val InkSoft = Color(0xFF5B4A2A)
 private val Ribbon = Color(0xFFC0392B)
 private val RibbonDark = Color(0xFF8E2219)
+private val GoldPale = Color(0xFFFFF1B8)
+private val GoldEngrave = Color(0xFF7A4F0C)
+
+private class RibbonSpec(val x: Dp, val width: Dp, val height: Dp, val light: Color, val dark: Color)
+
+/** Red and gold ribbons, just right of the spine ([RibbonSpec.x] from the book's centre). */
+private val RibbonSpecs = listOf(
+    RibbonSpec(10.dp, 14.dp, 26.dp, Ribbon, RibbonDark),
+    RibbonSpec(27.dp, 11.dp, 20.dp, GoldLine, GoldDeep),
+)
+
+/** Ribbon sway period; divides the 60 s clock so the loop is seamless. */
+private const val RibbonPeriodS = 60f / 19f
 
 private const val AutoTurnDelayMs = 6_000L
 private const val AutoTurnMs = 950
@@ -384,7 +404,11 @@ fun StoryBook(
                         .height(coverH)
                         .shadow(14.dp, RoundedCornerShape(14.dp))
                         .background(Brush.verticalGradient(listOf(LeatherLight, LeatherDark)), RoundedCornerShape(14.dp))
-                        .drawBehind { drawCover(margin.toPx(), pw, ph) },
+                        .drawBehind { drawCover(margin.toPx(), pw, ph) }
+                        .drawWithContent {
+                            drawContent()
+                            drawCoverCorners()
+                        },
                     contentAlignment = Alignment.TopCenter,
                 ) {
                     Box(
@@ -493,13 +517,23 @@ fun StoryBook(
                         }
                     }
                 }
-                // 3. Ribbon bookmark hanging out of the book, just right of the spine.
-                Canvas(
-                    Modifier
-                        .offset(x = bookW / 2 + 16.dp, y = coverTop + coverH - 6.dp)
-                        .width(15.dp)
-                        .height(ribbonH),
-                ) { drawRibbon() }
+                // 3. Two silk ribbon bookmarks (red and gold) hanging out of the book, swaying a little.
+                for ((k, rib) in RibbonSpecs.withIndex()) {
+                    Canvas(
+                        Modifier
+                            .offset(x = bookW / 2 + rib.x, y = coverTop + coverH - 6.dp)
+                            .width(rib.width)
+                            .height(rib.height)
+                            .graphicsLayer {
+                                transformOrigin = TransformOrigin(0.5f, 0f)
+                                if (animatePages) rotationZ = sin(2f * PI.toFloat() * clock.value / RibbonPeriodS + k * 1.7f) * 6f
+                            },
+                    ) { drawRibbon(rib.light, rib.dark) }
+                }
+                }
+                // 4. Gold dust floating in the lamp light (in front of the book; off with reduced motion).
+                if (animatePages) {
+                    Canvas(Modifier.matchParentSize()) { drawGoldDust(clock.value) }
                 }
             }
             Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -618,7 +652,10 @@ private fun BookPage(
                 val toyFont = ToyFont()
                 // Title: each Tamil letter on its own coloured toy block (flip in when the page lands, then hop in turn).
                 ToyBlockTitle(spec.title, toyFont, clock, animate)
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(5.dp))
+                // Gold flourish under the title.
+                Canvas(Modifier.fillMaxWidth(0.62f).height(8.dp)) { drawFlourish() }
+                Spacer(Modifier.height(5.dp))
                 Text(
                     spec.subtitle,
                     style = TextStyle(
@@ -728,7 +765,10 @@ private fun ToyBlockTitle(title: String, font: FontFamily, clock: State<Float>, 
 
 /** One coloured block: flips up onto the page (staggered by [index]) and then hops in turn every 4 s. */
 @Composable
-private fun ToyBlock(letter: String, index: Int, size: Dp, fontSize: TextUnit, font: FontFamily, clock: State<Float>, animate: Boolean) {
+private fun ToyBlock(
+    letter: String, index: Int, size: Dp, fontSize: TextUnit, font: FontFamily, clock: State<Float>, animate: Boolean,
+    colors: List<Color> = ToyColors, hop: Dp = 12.dp, corner: Dp = 8.dp,
+) {
     val flip = remember { Animatable(if (animate) -90f else 0f) }
     LaunchedEffect(Unit) {
         if (animate) {
@@ -736,7 +776,8 @@ private fun ToyBlock(letter: String, index: Int, size: Dp, fontSize: TextUnit, f
             flip.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = 260f))
         }
     }
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(corner)
+    val colour = colors[index % colors.size]
     Box(
         Modifier
             .widthIn(min = size)
@@ -749,15 +790,23 @@ private fun ToyBlock(letter: String, index: Int, size: Dp, fontSize: TextUnit, f
                 if (animate) {
                     val c = 4f
                     val phase = (((clock.value - index * 0.15f) % c) + c) % c / c
-                    if (phase in 0.55f..0.7f) translationY = -12.dp.toPx() * sin(PI.toFloat() * (phase - 0.55f) / 0.15f)
+                    if (phase in 0.55f..0.7f) translationY = -hop.toPx() * sin(PI.toFloat() * (phase - 0.55f) / 0.15f)
                 }
             }
-            .shadow(3.dp, shape)
+            // Painted soft shadow under the block. A real .shadow() elevation here cost a Skia shadow pass per block on
+            // every frame (≈45 moving blocks on Home), which made the whole screen stutter.
+            .drawBehind {
+                val r = CornerRadius(corner.toPx())
+                val d = 1.dp.toPx()
+                val s = this.size // (the block's `size: Dp` parameter shadows the draw size)
+                drawRoundRect(Color.Black.copy(alpha = 0.10f), Offset(-d, d), Size(s.width + 2 * d, s.height + 2 * d), r)
+                drawRoundRect(Color.Black.copy(alpha = 0.16f), Offset(0f, 2 * d), s, r)
+            }
             // Block colour with a darker strip along the base (the block's lower edge).
             .background(
                 Brush.verticalGradient(
-                    0f to ToyColors[index % ToyColors.size], 0.86f to ToyColors[index % ToyColors.size],
-                    0.86f to lerp(ToyColors[index % ToyColors.size], Color.Black, 0.22f), 1f to lerp(ToyColors[index % ToyColors.size], Color.Black, 0.22f),
+                    0f to colour, 0.86f to colour,
+                    0.86f to lerp(colour, Color.Black, 0.22f), 1f to lerp(colour, Color.Black, 0.22f),
                 ),
                 shape,
             )
@@ -773,6 +822,47 @@ private fun ToyBlock(letter: String, index: Int, size: Dp, fontSize: TextUnit, f
             maxLines = 1,
             softWrap = false,
         )
+    }
+}
+
+/** Colour sets for the toy-block section headings on Home (one per row, so each row has its own look). */
+internal object ToyPalettes {
+    val Sunset = listOf(Color(0xFFE63946), Color(0xFFF4A261), Color(0xFFFFB703), Color(0xFFFB8500))
+    val Royal = listOf(Color(0xFF9B5DE5), Color(0xFFF15BB5), Color(0xFFFF6F91), Color(0xFF7B2CBF))
+    val Ocean = listOf(Color(0xFF2A9D8F), Color(0xFF3A86FF), Color(0xFF00B4D8), Color(0xFF457B9D))
+    val Garden = listOf(Color(0xFF43AA8B), Color(0xFF90BE6D), Color(0xFFF9C74F), Color(0xFFF8961E))
+}
+
+/**
+ * A section heading written on small coloured toy blocks, one per Tamil letter (letters are whole graphemes, so Tamil
+ * stays joined). The blocks flip up one by one when the heading appears, then hop in turn every 4 s, like the
+ * storybook title. Words wrap onto a new line as whole words.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ToyBlockHeading(title: String, colors: List<Color>, modifier: Modifier = Modifier, block: Dp = 25.dp) {
+    val animate = !platformIsReduceMotionEnabled()
+    val clock: State<Float> = if (animate) {
+        rememberInfiniteTransition(label = "headingClock").animateFloat(
+            0f, 60f, infiniteRepeatable(tween(60_000, easing = LinearEasing)), label = "headingClockValue",
+        )
+    } else remember { mutableFloatStateOf(0f) }
+    val font = ToyFont()
+    val words = remember(title) { title.split(' ').filter { it.isNotBlank() }.map { tamilLetters(it) } }
+    val fontSize = with(LocalDensity.current) { (block * 0.56f).toSp() }
+    FlowRow(
+        modifier.clearAndSetSemantics { contentDescription = title; heading() },
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        var index = 0
+        words.forEach { letters ->
+            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                letters.forEach { letter ->
+                    ToyBlock(letter, index++, block, fontSize, font, clock, animate, colors, hop = 6.dp, corner = 6.dp)
+                }
+            }
+        }
     }
 }
 
@@ -859,6 +949,9 @@ private fun DrawScope.drawPageFrame(left: Boolean) {
     val stroke = 1.dp.toPx()
     val gold = GoldDeep.copy(alpha = 0.55f)
     drawRect(gold, Offset(x0, y0), Size(x1 - x0, y1 - y0), style = Stroke(stroke))
+    // Second, finer line just inside: a double rule, as in an old printed book.
+    val g = 2.5.dp.toPx()
+    drawRect(GoldDeep.copy(alpha = 0.3f), Offset(x0 + g, y0 + g), Size(x1 - x0 - 2 * g, y1 - y0 - 2 * g), style = Stroke(0.6.dp.toPx()))
     val d = 3.dp.toPx()
     for (p in listOf(Offset(x0, y0), Offset(x1, y0), Offset(x0, y1), Offset(x1, y1))) {
         val diamond = Path().apply {
@@ -868,12 +961,43 @@ private fun DrawScope.drawPageFrame(left: Boolean) {
     }
 }
 
-/** Cover extras: gold rule, page block under the open pages (visible thickness at the foot) and gold corners. */
+/**
+ * Cover extras (Royal gold): leather grain and light, a gold stitch line, the page block under the open pages with a
+ * gilded bottom edge, and curled gold corner pieces.
+ */
 private fun DrawScope.drawCover(m: Float, pw: Float, ph: Float) {
+    // Leather: light from the top-left, darker towards the bottom-right, and a fine fixed grain.
+    drawRect(
+        Brush.radialGradient(
+            listOf(Color.White.copy(alpha = 0.12f), Color.Transparent),
+            center = Offset(size.width * 0.2f, size.height * 0.15f), radius = size.width * 0.55f,
+        ),
+    )
+    drawRect(
+        Brush.radialGradient(
+            listOf(Color.Black.copy(alpha = 0.28f), Color.Transparent),
+            center = Offset(size.width * 0.85f, size.height * 0.95f), radius = size.width * 0.6f,
+        ),
+    )
+    for (i in 0 until LeatherGrainCount) {
+        val p = Offset(sparkleHash(i, 7) * size.width, sparkleHash(i, 8) * size.height)
+        val light = sparkleHash(i, 9) > 0.5f
+        drawCircle(
+            (if (light) Color.White else Color.Black).copy(alpha = if (light) 0.05f else 0.09f),
+            (0.6f + sparkleHash(i, 10)).dp.toPx(), p,
+        )
+    }
     val inset = 3.dp.toPx()
     drawRoundRect(
-        GoldLine.copy(alpha = 0.7f), Offset(inset, inset), Size(size.width - inset * 2, size.height - inset * 2),
-        CornerRadius(11.dp.toPx()), style = Stroke(1.dp.toPx()),
+        GoldLine.copy(alpha = 0.55f), Offset(inset, inset), Size(size.width - inset * 2, size.height - inset * 2),
+        CornerRadius(11.dp.toPx()), style = Stroke(0.8.dp.toPx()),
+    )
+    // Gold stitching just inside the edge.
+    val st = 5.5.dp.toPx()
+    drawRoundRect(
+        GoldLine.copy(alpha = 0.8f), Offset(st, st), Size(size.width - st * 2, size.height - st * 2),
+        CornerRadius(9.dp.toPx()),
+        style = Stroke(1.2.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
     )
     // Paper block: page edges peeking out at the sides, and a stack of edges under the pages that dips at the spine.
     val left = (size.width - 2f * pw) / 2f
@@ -891,24 +1015,54 @@ private fun DrawScope.drawCover(m: Float, pw: Float, ph: Float) {
             lineTo(left + 2f * pw + d * 0.6f, m + d * 0.3f)
             close()
         }
-        drawPath(path, if (i % 2 == 0) PaperEdge else Paper)
-    }
-    // Gold corner brackets.
-    val len = 22.dp.toPx()
-    val t = 3.dp.toPx()
-    val e = 5.dp.toPx()
-    val gold = Brush.linearGradient(listOf(Color(0xFFFFE6A0), GoldLine, GoldDeep))
-    for ((cx, cy) in listOf(e to e, size.width - e to e, e to size.height - e, size.width - e to size.height - e)) {
-        val sx = if (cx < size.width / 2f) 1f else -1f
-        val sy = if (cy < size.height / 2f) 1f else -1f
-        val bracket = Path().apply {
-            moveTo(cx, cy + sy * len)
-            lineTo(cx, cy)
-            lineTo(cx + sx * len, cy)
+        // The outermost sheet edge is gilded, like a treasured book.
+        val fill = if (i == layers) {
+            Brush.horizontalGradient(
+                0f to GoldDeep, 0.2f to GoldPale, 0.45f to GoldLine, 0.7f to GoldPale, 1f to GoldDeep,
+                startX = left, endX = left + 2f * pw,
+            )
+        } else {
+            SolidColor(if (i % 2 == 0) PaperEdge else Paper)
         }
-        drawPath(bracket, gold, style = Stroke(t, cap = StrokeCap.Round))
-        drawCircle(GoldLine, 2.6.dp.toPx(), Offset(cx + sx * 6.dp.toPx(), cy + sy * 6.dp.toPx()))
+        drawPath(path, fill)
     }
+}
+
+/** Curled gold corner pieces, drawn over the pages' corners like metal corner protectors. */
+private fun DrawScope.drawCoverCorners() {
+    val e = 2.dp.toPx()
+    val s = 34.dp.toPx() / 60f
+    for ((cx, cy) in listOf(e to e, size.width - e to e, e to size.height - e, size.width - e to size.height - e)) {
+        drawCornerPiece(Offset(cx, cy), if (cx < size.width / 2f) 1f else -1f, if (cy < size.height / 2f) 1f else -1f, s)
+    }
+}
+
+private const val LeatherGrainCount = 140
+
+/**
+ * One gold corner piece: a curved gold plate along both edges with an engraved curl and two studs. Drawn in a 60-unit
+ * box from [corner], mirrored by [sx]/[sy] (±1) and scaled by [s] px per unit.
+ */
+private fun DrawScope.drawCornerPiece(corner: Offset, sx: Float, sy: Float, s: Float) {
+    fun p(x: Float, y: Float) = Offset(corner.x + sx * x * s, corner.y + sy * y * s)
+    val plate = Path().apply {
+        val a = p(0f, 0f); moveTo(a.x, a.y)
+        val b = p(58f, 0f); lineTo(b.x, b.y)
+        val c1 = p(48f, 6f); val c2 = p(36f, 8f); val c3 = p(26f, 18f); cubicTo(c1.x, c1.y, c2.x, c2.y, c3.x, c3.y)
+        val d1 = p(16f, 28f); val d2 = p(8f, 42f); val d3 = p(0f, 58f); cubicTo(d1.x, d1.y, d2.x, d2.y, d3.x, d3.y)
+        close()
+    }
+    drawPath(plate, Color.Black.copy(alpha = 0.35f), style = Stroke(2.dp.toPx()))
+    drawPath(plate, Brush.linearGradient(listOf(GoldPale, GoldLine, GoldDeep), start = p(0f, 0f), end = p(40f, 40f)))
+    val curl = Path().apply {
+        val a = p(9f, 9f); moveTo(a.x, a.y)
+        val b1 = p(24f, 9f); val b2 = p(33f, 16f); val b3 = p(34f, 26f); cubicTo(b1.x, b1.y, b2.x, b2.y, b3.x, b3.y)
+        val c1 = p(35f, 35f); val c2 = p(27f, 39f); val c3 = p(23f, 33f); cubicTo(c1.x, c1.y, c2.x, c2.y, c3.x, c3.y)
+        val d1 = p(20f, 28f); val d2 = p(25f, 23f); val d3 = p(28f, 27f); cubicTo(d1.x, d1.y, d2.x, d2.y, d3.x, d3.y)
+    }
+    drawPath(curl, GoldEngrave, style = Stroke(1.6.dp.toPx(), cap = StrokeCap.Round))
+    drawCircle(GoldPale, 2.2.dp.toPx(), p(62f, 4f))
+    drawCircle(GoldPale, 2.2.dp.toPx(), p(4f, 62f))
 }
 
 /**
@@ -983,8 +1137,55 @@ private fun DrawScope.drawLampAndTable(bookW: Float, coverH: Float, lift: Float)
     }
 }
 
-/** Red ribbon bookmark with a V-cut end. */
-private fun DrawScope.drawRibbon() {
+/** A thin gold rule with a small wave and a ring in the middle, used under the page title. */
+private fun DrawScope.drawFlourish() {
+    val w = size.width
+    val cy = size.height / 2f
+    val r = size.height * 0.32f
+    val waveW = size.height * 2.2f
+    val color = GoldDeep.copy(alpha = 0.75f)
+    val stroke = Stroke(1.dp.toPx(), cap = StrokeCap.Round)
+    drawLine(color, Offset(0f, cy), Offset(w / 2f - waveW, cy), stroke.width, StrokeCap.Round)
+    drawLine(color, Offset(w / 2f + waveW, cy), Offset(w, cy), stroke.width, StrokeCap.Round)
+    val wave = Path().apply {
+        moveTo(w / 2f - waveW, cy)
+        cubicTo(w / 2f - waveW * 0.6f, cy - size.height * 0.5f, w / 2f - waveW * 0.3f, cy - size.height * 0.5f, w / 2f - r, cy)
+        moveTo(w / 2f + r, cy)
+        cubicTo(w / 2f + waveW * 0.3f, cy + size.height * 0.5f, w / 2f + waveW * 0.6f, cy + size.height * 0.5f, w / 2f + waveW, cy)
+    }
+    drawPath(wave, color, style = stroke)
+    drawCircle(color, r, Offset(w / 2f, cy), style = stroke)
+    drawCircle(GoldLine, r * 0.4f, Offset(w / 2f, cy))
+}
+
+/**
+ * Specks of gold dust drifting and twinkling in the lamp light. Positions come from the fixed per-speck hash and the
+ * 60 s [time] clock, so nothing is allocated per frame.
+ */
+private fun DrawScope.drawGoldDust(time: Float) {
+    val tau = 2f * PI.toFloat()
+    for (i in 0 until GoldDustCount) {
+        val h1 = sparkleHash(i, 11)
+        val h2 = sparkleHash(i, 12)
+        val h3 = sparkleHash(i, 13)
+        // Whole cycles per 60 s, so the loop has no jump.
+        val sx = (2 + (h3 * 4).toInt()) * tau / 60f
+        val sy = (3 + (h1 * 4).toInt()) * tau / 60f
+        val p = Offset(
+            h1 * size.width + sin(time * sx + h2 * 9f) * 14.dp.toPx(),
+            h2 * size.height * 0.9f + cos(time * sy + h3 * 7f) * 10.dp.toPx(),
+        )
+        val twinkle = 0.5f + 0.5f * sin(time * (8 + (h2 * 6).toInt()) * tau / 60f + h1 * 20f)
+        val r = (0.8f + 1.4f * h3).dp.toPx()
+        drawCircle(Color(0xFFFFE27A).copy(alpha = 0.22f * twinkle), r * 3.2f, p)
+        drawCircle(Color(0xFFFFF6C8).copy(alpha = 0.85f * twinkle), r, p)
+    }
+}
+
+private const val GoldDustCount = 12
+
+/** Silk ribbon bookmark with a V-cut end ([dark] edges, [light] middle). */
+private fun DrawScope.drawRibbon(light: Color, dark: Color) {
     val w = size.width
     val h = size.height
     val path = Path().apply {
@@ -995,7 +1196,7 @@ private fun DrawScope.drawRibbon() {
         lineTo(0f, h)
         close()
     }
-    drawPath(path, Brush.horizontalGradient(listOf(RibbonDark, Ribbon, RibbonDark)))
+    drawPath(path, Brush.horizontalGradient(listOf(dark, light, dark)))
     drawLine(Color.White.copy(alpha = 0.18f), Offset(w * 0.35f, 0f), Offset(w * 0.35f, h - w * 0.5f), 1.dp.toPx())
 }
 

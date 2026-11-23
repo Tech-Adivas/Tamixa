@@ -187,6 +187,26 @@ sealed class Screen(val route: String) {
     }
     data object MyDiscoveries : Screen("my-discoveries")
 
+    // ---------- General Knowledge → World (globe + continent quiz) ----------
+    data object WorldGlobe : Screen("gk/world")
+    /** One continent's quiz; [continent] is a [com.tamixa.world.Continent.id]. */
+    data object WorldQuiz : Screen("gk/world/{continent}") {
+        fun with(continent: String) = "gk/world/$continent"
+    }
+
+    // ---------- Notes tab: typed notes + whiteboard ----------
+    data object Notes : Screen("notes")
+    data object NotesList : Screen("notes/write")
+    /** One note; id 0 = a new note. */
+    data object NoteEditor : Screen("notes/write/{id}") {
+        fun with(id: Long) = "notes/write/$id"
+    }
+    data object Drawings : Screen("notes/draw")
+    /** The whiteboard; id 0 = a new drawing. */
+    data object Whiteboard : Screen("notes/draw/{id}") {
+        fun with(id: Long) = "notes/draw/$id"
+    }
+
     // ---------- Explore → Activities (crafts) ----------
     data object ActivitiesHome : Screen("explore/activities")
     data object ActivitiesCategory : Screen("explore/activity-category/{category}") {

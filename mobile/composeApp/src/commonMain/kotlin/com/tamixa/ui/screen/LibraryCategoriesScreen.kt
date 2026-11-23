@@ -70,6 +70,9 @@ enum class LibraryCategory { Stories, Play, LearnWithTamixa, PlayTheStory, Serie
 /** The story categories shown in the Categories tab grid (2 columns), in display order. Games live in Fun & Learn. */
 enum class StoryCategory { Moral, Pov, Series, LearnWithTamixa, Rhymes }
 
+/** Story category tiles shown in the Stories hub. தொடர் கதைகள் (Series) is hidden until series stories exist. */
+private val VisibleStoryCategories = StoryCategory.entries.filter { it != StoryCategory.Series }
+
 private data class CategoryTileStyle(
     val title: () -> String,
     val art: DrawableResource,
@@ -164,7 +167,7 @@ fun LibraryCategoriesScreen(
                 if (TamixaTheme.isAncient) {
                     val assets = TamixaTheme.assets
                     HeritageCategoryGrid(
-                        cards = StoryCategory.entries.map { category ->
+                        cards = VisibleStoryCategories.map { category ->
                             HeritageCategoryCard(
                                 title = category.style().title(),
                                 badge = badgeFor(category),
@@ -183,7 +186,7 @@ fun LibraryCategoriesScreen(
                     )
                     return@Column
                 }
-                StoryCategory.entries.chunked(2).forEach { rowCategories ->
+                VisibleStoryCategories.chunked(2).forEach { rowCategories ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(14.dp),

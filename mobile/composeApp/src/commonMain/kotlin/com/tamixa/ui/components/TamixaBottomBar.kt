@@ -60,7 +60,9 @@ enum class TamixaTab {
     /** Voice/Avatar hub; show Profile tab as selected. */
     MyVoiceAndAvatar,
     /** Settings; show Profile tab as selected. */
-    Settings
+    Settings,
+    /** Notes (Twilight bar only; the classic bar has no Notes tab and shows Home). */
+    Notes,
 }
 
 /** Bar geometry (approved reference: curved notch that slides to the selected tab). */
@@ -122,6 +124,7 @@ fun TamixaBottomBar(
         TamixaTab.Library -> 1
         TamixaTab.FunAndLearn -> 2
         TamixaTab.Profile, TamixaTab.MyVoiceAndAvatar, TamixaTab.Settings -> 3
+        TamixaTab.Notes -> 0
     }
     val position = remember { Animatable(BottomBarMemory.lastIndex.toFloat()) }
     LaunchedEffect(selectedIndex) {
