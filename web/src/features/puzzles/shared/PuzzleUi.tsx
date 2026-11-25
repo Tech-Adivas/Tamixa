@@ -250,7 +250,7 @@ export function LevelTile({
       disabled={!unlocked}
       aria-label={label}
       onClick={onClick}
-      style={unlocked ? { background: `linear-gradient(135deg, ${gradient[0]}eb, ${gradient[1]}eb)` } : undefined}
+      style={unlocked ? { background: `${gradient[0]}eb` } : undefined}
     >
       <span className="pz-tile-num">{number}</span>
       <span className="pz-tile-art">
@@ -272,7 +272,7 @@ export const HUB_GOLD = "#FFC857";
 const hubVars = (style: HubStyle): CSSProperties =>
   ({
     "--pz-glow": style.glow,
-    "--pz-face": `linear-gradient(180deg, ${style.button.join(", ")})`,
+    "--pz-face": style.button[0],
     "--pz-depth": style.buttonDepth,
     "--pz-platform": style.platform,
   }) as CSSProperties;
@@ -327,7 +327,7 @@ export function GlowProgressBar({ value, style, label }: { value: number; style:
   const pct = Math.max(0, Math.min(1, value)) * 100;
   return (
     <div className="pz-glowbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label={label} style={hubVars(style)}>
-      <span style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${style.progress[0]}, ${style.progress[1]})` }} />
+      <span style={{ width: `${pct}%`, background: style.progress[0] }} />
     </div>
   );
 }

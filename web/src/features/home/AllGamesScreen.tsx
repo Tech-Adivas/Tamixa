@@ -29,10 +29,10 @@ interface GameCard {
 }
 
 const GAMES: GameCard[] = [
-  { game: TamixaGames.ABACUS_SPEED_MATHS, path: KidPaths.abacus, title: HomeStrings.abacusSpeedMaths, subtitle: GameStrings.abacusSubtitle, description: GameStrings.abacusDescription, levels: 20, art: { src: img("game_abacus.png") }, tint: "linear-gradient(180deg, #E3F8EF, #CDEFE1)", accent: "#14532D" },
-  { game: TamixaGames.MEMORY_MATCH, path: KidPaths.memoryMatch, title: GameStrings.memoryTitle, subtitle: GameStrings.memorySubtitle, description: GameStrings.memoryDescription, levels: 20, art: { emoji: "🃏" }, tint: "linear-gradient(180deg, #E0FBF8, #C6F1F6)", accent: "#075E78" },
-  { game: TamixaGames.TANGRAM, path: KidPaths.tangram, title: GameStrings.tangramTitle, subtitle: GameStrings.tangramSubtitle, description: GameStrings.tangramDescription, levels: 60, art: { src: img("game_tangram.png") }, tint: "linear-gradient(180deg, #FFEEE3, #FFE0CC)", accent: "#A62D46" },
-  { game: TamixaGames.WORD_DETECTIVE, path: KidPaths.wordDetective, title: GameStrings.wordDetectiveTitle, subtitle: GameStrings.wordDetectiveSubtitle, description: GameStrings.wordDetectiveDescription, levels: 240, art: { emoji: "🔍" }, tint: "linear-gradient(180deg, #EEF0FF, #DDE1FF)", accent: "#312E81" },
+  { game: TamixaGames.ABACUS_SPEED_MATHS, path: KidPaths.abacus, title: HomeStrings.abacusSpeedMaths, subtitle: GameStrings.abacusSubtitle, description: GameStrings.abacusDescription, levels: 20, art: { src: img("game_abacus.png") }, tint: "#E3F8EF", accent: "#14532D" },
+  { game: TamixaGames.MEMORY_MATCH, path: KidPaths.memoryMatch, title: GameStrings.memoryTitle, subtitle: GameStrings.memorySubtitle, description: GameStrings.memoryDescription, levels: 20, art: { emoji: "🃏" }, tint: "#E0FBF8", accent: "#075E78" },
+  { game: TamixaGames.TANGRAM, path: KidPaths.tangram, title: GameStrings.tangramTitle, subtitle: GameStrings.tangramSubtitle, description: GameStrings.tangramDescription, levels: 60, art: { src: img("game_tangram.png") }, tint: "#FFEEE3", accent: "#A62D46" },
+  { game: TamixaGames.WORD_DETECTIVE, path: KidPaths.wordDetective, title: GameStrings.wordDetectiveTitle, subtitle: GameStrings.wordDetectiveSubtitle, description: GameStrings.wordDetectiveDescription, levels: 240, art: { emoji: "🔍" }, tint: "#EEF0FF", accent: "#312E81" },
 ];
 
 type Progress = Record<string, { completed: number; stars: number }>;

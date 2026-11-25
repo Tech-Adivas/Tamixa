@@ -1,0 +1,142 @@
+/* Crisis help & safety screens. Inherits the kid-app theme. */
+.sf-page {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 32px;
+}
+
+.sf-intro,
+.sf-disclaimer {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.sf-disclaimer {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.sf-section {
+  display: grid;
+  gap: 10px;
+}
+
+.sf-section-title {
+  margin: 8px 0 0;
+  font-size: 1.15rem;
+}
+
+.sf-lines {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .sf-lines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sf-line {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 16px;
+}
+
+.sf-line-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.sf-line-sub,
+.sf-line-note {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+
+.sf-line-note {
+  font-style: italic;
+}
+
+.sf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.sf-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sf-action--call {
+  color: #fff;
+  background: #c62828;
+  border-color: #c62828;
+}
+
+.sf-steps,
+.sf-notebook {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+}
+
+.sf-steps h2,
+.sf-notebook h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.sf-steps ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.4rem;
+  line-height: 1.5;
+}
+
+.sf-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sf-notebook textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1.5px solid rgba(0, 0, 0, 0.18);
+  border-radius: 12px;
+  font: inherit;
+  resize: vertical;
+}
+
+.sf-notebook-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sf-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -129,7 +129,7 @@ function TangramGame({ level }: { level: TangramLevel }) {
       <ScreenHeader title={S.level(level.number)} onBack={goBack} />
       <p className="pz-subtitle">
         <span>{S.title()}</span>
-        <span className="pz-diff-chip" style={{ background: `linear-gradient(90deg, ${DIFFICULTY_GRADIENT[level.difficulty][0]}, ${DIFFICULTY_GRADIENT[level.difficulty][1]})` }}>
+        <span className="pz-diff-chip" style={{ background: DIFFICULTY_GRADIENT[level.difficulty][0] }}>
           {S.difficulty(level.difficulty)}
         </span>
       </p>
@@ -428,7 +428,7 @@ function PlayArea({
           {[...displays]
             .sort((a, b) => order(a, game.selectedId) - order(b, game.selectedId))
             .map((d) => (
-              <Piece key={d.piece.id} uid={uid} d={d} selected={d.piece.id === game.selectedId} hinted={game.hint?.pieceId === d.piece.id} still={reduced || d.lifted} />
+              <Piece key={d.piece.id} d={d} selected={d.piece.id === game.selectedId} hinted={game.hint?.pieceId === d.piece.id} still={reduced || d.lifted} />
             ))}
           <HintArrow game={game} layout={layout} displays={displays} />
         </svg>
@@ -452,17 +452,6 @@ function order(d: PieceDisplay, selectedId: number | null): number {
 function Defs({ uid, level, layout }: { uid: string; level: TangramLevel; layout: BoardLayout }) {
   return (
     <defs>
-      {TANGRAM_PIECE_COLORS.map((c, i) => (
-        <linearGradient key={i} id={`${uid}-g${i}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={shade(c, 0.28)} />
-          <stop offset="0.5" stopColor={c} />
-          <stop offset="1" stopColor={shade(c, -0.12)} />
-        </linearGradient>
-      ))}
-      <radialGradient id={`${uid}-shine`} cx="0.3" cy="0.3" r="0.6">
-        <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
-        <stop offset="1" stopColor="#fff" stopOpacity="0" />
-      </radialGradient>
       {/* Outline only outside the silhouette, so inner edges never give the solution away. */}
       <mask id={`${uid}-outside`} maskUnits="userSpaceOnUse" x="0" y="0" width={layout.widthPx} height={layout.heightPx}>
         <rect x="0" y="0" width={layout.widthPx} height={layout.heightPx} fill="#fff" />
@@ -567,7 +556,7 @@ function HintArrow({ game, layout, displays }: { game: TangramGameState; layout:
  * One piece. The local polygon (puzzle units, centred) is placed with a CSS transform so moves, turns, flips and the
  * tray ↔ board size change animate like the mobile springs; strokes stay in screen pixels.
  */
-function Piece({ uid, d, selected, hinted, still }: { uid: string; d: PieceDisplay; selected: boolean; hinted: boolean; still: boolean }) {
+function Piece({ d, selected, hinted, still }: { d: PieceDisplay; selected: boolean; hinted: boolean; still: boolean }) {
   const local = pointsAttr(d.piece.type.centeredVertices);
   const tf = (dx: number, dy: number) => `translate(${d.center.x + dx}px, ${d.center.y + dy}px) scale(${d.unitPx}, ${-d.unitPx}) rotate(${d.angleDeg}deg) scale(${d.flipX}, 1)`;
   const cls = `tg-piece ${still ? "tg-piece--still" : ""}`;
@@ -579,8 +568,7 @@ function Piece({ uid, d, selected, hinted, still }: { uid: string; d: PieceDispl
         <polygon points={local} fill="#000" fillOpacity={d.lifted ? 0.4 : 0.25} />
       </g>
       <g className={cls} style={{ transform: tf(0, 0) } as CSSProperties}>
-        <polygon points={local} fill={`url(#${uid}-g${d.piece.id % TANGRAM_PIECE_COLORS.length})`} />
-        <polygon points={local} fill={`url(#${uid}-shine)`} />
+        <polygon points={local} fill={TANGRAM_PIECE_COLORS[d.piece.id % TANGRAM_PIECE_COLORS.length]} />
         <polygon points={local} fill="none" stroke={shade(color, -0.3)} strokeOpacity="0.55" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         {selected || d.lifted ? (
           <>

@@ -1,29 +1,32 @@
 /**
  * Profile tab ("Me") — port of mobile `ProfileScreen`: header card with editable name / nickname, Learning & progress,
  * Quick Actions, Settings & More, plus the Settings pieces the kid app needs on the web: app language (mobile
- * Settings → Language) and Appearance (mobile `ThemeModePicker`), parent links and logout.
+ * Settings → Language), parent links and logout. (Light/Dark is the sun/moon button in the top bar.)
+ * Modern look: a wide page with no background picture, each section's links shown as "kinetic" glass tiles
+ * (as on Categories), every icon in a glowing ring of its own colour.
  */
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { getMe } from "../../lib/api";
 import { logger } from "../../lib/logger";
 import { LANGUAGE_NAMES, setLanguage, SUPPORTED_LANGUAGES, useLanguage } from "../../kid/i18n";
 import { KidPaths } from "../../kid/paths";
-import { setThemeMode, useTheme, type ThemeMode } from "../../kid/theme";
+import { useTheme } from "../../kid/theme";
 import { Modal, Page, PrimaryButton, ScreenHeader, Skeleton } from "../../kid/ui";
 import { Icons } from "../../kid/icons";
 import { fetchFirstChildId, updateProfileNames } from "./api";
-import { CrownIcon, FlameIcon, GlobeIcon, LogoutIcon, MicIcon, PaletteIcon, ProfileMenuRow, ProfileSection } from "./common";
+import { CrownIcon, FlameIcon, GlobeIcon, LogoutIcon, MicIcon, ProfileMenuRow, ProfileSection } from "./common";
 import { displayNameOrFallback } from "./homeLogic";
-import { AppearanceStrings, S } from "./strings";
+import { S } from "./strings";
 import { useAsync } from "./useAsync";
 import "./home.css";
+
 
 export default function ProfileScreen() {
   const navigate = useNavigate();
   const { user, loading, logout } = useAuth();
-  const { assets, mode } = useTheme();
+  const { assets } = useTheme();
   const lang = useLanguage();
   const [confirmLogout, setConfirmLogout] = useState(false);
   // Mobile shows Learning & progress only when a child is linked; the web uses the family's first child.
@@ -31,10 +34,21 @@ export default function ProfileScreen() {
   const go = (to: string) => () => navigate(to);
 
   return (
-    <Page>
+    <Page className="pf-page">
       <ScreenHeader title={S.profile()} onBack={() => navigate(KidPaths.home)} />
       <div className="hm-profile">
-        {loading ? <Skeleton height={220} style={{ borderRadius: 24 }} /> : user ? <ProfileHeaderCard avatar={assets.avatarDefault} /> : null}
+        {/* Left on wide screens (stays in view while the sections scroll): who you are, and log out. */}
+        <aside className="pf-side">
+          {loading ? <Skeleton height={220} style={{ borderRadius: 24 }} /> : user ? <ProfileHeaderCard avatar={assets.avatarDefault} /> : null}
+          <div className="hm-logout">
+            <PrimaryButton variant="secondary" onClick={() => setConfirmLogout(true)}>
+              <LogoutIcon size={20} />
+              {S.logout()}
+            </PrimaryButton>
+          </div>
+        </aside>
+
+        <div className="pf-main">
 
         {child.data != null && child.data > 0 ? (
           <ProfileSection title={S.profileLearningProgressSection()} icon={<Icons.Book />}>
@@ -71,19 +85,11 @@ export default function ProfileScreen() {
           </div>
         </ProfileSection>
 
-        <ProfileSection title={AppearanceStrings.appearance()} icon={<PaletteIcon />}>
-          <div className="hm-psection-body">
-            <div className="hm-themes" role="radiogroup" aria-label={AppearanceStrings.appearance()}>
-              <ThemeCard mode="modern" selected={mode === "modern"} />
-              <ThemeCard mode="ancient" selected={mode === "ancient"} />
-            </div>
-          </div>
-        </ProfileSection>
-
         <ProfileSection title={S.settingsAndMore()} icon={<Icons.Settings />}>
           <ProfileMenuRow icon={<CrownIcon />} label={S.premiumSubscription()} onClick={go(KidPaths.parent.subscription)} />
           <ProfileMenuRow icon={<Icons.Sparkle />} label={S.lifeReadinessMenuItem()} onClick={go(KidPaths.parent.lifeReadiness)} />
           <ProfileMenuRow icon={<Icons.Settings />} label={S.settings()} onClick={go(KidPaths.parent.settings)} />
+          <ProfileMenuRow icon={<Icons.Heart />} label={S.crisisHelp()} onClick={go(KidPaths.crisisHelp)} />
         </ProfileSection>
 
         <ProfileSection title={S.forParentsSectionTitle()} icon={<Icons.Person />}>
@@ -92,11 +98,6 @@ export default function ProfileScreen() {
           <ProfileMenuRow icon={<Icons.Camera />} label={S.tabStoryTellingAvatar()} onClick={go(KidPaths.parent.avatar)} />
         </ProfileSection>
 
-        <div className="hm-logout">
-          <PrimaryButton variant="secondary" onClick={() => setConfirmLogout(true)}>
-            <LogoutIcon size={20} />
-            {S.logout()}
-          </PrimaryButton>
         </div>
       </div>
 
@@ -166,6 +167,7 @@ function ProfileHeaderCard({ avatar }: { avatar: string }) {
 
   return (
     <section className="k-card hm-phead" aria-label={S.profile()}>
+      <span className="pf-cover" aria-hidden />
       <img className="hm-pavatar" src={avatar} alt="" />
       {editing ? (
         <form className="hm-pform" onSubmit={save}>
@@ -201,54 +203,5 @@ function ProfileHeaderCard({ avatar }: { avatar: string }) {
         </>
       )}
     </section>
-  );
-}
-
-const THEME_PREVIEW: Record<ThemeMode, { background: string; card: string; pill: string; border: string; accent: string; title: () => string; hint: () => string }> = {
-  modern: {
-    background: "linear-gradient(180deg, #CFE8FF, #EAF4FF, #FFFFFF)",
-    card: "rgba(255, 255, 255, 0.9)",
-    pill: "#7C3AED",
-    border: "#FFFFFF",
-    accent: "#7C3AED",
-    title: AppearanceStrings.modern,
-    hint: AppearanceStrings.modernHint,
-  },
-  ancient: {
-    background: "linear-gradient(180deg, #013A3D, #024548)",
-    card: "#FDEDCE",
-    pill: "#0C8015",
-    border: "#D4A247",
-    accent: "#0C8015",
-    title: AppearanceStrings.ancient,
-    hint: AppearanceStrings.ancientHint,
-  },
-};
-
-/** Theme preview card (mobile `ThemeModePicker`): always drawn in that theme's own colours. */
-function ThemeCard({ mode, selected }: { mode: ThemeMode; selected: boolean }) {
-  const p = THEME_PREVIEW[mode];
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      className={`hm-theme ${selected ? "hm-theme--on" : ""}`}
-      style={{ "--hm-accent": p.accent } as CSSProperties}
-      onClick={() => setThemeMode(mode)}
-    >
-      <span className="hm-theme-preview" style={{ background: p.background }} aria-hidden>
-        <span className="hm-theme-card" style={{ background: p.card, borderColor: p.border }} />
-        <span className="hm-theme-pill" style={{ background: p.pill }} />
-        {selected ? (
-          <span className="hm-theme-check">
-            <Icons.Check size={14} />
-          </span>
-        ) : null}
-      </span>
-      <span className="hm-theme-title">{p.title()}</span>
-      <span className="hm-theme-hint">{p.hint()}</span>
-      {selected ? <span className="k-sr-only">{AppearanceStrings.selected()}</span> : null}
-    </button>
   );
 }

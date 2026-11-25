@@ -61,7 +61,7 @@ export function ActivitiesHomeScreen() {
             return (
               <PressableCard key={cat.key} onClick={() => navigate(ActivityPaths.category(cat.key))}>
                 <div className="ka-cat">
-                  <EmojiTile emoji={cat.emoji} background={`linear-gradient(180deg, ${tint[0]}, ${tint[1]})`} size={50} />
+                  <EmojiTile emoji={cat.emoji} background={tint[0]} size={50} />
                   <div style={{ minWidth: 0 }}>
                     <div className="ka-cat-name">{S.category(cat.key)}</div>
                     <div className="ka-cat-count">{count > 0 ? S.activitiesCount(count) : S.comingSoon()}</div>

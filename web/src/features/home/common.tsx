@@ -72,17 +72,11 @@ export const GridIcon = (p: IconProps) => (
 export function Laurel({ mirrored = false }: { mirrored?: boolean }) {
   return (
     <svg width="38" height="26" viewBox="0 0 38 26" aria-hidden style={{ transform: mirrored ? "scaleX(-1)" : undefined, flexShrink: 0 }}>
-      <defs>
-        <linearGradient id="hm-laurel-gold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFE9A0" />
-          <stop offset="1" stopColor="#B07A26" />
-        </linearGradient>
-      </defs>
-      <path d="M2 16 Q19 13 38 14.3" stroke="url(#hm-laurel-gold)" strokeWidth="1.6" fill="none" />
+      <path d="M2 16 Q19 13 38 14.3" stroke="#D4A440" strokeWidth="1.6" fill="none" />
       {[0, 1, 2, 3].map((i) => {
         const x = 38 * (0.18 + i * 0.2);
         return (
-          <g key={i} fill="url(#hm-laurel-gold)">
+          <g key={i} fill="#D4A440">
             <path d={`M${x} 14.6 Q${x - 0.5} 7 ${x - 6} 3.6 Q${x - 6.5} 12 ${x} 14.6z`} />
             <path d={`M${x + 2.3} 15.6 Q${x + 1.9} 22 ${x - 2.8} 25 Q${x - 3.3} 17.5 ${x + 2.3} 15.6z`} />
           </g>
@@ -188,10 +182,10 @@ export const HeartFilledIcon = (p: IconProps) => (
 
 /** Pastel tile gradients (mobile `TamixaPastel.tint*`). */
 export const Tints = {
-  yellow: "linear-gradient(180deg, #FFF4D6, #FFE9B8)",
-  pink: "linear-gradient(180deg, #FFE6F0, #FFD6E6)",
-  lavender: "linear-gradient(180deg, #F0EBFF, #E3DAFF)",
-  mint: "linear-gradient(180deg, #E3F8EF, #CDEFE1)",
-  sky: "linear-gradient(180deg, #E5F1FF, #D3E6FF)",
-  peach: "linear-gradient(180deg, #FFEEE3, #FFE0CC)",
+  yellow: "var(--k-tint-yellow)",
+  pink: "var(--k-tint-pink)",
+  lavender: "var(--k-tint-lavender)",
+  mint: "var(--k-tint-mint)",
+  sky: "var(--k-tint-sky)",
+  peach: "var(--k-tint-peach)",
 } as const;

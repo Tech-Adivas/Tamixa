@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Link, useSearchParams, useLocation, useNavigate } from "react-router-dom";
+import { KidPaths } from "../kid/paths";
 import StoryAudioPlayer from "../components/StoryAudioPlayer";
 import TamixaSimulatorPlayer from "../components/TamixaSimulatorPlayer";
 import MissionCardOverlay from "../components/MissionCardOverlay";
@@ -123,6 +124,7 @@ import {
   listenerPlaybackSubtitle,
 } from "../lib/storyListenerUi";
 import { normalizeLibraryHub, type LibraryHub } from "../lib/libraryHub";
+import { CoverImage } from "../components/CoverImage";
 
 type Tab = "library" | "mine" | "favorites";
 
@@ -249,11 +251,20 @@ function StoryCover({
     coverRefreshKey != null ? `${url}${url.includes("?") ? "&" : "?"}t=${coverRefreshKey}` : url;
   const videoUrl = baseVideoUrl ? appendCacheBust(baseVideoUrl) : null;
   const imageUrl = baseImageUrl ? appendCacheBust(baseImageUrl) : null;
+  const [videoFailed, setVideoFailed] = useState(false);
 
+  // The default illustration also stands in when a cover file cannot be loaded (not yet in storage).
+  const placeholder = (
+    <div
+      className="poster-card-placeholder poster-card-placeholder--default-cover"
+      aria-hidden
+      style={{ backgroundImage: "url(/story-card-default.png)" }}
+    />
+  );
   if (videoUrl && videoUrl.toLowerCase().includes(".gif")) {
-    return <img src={videoUrl} alt="" />;
+    return <CoverImage src={videoUrl} fallback={<CoverImage src={imageUrl} fallback={placeholder} />} />;
   }
-  if (videoUrl) {
+  if (videoUrl && !videoFailed) {
     return (
       <video
         src={videoUrl}
@@ -263,19 +274,11 @@ function StoryCover({
         playsInline
         autoPlay
         aria-hidden
+        onError={() => setVideoFailed(true)}
       />
     );
   }
-  if (imageUrl) {
-    return <img src={imageUrl} alt="" />;
-  }
-  return (
-    <div
-      className="poster-card-placeholder poster-card-placeholder--default-cover"
-      aria-hidden
-      style={{ backgroundImage: "url(/story-card-default.png)" }}
-    />
-  );
+  return <CoverImage src={imageUrl} fallback={placeholder} />;
 }
 
 export default function Stories() {
@@ -2593,6 +2596,17 @@ export default function Stories() {
                     >
                       ✨
                     </button>
+                    {s.childId != null && s.childId > 0 ? (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline"
+                        onClick={() => navigate(KidPaths.quiz(s.id, s.childId as number))}
+                        title="Story quiz"
+                        aria-label={`Story quiz: ${s.title || s.theme}`}
+                      >
+                        📝
+                      </button>
+                    ) : null}
                   </div>
                 </div>
               ))}

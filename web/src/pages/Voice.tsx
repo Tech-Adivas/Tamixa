@@ -87,7 +87,7 @@ export default function Voice() {
                 If your app uses Google voice cloning, also upload a recording of you reading: &quot;I am the owner of this voice and I consent to Google using this voice to create a synthetic voice model.&quot;
               </p>
             </div>
-            <label className="consent-label" style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem", marginTop: "0.5rem", cursor: "pointer" }}>
+            <label className="consent-label" style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem", marginTop: "0.5rem", cursor: "var(--cursor-point)" }}>
               <input
                 type="checkbox"
                 checked={userConsent}

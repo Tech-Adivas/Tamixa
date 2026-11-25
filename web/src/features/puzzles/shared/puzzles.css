@@ -79,7 +79,7 @@
   flex-shrink: 0;
   border-radius: 50%;
   line-height: 1;
-  background: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.7) 0%, rgba(196, 98, 90, 0.95) 45%, #c4956a 72%, rgba(45, 90, 90, 0.58) 100%);
+  background: #c4956a;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
   user-select: none;
 }
@@ -187,7 +187,7 @@
   background: var(--k-btn2);
   color: var(--k-btn2-text);
   font: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: transform 0.12s ease;
 }
 .pz-ctrl:active:not(:disabled) {
@@ -382,7 +382,7 @@
   border: 1px solid var(--k-card-border);
   background: var(--k-card);
   font: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: transform 0.12s ease;
 }
 .pz-tile--open {
@@ -446,7 +446,7 @@
   background: var(--pz-depth);
   color: #fff;
   font: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: transform 0.12s ease;
 }
 .pz-3d:active:not(:disabled) {
@@ -489,7 +489,7 @@
   top: 3px;
   height: 45%;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06));
+  background: transparent;
   pointer-events: none;
 }
 .kid-app[data-kid-theme="ancient"] .pz-3d {
@@ -511,7 +511,7 @@
   border: 2px solid color-mix(in srgb, var(--pz-glow) 70%, white);
 }
 button.pz-hub {
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 button.pz-hub:disabled {
   cursor: not-allowed;
@@ -521,9 +521,7 @@ button.pz-hub:disabled {
   width: 100%;
   border-radius: 28px;
   border: 1.5px solid var(--pz-glow);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--pz-glow) 20%, transparent), rgba(255, 255, 255, 0.3), color-mix(in srgb, var(--pz-platform) 16%, transparent)),
-    rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.86);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--pz-glow) 14%, transparent), 0 10px 22px rgba(0, 0, 0, 0.12);
   color: var(--k-text);
   font: inherit;
@@ -531,7 +529,7 @@ button.pz-hub:disabled {
   animation: pz-breathe 2.2s ease-in-out infinite alternate;
 }
 button.pz-hubcard {
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 @keyframes pz-breathe {
   to {
@@ -539,7 +537,7 @@ button.pz-hubcard {
   }
 }
 .kid-app[data-kid-theme="ancient"] .pz-hubcard {
-  background: linear-gradient(180deg, var(--k-card-strong), var(--k-card));
+  background: var(--k-card-strong);
   border: var(--k-border-w) solid var(--k-card-border);
   box-shadow: var(--k-card-shadow);
   animation: none;
@@ -558,4 +556,9 @@ button.pz-hubcard {
   border-radius: inherit;
   box-shadow: 0 0 6px color-mix(in srgb, var(--pz-glow) 60%, transparent);
   transition: width 0.9s ease;
+}
+
+/* The 3D button's top gloss: a flat light band (no gradient). */
+.pz-3d-face::before {
+  background: rgba(255, 255, 255, 0.16);
 }

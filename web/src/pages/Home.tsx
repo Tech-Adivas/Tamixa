@@ -1,31 +1,19 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { MotionConfig } from "motion/react";
-import { FamilyBand, HomeFooter } from "./home/HomeFooter";
-import { HeroSection } from "./home/HeroSection";
-import { WelcomeSection } from "./home/WelcomeSection";
+import { BrowseBar } from "./home/BrowseBar";
+import { FeaturedHero } from "./home/FeaturedHero";
+import { HomeFooter, JoinBand } from "./home/HomeFooter";
 import { HomeNav } from "./home/HomeNav";
+import { NewSection } from "./home/NewSection";
 import { MotionPrefsProvider, useMotionPrefs } from "./home/MotionPrefsProvider";
-import { AboutSection } from "./home/AboutSection";
-import { AppSection } from "./home/AppSection";
-import { ScriptSection } from "./home/ScriptSection";
-import { TraditionsSection } from "./home/TraditionsSection";
+import { useAppearance } from "../kid/theme";
 import "./home/home.css";
 
+/** The public home page: a streaming-style showcase of the Tamixa app. */
 function HomeShell() {
   const { paused, reduced } = useMotionPrefs();
-  const shellRef = useRef<HTMLDivElement>(null);
-
-  // Pause each section's looping CSS animations while it is off-screen.
-  useEffect(() => {
-    const shell = shellRef.current;
-    if (!shell || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.target.classList.toggle("is-offscreen", !e.isIntersecting)),
-      { rootMargin: "200px 0px" },
-    );
-    shell.querySelectorAll("main > section, .tx-footer").forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
+  // Shared with the signed-in app: Light or Dark chosen in either place applies to both.
+  const appearance = useAppearance();
 
   useEffect(() => {
     if (reduced) return;
@@ -39,19 +27,16 @@ function HomeShell() {
 
   return (
     <MotionConfig reducedMotion={reduced ? "always" : "user"}>
-      <div ref={shellRef} className={`tx-home${paused ? " is-paused" : ""}`}>
+      <div className={`tx-home${paused ? " is-paused" : ""}`} data-appearance={appearance}>
         <a href="#main" className="tx-skip">
           Skip to content
         </a>
         <HomeNav />
         <main id="main">
-          <WelcomeSection />
-          <HeroSection />
-          <AppSection />
-          <AboutSection />
-          <TraditionsSection />
-          <ScriptSection />
-          <FamilyBand />
+          <FeaturedHero />
+          <BrowseBar />
+          <NewSection />
+          <JoinBand />
         </main>
         <HomeFooter />
       </div>

@@ -18,6 +18,9 @@ let currentUser = { id: "u1", email: "mugil@example.com", nickname: "mugil" };
 vi.mock("../../contexts/AuthContext", () => ({
   useAuth: () => ({ user: currentUser }),
 }));
+vi.mock("../../lib/api", () => ({
+  getLibraryStories: () => Promise.resolve([]),
+}));
 
 beforeAll(() => {
   window.matchMedia = ((query: string) => ({

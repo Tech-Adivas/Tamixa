@@ -250,7 +250,7 @@
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--wd-halo) 55%, transparent), transparent 70%);
+  background: color-mix(in srgb, var(--wd-halo) 22%, transparent);
   color: var(--k-text-soft);
 }
 .wd-world-emoji {
@@ -466,11 +466,11 @@
   border-radius: 18px;
   overflow: hidden;
   /* Self-contained night-sky board so the white letters and gold selection stay readable on both themes. */
-  background: linear-gradient(180deg, #2a1260, #1b0d49, #0d0726);
+  background: #1b0d49;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   outline: none;
 }
 .wd-board:focus-visible {

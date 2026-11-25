@@ -21,7 +21,7 @@ export function RhymeArt({ category, coverUrl, className = "", iconSize = 44, an
   return (
     <div
       className={`rh-art ${animate && !reduced ? "rh-art--animate" : ""} ${className}`}
-      style={{ background: `linear-gradient(135deg, ${theme.colors[0]}eb, ${theme.colors[1]}eb)`, ...style }}
+      style={{ background: `${theme.colors[0]}eb`, ...style }}
       aria-hidden
     >
       {src ? (
@@ -50,15 +50,9 @@ export function SingingMascot({ size, animate }: { size: number; animate: boolea
         🧸
       </span>
       <svg viewBox="0 0 100 100" className="rh-mascot__phones">
-        <defs>
-          <linearGradient id="rhCup" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#F0ABFC" />
-            <stop offset="1" stopColor="#D946EF" />
-          </linearGradient>
-        </defs>
         <path d="M14 46 A36 36 0 0 1 86 46" fill="none" stroke="#7C3AED" strokeWidth="7" strokeLinecap="round" />
-        <rect x="5" y="37" width="16" height="26" rx="7" fill="url(#rhCup)" />
-        <rect x="79" y="37" width="16" height="26" rx="7" fill="url(#rhCup)" />
+        <rect x="5" y="37" width="16" height="26" rx="7" fill="#D946EF" />
+        <rect x="79" y="37" width="16" height="26" rx="7" fill="#D946EF" />
       </svg>
       <span className="rh-mascot__mic" style={{ fontSize: size * 0.3 }}>
         🎤

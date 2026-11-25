@@ -27,10 +27,7 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(60% 45% at 85% 0%, rgba(143, 124, 240, 0.2), transparent 70%),
-    radial-gradient(45% 40% at 0% 100%, rgba(242, 193, 78, 0.14), transparent 70%),
-    linear-gradient(180deg, #f8f6ff 0%, #f1edff 60%, #f8f6ff 100%);
+  background: #f1edff;
 }
 
 .hh [lang="ta"],
@@ -58,7 +55,7 @@
 
 .hh button {
   font: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .hh :focus-visible {
@@ -148,9 +145,7 @@
   padding: clamp(26px, 5vw, 56px);
   border-radius: 28px;
   color: #fff;
-  background:
-    radial-gradient(70% 90% at 85% 30%, rgba(143, 124, 240, 0.55), transparent 70%),
-    linear-gradient(135deg, #2a2263 0%, #3b2a8f 55%, #5a2dd6 100%);
+  background: #3b2a8f;
   box-shadow: 0 30px 60px -34px rgba(42, 34, 99, 0.75);
 }
 
@@ -168,7 +163,7 @@
   width: clamp(120px, 18vw, 200px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(242, 193, 78, 0.55), rgba(242, 193, 78, 0.12) 60%, transparent 72%);
+  background: transparent;
 }
 
 .hh-kolam-wrap {
@@ -263,7 +258,7 @@
 
 .hh-btn--gold {
   color: #17132f;
-  background: linear-gradient(180deg, #f6d27a, #d4a440);
+  background: #f6d27a;
   box-shadow: 0 10px 22px -12px rgba(166, 120, 30, 0.8);
 }
 
@@ -380,7 +375,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #8f7cf0, #5a2dd6);
+  background: #8f7cf0;
   transition: width 0.6s var(--hh-ease);
 }
 
@@ -542,14 +537,14 @@
 }
 
 /* Collection tones (icon and card art) */
-.hh-tone-stories { --tone: #5a2dd6; --tone-soft: rgba(90, 45, 214, 0.12); --art: linear-gradient(135deg, #ede7ff, #d9ceff); }
-.hh-tone-songs { --tone: #b0367a; --tone-soft: rgba(176, 54, 122, 0.12); --art: linear-gradient(135deg, #fde8f3, #f6cfe4); }
-.hh-tone-history { --tone: #8a6312; --tone-soft: rgba(212, 164, 64, 0.16); --art: linear-gradient(135deg, #fbf1d9, #f2dfae); }
-.hh-tone-traditions { --tone: #1f7a5a; --tone-soft: rgba(31, 122, 90, 0.12); --art: linear-gradient(135deg, #e3f5ec, #c7e9d7); }
-.hh-tone-festivals { --tone: #c2410c; --tone-soft: rgba(194, 65, 12, 0.12); --art: linear-gradient(135deg, #ffeedd, #fdd7b6); }
-.hh-tone-arts { --tone: #1d5fb8; --tone-soft: rgba(29, 95, 184, 0.12); --art: linear-gradient(135deg, #e3eeff, #c9dcfb); }
-.hh-tone-practices { --tone: #6b4f1d; --tone-soft: rgba(107, 79, 29, 0.12); --art: linear-gradient(135deg, #f5ecdf, #e8d6bb); }
-.hh-tone-study { --tone: #2a2263; --tone-soft: rgba(42, 34, 99, 0.12); --art: linear-gradient(135deg, #e9e7f6, #d3cfec); }
+.hh-tone-stories { --tone: #5a2dd6; --tone-soft: rgba(90, 45, 214, 0.12); --art: #ede7ff; }
+.hh-tone-songs { --tone: #b0367a; --tone-soft: rgba(176, 54, 122, 0.12); --art: #fde8f3; }
+.hh-tone-history { --tone: #8a6312; --tone-soft: rgba(212, 164, 64, 0.16); --art: #fbf1d9; }
+.hh-tone-traditions { --tone: #1f7a5a; --tone-soft: rgba(31, 122, 90, 0.12); --art: #e3f5ec; }
+.hh-tone-festivals { --tone: #c2410c; --tone-soft: rgba(194, 65, 12, 0.12); --art: #ffeedd; }
+.hh-tone-arts { --tone: #1d5fb8; --tone-soft: rgba(29, 95, 184, 0.12); --art: #e3eeff; }
+.hh-tone-practices { --tone: #6b4f1d; --tone-soft: rgba(107, 79, 29, 0.12); --art: #f5ecdf; }
+.hh-tone-study { --tone: #2a2263; --tone-soft: rgba(42, 34, 99, 0.12); --art: #e9e7f6; }
 
 /* Discover tools */
 .hh-tools {
@@ -616,7 +611,7 @@
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234c4767' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat;
   font: inherit;
   appearance: none;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .hh-chips {
@@ -1029,4 +1024,999 @@
 .hh-site-link:hover {
   transform: translateY(-1px);
   border-color: rgba(90, 45, 214, 0.4);
+}
+
+/* ==========================================================================
+   Main-homepage look for the signed-in library: black page under the jungle
+   stone-gate picture, white text, one warm yellow accent, Nunito headings and
+   dark glass cards. Flat colours only. Overrides the lavender theme above.
+   ========================================================================== */
+.hh {
+  --hh-ink: var(--a-text);
+  --hh-soft: var(--a-soft);
+  --hh-line: var(--a-line);
+  --hh-violet: var(--a-accent-text);
+  --hh-indigo: var(--a-text);
+  --hh-gold: var(--a-accent);
+  --hh-gold-ink: var(--a-accent-text);
+  --hh-card: var(--a-surface-2);
+  --hh-glass: blur(18px) saturate(1.2);
+  --hh-shadow: inset 0 0 0 1px var(--a-line);
+}
+
+/* The jungle picture sits behind the top of the page only (it fades to black at its foot), like the homepage. */
+.hh::before {
+  display: none;
+}
+
+.hh h1, .hh h2, .hh h3,
+.hh-top-greet,
+.hh-hero-facts strong,
+.hh-progress-num,
+.hh-collection-title,
+.hh-reader-title,
+.hh-reader-sub {
+  font-family: "Nunito", "Inter", system-ui, sans-serif;
+  font-weight: 800;
+}
+
+.hh h1,
+.hh h2,
+.hh h3 {
+  font-family: "Nunito", "Noto Serif Tamil", "Inter", system-ui, sans-serif;
+  font-weight: 800;
+}
+
+.hh :focus-visible {
+  outline-color: var(--a-accent-text);
+}
+
+/* Top bar: round glass controls, a white "Website" pill, yellow language toggle. */
+.hh-icon-btn,
+.hh-lang,
+.hh-site-link {
+  color: var(--a-text);
+  background: var(--a-surface);
+  border-color: var(--a-line-strong);
+  backdrop-filter: var(--hh-glass);
+  -webkit-backdrop-filter: var(--hh-glass);
+}
+
+.hh-site-link {
+  color: var(--a-on-pill);
+  background: var(--a-pill);
+  border-color: var(--a-pill);
+}
+
+.hh-lang button {
+  color: var(--a-soft);
+}
+
+.hh-lang button[aria-pressed="true"] {
+  color: var(--a-on-accent);
+  background: var(--a-accent);
+}
+
+/* Hero: a dark glass panel over the jungle picture instead of the violet gradient. */
+.hh-hero {
+  color: var(--a-text);
+  background: var(--a-hero-panel);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px var(--a-line), var(--a-shadow);
+}
+
+.hh-kicker,
+.hh-hero-facts strong,
+.hh-hero-facts b {
+  color: var(--a-accent-text);
+}
+
+.hh-btn--gold {
+  color: var(--a-on-accent);
+  background: var(--a-accent);
+  box-shadow: none;
+}
+
+.hh-btn--gold:hover {
+  background: var(--a-accent-hover);
+}
+
+.hh-btn--ghost {
+  color: var(--a-text);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--a-line-strong);
+}
+
+.hh-btn--soft {
+  color: var(--a-text);
+  background: var(--a-surface-2);
+  box-shadow: inset 0 0 0 1px var(--a-line-strong);
+}
+
+.hh-btn--done {
+  color: var(--a-on-accent);
+  background: var(--a-accent);
+}
+
+.hh-sun {
+  opacity: 0.6;
+}
+
+.hh-note {
+  color: var(--a-text);
+  background: rgba(var(--pal-gold-rgb), 0.12);
+}
+
+/* Cards, collections, items, search: dark glass with a fine light edge. */
+.hh-card,
+.hh-collection,
+.hh-item,
+.hh-search,
+.hh-continue-btn,
+.hh-empty {
+  background: var(--a-surface);
+  border-color: var(--a-line);
+  backdrop-filter: var(--hh-glass);
+  -webkit-backdrop-filter: var(--hh-glass);
+}
+
+.hh-continue-btn:hover,
+.hh-collection:hover {
+  border-color: rgba(var(--pal-gold-rgb), 0.55);
+}
+
+.hh-collection[aria-pressed="true"] {
+  border-color: var(--a-accent);
+  box-shadow: 0 0 0 2px rgba(var(--pal-gold-rgb), 0.3);
+}
+
+.hh-item:hover {
+  box-shadow: inset 0 0 0 1px rgba(var(--pal-gold-rgb), 0.5);
+}
+
+.hh-bar {
+  background: var(--a-line);
+}
+
+.hh-bar span {
+  background: var(--a-accent);
+}
+
+.hh-head h2 .hh-ta,
+.hh-continue-btn .hh-ta,
+.hh-continue-btn svg,
+.hh-link-btn,
+.hh-open {
+  color: var(--a-accent-text);
+}
+
+/* The eight collection colours stay, as soft dark tints. */
+.hh-collection-icon {
+  background: var(--a-surface-2);
+  color: var(--tone-dark, var(--a-accent-text));
+}
+
+.hh-tone-stories { --tone-dark: #b9a7ff; }
+.hh-tone-songs { --tone-dark: #f08cc4; }
+.hh-tone-history { --tone-dark: var(--pal-button); }
+.hh-tone-traditions { --tone-dark: #6fd3a8; }
+.hh-tone-festivals { --tone-dark: #ff9a5c; }
+.hh-tone-arts { --tone-dark: #7fb2ff; }
+.hh-tone-practices { --tone-dark: #e0b98a; }
+.hh-tone-study { --tone-dark: #c9c4f0; }
+
+.hh-item-art {
+  background: var(--a-surface-2);
+  color: var(--tone-dark, var(--a-accent-text));
+}
+
+.hh-item-kicker {
+  color: var(--tone-dark, var(--a-accent-text));
+}
+
+.hh-item-badge,
+.hh-item-mark {
+  color: var(--a-text);
+  background: var(--a-surface);
+  box-shadow: inset 0 0 0 1px var(--a-line-strong);
+}
+
+.hh-item-mark[aria-pressed="true"] {
+  color: var(--a-on-accent);
+  background: var(--a-accent);
+}
+
+.hh-done-tag {
+  color: var(--a-done, #6fd3a8);
+}
+
+/* Search, filters and chips. */
+.hh-search input,
+.hh-select select {
+  color: var(--a-text);
+}
+
+.hh-search input::placeholder {
+  color: var(--a-soft);
+}
+
+.hh-search:focus-within {
+  border-color: var(--a-accent);
+  box-shadow: 0 0 0 3px rgba(var(--pal-gold-rgb), 0.22);
+}
+
+.hh-search-clear {
+  color: var(--a-text);
+  background: var(--a-line);
+}
+
+.hh-select select {
+  background-color: var(--a-surface);
+  border-color: var(--a-line-strong);
+  color-scheme: dark;
+}
+
+.hh-chip {
+  color: var(--a-text);
+  background: var(--a-surface-2);
+  border-color: var(--a-line-strong);
+}
+
+.hh-chip:hover {
+  border-color: rgba(var(--pal-gold-rgb), 0.55);
+}
+
+.hh-chip[aria-pressed="true"] {
+  color: var(--a-on-accent);
+  background: var(--a-accent);
+  border-color: var(--a-accent);
+}
+
+/* Reader dialog. */
+.hh-reader-backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.hh-reader {
+  color: var(--a-text);
+  background: var(--a-bg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 40px 80px -30px rgba(0, 0, 0, 0.9);
+}
+
+.hh-reader-head {
+  background: var(--a-surface-2);
+}
+
+.hh-reader-title .hh-ta {
+  color: var(--tone-dark, var(--a-accent-text));
+}
+
+.hh-verse {
+  background: rgba(var(--pal-gold-rgb), 0.1);
+}
+
+.hh-verse-ta {
+  color: var(--a-accent-text);
+}
+
+.hh-verse-tr,
+.hh-points {
+  color: var(--a-soft);
+}
+
+.hh-verse figcaption {
+  color: var(--a-accent-text);
+}
+
+.kid-app:has(.hh) .k-main {
+  overflow-x: clip;
+}
+
+/* Hero text and decorations follow the appearance (the original hero used white on violet). */
+.hh-hero .hh-hero-text {
+  color: var(--a-soft);
+}
+
+.hh-gopuram,
+.hh-kolam,
+.hh-float-letter {
+  color: var(--a-deco);
+}
+
+/* Light appearance: collection colours use their deeper original tones. */
+.kid-app[data-appearance="light"] [class*="hh-tone-"] {
+  --tone-dark: var(--tone);
+  --a-done: #2f7a45;
+}
+
+/* Story Arena (கதைக்களம்): a row of landscape poster cards, like the mobile Home. */
+.hh-arena-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hh-arena-head .hh-link-btn {
+  flex: none;
+  text-decoration: none;
+}
+
+.hh-arena-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(240px, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 2px 2px 10px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.hh-arena-row > li {
+  scroll-snap-align: start;
+}
+
+.hh-arena-card {
+  display: grid;
+  height: 100%;
+  align-content: start;
+  overflow: hidden;
+  border: 1px solid var(--hh-line);
+  border-radius: 20px;
+  color: var(--hh-ink);
+  background: var(--a-surface, var(--hh-card));
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.hh-arena-card:hover {
+  border-color: var(--hh-gold);
+  transform: translateY(-2px);
+}
+
+.hh-arena-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 1;
+  color: var(--hh-gold-ink);
+  background: var(--hh-line);
+}
+
+.hh-arena-art {
+  overflow: hidden;
+}
+
+.hh-arena-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hh-arena-tag {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.hh-arena-text {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px 14px;
+}
+
+.hh-arena-ta {
+  color: var(--hh-gold-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.hh-arena-name {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.hh-arena-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--hh-gold-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-arena-card {
+    transition: none;
+  }
+
+  .hh-arena-card:hover {
+    transform: none;
+  }
+}
+
+/* Moral Stories (நீதிக் கதைகள்): story covers hang from a golden rope as swaying lanterns. */
+.hh-lanterns {
+  --lantern-slot: clamp(118px, 16vw, 170px);
+  position: relative;
+  overflow: hidden;
+  padding: 8px 0 18px;
+  border-radius: 24px;
+  border: 1px solid var(--hh-line);
+  background: var(--a-surface, var(--hh-card));
+}
+
+.hh-rope {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 100%;
+  height: 28px;
+  overflow: visible;
+}
+
+.hh-rope path {
+  fill: none;
+  stroke: var(--hh-gold);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.hh-lantern-track {
+  position: relative;
+  /* Room for the string, the enlarged middle lantern and its tassel. */
+  height: calc(var(--lantern-slot) * 0.68 * 4 / 3 * 1.18 + 84px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hh-lantern {
+  position: absolute;
+  top: 0;
+  /* Placed round the chosen lantern, which sits in the middle of the panel. */
+  left: calc(50% + (var(--lantern-offset, 0) - 0.5) * var(--lantern-slot));
+  display: grid;
+  justify-items: center;
+  width: var(--lantern-slot);
+  transition: left 0.7s cubic-bezier(0.34, 1.3, 0.64, 1);
+  padding-top: 14px;
+  transform-origin: 50% 0;
+  animation: hh-lantern-sway 3.6s ease-in-out infinite alternate;
+  animation-delay: var(--sway-delay, 0s);
+}
+
+.hh-lantern.is-jumping {
+  transition: none;
+}
+
+@keyframes hh-lantern-sway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+.hh-lantern-string {
+  width: 2px;
+  height: 26px;
+  background: var(--hh-gold);
+}
+
+.hh-lantern-body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--lantern-slot) * 0.68);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid var(--hh-gold);
+  border-radius: 40% 40% 34% 34% / 22% 22% 18% 18%;
+  color: var(--hh-gold-ink);
+  background: var(--hh-card);
+  font: inherit;
+  cursor: var(--cursor-point);
+  transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.4s;
+}
+
+.hh-lantern-body img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hh-lantern-glyph {
+  font-family: "Noto Serif Tamil", "Nirmala UI", serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  opacity: 0.55;
+}
+
+.hh-lantern.is-active .hh-lantern-body {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 4px rgba(var(--pal-gold-rgb), 0.22), 0 0 36px 6px rgba(var(--pal-gold-rgb), 0.45);
+}
+
+.hh-lantern.is-active .hh-lantern-glyph {
+  opacity: 0.9;
+}
+
+.hh-lantern-tassel {
+  width: 10px;
+  height: 16px;
+  margin-top: 6px;
+  border-radius: 0 0 6px 6px;
+  background: var(--hh-gold);
+}
+
+.hh-lantern.is-active .hh-lantern-tassel {
+  margin-top: 16px;
+}
+
+/* Unlit lanterns until stories are published. */
+.hh-lanterns.is-empty .hh-lantern-body {
+  cursor: default;
+  border-style: dashed;
+}
+
+.hh-lanterns.is-empty .hh-lantern.is-active .hh-lantern-body {
+  box-shadow: 0 0 24px 2px rgba(var(--pal-gold-rgb), 0.25);
+}
+
+.hh-lantern-nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--hh-line);
+  border-radius: 50%;
+  color: var(--hh-ink);
+  background: var(--a-surface, var(--hh-card));
+  cursor: var(--cursor-point);
+  transform: translateY(-50%);
+}
+
+.hh-lantern-nav:hover {
+  border-color: var(--hh-gold);
+}
+
+.hh-lantern-nav--prev {
+  left: 10px;
+}
+
+.hh-lantern-nav--next {
+  right: 10px;
+}
+
+.hh-lantern-caption {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.hh-lantern-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.4em;
+  margin: 0;
+  font-family: "Nunito", "Noto Serif Tamil", system-ui, sans-serif;
+  font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+  font-weight: 800;
+  color: var(--hh-ink);
+}
+
+.hh-lantern-word {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.hh-lantern-letter {
+  display: inline-block;
+}
+
+.hh-lantern-listen {
+  text-decoration: none;
+}
+
+/* Everything rests under reduced motion. */
+.hh-lanterns.is-still .hh-lantern {
+  animation: none;
+}
+
+.hh-lanterns.is-still .hh-lantern,
+.hh-lanterns.is-still .hh-lantern-body {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-lantern {
+    animation: none;
+  }
+
+  .hh-lantern,
+  .hh-lantern-body {
+    transition: none;
+  }
+}
+
+/* General Knowledge (பொது அறிவு): entry card to the World globe. */
+.hh-gk-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  border-radius: 24px;
+  border: 1px solid var(--hh-line);
+  color: var(--hh-ink);
+  background: var(--a-surface, var(--hh-card));
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+
+.hh-gk-card:hover {
+  border-color: var(--hh-gold);
+}
+
+.hh-gk-globe {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #4fa3e0;
+  box-shadow: 0 0 28px 2px rgba(79, 163, 224, 0.35);
+}
+
+.hh-gk-text strong {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.hh-gk-text span {
+  color: var(--hh-soft);
+}
+
+.hh-gk-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--hh-gold-ink);
+  font-weight: 800;
+}
+
+@media (max-width: 520px) {
+  .hh-gk-card {
+    grid-template-columns: auto 1fr;
+  }
+
+  .hh-gk-go {
+    grid-column: 1 / -1;
+  }
+}
+
+/* More to explore: three glassy circles, two on top and one centred below, all evenly spaced. */
+.hh-orbs {
+  --orb: clamp(220px, 27vw, 340px);
+  --orb-gap: clamp(28px, 4vw, 56px);
+  display: grid;
+  grid-template-columns: repeat(2, var(--orb));
+  justify-content: center;
+  column-gap: var(--orb-gap);
+  margin: clamp(20px, 3vw, 36px) 0 clamp(12px, 2vw, 24px);
+  padding: 0;
+  list-style: none;
+}
+
+.hh-orb:last-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  /* Sit the bottom circle in the gap so all three centres are the same distance apart (a triangle). */
+  margin-top: calc((var(--orb) + var(--orb-gap)) * 0.866 - var(--orb));
+}
+
+.hh-orb-float {
+  perspective: 800px;
+}
+
+.hh-orb-disc {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: var(--orb);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  /* Glass rim: a frosted ring around the picture. */
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 24px 50px -24px rgba(0, 0, 0, 0.75),
+    0 0 40px -10px rgba(var(--pal-gold-rgb), 0.25);
+  transform-style: preserve-3d;
+  cursor: default;
+}
+
+.hh-orb-img {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.hh-orb-tint {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: none;
+}
+
+.hh-orb-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.hh-orb-label {
+  position: relative;
+  margin-bottom: 14%;
+  padding: 6px 16px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 800;
+  font-size: clamp(0.9rem, 1.6vw, 1.15rem);
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+@media (max-width: 560px) {
+  .hh-orbs {
+    --orb: calc((100vw - 64px) / 2);
+    --orb-gap: 16px;
+  }
+}
+
+/* Library home: no jungle picture behind the hero; the page is plain (black in Dark, off-white in Light).
+   Other app pages keep the picture. */
+.kid-app:has(.hh) .k-bg {
+  background: var(--a-bg);
+}
+
+/* With no picture behind it, the hero uses the same card surface as the cards below so its edge still shows. */
+.kid-app:has(.hh) .hh-hero {
+  background: var(--a-surface-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ==========================================================================
+   Library home in the site palette (blush and plum, defined in index.css):
+   the gold rings, glows, line drawings and placeholders on this page.
+   ========================================================================== */
+/* Gold for the fills and rings (lantern rope and outlines, tassels, selected edges). */
+.kid-app[data-appearance]:has(.hh) .hh {
+  --hh-gold: var(--pal-gold);
+}
+
+.kid-app[data-appearance]:has(.hh) .hh-card,
+.kid-app[data-appearance]:has(.hh) .hh-hero {
+  box-shadow: inset 0 0 0 1px var(--a-line), var(--a-shadow);
+}
+
+.kid-app[data-appearance]:has(.hh) .hh-bar span {
+  background: rgba(var(--pal-gold-rgb), 0.7);
+}
+
+/* The hero's sun glows gold, and its line drawings take the gold tone. */
+.kid-app[data-appearance]:has(.hh) .hh-sun {
+  background: transparent;
+}
+
+.kid-app[data-appearance]:has(.hh) .hh-kolam,
+.kid-app[data-appearance]:has(.hh) .hh-gopuram {
+  color: rgba(var(--pal-gold-rgb), 0.5);
+}
+
+/* The circles' rim and glow follow the gold. */
+.kid-app[data-appearance]:has(.hh) .hh-orb-disc {
+  background: color-mix(in srgb, var(--pal-card) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--pal-highlight),
+    inset 0 0 0 1px rgba(var(--pal-gold-rgb), 0.4),
+    0 24px 50px -26px rgba(var(--pal-shadow-rgb), 0.45),
+    0 0 40px -12px rgba(var(--pal-gold-rgb), 0.4);
+}
+
+/* Story Arena: button-colour tags, warm placeholders. Moral Stories: gold lantern glow. */
+.kid-app[data-appearance]:has(.hh) .hh-arena-tag {
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+}
+
+.kid-app[data-appearance]:has(.hh) .hh-arena-art {
+  color: var(--pal-gold-text);
+  background: var(--pal-place-1);
+}
+
+.kid-app[data-appearance]:has(.hh) .hh-lantern.is-active .hh-lantern-body {
+  box-shadow: 0 0 0 4px rgba(var(--pal-gold-rgb), 0.18), 0 0 36px 6px rgba(var(--pal-gold-rgb), 0.38);
+}
+
+.kid-app[data-appearance]:has(.hh) .hh-lanterns.is-empty .hh-lantern.is-active .hh-lantern-body {
+  box-shadow: 0 0 24px 2px rgba(var(--pal-gold-rgb), 0.3);
+}
+
+
+/* ==========================================================================
+   Library home: glass boxes over the site's drifting glow (index.css).
+   Every box is see-through glass with a
+   light top edge; on hover it lifts a little and a soft light sweeps across.
+   The hero has a rose-gold light travelling round its edge. All motion stops
+   when the device asks for reduced motion.
+   ========================================================================== */
+/* The drifting glow now sits behind every page (index.css); this page shows it with no jungle picture. */
+html[data-appearance] .kid-app[data-appearance]:has(.hh) .k-bg {
+  background: none;
+}
+
+/* The glass. */
+.kid-app[data-appearance]:has(.hh) :is(.hh-card, .hh-hero, .hh-arena-card, .hh-lanterns, .hh-gk-card, .hh-collection) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--pal-card) 52%, transparent);
+  backdrop-filter: blur(20px) saturate(1.45);
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  border-color: rgba(var(--pal-ink-rgb), 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.1),
+    0 24px 48px -30px rgba(var(--pal-shadow-rgb), var(--pal-shadow-strength));
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+
+.kid-app[data-appearance="light"]:has(.hh) :is(.hh-card, .hh-hero, .hh-arena-card, .hh-lanterns, .hh-gk-card, .hh-collection) {
+  background: color-mix(in srgb, var(--pal-card) 62%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.08),
+    0 24px 48px -30px rgba(var(--pal-shadow-rgb), var(--pal-shadow-strength));
+}
+
+/* A soft light that sweeps across a box on hover. */
+.kid-app[data-appearance]:has(.hh) :is(.hh-card, .hh-arena-card, .hh-gk-card, .hh-collection)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: transparent;
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  pointer-events: none;
+  transition: background-position 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kid-app[data-appearance="light"]:has(.hh) :is(.hh-card, .hh-arena-card, .hh-gk-card, .hh-collection)::after {
+  background-image: none;
+}
+
+.kid-app[data-appearance]:has(.hh) :is(.hh-card, .hh-arena-card, .hh-gk-card, .hh-collection):hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(var(--pal-gold-rgb), 0.35),
+    0 30px 60px -30px rgba(var(--pal-shadow-rgb), var(--pal-shadow-strength)),
+    0 0 36px -12px rgba(var(--pal-gold-rgb), 0.35);
+}
+
+.kid-app[data-appearance]:has(.hh) :is(.hh-card, .hh-arena-card, .hh-gk-card, .hh-collection):hover::after {
+  background-position: -30% 0;
+}
+
+/* The hero: a rose-gold light travelling slowly round its edge. */
+@property --hh-edge-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.kid-app[data-appearance]:has(.hh) .hh-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: transparent;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: hh-edge-spin 9s linear infinite;
+}
+
+@keyframes hh-edge-spin {
+  to {
+    --hh-edge-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kid-app[data-appearance]:has(.hh) .hh-hero::after {
+    animation: none;
+  }
+  .kid-app[data-appearance]:has(.hh) :is(.hh-card, .hh-arena-card, .hh-gk-card, .hh-collection),
+  .kid-app[data-appearance]:has(.hh) :is(.hh-card, .hh-arena-card, .hh-gk-card, .hh-collection)::after {
+    transition: none;
+  }
+  .kid-app[data-appearance]:has(.hh) :is(.hh-card, .hh-arena-card, .hh-gk-card, .hh-collection):hover {
+    transform: none;
+  }
+}
+
+/* A circle that opens a page (Family opens Categories): the link covers the whole disc. */
+.hh-orb-disc--link {
+  cursor: var(--cursor-point);
+}
+
+.hh-orb-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 50%;
+}
+
+/* Drawn just inside the edge, because the disc clips anything outside it. */
+.hh-orb-link:focus-visible {
+  outline: 3px solid var(--pal-gold-text);
+  outline-offset: -5px;
+}
+
+/* No gradients on the site: solid colours only. These keep the shapes and shades that matter. */
+/* The globe's continents: solid hard-edged shapes on a solid blue sea. */
+.hh-gk-globe {
+  background:
+    radial-gradient(ellipse 34% 26% at 62% 40%, #f4a261 60%, transparent 61%),
+    radial-gradient(ellipse 20% 28% at 38% 62%, #e9c46a 60%, transparent 61%),
+    radial-gradient(ellipse 16% 12% at 40% 30%, #b388eb 60%, transparent 61%),
+    #2b6cb0;
+}
+
+/* A flat shade over each circle's picture so its label stays readable. */
+.hh-orb-tint {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* The hero's sun: a soft flat disc. */
+.hh-sun {
+  background: rgba(var(--pal-gold-rgb), 0.16);
 }

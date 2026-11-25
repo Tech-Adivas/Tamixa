@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { register, authStorage, getMe } from "../lib/api";
 import { useAuth } from "../contexts/AuthContext";
 import { AuthGlassCard } from "../components/AuthGlassCard";
+import { AuthBrandSlides } from "../components/AuthBrandSlides";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -49,6 +50,7 @@ export default function Register() {
   return (
     <main className="auth-shell" role="main" aria-label="Registration page">
       <div className="auth-shell-brand">
+        <AuthBrandSlides />
         <div className="auth-shell-brand-inner">
           <Link to="/" className="auth-shell-brand-logo">
             <img src="/tamixa-app-icon.png" alt="Tamixa" width={112} height={112} className="auth-shell-brand-logo-img" />

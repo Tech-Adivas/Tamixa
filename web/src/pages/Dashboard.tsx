@@ -20,6 +20,7 @@ import {
   interactivePracticeBadgeLabel,
 } from "../lib/storyListenerUi";
 import { ROUTES } from "../lib/appRoutes";
+import { CoverImage } from "../components/CoverImage";
 
 function formatResumeMeta(positionSeconds: number): string {
   if (positionSeconds < 60) {
@@ -200,9 +201,7 @@ export default function Dashboard() {
                       className="poster-card dash-poster-card"
                     >
                       <div className="poster-card-cover poster-card-placeholder--default-cover" aria-hidden>
-                        {img ? (
-                          <img src={img} alt="" className="dash-poster-card-img" />
-                        ) : null}
+                        <CoverImage src={img} className="dash-poster-card-img" fallback={<img src="/story-card-default.png" alt="" className="dash-poster-card-img" />} />
                       </div>
                       {isFunStory(s.theme, s.category) ? (
                         <span className="stories-fun-badge">{funCornerBadgeLabel()}</span>
@@ -245,11 +244,7 @@ export default function Dashboard() {
                       className="poster-card dash-poster-card"
                     >
                       <div className="poster-card-cover poster-card-placeholder--default-cover" aria-hidden>
-                        {cover ? (
-                          <img src={cover} alt="" className="dash-poster-card-img" />
-                        ) : (
-                          <span className="dash-poster-card-fallback" aria-hidden />
-                        )}
+                        <CoverImage src={cover} className="dash-poster-card-img" fallback={<span className="dash-poster-card-fallback" aria-hidden />} />
                         {pct != null ? (
                           <span className="dash-resume-progress" style={{ width: `${pct}%` }} aria-hidden />
                         ) : null}

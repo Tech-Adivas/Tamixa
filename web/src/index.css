@@ -2,35 +2,35 @@
 
 :root {
   /* Brand palette */
-  --tamixa-blue: #8f7cf0;
-  --tamixa-purple: #c7b4f5;
-  --tamixa-yellow: #f2c14e;
-  --tamixa-orange: #d4a440;
-  --tamixa-pink: #8f7cf0;
-  --tamixa-indigo: #5a2dd6;
+  --tamixa-blue: var(--pal-button);
+  --tamixa-purple: var(--pal-button-hover);
+  --tamixa-yellow: var(--pal-button);
+  --tamixa-orange: var(--pal-button);
+  --tamixa-pink: var(--pal-button);
+  --tamixa-indigo: var(--pal-gold-text);
 
   /* Gradients — sunset / lantern (primary actions) */
-  --tamixa-gradient-primary: linear-gradient(180deg, #f7d27a 0%, #d4a440 100%);
-  --tamixa-gradient-reward: linear-gradient(135deg, #f6dc94 0%, #d4a440 55%, #8f7cf0 100%);
-  --tamixa-gradient-page: linear-gradient(160deg, #fbf8f2 0%, #f2eefb 100%);
-  --tamixa-gradient-page-dark: linear-gradient(180deg, #0e0a26 0%, #1b1450 70%, #2b1f64 100%);
+  --tamixa-gradient-primary: var(--pal-button);
+  --tamixa-gradient-reward: var(--pal-button);
+  --tamixa-gradient-page: #f6f6f4;
+  --tamixa-gradient-page-dark: #111113;
 
   /* Surfaces — cozy evening “story nook” */
-  --tamixa-bg: #0e0a26;
-  --tamixa-surface: #1c1650;
-  --tamixa-surface-variant: #2a2263;
-  --tamixa-border: rgba(199, 184, 255, 0.16);
-  --tamixa-cream: #fbf8f2;
-  --tamixa-lavender: #d9d1ff;
-  --tamixa-gray: #b4aed0;
+  --tamixa-bg: #0a0a0b;
+  --tamixa-surface: #161618;
+  --tamixa-surface-variant: #1d1d20;
+  --tamixa-border: rgba(255, 255, 255, 0.16);
+  --tamixa-cream: #f6f6f4;
+  --tamixa-lavender: #e9e9e6;
+  --tamixa-gray: #a9a9a6;
   --tamixa-input-bg: #fffdfb;
   --tamixa-input-text: #1c1917;
   --tamixa-error: #fca5a5;
   --tamixa-error-bg: rgba(248, 113, 113, 0.12);
 
   /* Legacy gold (now accent / reward) */
-  --tamixa-gold: #f2c14e;
-  --tamixa-gold-light: #d4a440;
+  --tamixa-gold: var(--pal-button);
+  --tamixa-gold-light: var(--pal-button);
 
   /* Spacing tokens (8dp grid - aligned with mobile P0 enhancements) */
   --spacing-xs: 0.25rem;    /* 4px */
@@ -60,8 +60,8 @@
   --tamixa-radius-xl: 1.25rem;    /* 20px - cardRadiusLarge */
   --tamixa-radius-2xl: 1.5rem;    /* 24px - dialogRadius, buttonRadius */
   --tamixa-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-  --tamixa-shadow-hover: 0 8px 24px rgba(90, 45, 214, 0.35);
-  --tamixa-shadow-glow: 0 10px 28px -10px rgba(212, 164, 64, 0.7);
+  --tamixa-shadow-hover: 0 8px 24px rgba(var(--pal-gold-rgb), 0.35);
+  --tamixa-shadow-glow: 0 10px 28px -10px rgba(var(--pal-gold-rgb), 0.7);
   --tamixa-shadow-card: 0 2px 8px -2px rgba(0, 0, 0, 0.15), 0 4px 12px -4px rgba(0, 0, 0, 0.1);
   
   /* Motion — aligned with mobile P0 enhancements */
@@ -75,10 +75,10 @@
   /* Accessibility — P0 enhancement */
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
-  --focus-ring-color: #f2c14e;
+  --focus-ring-color: var(--pal-button);
 
   /* Typography — storybook display + friendly body */
-  --font-display: "Fraunces", "Georgia", "Times New Roman", serif;
+  --font-display: "Nunito", "Noto Serif Tamil", "Inter", system-ui, sans-serif;
   --font-body: "Nunito", system-ui, sans-serif;
   --font-size-base: 16px;
   --font-size-scale: 1;
@@ -94,10 +94,7 @@ body {
   font-family: var(--font-body);
   font-size: calc(var(--font-size-base) * var(--font-size-scale));
   background-color: var(--tamixa-bg);
-  background-image:
-    radial-gradient(ellipse 120% 70% at 50% -15%, rgba(90, 45, 214, 0.35) 0%, transparent 55%),
-    radial-gradient(ellipse 90% 55% at 100% 100%, rgba(212, 164, 64, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse 70% 45% at 0% 80%, rgba(143, 124, 240, 0.08) 0%, transparent 45%);
+  background-image: none;
   background-attachment: fixed;
   color: var(--tamixa-cream);
   line-height: 1.55;
@@ -331,8 +328,8 @@ body.high-contrast .btn-outline {
 .field select:focus,
 .field textarea:focus {
   outline: none;
-  border-color: #f2c14e;
-  box-shadow: 0 0 0 3px rgba(242, 193, 78, 0.22);
+  border-color: var(--pal-gold);
+  box-shadow: 0 0 0 3px rgba(var(--pal-gold-rgb), 0.22);
 }
 
 .field textarea {
@@ -363,8 +360,8 @@ body.high-contrast .btn-outline {
   min-width: 24px;
   min-height: 24px;
   max-width: none;
-  accent-color: #d4a440;
-  cursor: pointer;
+  accent-color: var(--pal-gold-text);
+  cursor: var(--cursor-point);
   flex-shrink: 0;
 }
 
@@ -385,7 +382,7 @@ body.high-contrast .btn-outline {
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   font-size: 1rem;
   font-family: var(--font-body);
   font-weight: 700;
@@ -416,14 +413,14 @@ body.high-contrast .btn-outline {
 
 .btn-outline {
   background: transparent;
-  border: 2px solid rgba(242, 193, 78, 0.55);
-  color: #f6dc94;
+  border: 2px solid rgba(var(--pal-gold-rgb), 0.55);
+  color: var(--pal-gold-text);
 }
 
 .btn-outline:hover:not(:disabled) {
-  background: rgba(242, 193, 78, 0.12);
-  border-color: rgba(242, 193, 78, 0.75);
-  color: #fbf8f2;
+  background: rgba(var(--pal-gold-rgb), 0.12);
+  border-color: rgba(var(--pal-gold-rgb), 0.75);
+  color: #f6f6f4;
 }
 
 .btn-sm {
@@ -438,14 +435,14 @@ body.high-contrast .btn-outline {
 
 .btn-ghost {
   background: transparent;
-  border: 1px solid rgba(242, 193, 78, 0.25);
-  color: #f6dc94;
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.25);
+  color: var(--pal-gold-text);
   border-radius: 9999px;
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: rgba(242, 193, 78, 0.1);
-  color: #fbf8f2;
+  background: rgba(var(--pal-gold-rgb), 0.1);
+  color: #f6f6f4;
 }
 
 .fav-active {
@@ -493,12 +490,7 @@ body.high-contrast .btn-outline {
 .page-header-tamixa {
   border-radius: 1.25rem;
   border: 1px solid var(--tamixa-border);
-  background: linear-gradient(
-    to right,
-    rgba(242, 193, 78, 0.08),
-    rgba(143, 124, 240, 0.04),
-    transparent
-  );
+  background: transparent;
   padding: 1.25rem 1.5rem;
   margin-bottom: 1.5rem;
 }
@@ -566,7 +558,7 @@ body.high-contrast .btn-outline {
   background: var(--tamixa-surface-variant);
   color: var(--tamixa-cream);
   border-radius: var(--tamixa-radius-lg);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 0.95rem;
@@ -579,9 +571,9 @@ body.high-contrast .btn-outline {
 }
 
 .tab.active {
-  background: linear-gradient(125deg, rgba(242, 193, 78, 0.35) 0%, rgba(212, 164, 64, 0.25) 100%);
-  color: #fbf8f2;
-  border-color: rgba(242, 193, 78, 0.5);
+  background: transparent;
+  color: #f6f6f4;
+  border-color: rgba(var(--pal-gold-rgb), 0.5);
 }
 
 /* Cards */
@@ -611,8 +603,8 @@ body.high-contrast .btn-outline {
 }
 
 .story-card:hover {
-  border-color: rgba(242, 193, 78, 0.45);
-  box-shadow: var(--tamixa-shadow-card), 0 0 0 1px rgba(212, 164, 64, 0.12);
+  border-color: rgba(var(--pal-gold-rgb), 0.45);
+  box-shadow: var(--tamixa-shadow-card), 0 0 0 1px rgba(var(--pal-gold-rgb), 0.12);
 }
 
 .story-card-flex {
@@ -772,7 +764,7 @@ body.high-contrast .btn-outline {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--tamixa-surface) 0%, var(--tamixa-surface-variant) 100%);
+  background: var(--tamixa-surface);
   color: var(--tamixa-gray);
   font-size: 1.75rem;
   font-family: var(--font-display);
@@ -811,9 +803,9 @@ body.high-contrast .btn-outline {
 }
 
 .soundscape-chip-active {
-  background: rgba(242, 193, 78, 0.18);
-  border-color: rgba(212, 164, 64, 0.65);
-  color: #f6dc94;
+  background: rgba(var(--pal-gold-rgb), 0.18);
+  border-color: rgba(var(--pal-gold-rgb), 0.65);
+  color: var(--pal-gold-text);
 }
 
 /* Stories search */
@@ -880,8 +872,8 @@ body.high-contrast .btn-outline {
 
 .stories-search-input:focus {
   outline: none;
-  border-color: #f2c14e;
-  box-shadow: 0 0 0 3px rgba(242, 193, 78, 0.2);
+  border-color: var(--pal-gold);
+  box-shadow: 0 0 0 3px rgba(var(--pal-gold-rgb), 0.2);
 }
 
 /* Subscription plan card – Tamixa aligned */
@@ -893,7 +885,7 @@ body.high-contrast .btn-outline {
   transition: box-shadow 0.2s, border-color 0.2s;
 }
 .subscription-plan-card:hover {
-  border-color: rgba(242, 193, 78, 0.35);
+  border-color: rgba(var(--pal-gold-rgb), 0.35);
   box-shadow: var(--tamixa-shadow-card);
 }
 .subscription-plan-card .btn {
@@ -926,12 +918,7 @@ body.high-contrast .btn-outline {
 
 /* Skeleton */
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--tamixa-surface-variant) 25%,
-    var(--tamixa-surface) 50%,
-    var(--tamixa-surface-variant) 75%
-  );
+  background: var(--tamixa-surface);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.5s infinite;
   border-radius: var(--tamixa-radius-md);
@@ -978,7 +965,7 @@ body.high-contrast .btn-outline {
   top: 0;
   z-index: 50;
   border-bottom: 1px solid var(--tamixa-border);
-  background: rgba(28, 22, 80, 0.82);
+  background: rgba(20, 20, 22, 0.82);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -1058,13 +1045,7 @@ body.high-contrast .btn-outline {
   transform: translateX(-50%);
   width: min(900px, 140vw);
   height: min(500px, 80vw);
-  background: radial-gradient(
-    ellipse at center,
-    rgba(242, 193, 78, 0.2) 0%,
-    rgba(212, 164, 64, 0.12) 35%,
-    rgba(143, 124, 240, 0.08) 55%,
-    transparent 70%
-  );
+  background: transparent;
   pointer-events: none;
 }
 
@@ -1083,7 +1064,7 @@ body.high-contrast .btn-outline {
   font-family: var(--font-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #f2c14e;
+  color: var(--pal-gold-text);
 }
 
 .marketing-hero-title {
@@ -1127,13 +1108,13 @@ body.high-contrast .btn-outline {
 
 .marketing-hero-btn-secondary {
   min-width: 168px;
-  border-color: rgba(242, 193, 78, 0.55);
+  border-color: rgba(var(--pal-gold-rgb), 0.55);
   color: #fef9c3;
 }
 
 .marketing-hero-btn-secondary:hover:not(:disabled) {
-  background: rgba(242, 193, 78, 0.14);
-  color: #fbf8f2;
+  background: rgba(var(--pal-gold-rgb), 0.14);
+  color: #f6f6f4;
 }
 
 .marketing-features {
@@ -1186,20 +1167,20 @@ body.high-contrast .btn-outline {
   padding: 1.35rem 1.25rem;
   border-radius: 1.25rem;
   border: 1px solid var(--tamixa-border);
-  background: linear-gradient(165deg, rgba(42, 34, 99, 0.55) 0%, rgba(28, 22, 80, 0.35) 100%);
+  background: transparent;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .marketing-feature-card:hover {
-  border-color: rgba(242, 193, 78, 0.4);
-  box-shadow: 0 12px 40px -12px rgba(212, 164, 64, 0.15);
+  border-color: rgba(var(--pal-gold-rgb), 0.4);
+  box-shadow: 0 12px 40px -12px rgba(var(--pal-gold-rgb), 0.15);
 }
 
 .marketing-feature-icon {
   font-size: 1.35rem;
   margin-bottom: 0.65rem;
   font-family: var(--font-body);
-  filter: drop-shadow(0 2px 6px rgba(242, 193, 78, 0.25));
+  filter: drop-shadow(0 2px 6px rgba(var(--pal-gold-rgb), 0.25));
 }
 
 .marketing-feature-title {
@@ -1219,8 +1200,8 @@ body.high-contrast .btn-outline {
 .marketing-cta-band {
   margin: 0 1rem 2rem;
   border-radius: 1.5rem;
-  border: 1px solid rgba(242, 193, 78, 0.28);
-  background: linear-gradient(135deg, rgba(242, 193, 78, 0.12) 0%, rgba(143, 124, 240, 0.1) 50%, rgba(143, 124, 240, 0.06) 100%);
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.28);
+  background: transparent;
 }
 
 @media (min-width: 768px) {
@@ -1255,7 +1236,7 @@ body.high-contrast .btn-outline {
   padding: 1.25rem 1rem 1.5rem;
   border-top: 1px solid var(--tamixa-border);
   text-align: center;
-  background: rgba(28, 22, 80, 0.35);
+  background: rgba(20, 20, 22, 0.35);
 }
 
 .marketing-footer-nav {
@@ -1300,7 +1281,7 @@ body.high-contrast .btn-outline {
   font-size: 0.875rem;
   font-weight: 700;
   color: #1a1a1a;
-  background: linear-gradient(135deg, #f6dc94 0%, #f2c14e 100%);
+  background: var(--pal-button-hover);
   border: none;
   border-radius: 0 0 var(--tamixa-radius-md) 0;
   text-decoration: none;
@@ -1329,10 +1310,7 @@ body.high-contrast .btn-outline {
 .app-shell {
   min-height: 100vh;
   display: flex;
-  background:
-    radial-gradient(ellipse 130% 85% at 95% 5%, rgba(212, 164, 64, 0.1) 0%, transparent 52%),
-    radial-gradient(ellipse 90% 60% at 0% 95%, rgba(143, 124, 240, 0.07) 0%, transparent 48%),
-    var(--tamixa-bg);
+  background: var(--tamixa-bg);
 }
 
 .app-shell-nav-toggle {
@@ -1351,7 +1329,7 @@ body.high-contrast .btn-outline {
   border-radius: var(--tamixa-radius-md);
   background: var(--tamixa-surface-variant);
   border: 1px solid var(--tamixa-border);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   align-items: center;
   transition: background var(--tamixa-duration-standard) var(--tamixa-ease-in-out);
 }
@@ -1381,7 +1359,7 @@ body.high-contrast .btn-outline {
   background: rgba(0, 0, 0, 0.55);
   border: none;
   padding: 0;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   animation: app-scrim-in var(--tamixa-duration-standard) var(--tamixa-ease-out-expo) forwards;
 }
 
@@ -1400,7 +1378,7 @@ body.high-contrast .btn-outline {
   display: flex;
   flex-direction: column;
   padding: 1.25rem 1rem 1rem;
-  background: linear-gradient(185deg, #241c5c 0%, #18124a 45%, #0e0a26 100%);
+  background: #0e0e10;
   border-right: 1px solid var(--tamixa-border);
   box-shadow: 8px 0 36px rgba(0, 0, 0, 0.35);
   transform: translateX(-100%);
@@ -1466,7 +1444,7 @@ body.high-contrast .btn-outline {
   letter-spacing: 0.04em;
   text-transform: none;
   font-family: var(--font-body);
-  color: #f2c14e;
+  color: var(--pal-gold-text);
   opacity: 0.95;
 }
 
@@ -1499,10 +1477,10 @@ body.high-contrast .btn-outline {
 }
 
 .app-sidebar-link--active {
-  background: linear-gradient(135deg, rgba(242, 193, 78, 0.2) 0%, rgba(212, 164, 64, 0.12) 100%);
-  color: #fbf8f2;
-  border: 1px solid rgba(242, 193, 78, 0.35);
-  box-shadow: 0 0 20px -6px rgba(242, 193, 78, 0.35);
+  background: transparent;
+  color: #f6f6f4;
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.35);
+  box-shadow: 0 0 20px -6px rgba(var(--pal-gold-rgb), 0.35);
 }
 
 .app-sidebar-footer {
@@ -1543,7 +1521,7 @@ body.high-contrast .btn-outline {
   min-height: 3.25rem;
   padding: 0 1rem 0 3.75rem;
   border-bottom: 1px solid var(--tamixa-border);
-  background: rgba(28, 22, 80, 0.88);
+  background: rgba(20, 20, 22, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   position: sticky;
@@ -1718,9 +1696,9 @@ body.high-contrast .btn-outline {
 }
 
 .app-surface-page .page-section-card {
-  background: linear-gradient(165deg, rgba(42, 34, 99, 0.55) 0%, rgba(42, 34, 99, 0.35) 100%);
+  background: transparent;
   box-shadow: 0 10px 32px -18px rgba(0, 0, 0, 0.5);
-  border-color: rgba(199, 184, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 .app-surface-page .page-section-title {
@@ -1744,10 +1722,7 @@ body.high-contrast .btn-outline {
   margin-bottom: 1.25rem;
   border-radius: 1.5rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  background:
-    radial-gradient(ellipse 90% 70% at 0% 0%, rgba(242, 193, 78, 0.1) 0%, transparent 52%),
-    radial-gradient(ellipse 60% 50% at 100% 20%, rgba(143, 124, 240, 0.07) 0%, transparent 48%),
-    linear-gradient(165deg, rgba(22, 17, 64, 0.95) 0%, rgba(16, 12, 44, 0.92) 100%);
+  background: rgba(16, 16, 18, 0.95);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.05) inset,
     0 16px 40px -24px rgba(0, 0, 0, 0.5);
@@ -1832,13 +1807,13 @@ body.high-contrast .btn-outline {
 }
 
 .btn-hero-secondary {
-  border-color: rgba(242, 193, 78, 0.5);
+  border-color: rgba(var(--pal-gold-rgb), 0.5);
   color: #fef9c3;
 }
 
 .btn-hero-secondary:hover:not(:disabled) {
-  background: rgba(242, 193, 78, 0.14);
-  color: #fbf8f2;
+  background: rgba(var(--pal-gold-rgb), 0.14);
+  color: #f6f6f4;
 }
 
 .dash-stat-grid {
@@ -1859,13 +1834,13 @@ body.high-contrast .btn-outline {
   padding: 0.85rem 1rem;
   border-radius: 1rem;
   border: 1px solid var(--tamixa-border);
-  background: linear-gradient(165deg, rgba(36, 28, 92, 0.7) 0%, rgba(42, 34, 99, 0.4) 100%);
+  background: transparent;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .dash-stat-card:hover {
-  border-color: rgba(242, 193, 78, 0.28);
+  border-color: rgba(var(--pal-gold-rgb), 0.28);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
@@ -1888,7 +1863,7 @@ body.high-contrast .btn-outline {
   font-weight: 700;
   font-size: 1.55rem;
   letter-spacing: -0.02em;
-  color: #f6dc94;
+  color: var(--pal-gold-text);
   line-height: 1.1;
 }
 
@@ -1923,7 +1898,7 @@ body.high-contrast .btn-outline {
   font-size: 0.9rem;
   font-weight: 700;
   font-family: var(--font-body);
-  color: #f6dc94;
+  color: var(--pal-gold-text);
   text-decoration: none;
 }
 
@@ -1974,10 +1949,8 @@ body.high-contrast .btn-outline {
   padding: 1rem 1rem 1.25rem;
   margin-bottom: 1.5rem;
   border-radius: 1.25rem;
-  border: 1px solid rgba(242, 193, 78, 0.12);
-  background:
-    radial-gradient(ellipse 80% 100% at 50% -15%, rgba(242, 193, 78, 0.07) 0%, transparent 52%),
-    linear-gradient(175deg, rgba(28, 22, 80, 0.5) 0%, rgba(14, 10, 38, 0.3) 100%);
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.12);
+  background: transparent;
   box-shadow: 0 12px 36px -20px rgba(0, 0, 0, 0.4);
 }
 
@@ -2000,8 +1973,8 @@ body.high-contrast .btn-outline {
   width: 4px;
   height: 1.2em;
   border-radius: 3px;
-  background: linear-gradient(180deg, #f2c14e 0%, #b8862a 100%);
-  box-shadow: 0 0 16px -2px rgba(242, 193, 78, 0.55);
+  background: var(--pal-button);
+  box-shadow: 0 0 16px -2px rgba(var(--pal-gold-rgb), 0.55);
   flex-shrink: 0;
 }
 
@@ -2034,7 +2007,7 @@ body.high-contrast .btn-outline {
   bottom: 0;
   height: 3px;
   max-width: 100%;
-  background: linear-gradient(90deg, #d97706, #f6dc94);
+  background: #d97706;
   z-index: 4;
   border-radius: 0 0 0.85rem 0.85rem;
   pointer-events: none;
@@ -2085,7 +2058,7 @@ body.high-contrast .btn-outline {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(180deg, transparent 35%, rgba(0, 0, 0, 0.72) 100%);
+  background: transparent;
   opacity: 0;
   transition: opacity 0.22s ease;
   pointer-events: none;
@@ -2109,8 +2082,8 @@ body.high-contrast .btn-outline {
   font-size: 0.65rem;
   line-height: 1;
   color: #1a1a1a;
-  background: linear-gradient(145deg, #f6dc94 0%, #d4a440 100%);
-  box-shadow: 0 6px 20px -4px rgba(242, 193, 78, 0.65);
+  background: var(--pal-button-hover);
+  box-shadow: 0 6px 20px -4px rgba(var(--pal-gold-rgb), 0.65);
   opacity: 0;
   transition:
     opacity 0.22s ease,
@@ -2120,9 +2093,9 @@ body.high-contrast .btn-outline {
 
 .dash-poster-row .dash-poster-card:hover .poster-card-cover,
 .dash-poster-row .dash-poster-card:focus-visible .poster-card-cover {
-  border-color: rgba(242, 193, 78, 0.5);
+  border-color: rgba(var(--pal-gold-rgb), 0.5);
   box-shadow:
-    0 0 0 2px rgba(242, 193, 78, 0.28),
+    0 0 0 2px rgba(var(--pal-gold-rgb), 0.28),
     0 14px 36px -10px rgba(0, 0, 0, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
@@ -2159,8 +2132,8 @@ body.high-contrast .btn-outline {
   padding: 1.75rem 1.25rem;
   text-align: center;
   border-radius: 1.25rem;
-  border: 1px dashed rgba(242, 193, 78, 0.35);
-  background: rgba(242, 193, 78, 0.06);
+  border: 1px dashed rgba(var(--pal-gold-rgb), 0.35);
+  background: rgba(var(--pal-gold-rgb), 0.06);
 }
 
 .dash-empty-title {
@@ -2239,8 +2212,8 @@ body.high-contrast .btn-outline {
   bottom: 0.35rem;
   width: 3px;
   border-radius: 3px;
-  background: linear-gradient(180deg, #f2c14e 0%, #b8862a 100%);
-  box-shadow: 0 0 12px -2px rgba(242, 193, 78, 0.45);
+  background: var(--pal-button);
+  box-shadow: 0 0 12px -2px rgba(var(--pal-gold-rgb), 0.45);
 }
 
 .app-page-header h1 {
@@ -2264,7 +2237,7 @@ body.high-contrast .btn-outline {
 .app-section-card {
   border-radius: 1rem;
   border: 1px solid var(--tamixa-border);
-  background: linear-gradient(165deg, rgba(42, 34, 99, 0.45) 0%, rgba(28, 22, 80, 0.25) 100%);
+  background: transparent;
   padding: 1.15rem 1.25rem;
   margin-top: 0.75rem;
 }
@@ -2290,8 +2263,8 @@ body.high-contrast .btn-outline {
 .stories-hero .stories-search-input {
   max-width: 440px;
   width: 100%;
-  background: rgba(28, 22, 80, 0.65);
-  border-color: rgba(242, 193, 78, 0.22);
+  background: rgba(20, 20, 22, 0.65);
+  border-color: rgba(var(--pal-gold-rgb), 0.22);
   color: var(--tamixa-cream);
   border-radius: 9999px;
   padding-left: 1.15rem;
@@ -2299,12 +2272,12 @@ body.high-contrast .btn-outline {
 }
 
 .stories-hero .stories-search-input::placeholder {
-  color: rgba(212, 164, 64, 0.55);
+  color: rgba(var(--pal-gold-rgb), 0.55);
 }
 
 .stories-hero .stories-search-input:focus {
-  border-color: #f2c14e;
-  box-shadow: 0 0 0 3px rgba(242, 193, 78, 0.2);
+  border-color: var(--pal-gold);
+  box-shadow: 0 0 0 3px rgba(var(--pal-gold-rgb), 0.2);
 }
 
 /* Stories page — professional layout (hero, tabs, chips, grids) */
@@ -2377,8 +2350,8 @@ body.high-contrast .btn-outline {
 
 .stories-page-top__input:focus {
   outline: none;
-  border-color: rgba(242, 193, 78, 0.45);
-  box-shadow: 0 0 0 2px rgba(242, 193, 78, 0.15);
+  border-color: rgba(var(--pal-gold-rgb), 0.45);
+  box-shadow: 0 0 0 2px rgba(var(--pal-gold-rgb), 0.15);
 }
 
 .stories-page-top__cta {
@@ -2389,7 +2362,7 @@ body.high-contrast .btn-outline {
   color: #1a1a1a;
   text-decoration: none;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #f2c14e 0%, #d4a440 100%);
+  background: var(--pal-button);
   white-space: nowrap;
 }
 
@@ -2399,7 +2372,7 @@ body.high-contrast .btn-outline {
 }
 
 .stories-page-top__cta:focus-visible {
-  outline: 2px solid #f6dc94;
+  outline: 2px solid var(--pal-gold);
   outline-offset: 2px;
 }
 
@@ -2415,7 +2388,7 @@ body.high-contrast .btn-outline {
   margin-top: 0.65rem;
   padding: 0.65rem 0.75rem 0.75rem;
   border-radius: 0.85rem;
-  border: 1px solid rgba(242, 193, 78, 0.12);
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.12);
   background: rgba(0, 0, 0, 0.12);
 }
 
@@ -2471,10 +2444,8 @@ body.high-contrast .btn-outline {
   padding: 0.85rem 0.85rem 1rem;
   border-radius: 1.25rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 100%),
-    rgba(0, 0, 0, 0.18);
-  box-shadow: 0 20px 48px -28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(242, 193, 78, 0.06) inset;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: 0 20px 48px -28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(var(--pal-gold-rgb), 0.06) inset;
 }
 
 @media (min-width: 768px) {
@@ -2508,7 +2479,7 @@ body.high-contrast .btn-outline {
   font-weight: 700;
   font-size: 1.15rem;
   letter-spacing: -0.03em;
-  color: #f6dc94;
+  color: var(--pal-gold-text);
   line-height: 1.2;
 }
 
@@ -2538,10 +2509,10 @@ body.high-contrast .btn-outline {
   line-height: 1.25;
   text-align: center;
   color: rgba(255, 255, 255, 0.92);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+  background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 0.65rem;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -2552,7 +2523,7 @@ body.high-contrast .btn-outline {
 .stories-library-hub-segment--active {
   border-color: rgba(255, 255, 255, 0.42);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-  background: linear-gradient(110deg, rgba(90, 45, 214, 0.55), rgba(212, 164, 64, 0.45));
+  background: transparent;
 }
 
 .stories-hub-deeplink {
@@ -2567,7 +2538,7 @@ body.high-contrast .btn-outline {
   padding: 0.5rem 0.55rem 0.55rem;
   border-radius: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+  background: transparent;
   box-shadow: 0 12px 32px -20px rgba(0, 0, 0, 0.45);
 }
 
@@ -2664,7 +2635,7 @@ body.high-contrast .btn-outline {
   font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: background 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
@@ -2675,8 +2646,8 @@ body.high-contrast .btn-outline {
 
 .stories-tab--active {
   color: #1a1a1a;
-  background: linear-gradient(135deg, #f2c14e 0%, #d4a440 100%);
-  box-shadow: 0 2px 10px -3px rgba(242, 193, 78, 0.5);
+  background: var(--pal-button);
+  box-shadow: 0 2px 10px -3px rgba(var(--pal-gold-rgb), 0.5);
 }
 
 .stories-tab--active:hover {
@@ -2725,19 +2696,19 @@ body.high-contrast .btn-outline {
   font-family: var(--font-body);
   font-size: 0.72rem;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: border-color 0.2s, background 0.2s, color 0.2s;
 }
 
 .stories-chip:hover {
-  border-color: rgba(242, 193, 78, 0.35);
+  border-color: rgba(var(--pal-gold-rgb), 0.35);
   color: var(--tamixa-cream);
 }
 
 .stories-chip--active {
-  border-color: rgba(242, 193, 78, 0.55);
-  background: rgba(242, 193, 78, 0.14);
-  color: #f6dc94;
+  border-color: rgba(var(--pal-gold-rgb), 0.55);
+  background: rgba(var(--pal-gold-rgb), 0.14);
+  color: var(--pal-gold-text);
 }
 
 .stories-tab-panel {
@@ -2787,7 +2758,7 @@ body.high-contrast .btn-outline {
 }
 
 .story-card-tile:focus-visible {
-  outline: 2px solid #f2c14e;
+  outline: 2px solid var(--pal-gold);
   outline-offset: 2px;
 }
 
@@ -2804,11 +2775,7 @@ body.high-contrast .btn-outline {
   padding: 1.25rem 1.25rem 1.35rem;
   border-radius: 1.15rem;
   border: 1px solid var(--tamixa-border);
-  background: linear-gradient(
-    165deg,
-    rgba(42, 34, 99, 0.4) 0%,
-    rgba(28, 22, 80, 0.22) 100%
-  );
+  background: transparent;
   box-shadow: var(--tamixa-shadow-card, 0 8px 24px -12px rgba(0, 0, 0, 0.35));
 }
 
@@ -2826,19 +2793,13 @@ body.high-contrast .btn-outline {
   display: flex;
   align-items: flex-end;
   padding: 1.25rem 1rem 1rem;
-  background: linear-gradient(180deg, var(--tamixa-surface) 0%, var(--tamixa-bg) 100%);
+  background: var(--tamixa-surface);
   border-bottom: 1px solid var(--tamixa-border);
 }
 
 /* Story app hero — warm glow, not admin purple strip */
 .prime-hero-tamixa {
-  background: linear-gradient(
-    135deg,
-    rgba(242, 193, 78, 0.1) 0%,
-    rgba(212, 164, 64, 0.06) 40%,
-    rgba(143, 124, 240, 0.05) 70%,
-    var(--tamixa-bg) 100%
-  );
+  background: transparent;
   border-bottom: 1px solid var(--tamixa-border);
   padding: 1.5rem 1.25rem;
 }
@@ -3051,7 +3012,7 @@ body.high-contrast .btn-outline {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--tamixa-surface-variant) 0%, var(--tamixa-surface) 100%);
+  background: var(--tamixa-surface-variant);
   color: var(--tamixa-gray);
   font-size: 2.5rem;
 }
@@ -3097,12 +3058,12 @@ body.high-contrast .btn-outline {
 
 /* Clickable card: whole card triggers play (audio linked to story) */
 .poster-card-clickable {
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .poster-card-clickable:hover .poster-card-cover {
-  border-color: rgba(242, 193, 78, 0.55);
-  box-shadow: 0 0 0 2px rgba(212, 164, 64, 0.2);
+  border-color: rgba(var(--pal-gold-rgb), 0.55);
+  box-shadow: 0 0 0 2px rgba(var(--pal-gold-rgb), 0.2);
 }
 
 .poster-card-clickable .poster-card-actions button {
@@ -3134,7 +3095,7 @@ body.high-contrast .btn-outline {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(180deg, transparent 38%, rgba(0, 0, 0, 0.72) 100%);
+  background: transparent;
   opacity: 0;
   transition: opacity 0.22s ease;
   pointer-events: none;
@@ -3159,8 +3120,8 @@ body.high-contrast .btn-outline {
   font-size: 0.65rem;
   line-height: 1;
   color: #1a1a1a;
-  background: linear-gradient(145deg, #f6dc94 0%, #d4a440 100%);
-  box-shadow: 0 6px 20px -4px rgba(242, 193, 78, 0.65);
+  background: var(--pal-button-hover);
+  box-shadow: 0 6px 20px -4px rgba(var(--pal-gold-rgb), 0.65);
   opacity: 0;
   transition:
     opacity 0.22s ease,
@@ -3172,9 +3133,9 @@ body.high-contrast .btn-outline {
 .stories-grid .poster-card-clickable.story-card-tile:not(.story-card-tile--skeleton):focus-visible .poster-card-cover,
 .stories-section--search .poster-card-clickable.story-card-tile:not(.story-card-tile--skeleton):hover .poster-card-cover,
 .stories-section--search .poster-card-clickable.story-card-tile:not(.story-card-tile--skeleton):focus-visible .poster-card-cover {
-  border-color: rgba(242, 193, 78, 0.5);
+  border-color: rgba(var(--pal-gold-rgb), 0.5);
   box-shadow:
-    0 0 0 2px rgba(242, 193, 78, 0.28),
+    0 0 0 2px rgba(var(--pal-gold-rgb), 0.28),
     0 14px 36px -10px rgba(0, 0, 0, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
@@ -3277,7 +3238,7 @@ body.high-contrast .btn-outline {
   justify-content: center;
   min-height: 50vh;
   padding: 2rem 1rem;
-  background: linear-gradient(180deg, var(--tamixa-surface) 0%, var(--tamixa-bg) 50%);
+  background: var(--tamixa-surface);
   text-align: center;
 }
 
@@ -3379,7 +3340,7 @@ body.high-contrast .btn-outline {
   align-items: center;
   justify-content: center;
   padding: 3rem 1.5rem 4rem;
-  background: linear-gradient(180deg, var(--tamixa-bg) 0%, var(--tamixa-surface) 40%, var(--tamixa-bg) 100%);
+  background: var(--tamixa-surface);
 }
 
 .home-hero-content {
@@ -3467,11 +3428,7 @@ body.high-contrast .btn-outline {
   position: relative;
   padding: 2rem 1.5rem 2.5rem;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 110% 90% at 15% 15%, rgba(242, 193, 78, 0.28) 0%, transparent 52%),
-    radial-gradient(ellipse 80% 70% at 95% 75%, rgba(143, 124, 240, 0.2) 0%, transparent 48%),
-    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(143, 124, 240, 0.12) 0%, transparent 45%),
-    linear-gradient(168deg, #2a2263 0%, #1b1450 45%, #0e0a26 100%);
+  background: #111113;
   border-bottom: 1px solid var(--tamixa-border);
 }
 
@@ -3515,7 +3472,7 @@ body.high-contrast .btn-outline {
   background: rgba(0, 0, 0, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--tamixa-radius-lg);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: background 0.2s, border-color 0.2s;
 }
 
@@ -3604,12 +3561,12 @@ body.high-contrast .btn-outline {
   width: 100%;
   max-width: 420px;
   padding: 1.75rem 1.5rem 1.5rem;
-  background: linear-gradient(168deg, rgba(36, 28, 92, 0.97) 0%, rgba(42, 34, 99, 0.99) 100%);
-  border: 1px solid rgba(242, 193, 78, 0.2);
+  background: rgba(22, 22, 24, 0.97);
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.2);
   border-radius: 1.35rem;
   box-shadow:
     0 24px 48px -12px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(212, 164, 64, 0.05) inset;
+    0 0 0 1px rgba(var(--pal-gold-rgb), 0.05) inset;
   color: var(--tamixa-cream);
 }
 
@@ -3620,7 +3577,7 @@ body.high-contrast .btn-outline {
   font-family: var(--font-body);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #f2c14e;
+  color: var(--pal-gold-text);
 }
 
 .auth-card-title {
@@ -3650,25 +3607,25 @@ body.high-contrast .btn-outline {
 .auth-card--pro .field input,
 .auth-card--pro .field select,
 .auth-card--pro .field textarea {
-  background: rgba(28, 22, 80, 0.75);
-  border-color: rgba(242, 193, 78, 0.2);
+  background: rgba(20, 20, 22, 0.75);
+  border-color: rgba(var(--pal-gold-rgb), 0.2);
   color: var(--tamixa-cream);
   border-radius: 0.85rem;
 }
 
 .auth-card--pro .field input::placeholder {
-  color: rgba(168, 164, 184, 0.75);
+  color: rgba(168, 168, 164, 0.75);
 }
 
 .auth-card--pro .field input:focus,
 .auth-card--pro .field select:focus,
 .auth-card--pro .field textarea:focus {
-  border-color: #f2c14e;
-  box-shadow: 0 0 0 3px rgba(242, 193, 78, 0.2);
+  border-color: var(--pal-gold);
+  box-shadow: 0 0 0 3px rgba(var(--pal-gold-rgb), 0.2);
 }
 
 .auth-card--pro a {
-  color: #f6dc94;
+  color: var(--pal-gold-text);
 }
 
 .auth-card--pro a:hover {
@@ -3709,7 +3666,7 @@ body.high-contrast .btn-outline {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   font-size: 0.9rem;
   line-height: 1.45;
   color: var(--tamixa-lavender);
@@ -3750,8 +3707,8 @@ body.high-contrast .btn-outline {
 .auth-verify-spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid rgba(242, 193, 78, 0.22);
-  border-top-color: #f2c14e;
+  border: 3px solid rgba(var(--pal-gold-rgb), 0.22);
+  border-top-color: var(--pal-gold);
   border-radius: 50%;
   animation: app-loading-spin 0.8s linear infinite;
 }
@@ -3775,10 +3732,7 @@ body.high-contrast .btn-outline {
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  background:
-    radial-gradient(ellipse 85% 65% at 50% 15%, rgba(242, 193, 78, 0.14) 0%, transparent 55%),
-    radial-gradient(ellipse 70% 50% at 80% 90%, rgba(143, 124, 240, 0.08) 0%, transparent 50%),
-    var(--tamixa-bg);
+  background: var(--tamixa-bg);
 }
 
 .app-loading-screen-inner {
@@ -3809,8 +3763,8 @@ body.high-contrast .btn-outline {
 .app-loading-screen .app-loading-spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(242, 193, 78, 0.2);
-  border-top-color: #f2c14e;
+  border: 3px solid rgba(var(--pal-gold-rgb), 0.2);
+  border-top-color: var(--pal-gold);
   border-radius: 50%;
   animation: app-loading-spin 0.8s linear infinite;
 }
@@ -3857,9 +3811,9 @@ body.high-contrast .btn-outline {
   max-width: 420px;
   padding: 1.75rem 1.5rem;
   background: rgba(255, 253, 248, 0.98);
-  border: 2px solid rgba(242, 193, 78, 0.35);
+  border: 2px solid rgba(var(--pal-gold-rgb), 0.35);
   border-radius: 1.35rem;
-  box-shadow: var(--tamixa-shadow-card), 0 0 0 1px rgba(199, 184, 255, 0.2);
+  box-shadow: var(--tamixa-shadow-card), 0 0 0 1px rgba(255, 255, 255, 0.2);
   color: #1c1917;
 }
 
@@ -3886,7 +3840,7 @@ body.high-contrast .btn-outline {
 }
 
 .auth-card a:hover {
-  color: #b8862a;
+  color: #c99a00;
 }
 
 .auth-tagline {
@@ -3925,19 +3879,19 @@ body.high-contrast .btn-outline {
 }
 
 .auth-back a:hover {
-  color: #f2c14e;
+  color: var(--pal-gold-text);
 }
 
 /* ---- Bedtime login: night sky, stars, floating lanterns, calm feel ---- */
 .auth-page--bedtime {
-  background: linear-gradient(180deg, #0d0c14 0%, #0f0e17 40%, #14121c 100%);
+  background: #0f0e17;
   position: relative;
   overflow: hidden;
 }
 
 .auth-page--bedtime .auth-card--bedtime {
-  background: rgba(22, 17, 64, 0.92);
-  border: 1px solid rgba(124, 58, 237, 0.2);
+  background: rgba(16, 16, 18, 0.92);
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.2);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
   color: var(--tamixa-cream);
 }
@@ -3985,7 +3939,7 @@ body.high-contrast .btn-outline {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: var(--tamixa-radius-lg);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: background 0.2s, color 0.2s;
 }
 
@@ -4002,7 +3956,7 @@ body.high-contrast .btn-outline {
     radial-gradient(1.2px 1.2px at 12% 18%, rgba(255, 255, 255, 0.7), transparent),
     radial-gradient(1px 1px at 78% 22%, rgba(234, 179, 8, 0.6), transparent),
     radial-gradient(1.5px 1.5px at 45% 35%, rgba(255, 255, 255, 0.5), transparent),
-    radial-gradient(1px 1px at 22% 65%, rgba(212, 207, 232, 0.6), transparent),
+    radial-gradient(1px 1px at 22% 65%, rgba(220, 220, 216, 0.6), transparent),
     radial-gradient(1.2px 1.2px at 88% 72%, rgba(255, 255, 255, 0.45), transparent),
     radial-gradient(1px 1px at 55% 85%, rgba(234, 179, 8, 0.5), transparent);
   background-size: 200% 200%, 180% 180%, 220% 220%, 190% 190%, 210% 210%, 200% 200%;
@@ -4025,13 +3979,7 @@ body.high-contrast .btn-outline {
   height: 56px;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(
-    circle at 35% 35%,
-    rgba(255, 224, 130, 0.95),
-    rgba(234, 179, 8, 0.75) 40%,
-    rgba(234, 179, 8, 0.25) 70%,
-    transparent
-  );
+  background: transparent;
   box-shadow:
     0 0 24px rgba(234, 179, 8, 0.4),
     0 0 48px rgba(234, 179, 8, 0.2),
@@ -4106,7 +4054,7 @@ body.high-contrast .btn-outline {
   width: 100%;
   text-align: left;
   border: none;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   font-size: 0.95rem;
   line-height: 1.35;
   padding: 0.85rem 1rem;
@@ -4131,7 +4079,7 @@ body.high-contrast .btn-outline {
 .interactive-choice-overlay--cards .interactive-choice-overlay__bubble {
   border-radius: 0.75rem;
   background: #e8eef5;
-  color: #140f40;
+  color: #0e0e10;
 }
 
 /* TamixaSimulatorPlayer — WhatsApp-like chat thread (trust / familiarity for Indian families) */
@@ -4161,9 +4109,7 @@ body.high-contrast .btn-outline {
       rgba(0, 0, 0, 0.018) 1px,
       transparent 1px,
       transparent 10px
-    ),
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.08), transparent 45%),
-    radial-gradient(circle at 80% 60%, rgba(0, 0, 0, 0.04), transparent 40%);
+    );
 }
 
 .tamixa-simulator-overlay__header {
@@ -4180,7 +4126,7 @@ body.high-contrast .btn-outline {
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 50%;
-  background: linear-gradient(135deg, #34b7f1 0%, #128c7e 100%);
+  background: #34b7f1;
   flex-shrink: 0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
@@ -4217,7 +4163,7 @@ body.high-contrast .btn-outline {
 }
 
 .tamixa-simulator-overlay__choice-heading {
-  color: #1c1650;
+  color: #161618;
   text-shadow: none;
   font-size: 0.82rem;
   margin-bottom: 0.5rem;
@@ -4263,7 +4209,7 @@ body.high-contrast .btn-outline {
   margin: 0 0 0.75rem;
   font-size: 1.05rem;
   font-weight: 600;
-  color: #140f40;
+  color: #0e0e10;
   line-height: 1.4;
 }
 
@@ -4344,7 +4290,7 @@ body.high-contrast .btn-outline {
   border-radius: 0.5rem;
   background: #fff8e1;
   border: 1px solid rgba(255, 179, 0, 0.45);
-  color: #1c1650;
+  color: #161618;
   font-size: 0.82rem;
   line-height: 1.4;
 }
@@ -4369,7 +4315,7 @@ body.high-contrast .btn-outline {
 }
 
 .tamixa-simulator-overlay--cards .tamixa-category-budget {
-  background: rgba(36, 28, 92, 0.55);
+  background: rgba(22, 22, 24, 0.55);
   border-color: var(--tamixa-border);
   color: #e8eef5;
 }
@@ -4421,7 +4367,7 @@ body.high-contrast .btn-outline {
   align-items: baseline;
   font-size: 0.72rem;
   font-weight: 600;
-  color: #1c1650;
+  color: #161618;
   margin-bottom: 0.2rem;
 }
 
@@ -4452,15 +4398,15 @@ body.high-contrast .btn-outline {
 }
 
 .tamixa-category-meter__fill--authority {
-  background: linear-gradient(90deg, #5c6bc0, #3949ab);
+  background: #5c6bc0;
 }
 
 .tamixa-category-meter__fill--harmony {
-  background: linear-gradient(90deg, #26a69a, #00897b);
+  background: #26a69a;
 }
 
 .tamixa-category-meter__fill--confidence {
-  background: linear-gradient(90deg, #ffb300, #ff8f00);
+  background: #ffb300;
 }
 
 .tamixa-category-meter__caption {
@@ -4495,7 +4441,7 @@ body.high-contrast .btn-outline {
 }
 
 .tamixa-simulator-overlay--cards .tamixa-category-ethics-alert {
-  background: #221a58;
+  background: #18181b;
   color: #e8eef5;
   border-color: #ef5350;
 }
@@ -4533,7 +4479,7 @@ body.high-contrast .btn-outline {
 .mission-card-overlay__card {
   width: 100%;
   max-width: 22rem;
-  background: #221a58;
+  background: #18181b;
   border-radius: var(--tamixa-radius-xl);
   padding: 1.25rem;
   border: 1px solid var(--tamixa-border);
@@ -4562,7 +4508,7 @@ body.high-contrast .btn-outline {
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.5;
-  color: rgba(212, 164, 64, 0.92);
+  color: rgba(var(--pal-gold-rgb), 0.92);
   white-space: pre-wrap;
 }
 
@@ -4585,7 +4531,7 @@ body.high-contrast .btn-outline {
 .mission-card-overlay__body--card {
   padding: 0.75rem 0.85rem;
   border-radius: var(--tamixa-radius-lg);
-  border: 1px solid rgba(143, 124, 240, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(0, 0, 0, 0.22);
 }
 
@@ -4621,8 +4567,8 @@ body.high-contrast .btn-outline {
   margin: 0 1rem 0.5rem;
   padding: 0.5rem 0.65rem;
   border-radius: var(--tamixa-radius-md);
-  background: rgba(90, 45, 214, 0.08);
-  border: 1px solid rgba(90, 45, 214, 0.2);
+  background: rgba(var(--pal-gold-rgb), 0.08);
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.2);
 }
 
 .stories-page.has-audio-player .family-bridge-bar {
@@ -4642,7 +4588,7 @@ body.high-contrast .btn-outline {
   display: inline-flex;
   border-radius: 999px;
   overflow: hidden;
-  border: 1px solid rgba(90, 45, 214, 0.35);
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.35);
 }
 
 .family-bridge-bar__seg {
@@ -4651,8 +4597,8 @@ body.high-contrast .btn-outline {
   padding: 0.35rem 0.75rem;
   font-size: 0.78rem;
   font-weight: 600;
-  cursor: pointer;
-  color: #1c1650;
+  cursor: var(--cursor-point);
+  color: #161618;
 }
 
 .family-bridge-bar__seg--on {
@@ -4682,7 +4628,7 @@ body.high-contrast .btn-outline {
   margin: 0;
   font-size: 0.88rem;
   line-height: 1.45;
-  color: #1c1650;
+  color: #161618;
 }
 
 /* Tamixa Financial Reality Engine + scam HUD */
@@ -4690,8 +4636,8 @@ body.high-contrast .btn-outline {
   margin: 0 1rem 0.75rem;
   padding: 0.65rem 0.75rem;
   border-radius: var(--tamixa-radius-lg);
-  background: linear-gradient(135deg, rgba(90, 45, 214, 0.07), rgba(26, 35, 126, 0.06));
-  border: 1px solid rgba(90, 45, 214, 0.2);
+  background: transparent;
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.2);
 }
 
 .stories-page.has-audio-player .financial-reality-hud {
@@ -4724,7 +4670,7 @@ body.high-contrast .btn-outline {
 .financial-reality-hud__metric-value {
   font-size: 0.82rem;
   font-weight: 600;
-  color: #1c1650;
+  color: #161618;
 }
 
 .financial-reality-hud__dual {
@@ -4745,7 +4691,7 @@ body.high-contrast .btn-outline {
   align-items: baseline;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #1c1650;
+  color: #161618;
 }
 
 .financial-reality-hud__dual-val {
@@ -4773,11 +4719,11 @@ body.high-contrast .btn-outline {
 }
 
 .financial-reality-hud__fill--status {
-  background: linear-gradient(90deg, #e53935, #ff7043);
+  background: #e53935;
 }
 
 .financial-reality-hud__fill--savings {
-  background: linear-gradient(90deg, #00897b, #26a69a);
+  background: #00897b;
 }
 
 .financial-reality-hud__actions {
@@ -4892,7 +4838,7 @@ body.high-contrast .btn-outline {
 .time-passage-modal__card {
   width: 100%;
   max-width: 24rem;
-  background: #221a58;
+  background: #18181b;
   color: #e8eef5;
   border-radius: var(--tamixa-radius-xl);
   padding: 1.25rem;
@@ -4966,7 +4912,7 @@ body.high-contrast .btn-outline {
 .life-skill-pillar__fill {
   height: 100%;
   border-radius: 4px;
-  background: linear-gradient(90deg, var(--tamixa-gold) 0%, var(--tamixa-orange) 100%);
+  background: var(--tamixa-gold);
   min-width: 0;
   transition: width var(--tamixa-duration-standard) var(--tamixa-ease-out-expo);
 }
@@ -5021,7 +4967,7 @@ body.high-contrast .btn-outline {
   color: #fff;
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.38);
-  background: linear-gradient(110deg, rgba(90, 45, 214, 0.95), rgba(212, 164, 64, 0.9));
+  background: rgba(var(--pal-gold-rgb), 0.95);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
@@ -5086,7 +5032,7 @@ body.high-contrast .btn-outline {
   padding: 1rem 1.1rem;
   border-radius: var(--tamixa-radius-lg);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: linear-gradient(145deg, rgba(90, 45, 214, 0.18) 0%, rgba(59, 130, 246, 0.1) 55%, rgba(242, 193, 78, 0.08) 100%);
+  background: transparent;
   box-shadow: var(--tamixa-shadow-card);
 }
 
@@ -5113,7 +5059,7 @@ body.high-contrast .btn-outline {
   text-transform: uppercase;
   padding: 0.12rem 0.4rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, #5b3fd4, #8b5cf6);
+  background: #5b3fd4;
   color: #fff;
   margin: 0 0 0.2rem;
 }
@@ -5131,10 +5077,10 @@ body.high-contrast .btn-outline {
   text-transform: uppercase;
   padding: 0.14rem 0.48rem;
   border-radius: 999px;
-  background: linear-gradient(120deg, #22d3ee 0%, #38bdf8 45%, #34d399 100%);
-  color: #0e0a26;
+  background: #38bdf8;
+  color: #0a0a0b;
   border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 4px 14px -4px rgba(143, 124, 240, 0.45);
+  box-shadow: 0 4px 14px -4px rgba(255, 255, 255, 0.45);
   margin: 0 0 0.2rem;
 }
 
@@ -5162,10 +5108,10 @@ body.high-contrast .btn-outline {
   text-transform: uppercase;
   padding: 0.14rem 0.48rem;
   border-radius: 999px;
-  background: linear-gradient(120deg, #0d9488 0%, #14b8a6 40%, #d4a440 100%);
-  color: #140f40;
+  background: #14b8a6;
+  color: #0e0e10;
   border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 4px 14px -4px rgba(90, 45, 214, 0.5);
+  box-shadow: 0 4px 14px -4px rgba(var(--pal-gold-rgb), 0.5);
   margin: 0;
   max-width: calc(100% - 0.7rem);
   text-align: center;
@@ -5190,8 +5136,7 @@ body.high-contrast .btn-outline {
   padding: 1rem 1rem 1rem 1.15rem;
   border-radius: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+  background: transparent;
   box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.5);
   overflow: hidden;
 }
@@ -5204,8 +5149,8 @@ body.high-contrast .btn-outline {
   bottom: 0.65rem;
   width: 3px;
   border-radius: 3px;
-  background: linear-gradient(180deg, #f2c14e 0%, #b8862a 40%, #0ea5e9 100%);
-  box-shadow: 0 0 18px -2px rgba(242, 193, 78, 0.4);
+  background: #c99a00;
+  box-shadow: 0 0 18px -2px rgba(var(--pal-gold-rgb), 0.4);
 }
 
 .stories-library-ethos__title {
@@ -5236,7 +5181,7 @@ body.high-contrast .btn-outline {
   border: 1px solid var(--tamixa-border);
   background: var(--tamixa-surface-variant);
   color: var(--tamixa-cream);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5271,7 +5216,7 @@ body.high-contrast .btn-outline {
   appearance: none;
   background: var(--tamixa-surface-variant);
   border-radius: 3px;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .story-audio-player-progress::-webkit-slider-thumb {
@@ -5280,7 +5225,7 @@ body.high-contrast .btn-outline {
   height: 14px;
   border-radius: 50%;
   background: var(--tamixa-purple);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 
 .story-audio-player-progress::-moz-range-thumb {
@@ -5288,7 +5233,7 @@ body.high-contrast .btn-outline {
   height: 14px;
   border-radius: 50%;
   background: var(--tamixa-purple);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   border: none;
 }
 
@@ -5311,25 +5256,14 @@ body.high-contrast .btn-outline {
 .tamixa-splash__bg {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    175deg,
-    #1a4db8 0%,
-    #3d28a8 35%,
-    #4a2c9e 55%,
-    #2d1b5e 100%
-  );
+  background: #4a2c9e;
   animation: tamixa-bg-shift 10s ease-in-out infinite alternate;
 }
 
 .tamixa-splash__glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    ellipse 120% 80% at 50% 35%,
-    rgba(255, 235, 180, 0.14) 0%,
-    rgba(255, 220, 150, 0.05) 35%,
-    transparent 55%
-  );
+  background: transparent;
   pointer-events: none;
   animation: tamixa-glow-pulse 3.5s ease-in-out infinite;
 }
@@ -5348,7 +5282,7 @@ body.high-contrast .btn-outline {
 .tamixa-splash__particle {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.08));
+  background: transparent;
   pointer-events: none;
   z-index: 1;
   animation: tamixa-particle-float 12s ease-in-out infinite;
@@ -5385,12 +5319,7 @@ body.high-contrast .btn-outline {
   content: "";
   position: absolute;
   inset: -30%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 230, 150, 0.2) 0%,
-    rgba(255, 200, 100, 0.06) 40%,
-    transparent 70%
-  );
+  background: transparent;
   pointer-events: none;
   animation: tamixa-hero-glow 3s ease-in-out 1s infinite;
 }
@@ -5471,7 +5400,7 @@ body.high-contrast .btn-outline {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff, rgba(255, 255, 255, 0.5));
+  background: #fff;
   opacity: 0;
   transform: scale(0) rotate(0deg);
   animation: tamixa-sparkle-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
@@ -5844,11 +5773,11 @@ body.high-contrast .btn-outline {
 }
 
 .life-readiness-page .life-readiness-radar__svg > polygon[fill="none"] {
-  stroke: rgba(42, 34, 99, 0.14);
+  stroke: var(--site-line-strong);
 }
 
 .life-readiness-page .life-readiness-radar__svg > line {
-  stroke: rgba(42, 34, 99, 0.16);
+  stroke: var(--site-line-strong);
 }
 
 .life-readiness-page .life-readiness-radar__label {
@@ -5870,14 +5799,14 @@ body.high-contrast .btn-outline {
    made the card light while the title stayed light).
    ------------------------------------------------------------------------ */
 .auth-card.auth-card--pro {
-  background: linear-gradient(180deg, #ffffff 0%, #fbf8f2 100%);
-  border: 1px solid rgba(212, 164, 64, 0.35);
+  background: #ffffff;
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.35);
   box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.6), inset 0 1px 0 #fff;
-  color: #17132f;
+  color: #121214;
 }
 
 .auth-card.auth-card--pro .auth-card-title {
-  color: #17132f;
+  color: #121214;
 }
 
 .auth-card.auth-card--pro .auth-card-eyebrow {
@@ -5886,15 +5815,15 @@ body.high-contrast .btn-outline {
 
 .auth-card.auth-card--pro .muted,
 .auth-card.auth-card--pro .field label {
-  color: #4c4767;
+  color: #4a4a4f;
 }
 
 .auth-card.auth-card--pro .field input,
 .auth-card.auth-card--pro .field select,
 .auth-card.auth-card--pro .field textarea {
   background: #ffffff;
-  border-color: rgba(42, 34, 99, 0.18);
-  color: #17132f;
+  border-color: rgba(22, 22, 24, 0.18);
+  color: #121214;
 }
 
 .auth-card.auth-card--pro .field input::placeholder {
@@ -5903,25 +5832,25 @@ body.high-contrast .btn-outline {
 
 .auth-card.auth-card--pro .auth-back,
 .auth-card.auth-card--pro .auth-inline-link {
-  color: #5a2dd6;
+  color: var(--pal-gold-text);
 }
 
 /* Gold buttons keep dark text even inside .page (".page a" would otherwise win). */
 .page a.btn-primary,
 .page a.stories-page-top__cta,
 .page .stories-page-top__cta {
-  color: #17132f;
+  color: #121214;
 }
 
 .page a.btn-outline {
-  color: #f6dc94;
+  color: var(--pal-gold-text);
 }
 
 /* Form controls pick up the gold accent instead of the browser's blue. */
 .page input[type="range"],
 .page input[type="checkbox"],
 .page input[type="radio"] {
-  accent-color: #d4a440;
+  accent-color: var(--pal-gold-text);
 }
 
 /* ------------------------------------------------------------------------
@@ -5930,17 +5859,12 @@ body.high-contrast .btn-outline {
    ------------------------------------------------------------------------ */
 .auth-shell,
 .auth-shell-panel {
-  background:
-    radial-gradient(60% 50% at 80% 30%, rgba(143, 124, 240, 0.16), transparent 70%),
-    linear-gradient(180deg, #f8f6ff 0%, #f1edff 60%, #f8f6ff 100%);
+  background: #f3f0e8;
 }
 
 .auth-shell-brand {
-  background:
-    radial-gradient(ellipse 110% 90% at 15% 15%, rgba(242, 193, 78, 0.24) 0%, transparent 52%),
-    radial-gradient(ellipse 80% 70% at 95% 75%, rgba(143, 124, 240, 0.24) 0%, transparent 48%),
-    linear-gradient(168deg, #f3efff 0%, #ebe5ff 55%, #e4dcff 100%);
-  border-color: rgba(90, 45, 214, 0.12);
+  background: #ebe5ff;
+  border-color: rgba(var(--pal-gold-rgb), 0.12);
 }
 
 .auth-shell-brand::before {
@@ -5948,18 +5872,18 @@ body.high-contrast .btn-outline {
 }
 
 .auth-shell-ambient {
-  color: #2a2263;
+  color: #1d1d20;
   background: rgba(255, 255, 255, 0.75);
-  border-color: rgba(90, 45, 214, 0.2);
+  border-color: rgba(var(--pal-gold-rgb), 0.2);
 }
 
 .auth-shell-ambient:hover {
   background: #fff;
-  border-color: rgba(90, 45, 214, 0.35);
+  border-color: rgba(var(--pal-gold-rgb), 0.35);
 }
 
 .auth-shell-brand-logo-img {
-  filter: drop-shadow(0 10px 24px rgba(42, 34, 99, 0.25));
+  filter: drop-shadow(0 10px 24px rgba(22, 22, 24, 0.25));
 }
 
 .auth-shell-brand-kicker {
@@ -5967,61 +5891,61 @@ body.high-contrast .btn-outline {
 }
 
 .auth-shell-brand-headline {
-  color: #17132f;
+  color: #121214;
 }
 
 .auth-shell-brand-copy,
 .auth-shell-brand-list {
-  color: #4c4767;
+  color: #4a4a4f;
 }
 
 .auth-shell-brand-list li::marker {
-  color: #5a2dd6;
+  color: var(--pal-gold-text);
 }
 
 .auth-card.auth-card--pro {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.82) 100%);
-  border: 1px solid rgba(90, 45, 214, 0.12);
-  box-shadow: inset 0 1px 0 #fff, 0 30px 60px -30px rgba(42, 34, 99, 0.45);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.12);
+  box-shadow: inset 0 1px 0 #fff, 0 30px 60px -30px rgba(22, 22, 24, 0.45);
 }
 
 .auth-card.auth-card--pro .field input:focus,
 .auth-card.auth-card--pro .field select:focus,
 .auth-card.auth-card--pro .field textarea:focus {
-  border-color: #5a2dd6;
-  box-shadow: 0 0 0 3px rgba(90, 45, 214, 0.18);
+  border-color: var(--pal-gold-text);
+  box-shadow: 0 0 0 3px rgba(var(--pal-gold-rgb), 0.18);
 }
 
 .auth-card.auth-card--pro a {
-  color: #5a2dd6;
+  color: var(--pal-gold-text);
 }
 
 .auth-card.auth-card--pro a:hover {
-  color: #2a2263;
+  color: #1d1d20;
 }
 
 .auth-card.auth-card--pro .auth-check-label,
 .auth-card.auth-card--pro .auth-code-sent-email {
-  color: #17132f;
+  color: #121214;
 }
 
 /* The outline button (e.g. "Back" in the code step) reads on the white card. */
 .auth-card.auth-card--pro .btn-outline {
-  color: #2a2263;
-  border-color: rgba(90, 45, 214, 0.35);
+  color: #1d1d20;
+  border-color: rgba(var(--pal-gold-rgb), 0.35);
 }
 
 .auth-card.auth-card--pro .btn-outline:hover:not(:disabled) {
-  background: rgba(90, 45, 214, 0.06);
-  border-color: #5a2dd6;
+  background: rgba(var(--pal-gold-rgb), 0.06);
+  border-color: var(--pal-gold-text);
 }
 
 .auth-shell .auth-back a {
-  color: #5a2dd6;
+  color: var(--pal-gold-text);
 }
 
 .auth-shell .auth-back a:hover {
-  color: #2a2263;
+  color: #1d1d20;
 }
 
 /* ------------------------------------------------------------------------
@@ -6061,7 +5985,7 @@ body.high-contrast .btn-outline {
   font-weight: 700;
   line-height: 1;
   color: transparent;
-  background: linear-gradient(180deg, #8f7cf0 0%, #5a2dd6 55%, #d4a440 100%);
+  background: var(--pal-gold-text);
   -webkit-background-clip: text;
   background-clip: text;
   will-change: transform, opacity;
@@ -6077,14 +6001,14 @@ body.high-contrast .btn-outline {
 .auth-card.auth-card--pro.auth-glass {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.38) 100%);
+  background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.7);
   backdrop-filter: blur(24px) saturate(1.6);
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 30px 70px -30px rgba(42, 34, 99, 0.55),
-    0 0 60px -20px rgba(143, 124, 240, 0.45);
+    0 30px 70px -30px rgba(22, 22, 24, 0.55),
+    0 0 60px -20px rgba(255, 255, 255, 0.45);
   will-change: transform;
 }
 
@@ -6094,7 +6018,7 @@ body.high-contrast .btn-outline {
   inset: 0;
   border-radius: inherit;
   padding: 1.5px;
-  background: linear-gradient(120deg, rgba(242, 193, 78, 0.9), rgba(255, 255, 255, 0.4), rgba(143, 124, 240, 0.9), rgba(255, 255, 255, 0.4), rgba(242, 193, 78, 0.9));
+  background: transparent;
   background-size: 300% 300%;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -6181,8 +6105,8 @@ body.high-contrast .btn-outline {
   border-radius: 6px;
   background: none;
   box-shadow: none;
-  accent-color: #5a2dd6;
-  cursor: pointer;
+  accent-color: var(--pal-gold-text);
+  cursor: var(--cursor-point);
 }
 
 /* A little more room for the sign-in panel: it extends further left on wide screens. */
@@ -6202,4 +6126,2086 @@ body.high-contrast .btn-outline {
 
 .auth-glass-letters {
   width: min(100vw, 720px);
+}
+
+/* ------------------------------------------------------------------------
+   Sign-in pages in the home page's colours: black page under the jungle
+   stone-gate picture, white text, one warm yellow accent, Nunito headings,
+   and a dark glass card. Flat colours only.
+   ------------------------------------------------------------------------ */
+.auth-shell {
+  background: var(--pal-page);
+  color: #f6f6f4;
+}
+
+.auth-shell-brand {
+  background: var(--pal-page) url("/home-art/hero-backdrop.webp") center top / cover no-repeat;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.auth-shell-brand::before {
+  opacity: 0;
+}
+
+.auth-shell-panel {
+  background: var(--pal-page);
+}
+
+.auth-shell-brand-kicker,
+.auth-card.auth-card--pro .auth-card-eyebrow {
+  color: var(--pal-gold-text);
+}
+
+.auth-shell-brand-headline,
+.auth-card.auth-card--pro .auth-card-title {
+  font-family: "Nunito", "Inter", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.auth-shell-brand-copy,
+.auth-shell-brand-list {
+  color: rgba(246, 246, 244, 0.86);
+}
+
+.auth-shell-brand-list li::marker {
+  color: var(--pal-gold-text);
+}
+
+.auth-shell-brand-logo-img {
+  filter: none;
+}
+
+.auth-shell-ambient {
+  color: #f6f6f4;
+  background: rgba(10, 10, 11, 0.6);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.auth-shell-ambient:hover {
+  background: rgba(10, 10, 11, 0.8);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* The card: dark glass with a fine light edge. */
+.auth-card.auth-card--pro,
+.auth-card.auth-card--pro.auth-glass {
+  color: #f6f6f4;
+  background: rgba(24, 24, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9);
+}
+
+.auth-glass-border {
+  display: none;
+}
+
+.auth-card.auth-card--pro .muted,
+.auth-card.auth-card--pro .field label,
+.auth-card.auth-card--pro .auth-check-label,
+.auth-card.auth-card--pro .auth-code-sent-email {
+  color: rgba(246, 246, 244, 0.82);
+}
+
+.auth-card.auth-card--pro .field input,
+.auth-card.auth-card--pro .field select,
+.auth-card.auth-card--pro .field textarea,
+.auth-card.auth-card--pro.auth-glass .field input,
+.auth-card.auth-card--pro.auth-glass .field select,
+.auth-card.auth-card--pro.auth-glass .field textarea {
+  color: #f6f6f4;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.auth-card.auth-card--pro .field input::placeholder {
+  color: rgba(246, 246, 244, 0.45);
+}
+
+.auth-card.auth-card--pro .field input:focus,
+.auth-card.auth-card--pro .field select:focus,
+.auth-card.auth-card--pro .field textarea:focus,
+.auth-card.auth-card--pro.auth-glass .field input:focus {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--pal-gold);
+  box-shadow: 0 0 0 3px rgba(var(--pal-gold-rgb), 0.25);
+}
+
+.auth-card.auth-card--pro .btn-primary {
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+  border-color: var(--pal-gold);
+  box-shadow: none;
+}
+
+.auth-card.auth-card--pro .btn-primary:hover:not(:disabled) {
+  background: var(--pal-button-hover);
+  border-color: var(--pal-gold);
+}
+
+.auth-card.auth-card--pro .btn-outline {
+  color: #f6f6f4;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.auth-card.auth-card--pro .btn-outline:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.auth-card.auth-card--pro a,
+.auth-card.auth-card--pro .auth-back,
+.auth-card.auth-card--pro .auth-inline-link,
+.auth-shell .auth-back a {
+  color: var(--pal-gold-text);
+}
+
+.auth-card.auth-card--pro a:hover,
+.auth-shell .auth-back a:hover {
+  color: var(--pal-gold-text);
+}
+
+.auth-card.auth-card--pro .field .auth-check-label input[type="checkbox"] {
+  accent-color: var(--pal-gold-text);
+}
+
+/* The rising Tamil letters: soft, flat yellow. */
+.auth-glass-letter {
+  color: rgba(var(--pal-gold-rgb), 0.28);
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+.auth-shell *:focus-visible {
+  outline-color: var(--pal-gold);
+}
+
+/* Story player sleep timer (5 / 10 / 15 / 30 minutes, as in the mobile app). */
+.story-sleep-timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.story-sleep-timer select {
+  min-height: 36px;
+  padding: 0 0.5rem;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.story-sleep-timer-left {
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------------
+   Site palette: blush and plum, the one set of colours every page uses
+   (home page, kids' app, parent pages, sign-in). Light is blush white with
+   deep plum buttons and rose gold highlights; Dark is its match, plum black
+   with rose gold buttons. The Light/Dark choice is `html[data-appearance]`.
+   To change the palette, change only these values.
+     --pal-gold       rose gold for decoration (rings, ropes, glows, edges)
+     --pal-gold-text  rose gold dark/light enough to read as text
+   Light palettes tried before, to switch back (Light values only):
+   - Pearl and midnight navy: page #f3f3f1, card #ffffff, ink #0f1a2e,
+     button #14213d on #ffffff, gold #c9a13b, gold text #80621c,
+     placeholders #e8ebf1 / #dbe0ea, shadow 15 26 46.
+   - Porcelain and forest: page #f2f1ec, card #ffffff, ink #13211b,
+     button #1f4d3a on #ffffff, gold #b8913e, gold text #7e6122,
+     placeholders #e7ece5 / #d9e2d8, shadow 20 44 32.
+   - Sandstone and terracotta: page #f4ece1, card #fff9f1, ink #2a1f17,
+     button #9c4a2f on #fff9f1, gold #c98b1e, gold text #8f5e10,
+     placeholders #eedfcb / #e5d1b6, shadow 92 52 24.
+   - Ivory, ink and champagne: page #f6f1e7, card #fffdf8, ink #1b1a17,
+     button #1b1a17 on #f6f1e7, gold #a8843a, gold text #85652a,
+     placeholders #efe6d4 / #e6dac2, shadow 70 52 20.
+   ------------------------------------------------------------------------ */
+:root,
+html[data-appearance="dark"] {
+  /* Deep plum for the "Get started" / "My library" button, the same in Light and Dark. */
+  --pal-plum: #5b2a4e;
+  --pal-plum-2: #7a3a68;
+  --pal-on-plum: #ffffff;
+  --pal-page: #150e14;
+  --pal-card: #1e141c;
+  --pal-card-2: #271a24;
+  --pal-ink: #f6ecf0;
+  --pal-ink-rgb: 246, 236, 240;
+  --pal-button: #e3b39d;
+  --pal-button-hover: #ecc4b1;
+  --pal-on-button: #241622;
+  --pal-gold: #c98e73;
+  --pal-gold-rgb: 201, 142, 115;
+  --pal-gold-text: #e3b39d;
+  --pal-place-1: #2a1b26;
+  --pal-place-2: #34212f;
+  --pal-shadow-rgb: 0, 0, 0;
+  --pal-shadow-strength: 0.6;
+  --pal-highlight: rgba(255, 255, 255, 0.06);
+  --pal-sheen: rgba(255, 255, 255, 0.07);
+  --pal-glare: rgba(255, 255, 255, 0.11);
+}
+
+html[data-appearance="light"] {
+  --pal-page: #f7f1f0;
+  --pal-card: #ffffff;
+  --pal-card-2: #fbf6f5;
+  --pal-ink: #241622;
+  --pal-ink-rgb: 36, 22, 34;
+  --pal-button: #5b2a4e;
+  --pal-button-hover: #6e3660;
+  --pal-on-button: #ffffff;
+  --pal-gold: #b7795e;
+  --pal-gold-rgb: 183, 121, 94;
+  --pal-gold-text: #8c5039;
+  --pal-place-1: #f3e6e6;
+  --pal-place-2: #ead6da;
+  --pal-shadow-rgb: 60, 24, 48;
+  --pal-shadow-strength: 0.38;
+  --pal-highlight: rgba(255, 255, 255, 0.8);
+  --pal-sheen: rgba(255, 255, 255, 0.55);
+  --pal-glare: rgba(255, 255, 255, 0.65);
+}
+
+/* ------------------------------------------------------------------------
+   Site look: every parent page, the splash and the loading screen use the
+   home page's design — black page under the jungle stone-gate picture, white
+   text, one warm yellow accent, Nunito headings, flat glass cards. The
+   Light/Dark choice (`html[data-appearance]`, the same setting as the home
+   page and the kids' app) switches the palette below.
+   ------------------------------------------------------------------------ */
+:root {
+  --site-bg: var(--pal-page);
+  --site-backdrop: url("/home-art/hero-backdrop.webp");
+  --site-surface: color-mix(in srgb, var(--pal-card) 82%, transparent);
+  --site-surface-2: rgba(var(--pal-ink-rgb), 0.05);
+  --site-text: var(--pal-ink);
+  --site-soft: rgba(var(--pal-ink-rgb), 0.72);
+  --site-line: rgba(var(--pal-ink-rgb), 0.1);
+  --site-line-strong: rgba(var(--pal-ink-rgb), 0.22);
+  --site-accent: var(--pal-button);
+  --site-accent-hover: var(--pal-button-hover);
+  --site-accent-text: var(--pal-gold-text);
+  --site-accent-soft: rgba(var(--pal-gold-rgb), 0.14);
+  --site-nav: color-mix(in srgb, var(--pal-page) 92%, transparent);
+
+  --tamixa-bg: var(--site-bg);
+  --tamixa-surface: var(--pal-card);
+  --tamixa-surface-variant: var(--site-surface);
+  --tamixa-border: var(--site-line);
+  --tamixa-cream: var(--site-text);
+  --tamixa-lavender: var(--site-soft);
+  --tamixa-gray: var(--site-soft);
+  --tamixa-purple: var(--site-accent-text);
+  --tamixa-blue: var(--site-accent-text);
+  --tamixa-gold: var(--site-accent);
+  --tamixa-gold-light: var(--site-accent);
+  --tamixa-gradient-primary: var(--site-accent);
+  --tamixa-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --tamixa-shadow-glow: none;
+  --focus-ring-color: var(--site-accent);
+  color-scheme: dark;
+}
+
+html[data-appearance="light"] {
+  /* Colours come from the palette above; Light only swaps the picture and adds soft shadows. */
+  --site-backdrop: url("/home-art/hero-backdrop-light.webp");
+  --site-surface: var(--pal-card);
+  --site-nav: color-mix(in srgb, var(--pal-card) 94%, transparent);
+  --tamixa-shadow: 0 12px 30px -22px rgba(var(--pal-shadow-rgb), 0.35);
+  --tamixa-shadow-card: 0 12px 30px -22px rgba(var(--pal-shadow-rgb), 0.35);
+  color-scheme: light;
+}
+
+body {
+  background: var(--site-bg);
+  color: var(--site-text);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 800;
+}
+
+/* Parent pages: the jungle picture sits behind the top of the page only. */
+.app-shell {
+  position: relative;
+  background: var(--site-bg);
+}
+
+.app-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(900px, 100vh);
+  background: var(--site-backdrop) center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.app-shell-stage {
+  position: relative;
+}
+
+.app-sidebar {
+  background: var(--site-nav);
+  border-right: 1px solid var(--site-line);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.app-sidebar-brand,
+.app-sidebar-footer {
+  border-color: var(--site-line);
+}
+
+.app-sidebar-logo-mark {
+  background: var(--site-surface-2);
+  border-color: var(--site-line);
+}
+
+.app-sidebar-link {
+  color: var(--site-soft);
+  border: 1px solid transparent;
+}
+
+.app-sidebar-link:hover {
+  color: var(--site-text);
+  background: var(--site-surface-2);
+}
+
+.app-sidebar-link--active,
+.app-sidebar-link--active:hover {
+  color: var(--pal-on-button);
+  background: var(--site-accent);
+  border-color: var(--site-accent);
+  box-shadow: none;
+}
+
+.app-shell-nav-toggle {
+  background: var(--site-surface);
+  border-color: var(--site-line);
+}
+
+.app-shell-nav-toggle-bar {
+  background: var(--site-text);
+}
+
+/* Buttons: flat yellow, and an outline that follows the text colour. */
+.btn-primary {
+  color: var(--pal-on-button);
+  background: var(--site-accent);
+  box-shadow: none;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--site-accent-hover);
+  box-shadow: none;
+  filter: none;
+}
+
+.btn-outline {
+  color: var(--site-text);
+  border-color: var(--site-line-strong);
+}
+
+.btn-outline:hover:not(:disabled) {
+  color: var(--site-text);
+  background: var(--site-surface-2);
+  border-color: var(--site-accent);
+}
+
+/* Cards and panels: flat glass with a fine edge. */
+.page-header-tamixa,
+.dash-hero,
+.dash-stat-card,
+.app-surface-page,
+.app-surface-page .page-section-card,
+.prime-hero-tamixa,
+.stories-onboarding-hint {
+  background: var(--site-surface);
+  border-color: var(--site-line);
+  box-shadow: var(--tamixa-shadow-card);
+}
+
+.page-section-card,
+.section-card-tamixa,
+.subscription-plan-card,
+.story-card {
+  background: var(--site-surface);
+  border-color: var(--site-line);
+}
+
+.section-card-tamixa-header {
+  background: var(--site-surface-2);
+  border-color: var(--site-line);
+}
+
+.dash-hero,
+.page-header-tamixa,
+.section-card-tamixa,
+.page-section-card,
+.dash-stat-card {
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.app-page-header {
+  border-color: var(--site-line);
+}
+
+.app-page-header::before {
+  background: var(--site-accent);
+  box-shadow: none;
+}
+
+.stories-library-hub-segment--active {
+  color: var(--pal-on-button);
+  background: var(--site-accent);
+  border-color: var(--site-accent);
+  box-shadow: none;
+}
+
+/* Splash and loading screen. */
+.app-loading-screen {
+  background: var(--site-bg) var(--site-backdrop) center top / cover no-repeat;
+}
+
+/* Light: the white tints used on dark surfaces turn into dark tints. */
+html[data-appearance="light"] .app-sidebar-logo-word,
+html[data-appearance="light"] .app-sidebar-user {
+  color: var(--site-text);
+}
+
+html[data-appearance="light"] .field input,
+html[data-appearance="light"] .field select,
+html[data-appearance="light"] .field textarea,
+html[data-appearance="light"] .field-input {
+  color: var(--site-text);
+  background: var(--pal-card);
+  border-color: var(--site-line-strong);
+}
+
+/* Light/Dark switch in the parent sidebar. */
+.app-appearance-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 0.65rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--site-line);
+  border-radius: var(--tamixa-radius-md);
+  color: var(--site-text);
+  background: var(--site-surface-2);
+  font: inherit;
+  font-weight: 600;
+  cursor: var(--cursor-point);
+}
+
+.app-appearance-btn:hover {
+  border-color: var(--site-accent);
+}
+
+.app-shell-topbar {
+  background: var(--site-nav);
+  border-color: var(--site-line);
+}
+
+/* Splash: the home page's jungle picture under a dark wash (light wash in Light). */
+.tamixa-splash__bg {
+  background: var(--site-bg) url("/home-art/hero-backdrop.webp") center / cover no-repeat;
+  animation: none;
+}
+
+html[data-appearance="light"] .tamixa-splash__bg {
+  background: var(--site-bg) url("/home-art/hero-backdrop-light.webp") center / cover no-repeat;
+}
+
+html[data-appearance="light"] .tamixa-splash__tagline {
+  color: rgba(var(--pal-ink-rgb), 0.78);
+}
+
+
+/* Light appearance: generated from the rules above (yellow text, flat dark panels, white tints). */
+
+html[data-appearance="light"] .btn-ghost {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .section-card-tamixa-header {
+  background: rgba(var(--pal-ink-rgb), 0.04);
+}
+
+html[data-appearance="light"] .soundscape-chip-active {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .marketing-header {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .marketing-hero-eyebrow {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .marketing-feature-card {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .marketing-footer {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .app-sidebar {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .app-sidebar-logo-mark {
+  background: rgba(var(--pal-ink-rgb), 0.06);
+}
+
+html[data-appearance="light"] .app-sidebar-tagline {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .app-sidebar-link:hover {
+  background: rgba(var(--pal-ink-rgb), 0.06);
+}
+
+html[data-appearance="light"] .app-shell-topbar {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .app-logo {
+  background: rgba(var(--pal-ink-rgb), 0.05);
+}
+
+html[data-appearance="light"] .app-logo:hover {
+  background: rgba(var(--pal-ink-rgb), 0.08);
+}
+
+html[data-appearance="light"] .app-surface-page .page-section-card {
+  background: var(--site-surface);
+  border-color: var(--site-line);
+}
+
+html[data-appearance="light"] .dash-hero {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .dash-stat-card {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .dash-stat-value {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .dash-section-link {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .dash-section--stories {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .app-section-card {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .stories-hero .stories-search-input {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .stories-hero .stories-search-input::placeholder {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .stories-library-toolbar__title {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .stories-tab:hover {
+  background: rgba(var(--pal-ink-rgb), 0.05);
+}
+
+html[data-appearance="light"] .stories-chip--active {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .stories-generate-card {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .home-prime-header {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .auth-shell-brand {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .auth-card--pro {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .auth-card-eyebrow {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .auth-card--pro .field input,
+html[data-appearance="light"] .auth-card--pro .field select,
+html[data-appearance="light"] .auth-card--pro .field textarea {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .auth-card--pro a {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .app-loading-mark {
+  background: rgba(var(--pal-ink-rgb), 0.06);
+}
+
+html[data-appearance="light"] .auth-card a:hover {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .auth-back a:hover {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .auth-page--bedtime .auth-card--bedtime {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .auth-ambient-toggle {
+  background: rgba(var(--pal-ink-rgb), 0.08);
+}
+
+html[data-appearance="light"] .auth-ambient-toggle:hover {
+  background: rgba(var(--pal-ink-rgb), 0.12);
+}
+
+html[data-appearance="light"] .time-passage-modal__card {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .life-skill-pillar__track {
+  background: rgba(var(--pal-ink-rgb), 0.08);
+}
+
+html[data-appearance="light"] .page a.btn-outline {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .auth-shell {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .auth-shell-brand {
+  border-color: var(--site-line);
+}
+
+html[data-appearance="light"] .auth-shell-panel {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .auth-shell-brand-kicker,
+html[data-appearance="light"] .auth-card.auth-card--pro .auth-card-eyebrow {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .auth-shell-brand-list li::marker {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .auth-shell-ambient {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .auth-shell-ambient:hover {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .auth-card.auth-card--pro,
+html[data-appearance="light"] .auth-card.auth-card--pro.auth-glass {
+  background: var(--site-surface);
+}
+
+html[data-appearance="light"] .auth-card.auth-card--pro .field input,
+html[data-appearance="light"] .auth-card.auth-card--pro .field select,
+html[data-appearance="light"] .auth-card.auth-card--pro .field textarea,
+html[data-appearance="light"] .auth-card.auth-card--pro.auth-glass .field input,
+html[data-appearance="light"] .auth-card.auth-card--pro.auth-glass .field select,
+html[data-appearance="light"] .auth-card.auth-card--pro.auth-glass .field textarea {
+  background: rgba(var(--pal-ink-rgb), 0.06);
+  border-color: var(--site-line);
+}
+
+html[data-appearance="light"] .auth-card.auth-card--pro .field input:focus,
+html[data-appearance="light"] .auth-card.auth-card--pro .field select:focus,
+html[data-appearance="light"] .auth-card.auth-card--pro .field textarea:focus,
+html[data-appearance="light"] .auth-card.auth-card--pro.auth-glass .field input:focus {
+  background: rgba(var(--pal-ink-rgb), 0.1);
+}
+
+html[data-appearance="light"] .auth-card.auth-card--pro .btn-outline:hover:not(:disabled) {
+  background: rgba(var(--pal-ink-rgb), 0.06);
+}
+
+html[data-appearance="light"] .auth-card.auth-card--pro a,
+html[data-appearance="light"] .auth-card.auth-card--pro .auth-back,
+html[data-appearance="light"] .auth-card.auth-card--pro .auth-inline-link,
+html[data-appearance="light"] .auth-shell .auth-back a {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .auth-card.auth-card--pro a:hover,
+html[data-appearance="light"] .auth-shell .auth-back a:hover {
+  color: var(--site-accent-text);
+}
+
+/* Light appearance: hand-tuned pieces the generated rules above do not cover. */
+html[data-appearance="light"] .stories-main-panel,
+html[data-appearance="light"] .stories-tabs-wrap,
+html[data-appearance="light"] .stories-chip,
+html[data-appearance="light"] .subscription-referral-panel {
+  background: var(--site-surface-2);
+}
+
+html[data-appearance="light"] .stories-page-top__input {
+  color: var(--site-text);
+  background: var(--pal-card);
+  border-color: var(--site-line-strong);
+}
+
+html[data-appearance="light"] .stories-library-hub-segment {
+  color: var(--site-text);
+  border-color: var(--site-line-strong);
+}
+
+html[data-appearance="light"] .stories-library-hub-segment--active {
+  color: var(--pal-ink);
+}
+
+/* Sign-in and register in Light: the light jungle picture, dark text and a white card. */
+html[data-appearance="light"] .auth-shell,
+html[data-appearance="light"] .auth-shell-panel {
+  color: var(--site-text);
+  background: var(--site-bg);
+}
+
+html[data-appearance="light"] .auth-shell-brand {
+  background: var(--site-bg) url("/home-art/hero-backdrop-light.webp") center top / cover no-repeat;
+  border-color: var(--site-line);
+}
+
+html[data-appearance="light"] .auth-shell-brand-headline,
+html[data-appearance="light"] .auth-card.auth-card--pro .auth-card-title {
+  color: var(--site-text);
+}
+
+html[data-appearance="light"] .auth-shell-brand-copy,
+html[data-appearance="light"] .auth-shell-brand-list {
+  color: rgba(var(--pal-ink-rgb), 0.82);
+}
+
+html[data-appearance="light"] .auth-shell-brand-kicker,
+html[data-appearance="light"] .auth-card.auth-card--pro .auth-card-eyebrow,
+html[data-appearance="light"] .auth-shell-brand-list li::marker,
+html[data-appearance="light"] .auth-card.auth-card--pro a,
+html[data-appearance="light"] .auth-card.auth-card--pro .auth-back,
+html[data-appearance="light"] .auth-card.auth-card--pro .auth-inline-link,
+html[data-appearance="light"] .auth-shell .auth-back a {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .auth-shell-ambient {
+  color: var(--site-text);
+  background: rgba(255, 255, 255, 0.85);
+  border-color: var(--site-line-strong);
+}
+
+html[data-appearance="light"] .auth-card.auth-card--pro,
+html[data-appearance="light"] .auth-card.auth-card--pro.auth-glass {
+  color: var(--site-text);
+  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--site-line);
+  box-shadow: 0 30px 70px -36px rgba(0, 0, 0, 0.4);
+}
+
+html[data-appearance="light"] .auth-card.auth-card--pro .muted,
+html[data-appearance="light"] .auth-card.auth-card--pro .field label,
+html[data-appearance="light"] .auth-card.auth-card--pro .auth-check-label,
+html[data-appearance="light"] .auth-card.auth-card--pro .auth-code-sent-email {
+  color: rgba(var(--pal-ink-rgb), 0.78);
+}
+
+html[data-appearance="light"] .auth-card.auth-card--pro .field input,
+html[data-appearance="light"] .auth-card.auth-card--pro .field select,
+html[data-appearance="light"] .auth-card.auth-card--pro .field textarea,
+html[data-appearance="light"] .auth-card.auth-card--pro.auth-glass .field input,
+html[data-appearance="light"] .auth-card.auth-card--pro.auth-glass .field select,
+html[data-appearance="light"] .auth-card.auth-card--pro.auth-glass .field textarea {
+  color: var(--site-text);
+  background: var(--pal-card);
+  border-color: var(--site-line-strong);
+}
+
+html[data-appearance="light"] .auth-card.auth-card--pro .field input::placeholder {
+  color: rgba(var(--pal-ink-rgb), 0.45);
+}
+
+html[data-appearance="light"] .auth-card.auth-card--pro .field input:focus,
+html[data-appearance="light"] .auth-card.auth-card--pro.auth-glass .field input:focus {
+  background: var(--pal-card);
+}
+
+html[data-appearance="light"] .auth-card.auth-card--pro .btn-outline {
+  color: var(--site-text);
+  border-color: var(--site-line-strong);
+}
+
+html[data-appearance="light"] .auth-glass-letter {
+  color: rgba(138, 106, 0, 0.22);
+}
+
+html[data-appearance="light"] .dash-hero-eyebrow,
+html[data-appearance="light"] .app-sidebar-tagline {
+  color: var(--site-accent-text);
+}
+
+html[data-appearance="light"] .btn-sidebar-logout {
+  color: var(--site-text);
+  border-color: var(--site-line-strong);
+}
+
+/* Sign-in brand panel: home page pictures slide past behind the text (AuthBrandSlides). */
+.auth-shell-brand,
+html[data-appearance="light"] .auth-shell-brand {
+  background: var(--site-bg);
+}
+
+.auth-brand-slides {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.auth-brand-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-repeat: no-repeat;
+  will-change: transform;
+}
+
+/* A soft shade on the text side keeps the headline readable over every picture. */
+.auth-brand-slides-shade {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+}
+
+html[data-appearance="light"] .auth-brand-slides-shade {
+  background: transparent;
+}
+
+.auth-shell-brand-inner,
+.auth-shell-ambient {
+  z-index: 1;
+}
+
+/* Rising letters in six scripts: system fonts that carry each one. */
+.auth-glass-letter {
+  font-family: "Noto Serif Tamil", "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Nunito", sans-serif;
+}
+
+/* ==========================================================================
+   Glass, on every page.
+   1. A soft plum and rose-gold glow drifts very slowly behind the whole site
+      (one fixed layer, moved with transforms so it stays smooth).
+   2. Page backgrounds are see-through so the glow shows; the jungle pictures
+      at the top of pages fade softly into it.
+   3. The main boxes on every page are frosted glass with a light top edge;
+      clickable ones lift and glow rose gold on hover.
+   Motion stops when the device asks for reduced motion.
+   ========================================================================== */
+html[data-appearance] body {
+  background: var(--pal-page);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background: transparent;
+  animation: pal-glow-drift 30s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes pal-glow-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, -4%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-4%, 5%, 0) scale(1.02);
+  }
+}
+
+/* See-through page backgrounds, so the glow shows behind the glass. */
+html[data-appearance] :is(.kid-app, .tx-home, .app-shell, .auth-shell, .marketing-page) {
+  background: transparent;
+}
+
+/* The jungle pictures at the top of pages fade into the glow instead of ending in an edge. */
+html[data-appearance] .kid-app[data-appearance] .k-bg {
+  background: var(--a-backdrop) center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+
+html[data-appearance] .tx-home::before {
+  background-color: transparent;
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+}
+
+/* The glass boxes. (`:not(#_)` lifts these rules above each page's own box colours.) */
+html[data-appearance]
+  :is(
+    .k-card, .d-panel, .rh-panel, .rh-card, .hm-psection, .pz-hubcard, .ab-card,
+    .page-section-card, .section-card-tamixa, .app-section-card, .dash-hero, .dash-stat-card,
+    .dash-section--stories, .stories-generate-card, .stories-onboarding-hint, .subscription-plan-card,
+    .subscription-referral-panel, .story-card, .story-audio-player,
+    .life-readiness-page__badge-card, .life-readiness-page__next-card, .life-readiness-page__empty,
+    .auth-card, .nf-card,
+    .tx-browse, .tx-card, .tx-new-section-body, .tx-join-card, .tx-action
+  ):not(#_) {
+  background: color-mix(in srgb, var(--pal-card) 52%, transparent);
+  backdrop-filter: blur(20px) saturate(1.45);
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.1),
+    0 24px 48px -30px rgba(var(--pal-shadow-rgb), var(--pal-shadow-strength));
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+
+html[data-appearance="light"]
+  :is(
+    .k-card, .d-panel, .rh-panel, .rh-card, .hm-psection, .pz-hubcard, .ab-card,
+    .page-section-card, .section-card-tamixa, .app-section-card, .dash-hero, .dash-stat-card,
+    .dash-section--stories, .stories-generate-card, .stories-onboarding-hint, .subscription-plan-card,
+    .subscription-referral-panel, .story-card, .story-audio-player,
+    .life-readiness-page__badge-card, .life-readiness-page__next-card, .life-readiness-page__empty,
+    .auth-card, .nf-card,
+    .tx-browse, .tx-card, .tx-new-section-body, .tx-join-card, .tx-action
+  ):not(#_) {
+  background: color-mix(in srgb, var(--pal-card) 62%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.08),
+    0 24px 48px -30px rgba(var(--pal-shadow-rgb), var(--pal-shadow-strength));
+}
+
+/* Clickable boxes lift a little and glow rose gold on hover. */
+html[data-appearance]
+  :is(.k-card, .rh-card, .pz-hubcard, .story-card, .tx-card, .subscription-plan-card):is(a, button, [role="button"]):not(#_):hover,
+html[data-appearance] :is(.story-card, .tx-card, .pz-hubcard, .rh-card):not(#_):hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(var(--pal-gold-rgb), 0.35),
+    0 30px 60px -30px rgba(var(--pal-shadow-rgb), var(--pal-shadow-strength)),
+    0 0 36px -12px rgba(var(--pal-gold-rgb), 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+  html[data-appearance] :is(.k-card, .rh-card, .pz-hubcard, .story-card, .tx-card, .subscription-plan-card):not(#_) {
+    transition: none;
+  }
+  html[data-appearance] :is(.k-card, .rh-card, .pz-hubcard, .story-card, .tx-card, .subscription-plan-card):not(#_):hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Glass boxes move in. As each glass box scrolls into view it rises and fades
+   in, boxes that appear together one after another (GlassReveal.tsx adds the
+   classes). Every so often a soft band of light glides across the glass, so
+   the boxes feel alive while their text stays still. All of it is off when
+   the device asks for reduced motion (and GlassReveal then does nothing).
+   ========================================================================== */
+html[data-appearance] .glass-reveal:not(#_):not(#_) {
+  opacity: 0;
+  transform: translateY(28px) scale(0.98);
+}
+
+html[data-appearance] .glass-reveal.glass-in:not(#_):not(#_) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s ease calc(var(--glass-i, 0) * 80ms),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--glass-i, 0) * 80ms),
+    box-shadow 0.35s ease;
+}
+
+/* Keep the hover lift working after a box has come in. */
+html[data-appearance] .glass-reveal.glass-in:is(.k-card, .rh-card, .pz-hubcard, .story-card, .tx-card, .subscription-plan-card, .hh-card, .hh-arena-card, .hh-gk-card, .hh-collection):not(#_):not(#_):hover {
+  transform: translateY(-4px);
+}
+
+/* The gliding light: an extra layer over each glass box's background.
+   (Game hub cards keep their own gentle breathing animation instead.) */
+html[data-appearance]
+  :is(
+    .k-card, .d-panel, .rh-panel, .rh-card, .hm-psection, .ab-card,
+    .page-section-card, .section-card-tamixa, .app-section-card, .dash-hero, .dash-stat-card,
+    .dash-section--stories, .stories-generate-card, .stories-onboarding-hint, .subscription-plan-card,
+    .subscription-referral-panel, .story-card, .story-audio-player,
+    .life-readiness-page__badge-card, .life-readiness-page__next-card, .life-readiness-page__empty,
+    .auth-card, .nf-card,
+    .tx-browse, .tx-card, .tx-new-section-body, .tx-join-card, .tx-action
+  ,
+    .tx-nav
+  ):not(#_) {
+  background-image: none;
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  background-position: 150% 0;
+  animation: glass-sheen 11s ease-in-out infinite;
+}
+
+@keyframes glass-sheen {
+  0%,
+  62% {
+    background-position: 150% 0;
+  }
+  100% {
+    background-position: -50% 0;
+  }
+}
+
+/* Boxes start their light at different moments, so they do not all shine at once. */
+html[data-appearance] :is(.k-card, .story-card, .tx-card, .page-section-card, .dash-stat-card, .rh-card):nth-child(2n):not(#_) {
+  animation-delay: -3.5s;
+}
+
+html[data-appearance] :is(.k-card, .story-card, .tx-card, .page-section-card, .dash-stat-card, .rh-card):nth-child(3n):not(#_) {
+  animation-delay: -7s;
+}
+
+/* "Get started" and "My library": a deep plum pill with a soft glow, in Light and Dark. */
+.tx-home .tx-btn--plum {
+  color: var(--pal-on-plum, #fff);
+  background: var(--pal-plum-2, #7a3a68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 8px 22px -10px rgba(91, 42, 78, 0.75);
+}
+
+.tx-home .tx-btn--plum:hover {
+  background: #8a4677;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 28px -10px rgba(122, 58, 104, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-appearance] .glass-reveal:not(#_):not(#_) {
+    opacity: 1;
+    transform: none;
+  }
+  html[data-appearance] :is(.k-card, .d-panel, .rh-panel, .rh-card, .hm-psection, .ab-card, .page-section-card, .section-card-tamixa, .app-section-card, .dash-hero, .dash-stat-card, .dash-section--stories, .stories-generate-card, .stories-onboarding-hint, .subscription-plan-card, .subscription-referral-panel, .story-card, .story-audio-player, .life-readiness-page__badge-card, .life-readiness-page__next-card, .life-readiness-page__empty, .auth-card, .nf-card, .tx-browse, .tx-card, .tx-new-section-body, .tx-join-card, .tx-action, .tx-nav):not(#_) {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   The sign-in card's motion on every glass box (GlassReveal.tsx adds the classes).
+   -------------------------------------------------------------------------- */
+
+/* The shimmering edge: rose gold and white light running round each box, as on the sign-in card.
+   Also on the top bar. (Not on the Daily panel, which uses these layers itself, the pinned story
+   player, or the library hero, which has its own travelling light.) */
+html[data-appearance]
+  :is(
+    .k-card, .rh-panel, .rh-card, .hm-psection, .pz-hubcard, .ab-card,
+    .page-section-card, .section-card-tamixa, .app-section-card, .dash-hero, .dash-stat-card,
+    .dash-section--stories, .stories-generate-card, .stories-onboarding-hint, .subscription-plan-card,
+    .subscription-referral-panel, .story-card,
+    .life-readiness-page__badge-card, .life-readiness-page__next-card, .life-readiness-page__empty,
+    .nf-card,
+    .tx-browse, .tx-card, .tx-new-section-body, .tx-join-card, .tx-action,
+    .hh-card, .hh-arena-card, .hh-lanterns, .hh-gk-card, .hh-collection, .tx-nav
+  ):not(#_) {
+  position: relative;
+}
+
+html[data-appearance]
+  :is(
+    .k-card, .rh-panel, .rh-card, .hm-psection, .pz-hubcard, .ab-card,
+    .page-section-card, .section-card-tamixa, .app-section-card, .dash-hero, .dash-stat-card,
+    .dash-section--stories, .stories-generate-card, .stories-onboarding-hint, .subscription-plan-card,
+    .subscription-referral-panel, .story-card,
+    .life-readiness-page__badge-card, .life-readiness-page__next-card, .life-readiness-page__empty,
+    .nf-card,
+    .tx-browse, .tx-card, .tx-new-section-body, .tx-join-card, .tx-action,
+    .hh-card, .hh-arena-card, .hh-lanterns, .hh-gk-card, .hh-collection, .tx-nav
+  ):not(#_)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: transparent;
+  background-size: 300% 300%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: auth-glass-edge 8s linear infinite;
+  pointer-events: none;
+}
+
+/* Under the mouse: the box tilts toward the pointer and lifts, and a soft light follows the pointer
+   (in place of the gliding light). Big boxes tilt less (--gs). */
+html[data-appearance] .glass-tilt:not(#_):not(#_):not(#_) {
+  transform: perspective(1100px)
+    rotateX(calc((0.5 - var(--gy, 0.5)) * 10deg * var(--gs, 1)))
+    rotateY(calc((var(--gx, 0.5) - 0.5) * 12deg * var(--gs, 1)))
+    translateY(-4px);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+  animation: none;
+  background-image: none;
+  background-size: auto;
+  background-position: 0 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 1px rgba(var(--pal-gold-rgb), 0.3),
+    0 30px 60px -30px rgba(var(--pal-shadow-rgb), var(--pal-shadow-strength)),
+    0 0 40px -14px rgba(var(--pal-gold-rgb), 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-appearance] :is(.k-card, .rh-panel, .rh-card, .hm-psection, .pz-hubcard, .ab-card, .page-section-card, .section-card-tamixa, .app-section-card, .dash-hero, .dash-stat-card, .dash-section--stories, .stories-generate-card, .stories-onboarding-hint, .subscription-plan-card, .subscription-referral-panel, .story-card, .life-readiness-page__badge-card, .life-readiness-page__next-card, .life-readiness-page__empty, .nf-card, .tx-browse, .tx-card, .tx-new-section-body, .tx-join-card, .tx-action, .hh-card, .hh-arena-card, .hh-lanterns, .hh-gk-card, .hh-collection, .tx-nav):not(#_)::before {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Cursor dots, on every page: a faint dot pattern and a soft rose-gold glow
+   light up in a circle round the mouse pointer (CursorDots.tsx passes its
+   position as --cx / --cy). Drawn behind the cards and text but above the page
+   backgrounds and pictures. Mouse only; hidden when the pointer leaves.
+   ========================================================================== */
+:root {
+  --cursor-dots: radial-gradient(circle, rgba(var(--pal-gold-rgb), 0.55) 1.3px, transparent 1.8px) 0 0 / 22px 22px;
+  --cursor-dots-mask: radial-gradient(260px circle at var(--cx, -999px) var(--cy, -999px), #000, transparent 75%);
+}
+
+/* One fixed layer per kind of page: the app (above its jungle picture, below its content), the home page
+   (above its hero picture), the 404 page, and the body for every other page. */
+body::after,
+.kid-app::after,
+.tx-home:not(.tx-home--bar)::after,
+.nf::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: var(--cursor-dots);
+  -webkit-mask-image: var(--cursor-dots-mask);
+  mask-image: var(--cursor-dots-mask);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+body::after,
+.tx-home:not(.tx-home--bar)::after,
+.nf::after {
+  z-index: -1;
+}
+
+/* In the app the jungle picture is layer 0 and the content layer 1, so the dots go between them. */
+.kid-app::after {
+  z-index: 0;
+}
+
+.nf {
+  position: relative;
+  isolation: isolate;
+}
+
+html.cursor-dots-on :is(body, .kid-app, .tx-home:not(.tx-home--bar), .nf)::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(body, .kid-app, .tx-home, .nf)::after {
+    transition: none;
+  }
+}
+
+/* Only one layer of dots at a time: pages with their own layer hide the body's. */
+body:has(.kid-app, .tx-home:not(.tx-home--bar), .nf)::after {
+  display: none;
+}
+
+/* ==========================================================================
+   Star cursor, on every page: the 3D gold star picture (public/cursor-star-32.png),
+   a bigger one over anything you can click (cursor-star-40.png), and the usual
+   text cursor in text boxes. The click point is the
+   star's centre. Browsers that cannot draw it fall back to the normal arrow.
+   ========================================================================== */
+:root {
+  --cursor-star: url("/cursor-star-32.png") 16 16, auto;
+  --cursor-point: url("/cursor-star-40.png") 20 20, pointer;
+}
+
+/* Light: the amethyst-violet star, which stands out on the blush page. */
+html[data-appearance="light"] {
+  --cursor-star: url("/cursor-star-light-32.png") 16 16, auto;
+  --cursor-point: url("/cursor-star-light-40.png") 20 20, pointer;
+}
+
+html,
+body {
+  cursor: var(--cursor-star);
+}
+
+:is(a[href], button:not(:disabled), [role="button"], [role="tab"], [role="radio"], [role="link"], label[for], select, summary, input[type="checkbox"], input[type="radio"], input[type="range"], .hm-orb-disc--link) {
+  cursor: var(--cursor-point);
+}
+
+:is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"]) {
+  cursor: text;
+}
+
+:is(button:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+}
+
+/* Sparkle trail behind the star cursor (SparkleTrail.tsx): one see-through layer over everything that
+   clicks pass straight through. */
+.sparkle-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkle-trail {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Animated 3D star cursor (StarCursor.tsx). While it is active the normal
+   cursor is hidden, except the text cursor in text boxes (where the star
+   hides). The star spins in 3D while the mouse moves (resting face-on when it
+   stops), glows, grows over clickable things and squishes on click. Its centre is the click point.
+   ========================================================================== */
+html.has-star-cursor,
+html.has-star-cursor * {
+  cursor: none !important;
+}
+
+html.has-star-cursor :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+.star-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483001;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  will-change: transform;
+}
+
+.star-cursor.is-on {
+  opacity: 1;
+}
+
+.star-cursor.is-on.is-text {
+  opacity: 0;
+}
+
+/* Centred on the pointer; grows over clickable things, squishes on click. */
+.star-cursor-tilt {
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  width: 32px;
+  height: 32px;
+  perspective: 120px;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.star-cursor.is-link .star-cursor-tilt {
+  transform: scale(1.35);
+}
+
+.star-cursor.is-down .star-cursor-tilt {
+  transform: scale(0.78);
+  transition-duration: 0.08s;
+}
+
+.star-cursor.is-link.is-down .star-cursor-tilt {
+  transform: scale(1.05);
+}
+
+.star-cursor-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  /* A soft shadow under the star, so it stands out on light pages too. */
+  filter: drop-shadow(0 3px 3px rgba(36, 22, 34, 0.38)) drop-shadow(0 1px 1px rgba(36, 22, 34, 0.3));
+}
+
+/* Light: a soft lilac glow round the violet star instead of the warm gold one. */
+html[data-appearance="light"] .star-cursor-spin {
+  animation-name: star-cursor-glow-light;
+}
+
+@keyframes star-cursor-glow-light {
+  from {
+    filter: drop-shadow(0 0 2px rgba(132, 85, 200, 0.4));
+  }
+  to {
+    filter: drop-shadow(0 0 8px rgba(191, 162, 238, 0.9));
+  }
+}
+
+/* The spin is set by StarCursor.tsx (only while the mouse moves); here the resting tilt and the pulsing glow. */
+.star-cursor-spin {
+  width: 100%;
+  height: 100%;
+  transform: rotateX(14deg);
+  transform-style: preserve-3d;
+  animation: star-cursor-glow 1.6s ease-in-out infinite alternate;
+}
+
+.star-cursor.is-link .star-cursor-spin {
+  animation-duration: 0.8s;
+}
+
+@keyframes star-cursor-glow {
+  from {
+    filter: drop-shadow(0 0 2px rgba(242, 195, 107, 0.55)) drop-shadow(0 2px 2px rgba(36, 22, 34, 0.45));
+  }
+  to {
+    filter: drop-shadow(0 0 9px rgba(255, 220, 140, 0.95)) drop-shadow(0 2px 2px rgba(36, 22, 34, 0.45));
+  }
+}
+
+/* ==========================================================================
+   Solid colours only (no gradients anywhere on the site). Flat, see-through
+   shades where a picture needs one for the text on it to stay readable,
+   flat edges and fills where a gradient used to draw them.
+   ========================================================================== */
+.auth-brand-slides-shade {
+  background: rgba(10, 10, 11, 0.6);
+}
+
+html[data-appearance="light"] .auth-brand-slides-shade {
+  background: rgba(247, 241, 240, 0.78);
+}
+
+.tamixa-splash__bg {
+  background: rgba(10, 10, 11, 0.6);
+}
+
+html[data-appearance="light"] .tamixa-splash__bg {
+  background: rgba(247, 241, 240, 0.55);
+}
+
+.dash-poster-row .dash-poster-card .poster-card-cover::after,
+.stories-grid .poster-card.story-card-tile:not(.story-card-tile--skeleton) .poster-card-cover::after,
+.stories-section--search .poster-card.story-card-tile:not(.story-card-tile--skeleton) .poster-card-cover::after {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.stories-library-hub-segment--active {
+  background: rgba(var(--pal-gold-rgb), 0.5);
+}
+
+.auth-page__lantern {
+  background: rgba(234, 179, 8, 0.85);
+}
+
+.auth-glass-border {
+  background: rgba(var(--pal-gold-rgb), 0.55);
+  animation: none;
+}
+
+/* The glass boxes' edge: a flat rose-gold line (was a running gradient light). */
+html[data-appearance]
+  :is(
+    .k-card, .rh-panel, .rh-card, .hm-psection, .pz-hubcard, .ab-card,
+    .page-section-card, .section-card-tamixa, .app-section-card, .dash-hero, .dash-stat-card,
+    .dash-section--stories, .stories-generate-card, .stories-onboarding-hint, .subscription-plan-card,
+    .subscription-referral-panel, .story-card,
+    .life-readiness-page__badge-card, .life-readiness-page__next-card, .life-readiness-page__empty,
+    .nf-card,
+    .tx-browse, .tx-card, .tx-new-section-body, .tx-join-card, .tx-action,
+    .hh-card, .hh-arena-card, .hh-lanterns, .hh-gk-card, .hh-collection, .tx-nav
+  ):not(#_)::before {
+  background: rgba(var(--pal-gold-rgb), 0.35);
+  animation: none;
+}
+
+/* Back button on pages without their own header (BackButton.tsx): round glass, like the app's back buttons. */
+.page-back {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 4px 0 12px;
+  border: 1px solid rgba(var(--pal-ink-rgb), 0.14);
+  border-radius: 50%;
+  color: var(--pal-ink);
+  background: color-mix(in srgb, var(--pal-card) 70%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  cursor: var(--cursor-point);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.page-back:hover {
+  transform: translateX(-2px);
+  border-color: rgba(var(--pal-gold-rgb), 0.6);
+}
+
+.page-back:focus-visible {
+  outline: 3px solid var(--pal-gold-text);
+  outline-offset: 3px;
+}
+
+/* Privacy and Terms: the button lines up with the page's text column. */
+.page-back-row {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 1rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-back {
+    transition: none;
+  }
+  .page-back:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Stories page, new look: no background picture, the full width of the top
+   bar, a clean header (big title, search, New tale), one row of pill tabs, the
+   library lanes as one row of pills, and story cards as glass tiles in an even
+   grid (cover on top, title, details, play and favourite). Solid colours only.
+   ========================================================================== */
+html[data-appearance] .kid-app[data-appearance]:has(.stories-page) .k-bg {
+  background: none;
+}
+
+.parent-page:has(.stories-page) {
+  max-width: 1880px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3.2vw, 72px);
+}
+
+.stories-page.stories-page {
+  max-width: none;
+  padding-inline: 0;
+}
+
+/* Header: title, search and New tale on one line. */
+.stories-page .stories-page-top {
+  gap: 14px 18px;
+  margin-bottom: 18px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.stories-page .stories-page-top__title {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 900;
+  color: var(--pal-ink);
+}
+
+.stories-page .stories-page-top__row {
+  flex: 1;
+  gap: 12px;
+}
+
+.stories-page .stories-page-top__search {
+  flex: 1;
+  max-width: 520px;
+}
+
+.stories-page .stories-page-top__input {
+  min-height: 46px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--pal-ink-rgb), 0.14);
+  color: var(--pal-ink);
+  background: color-mix(in srgb, var(--pal-card) 70%, transparent);
+}
+
+.stories-page .stories-page-top__input:focus {
+  border-color: rgba(var(--pal-gold-rgb), 0.7);
+  outline: none;
+}
+
+.stories-page .stories-page-top__cta {
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+  font-weight: 800;
+}
+
+/* Tabs: one pill bar, the chosen tab filled. */
+.stories-page .stories-tabs-wrap {
+  display: inline-flex;
+  gap: 4px;
+  width: auto;
+  max-width: 100%;
+  padding: 5px;
+  border: 1px solid rgba(var(--pal-ink-rgb), 0.12);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pal-card) 60%, transparent);
+}
+
+.stories-page .stories-tab {
+  flex: none;
+  min-height: 42px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--pal-ink);
+  background: transparent;
+  font-weight: 800;
+}
+
+.stories-page .stories-tab--active,
+.stories-page .stories-tab--active:hover {
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+}
+
+/* Library lanes: one row of pills. */
+.stories-page .stories-library-toolbar__head {
+  margin: 18px 0 10px;
+}
+
+.stories-page .stories-library-toolbar__title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--pal-ink);
+}
+
+.stories-page .stories-library-hub-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stories-page .stories-library-hub-row {
+  display: contents;
+}
+
+.stories-page .stories-library-hub-segment:not(#_) {
+  flex: none;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgba(var(--pal-ink-rgb), 0.16);
+  border-radius: 999px;
+  color: var(--pal-ink);
+  background: transparent;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.stories-page .stories-library-hub-segment--active:not(#_) {
+  border-color: var(--pal-button);
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+}
+
+/* Theme chips: small pills, no panel round them. */
+.stories-page .stories-library-chips-shell {
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.stories-page .stories-chip--active {
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+  border-color: var(--pal-button);
+}
+
+/* The "Every listen is a little lesson" note: a quiet line with a gold edge. */
+.stories-page .stories-library-ethos {
+  margin: 16px 0 6px;
+  padding: 12px 16px;
+  border: 0;
+  border-left: 3px solid var(--pal-gold);
+  border-radius: 0 14px 14px 0;
+  background: color-mix(in srgb, var(--pal-card) 45%, transparent);
+}
+
+/* Story cards: glass tiles in an even grid. */
+.stories-page .stories-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+  margin-top: 18px;
+}
+
+.stories-page .stories-grid .poster-card.story-card-tile:not(#_) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 10px 14px;
+  border-radius: 22px;
+}
+
+.stories-page .story-card-tile .poster-card-cover {
+  aspect-ratio: 4 / 5;
+  margin-bottom: 8px;
+  border: 0;
+  border-radius: 16px;
+}
+
+.stories-page .story-card-tile .poster-card-title {
+  margin: 0 4px;
+  color: var(--pal-ink);
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.stories-page .story-card-tile .poster-card-meta {
+  margin: 0 4px;
+  color: rgba(var(--pal-ink-rgb), 0.65);
+  font-size: 0.8rem;
+}
+
+.stories-page .story-card-tile .poster-card-actions {
+  display: flex;
+  gap: 8px;
+  margin: 8px 4px 0;
+}
+
+.stories-page .story-card-tile .story-play-btn {
+  flex: 1;
+  min-height: 38px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+}
+
+.stories-page .story-card-tile .story-fav-btn {
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border-color: rgba(var(--pal-ink-rgb), 0.18);
+  color: var(--pal-ink);
+  background: transparent;
+}
+
+.stories-page .story-card-tile .story-fav-btn.fav-active {
+  color: #e0457b;
+  border-color: #e0457b;
+}
+
+/* The voice / avatar tip at the top: a slim glass bar. */
+.stories-page .stories-onboarding-hint {
+  border-radius: 18px;
+}
+
+/* Fixes for the new Stories look: lanes in a row, tab bar only as wide as its tabs, New tale centred. */
+.stories-page .stories-library-hub-grid:not(#_) {
+  flex-direction: row;
+}
+
+.stories-page .stories-controls-row .stories-tabs-wrap:not(#_) {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  width: auto;
+  flex: none;
+}
+
+.stories-page .stories-page-top__cta:not(#_) {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.stories-page .stories-page-top__cta:not(#_),
+.stories-page .stories-page-top__cta:not(#_):hover {
+  color: var(--pal-on-button);
+}
+
+/* ==========================================================================
+   Parent pages, new look (Subscription, Settings, Voice, Avatar, Dashboard,
+   Life readiness, Crisis help), matching Stories, Categories and Profile: no
+   background picture, the full width of the top bar, a big page title, and
+   the sections as glass cards in a two-column grid on wide screens. Pill
+   buttons in the palette. Solid colours only.
+   ========================================================================== */
+html[data-appearance] .kid-app[data-appearance]:has(.parent-page, .sf-page) .k-bg {
+  background: none;
+}
+
+.parent-page:not(#_) {
+  max-width: 1880px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3.2vw, 72px);
+}
+
+.parent-page .page:not(#_),
+.k-page.sf-page:not(#_) {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding-inline: 0;
+}
+
+.k-page.sf-page:not(#_) {
+  max-width: 1880px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3.2vw, 72px);
+}
+
+/* Page title: big and bold, no side bar. */
+.parent-page .app-page-header:not(#_) {
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.parent-page .app-page-header::before {
+  display: none;
+}
+
+.parent-page .app-page-header h1:not(#_) {
+  margin: 0;
+  color: var(--pal-ink);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.parent-page .app-page-header .page-subtitle:not(#_) {
+  margin: 6px 0 0;
+  color: rgba(var(--pal-ink-rgb), 0.68);
+  font-size: 1.02rem;
+}
+
+/* Sections: a two-column grid on wide screens; each section's title sits on its card. */
+@media (min-width: 1100px) {
+  .parent-page .app-surface-page:not(.dash-page):not(#_) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 26px;
+    align-items: start;
+  }
+  .parent-page .app-surface-page:not(.dash-page) > :not(.page-section):not(#_) {
+    grid-column: 1 / -1;
+  }
+}
+
+.parent-page .page-section:not(#_) {
+  margin: 0;
+  padding: 0;
+}
+
+.parent-page .page-section-title:not(#_) {
+  margin: 0 0 10px 4px;
+  color: var(--pal-ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.parent-page .page-section-card:not(#_),
+.parent-page .page-section > .card:not(#_) {
+  padding: clamp(18px, 2vw, 26px);
+  border-radius: 24px;
+}
+
+/* Buttons: pills in the palette. */
+.parent-page .btn.btn-primary:not(#_),
+.sf-page .k-btn--gold:not(#_) {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.parent-page .btn.btn-primary:not(#_):hover {
+  background: var(--pal-button-hover);
+}
+
+.parent-page .btn.btn-outline:not(#_),
+.parent-page .btn-hero-secondary:not(#_) {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid rgba(var(--pal-ink-rgb), 0.2);
+  border-radius: 999px;
+  color: var(--pal-ink);
+  background: transparent;
+  font-weight: 700;
+}
+
+/* Fields: rounded, in the card colour. */
+.parent-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):not(#_) {
+  min-height: 44px;
+  border: 1px solid rgba(var(--pal-ink-rgb), 0.16);
+  border-radius: 14px;
+  color: var(--pal-ink);
+  background: color-mix(in srgb, var(--pal-card) 75%, transparent);
+}
+
+.parent-page :is(input, select, textarea):not(#_):focus {
+  border-color: rgba(var(--pal-gold-rgb), 0.75);
+  outline: none;
+}
+
+/* Life readiness: its banner as a card, and its body as wide as the page. */
+.parent-page .life-readiness-page .prime-hero:not(#_) {
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--pal-card) 52%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.1);
+}
+
+.parent-page .life-readiness-page__body:not(#_) {
+  max-width: none;
+}
+
+/* Dashboard: the welcome card and stats as wide as the page. */
+.parent-page .dash-page .dash-hero:not(#_) {
+  border-radius: 24px;
+}
+
+/* Crisis help: title like the other pages. */
+.sf-page .k-header--banner h1:not(#_) {
+  font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+  font-weight: 900;
+}
+
+@media (min-width: 1100px) {
+  .k-page.sf-page:not(#_) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 26px;
+    align-items: start;
+  }
+  .k-page.sf-page > :not(.sf-section):not(#_) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Life readiness: body full width (no side padding of its own), title like the other pages. */
+.parent-page .life-readiness-page__body:not(#_) {
+  width: 100%;
+  margin: 0;
+  padding: 22px 0 40px;
+}
+
+.parent-page .life-readiness-page .prime-hero h1:not(#_) {
+  color: var(--pal-ink);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+/* No panel behind the whole page, and no lines between sections (Light had both). */
+.parent-page .page:not(#_):not(#_) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.parent-page .page-section:not(#_):not(#_) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Settings, card layout: every section is one glass card with its title
+   inside, laid out as tidy columns (each card under the one above, the same
+   gap all round, no holes). Two columns on wide screens, three on very wide,
+   one on phones. Delete account is its own red-edged card.
+   ========================================================================== */
+.parent-page .settings-page:not(#_):not(#_) {
+  display: block;
+  columns: 1;
+  column-gap: 24px;
+}
+
+@media (min-width: 900px) {
+  .parent-page .settings-page:not(#_):not(#_) {
+    columns: 2;
+  }
+}
+
+@media (min-width: 1600px) {
+  .parent-page .settings-page:not(#_):not(#_) {
+    columns: 3;
+  }
+}
+
+/* The title runs across the top, above the columns. */
+.parent-page .settings-page > .app-page-header:not(#_) {
+  column-span: all;
+  margin-bottom: 26px;
+}
+
+.parent-page .settings-page > :not(.page-section):not(.app-page-header) {
+  column-span: all;
+}
+
+/* Each section: one card. */
+.parent-page .settings-page .page-section:not(#_):not(#_) {
+  display: block;
+  break-inside: avoid;
+  margin: 0 0 24px;
+  padding: 22px 24px 24px;
+  border: 1px solid rgba(var(--pal-ink-rgb), 0.1);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--pal-card) 60%, transparent);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1px 0 var(--pal-highlight), 0 22px 44px -32px rgba(var(--pal-shadow-rgb), var(--pal-shadow-strength));
+}
+
+/* Title inside the card, with a small rose-gold mark. */
+.parent-page .settings-page .page-section-title:not(#_):not(#_) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(var(--pal-ink-rgb), 0.08);
+  font-size: 1.15rem;
+}
+
+.parent-page .settings-page .page-section-title::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pal-gold);
+}
+
+/* The inner box is now just the card's content (no box inside a box). */
+.parent-page .settings-page .page-section-card:not(#_):not(#_) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  animation: none;
+  transform: none;
+  opacity: 1;
+}
+
+.parent-page .settings-page .page-section-card::before {
+  display: none;
+}
+
+/* Lists inside cards (consent history, export jobs): quiet rows. */
+.parent-page .settings-page .story-list:not(#_) {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parent-page .settings-page .story-list .story-card:not(#_):not(#_) {
+  padding: 10px 14px;
+  border: 1px solid rgba(var(--pal-ink-rgb), 0.08);
+  border-radius: 14px;
+  background: rgba(var(--pal-ink-rgb), 0.04);
+  backdrop-filter: none;
+  box-shadow: none;
+  animation: none;
+  transform: none;
+  opacity: 1;
+  font-size: 0.92rem;
+}
+
+.parent-page .settings-page .story-list .story-card::before {
+  display: none;
+}
+
+/* Delete account: a red edge and a red mark. */
+.parent-page .settings-page .settings-danger:not(#_):not(#_) {
+  border-color: rgba(220, 53, 69, 0.55);
+}
+
+.parent-page .settings-page .settings-danger .page-section-title::before {
+  background: #dc3545;
+}
+
+/* The draft home page (Marutham): an amber-gold star with a warm golden glow, in Light and Dark. */
+html[data-appearance] .star-cursor--amber .star-cursor-spin {
+  animation-name: star-cursor-glow-amber;
+}
+
+@keyframes star-cursor-glow-amber {
+  from {
+    filter: drop-shadow(0 0 3px rgba(233, 178, 90, 0.6));
+  }
+  to {
+    filter: drop-shadow(0 0 10px rgba(255, 217, 138, 0.95));
+  }
 }

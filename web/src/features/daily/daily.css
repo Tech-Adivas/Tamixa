@@ -41,7 +41,7 @@
   color: var(--k-text);
   font-weight: 800;
   font-size: 15px;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   padding: 8px 10px;
 }
 .d-tab[aria-selected="true"] {
@@ -52,7 +52,7 @@
   border-color: #f2c14e;
 }
 .kid-app[data-kid-theme="ancient"] .d-tabs {
-  background: linear-gradient(180deg, var(--k-card-strong), var(--k-panel));
+  background: var(--k-card-strong);
   border: 2px solid #b07a26;
 }
 
@@ -73,14 +73,14 @@ button.d-panel {
   width: 100%;
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: transform 0.12s ease;
 }
 button.d-panel:active {
   transform: scale(0.99);
 }
 .kid-app[data-kid-theme="ancient"] .d-panel {
-  background: linear-gradient(180deg, var(--k-card-strong), var(--k-card));
+  background: var(--k-card-strong);
   border: var(--k-border-w) solid var(--k-card-border);
 }
 .kid-app[data-kid-theme="ancient"] .d-panel::after,
@@ -181,7 +181,7 @@ button.d-panel:active {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--glow) 55%, transparent), color-mix(in srgb, var(--glow) 12%, transparent));
+  background: transparent;
 }
 .d-divider {
   width: 2px;
@@ -199,19 +199,19 @@ button.d-panel:active {
   border-radius: 20px;
   padding: 18px 12px;
   text-align: center;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--glow) 20%, transparent), color-mix(in srgb, var(--glow) 6%, transparent));
+  background: transparent;
 }
 .d-verse--kural {
-  background: linear-gradient(180deg, #fff4d6, #ffe9b8);
+  background: #fff4d6;
   padding: 14px;
   border-radius: 18px;
 }
 .kid-app[data-kid-theme="ancient"] .d-verse {
-  background: linear-gradient(180deg, var(--k-card-strong), var(--k-panel));
+  background: var(--k-card-strong);
   border: 2px solid var(--k-panel-border);
 }
 .kid-app[data-kid-theme="ancient"] .d-verse--kural {
-  background: linear-gradient(180deg, #fcefc6, var(--k-panel));
+  background: #fcefc6;
   padding: 18px;
 }
 .d-verse p {
@@ -247,7 +247,7 @@ button.d-panel:active {
   flex-shrink: 0;
 }
 .kid-app[data-kid-theme="ancient"] .d-strip {
-  background: linear-gradient(180deg, var(--k-card-strong), var(--k-panel));
+  background: var(--k-card-strong);
   border: 1.5px solid var(--k-card-border);
   border-radius: 22px;
   padding: 8px 12px;
@@ -269,7 +269,7 @@ button.d-panel:active {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #fde68a, #fbbf24);
+  background: #fde68a;
   box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
   transition: width 0.9s ease;
 }
@@ -287,14 +287,14 @@ button.d-panel:active {
   padding: 10px 16px;
   border-radius: 22px;
   border: 1.5px solid rgba(255, 255, 255, 0.45);
-  background: linear-gradient(180deg, var(--b1), var(--b2) 55%, var(--b3));
+  background: var(--b2);
   box-shadow: 0 6px 0 var(--depth);
   color: #fff;
   font: inherit;
   font-size: 19px;
   font-weight: 800;
   text-shadow: 0 2px 3px color-mix(in srgb, var(--depth) 80%, transparent);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -310,7 +310,7 @@ button.d-panel:active {
   top: 3px;
   height: 45%;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06));
+  background: transparent;
   pointer-events: none;
 }
 .d-play:active {
@@ -393,7 +393,7 @@ button.d-panel:active {
   border: 1px solid var(--k-panel-border);
   border-radius: 16px;
   padding: 12px 14px;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   overflow-wrap: anywhere;
 }
 .d-option--selected {
@@ -488,13 +488,13 @@ button.d-panel:active {
   position: relative;
   border-radius: 30px;
   padding: 18px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--glow) 20%, #fff), rgba(255, 255, 255, 0.86) 55%, color-mix(in srgb, var(--glow) 14%, #fff));
+  background: rgba(255, 255, 255, 0.86);
   border: 1.5px solid var(--glow);
   box-shadow: 0 10px 24px color-mix(in srgb, var(--glow) 30%, transparent);
   color: var(--k-text);
 }
 .kid-app[data-kid-theme="ancient"] .d-game {
-  background: linear-gradient(180deg, var(--k-card-strong), var(--k-card));
+  background: var(--k-card-strong);
   border: var(--k-border-w) solid var(--k-card-border);
   box-shadow: var(--k-card-shadow);
 }
@@ -536,4 +536,151 @@ button.d-panel:active {
     max-width: 1080px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* ==========================================================================
+   Fun & Learn, modern look: a wide page with no background picture and
+   "kinetic" glass cards like Categories. Each card's picture or emoji sits in
+   a glowing ring of its own colour (--glow); cards line up in an even grid.
+   The glass, the one-after-another entrance and the mouse tilt come from the
+   site-wide glass style (k-card / d-panel).
+   ========================================================================== */
+html[data-appearance] .kid-app[data-appearance]:has(.dl-page) .k-bg {
+  background: none;
+}
+
+.k-page.dl-page {
+  max-width: 1880px;
+  padding-inline: clamp(16px, 3.2vw, 72px);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .dl-page .d-col,
+.kid-app:not([data-kid-theme="ancient"]) .dl-page .d-col--wide {
+  max-width: none;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .dl-page .d-tabs {
+  max-width: 520px;
+}
+
+/* Today: the discovery cards in an even grid. */
+.d-kin-grid {
+  display: grid;
+  gap: clamp(12px, 1.4vw, 22px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .d-kin-grid .d-panel {
+  min-height: 220px;
+  text-align: center;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .d-kin-grid .d-panel > .d-row {
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  gap: 12px;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .d-kin-grid .d-panel > .d-row > .d-grow {
+  align-items: center;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .d-kin-grid .d-panel > .d-row > span[aria-hidden]:last-child {
+  display: none;
+}
+
+/* The glowing ring round each card's emoji or picture. */
+.kid-app:not([data-kid-theme="ancient"]) .d-kin-grid .d-badge,
+.d-game--kin .d-game-art {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--glow) 60%, transparent),
+    0 0 28px -6px color-mix(in srgb, var(--glow) 75%, transparent);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .d-kin-grid .d-badge {
+  width: 88px !important;
+  height: 88px !important;
+  font-size: 42px !important;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .d-kin-grid .d-panel:hover .d-badge,
+.d-game--kin:hover .d-game-art {
+  transform: scale(1.07);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--glow) 85%, transparent),
+    0 0 40px -4px color-mix(in srgb, var(--glow) 85%, transparent);
+}
+
+/* Games: an even grid of centred glass cards. */
+.kid-app:not([data-kid-theme="ancient"]) .dl-page .d-games {
+  max-width: none;
+  gap: clamp(12px, 1.4vw, 22px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+}
+
+.kid-app .d-game.d-game--kin {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 20px 20px;
+  border: 0;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.d-game--kin .d-row--art {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.d-game--kin .d-game-art {
+  width: 120px;
+  height: 120px;
+  font-size: 56px;
+}
+
+.d-game--kin .d-game-art img {
+  width: 78px;
+  height: 78px;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--glow) 55%, transparent));
+}
+
+.d-game--kin h3 {
+  font-size: 1.3rem;
+}
+
+.d-game--kin .d-row:not(.d-row--art) {
+  justify-content: center;
+}
+
+/* Push the progress and Play button to the bottom so they line up across a row. */
+.d-game--kin .d-row--art {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kid-app .d-kin-grid .d-badge,
+  .d-game--kin .d-game-art {
+    transition: none;
+  }
+  .kid-app .d-kin-grid .d-panel:hover .d-badge,
+  .d-game--kin:hover .d-game-art {
+    transform: none;
+  }
+}
+
+/* Dark: the game's tagline in a light tint of its own colour, so it reads on the dark glass. */
+.kid-app[data-appearance="dark"] .d-game--kin .d-game-sub {
+  color: color-mix(in srgb, var(--glow) 65%, #fff) !important;
+}
+
+/* The Play button's top gloss: a flat light band (no gradient). */
+.d-play::before {
+  background: rgba(255, 255, 255, 0.16);
 }

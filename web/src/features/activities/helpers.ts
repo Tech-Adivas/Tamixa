@@ -90,4 +90,5 @@ export function spokenText(text: string): LText {
 }
 
 /** Vertical gradient between an activity's two ARGB tint colours. */
-export const tintGradient = (tint: readonly [number, number]) => `linear-gradient(180deg, ${argbToCss(tint[0])}, ${argbToCss(tint[1])})`;
+/** A tint as one solid colour (the site uses no gradients): the tint's first colour. */
+export const tintGradient = (tint: readonly [number, number]) => argbToCss(tint[0]);

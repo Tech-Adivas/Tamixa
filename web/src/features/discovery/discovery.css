@@ -18,7 +18,7 @@
   width: 90%;
   height: 90%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%);
+  background: transparent;
   transform: scale(0.9);
   opacity: 0.6;
 }
@@ -228,7 +228,7 @@
   background: rgba(255, 255, 255, 0.95);
   color: var(--k-text);
   font: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: opacity 0.2s ease, transform 0.12s ease;
 }
 .dyk-choices--compact .dyk-choice {
@@ -470,7 +470,7 @@
   width: 100%;
   aspect-ratio: 1.2;
   font-size: 56px;
-  background: linear-gradient(135deg, #efe7ff, #d9ecff);
+  background: #efe7ff;
 }
 .dyk-card-body {
   display: flex;

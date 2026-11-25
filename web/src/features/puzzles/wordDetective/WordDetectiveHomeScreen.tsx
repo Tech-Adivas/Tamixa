@@ -162,7 +162,7 @@ function LanguageCard({ style, letters, title, subtitle, lang, onClick }: { styl
   return (
     <HubCard style={style} onClick={onClick} label={`${title}. ${subtitle}`}>
       <span className="wd-lang-card" lang={lang}>
-        <span className="wd-lang-letters" style={{ background: `linear-gradient(135deg, ${style.button.join(", ")})` }}>
+        <span className="wd-lang-letters" style={{ background: style.button[0] }}>
           {letters}
         </span>
         <span className="wd-lang-text">
@@ -186,7 +186,7 @@ function ModeStep({ s, onChoose }: { s: DetectiveStrings; onChoose: (m: Detectiv
       {DETECTIVE_MODES.map((m, i) => (
         <HubPanel key={m} glow={MODE_STYLES[i].glow} onClick={() => onChoose(m)} label={`${s.modeName(m)}. ${s.modeDescription(m)}`}>
           <span className="wd-row">
-            <span className="wd-mode-badge" style={{ background: `linear-gradient(135deg, ${MODE_STYLES[i].button.join(", ")})` }} aria-hidden>
+            <span className="wd-mode-badge" style={{ background: MODE_STYLES[i].button[0] }} aria-hidden>
               {MODE_EMOJI[m]}
             </span>
             <span className="wd-row-text">

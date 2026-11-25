@@ -9,10 +9,13 @@
  * Web addition: every rod is also a keyboard "spin button" (Tab to a rod, ↑ / ↓ add or take 1, digits 0–9 set the
  * rod, Backspace clears it, ← / → move between rods), so the game is playable without a pointer.
  */
-import { memo, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AbacusStrings as S } from "../strings";
 import { Sorobans, type BeadPart, type Soroban } from "../logic/engine";
 import { BOARD_FRAME, boardGeometry } from "./geometry";
+
+/** Bead colours: heaven (h) and earth (e) beads, counted (1) or resting (0). Solid colours, no gradients. */
+const BEAD_FILL = { h1: "#FF9F1C", h0: "#F5C27A", e1: "#2EC4B6", e0: "#9FD6CF" } as const;
 
 const DRAG_SLOP = 10;
 const EMPTY: readonly number[] = [];
@@ -70,7 +73,6 @@ export const SorobanBoard = memo(function SorobanBoard({
   showDigits = false,
   enabled = true,
 }: SorobanBoardProps) {
-  const uid = useId().replace(/:/g, "");
   const rods = Sorobans.rods(state);
   const [boxRef, width] = useWidth(328);
   const g = boardGeometry(width, height, rods, BOARD_FRAME);
@@ -167,7 +169,7 @@ export const SorobanBoard = memo(function SorobanBoard({
 
   const bead = (rod: number, key: string, y: number, heaven: boolean, active: boolean, ring: boolean) => (
     <g key={key} className={animate ? "ab-bead ab-bead--anim" : "ab-bead"} style={{ transform: `translate(${g.centerX(rod).toFixed(2)}px, ${y.toFixed(2)}px)` }}>
-      <polygon points={beadPoints} fill={`url(#${uid}-${heaven ? "h" : "e"}${active ? "1" : "0"})`} />
+      <polygon points={beadPoints} fill={BEAD_FILL[heaven ? (active ? "h1" : "h0") : active ? "e1" : "e0"]} />
       <line x1={-beadW * 0.18} y1={-beadH * 0.3} x2={beadW * 0.14} y2={-beadH * 0.3} stroke="#fff" strokeOpacity={active ? 0.55 : 0.35} strokeWidth={beadH * 0.09} />
       <polygon points={beadPoints} fill="none" stroke="#000" strokeOpacity={0.12} strokeWidth={1} />
       {ring ? <polygon points={beadPoints} fill="none" stroke="#7B61FF" strokeWidth={3} strokeLinejoin="round" className={`ab-ring${pulseClass}`} /> : null}
@@ -196,38 +198,8 @@ export const SorobanBoard = memo(function SorobanBoard({
           onPointerUp={(e) => endGesture(e, true)}
           onPointerCancel={(e) => endGesture(e, false)}
         >
-          <defs>
-            <linearGradient id={`${uid}-frame`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#4B3A8C" />
-              <stop offset="1" stopColor="#2E2463" />
-            </linearGradient>
-            <linearGradient id={`${uid}-inner`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#FFFBF2" />
-              <stop offset="1" stopColor="#FFF1D6" />
-            </linearGradient>
-            <linearGradient id={`${uid}-h1`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#FFC15E" />
-              <stop offset="0.5" stopColor="#FF9F1C" />
-              <stop offset="1" stopColor="#E2711D" />
-            </linearGradient>
-            <linearGradient id={`${uid}-h0`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#FFE2B0" />
-              <stop offset="0.5" stopColor="#F5C27A" />
-              <stop offset="1" stopColor="#D9A35C" />
-            </linearGradient>
-            <linearGradient id={`${uid}-e1`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#7BE3D9" />
-              <stop offset="0.5" stopColor="#2EC4B6" />
-              <stop offset="1" stopColor="#138A80" />
-            </linearGradient>
-            <linearGradient id={`${uid}-e0`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#CDEFEA" />
-              <stop offset="0.5" stopColor="#9FD6CF" />
-              <stop offset="1" stopColor="#7DBDB5" />
-            </linearGradient>
-          </defs>
-          <rect width={width} height={height} rx={14} fill={`url(#${uid}-frame)`} />
-          <rect x={g.left} y={g.top} width={g.innerW} height={g.innerH} rx={8} fill={`url(#${uid}-inner)`} />
+          <rect width={width} height={height} rx={14} fill="#3d2f78" />
+          <rect x={g.left} y={g.top} width={g.innerW} height={g.innerH} rx={8} fill="#FFF6E4" />
           {rodList.map((rod) => {
             const x = g.centerX(rod);
             return (
@@ -239,7 +211,7 @@ export const SorobanBoard = memo(function SorobanBoard({
               </g>
             );
           })}
-          <rect x={g.left - 1} y={g.beamTop} width={g.innerW + 2} height={beamH} rx={3} fill={`url(#${uid}-frame)`} />
+          <rect x={g.left - 1} y={g.beamTop} width={g.innerW + 2} height={beamH} rx={3} fill="#3d2f78" />
           {/* Unit dots on the ones and thousands rods, like a real Soroban. */}
           {[0, 3].filter((rod) => rod < rods).map((rod) => (
             <circle key={rod} cx={g.centerX(rod)} cy={(g.beamTop + g.beamBottom) / 2} r={beamH * 0.22} fill="#fff" fillOpacity={0.9} />

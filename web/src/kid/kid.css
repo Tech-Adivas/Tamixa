@@ -20,7 +20,7 @@
   --k-sunshine: #ffd43b;
 
   --k-screen-bg: var(--k-sky-mid);
-  --k-bg-image: linear-gradient(180deg, var(--k-sky-top) 0%, var(--k-sky-mid) 18%, #cce6fd 55%, var(--k-sky-bottom) 100%);
+  --k-bg-image: #cce6fd;
   --k-text-on-bg: var(--k-ink);
   --k-text-on-bg-soft: var(--k-ink-soft);
   --k-text: var(--k-ink);
@@ -36,7 +36,7 @@
   --k-panel: rgba(255, 255, 255, 0.7);
   --k-panel-border: #fff;
   --k-divider: rgba(124, 58, 237, 0.12);
-  --k-btn: linear-gradient(90deg, #8b5cf6, var(--k-violet));
+  --k-btn: #8b5cf6;
   --k-btn-text: #fff;
   --k-btn-border: transparent;
   --k-btn2: rgba(255, 255, 255, 0.85);
@@ -77,12 +77,12 @@
   --k-display: "Fraunces", "Noto Serif Tamil", Georgia, "Times New Roman", serif;
 
   /* tile tints (top → bottom) */
-  --k-tint-yellow: linear-gradient(180deg, #fff4d6, #ffe9b8);
-  --k-tint-pink: linear-gradient(180deg, #ffe6f0, #ffd6e6);
-  --k-tint-lavender: linear-gradient(180deg, #f0ebff, #e3daff);
-  --k-tint-mint: linear-gradient(180deg, #e3f8ef, #cdefe1);
-  --k-tint-sky: linear-gradient(180deg, #e5f1ff, #d3e6ff);
-  --k-tint-peach: linear-gradient(180deg, #ffeee3, #ffe0cc);
+  --k-tint-yellow: #fff4d6;
+  --k-tint-pink: #ffe6f0;
+  --k-tint-lavender: #f0ebff;
+  --k-tint-mint: #e3f8ef;
+  --k-tint-sky: #e5f1ff;
+  --k-tint-peach: #ffeee3;
 
   --k-gutter: 16px;
   --k-max: 1120px;
@@ -114,7 +114,7 @@
   --k-panel: #fae6ba;
   --k-panel-border: #d4a247;
   --k-divider: rgba(212, 162, 71, 0.55);
-  --k-btn: linear-gradient(180deg, #2ba21e, #0c8015, #015c15);
+  --k-btn: #0c8015;
   --k-btn-text: #fef4de;
   --k-btn-border: #f2c14e;
   --k-btn2: #fef4de;
@@ -193,7 +193,7 @@
   bottom: -10%;
   width: 60vmax;
   height: 60vmax;
-  background: radial-gradient(circle, var(--k-lavender-corner) 0%, transparent 65%);
+  background: transparent;
   opacity: 0.8;
 }
 .k-cloud {
@@ -288,44 +288,13 @@
   white-space: nowrap;
 }
 
-/* side rail (desktop) */
-.k-rail {
-  display: none;
-}
-@media (min-width: 1024px) {
+/* Wide screens: the app's tabs are in the top bar (SiteNav), so the bottom bar is for phones and tablets only. */
+@media (min-width: 960px) {
   .k-bottombar {
     display: none;
   }
   .k-main {
     padding-bottom: 32px;
-  }
-  .k-rail {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    position: sticky;
-    top: 0;
-    height: 100dvh;
-    width: 112px;
-    padding: 20px 10px;
-    background: var(--k-nav);
-    border-right: var(--k-border-w) solid var(--k-nav-border);
-    box-shadow: 4px 0 24px rgba(109, 91, 208, 0.1);
-  }
-  .k-rail .k-navitem {
-    flex: 0 0 auto;
-    height: 82px;
-    width: 92px;
-    font-size: 12px;
-  }
-  .k-rail .k-navitem--active .k-navbubble,
-  .k-rail .k-navitem--active .k-navlabel {
-    transform: none;
-  }
-  .k-rail-logo {
-    width: 84px;
-    margin-bottom: 12px;
   }
 }
 
@@ -355,7 +324,7 @@
   color: var(--k-btn-text);
   font-weight: 800;
   font-size: 15px;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   text-decoration: none;
   transition: transform 0.12s ease, filter 0.12s ease;
   box-shadow: 0 6px 14px rgba(124, 58, 237, 0.25);
@@ -377,7 +346,7 @@
   box-shadow: none;
 }
 .k-btn--gold {
-  background: linear-gradient(180deg, #fbbf24, #f59e0b);
+  background: #fbbf24;
   color: var(--k-ink);
   border-color: transparent;
 }
@@ -398,7 +367,7 @@
   background: var(--k-icon-btn);
   border: var(--k-border-w) solid var(--k-icon-btn-border);
   color: var(--k-icon-btn-icon);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   box-shadow: var(--k-card-shadow);
   flex-shrink: 0;
   text-decoration: none;
@@ -418,7 +387,7 @@
   border: 1px solid var(--k-chip-border);
   font-weight: 700;
   font-size: 13px;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   white-space: nowrap;
 }
 .k-chip--selected {
@@ -457,7 +426,7 @@
   text-decoration: none;
   background: none;
   border: 0;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   font-size: 15px;
   padding: 6px 4px;
 }
@@ -552,7 +521,7 @@
   font-weight: 800;
   font-size: 15px;
   text-decoration: none;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   text-align: left;
   transition: transform 0.12s ease;
 }
@@ -614,9 +583,9 @@
   color: var(--k-text-on-bg-soft);
 }
 .k-skeleton {
-  background: linear-gradient(90deg, var(--k-progress-track) 25%, rgba(255, 255, 255, 0.6) 50%, var(--k-progress-track) 75%);
-  background-size: 200% 100%;
-  animation: k-shimmer 1.2s infinite;
+  /* A solid placeholder that gently pulses while content loads. */
+  background: var(--k-progress-track);
+  animation: k-skeleton-pulse 1.2s ease-in-out infinite alternate;
   border-radius: 14px;
 }
 @keyframes k-shimmer {
@@ -662,4 +631,220 @@
 /* Tamil text uses the same face as the home page. */
 .kid-app [lang="ta"] {
   font-family: "Noto Serif Tamil", "Nirmala UI", "Latha", serif;
+}
+
+/* ==========================================================================
+   Light / Dark appearance — the website home page's look for every signed-in
+   page. `--a-*` are the palette; the kid role variables (`--k-*`) are mapped
+   onto it so every screen follows. Flat colours, one warm yellow accent,
+   Nunito headings. Placed after the theme blocks so it wins over them.
+   ========================================================================== */
+.kid-app[data-appearance] {
+  --a-accent: var(--pal-button);
+  --a-accent-hover: var(--pal-button-hover);
+  --a-on-accent: var(--pal-on-button);
+
+  /* Palette (blush and plum, defined once in index.css for the whole site). */
+  --a-bg: var(--pal-page);
+  --a-surface: color-mix(in srgb, var(--pal-card) 88%, transparent);
+  --a-surface-2: var(--pal-card);
+  --a-text: var(--pal-ink);
+  --a-soft: rgba(var(--pal-ink-rgb), 0.7);
+  --a-line: rgba(var(--pal-ink-rgb), 0.12);
+  --a-line-strong: rgba(var(--pal-ink-rgb), 0.22);
+  --a-accent-text: var(--pal-gold-text);
+  --a-accent-soft: rgba(var(--pal-gold-rgb), 0.16);
+  --a-nav: color-mix(in srgb, var(--pal-card) 94%, transparent);
+  --a-shadow: 0 1px 0 var(--pal-highlight) inset, 0 22px 44px -30px rgba(var(--pal-shadow-rgb), var(--pal-shadow-strength));
+  --a-pill: var(--pal-ink);
+  --a-on-pill: var(--pal-card);
+  --a-hero-panel: var(--pal-card);
+  --a-deco: rgba(var(--pal-gold-rgb), 0.38);
+
+  --k-screen-bg: var(--a-bg);
+  --k-bg-image: var(--a-backdrop);
+  --k-text-on-bg: var(--a-text);
+  --k-text-on-bg-soft: var(--a-soft);
+  --k-text: var(--a-text);
+  --k-text-soft: var(--a-soft);
+  --k-ink: var(--a-text);
+  --k-ink-soft: var(--a-soft);
+  --k-text-highlight: var(--a-accent-text);
+  --k-link: var(--a-accent-text);
+  --k-brand: var(--a-accent-text);
+  --k-brand-soft: var(--a-accent-soft);
+  --k-violet: var(--a-accent-text);
+  --k-violet-deep: var(--a-text);
+  --k-violet-soft: var(--a-accent-soft);
+  --k-card: var(--a-surface);
+  --k-card-strong: var(--a-surface);
+  --k-card-border: var(--a-line);
+  --k-card-shadow: var(--a-shadow);
+  --k-panel: var(--a-surface);
+  --k-panel-border: var(--a-line);
+  --k-divider: var(--a-line);
+  --k-btn: var(--a-accent);
+  --k-btn-text: var(--a-on-accent);
+  --k-btn-border: transparent;
+  --k-btn2: transparent;
+  --k-btn2-text: var(--a-text);
+  --k-btn2-border: var(--a-line-strong);
+  --k-chip: var(--a-surface-2);
+  --k-chip-text: var(--a-text);
+  --k-chip-border: var(--a-line-strong);
+  --k-chip-sel: var(--a-accent);
+  --k-chip-sel-text: var(--a-on-accent);
+  --k-icon-btn: var(--a-surface);
+  --k-icon-btn-border: var(--a-line);
+  --k-icon-btn-icon: var(--a-text);
+  --k-badge: var(--a-accent-soft);
+  --k-badge-border: transparent;
+  --k-badge-icon: var(--a-accent-text);
+  --k-header: transparent;
+  --k-header-border: transparent;
+  --k-header-text: var(--a-text);
+  --k-nav: var(--a-nav);
+  --k-nav-border: var(--a-line);
+  --k-nav-bubble: var(--a-accent);
+  --k-nav-bubble-border: transparent;
+  --k-nav-bubble-icon: var(--a-on-accent);
+  --k-nav-icon: var(--a-soft);
+  --k-progress-track: var(--a-line);
+  --k-progress: var(--a-accent);
+  --k-input: var(--a-surface-2);
+  --k-input-border: var(--a-line-strong);
+  --k-lock-badge: var(--a-surface);
+  --k-lock-icon: var(--a-accent-text);
+  --k-sunshine: var(--a-accent);
+  --k-display: "Nunito", "Noto Serif Tamil", "Inter", system-ui, sans-serif;
+  --k-border-w: 1px;
+
+  color-scheme: var(--a-scheme);
+}
+
+.kid-app[data-appearance="dark"] {
+  --a-scheme: dark;
+  --a-backdrop: url("/home-art/hero-backdrop.webp");
+
+  --k-tint-yellow: rgba(var(--pal-gold-rgb), 0.12);
+  --k-tint-pink: rgba(240, 140, 196, 0.12);
+  --k-tint-lavender: rgba(185, 167, 255, 0.12);
+  --k-tint-mint: rgba(111, 211, 168, 0.12);
+  --k-tint-sky: rgba(127, 178, 255, 0.12);
+  --k-tint-peach: rgba(255, 154, 92, 0.12);
+}
+
+.kid-app[data-appearance="light"] {
+  --a-scheme: light;
+  --a-backdrop: none;
+
+  --k-tint-yellow: #fff6d6;
+  --k-tint-pink: #fde8f1;
+  --k-tint-lavender: #efeafe;
+  --k-tint-mint: #e3f5ec;
+  --k-tint-sky: #e4efff;
+  --k-tint-peach: #ffeedd;
+}
+
+/* The jungle picture sits behind the top of the page only, and the soft sky decorations are hidden. */
+.kid-app[data-appearance] .k-bg {
+  position: absolute;
+  height: min(1000px, 105vh);
+  background: var(--a-bg) var(--a-backdrop) center top / cover no-repeat;
+}
+
+.kid-app[data-appearance] .k-bg::after,
+.kid-app[data-appearance] .k-cloud {
+  display: none;
+}
+
+.kid-app[data-appearance] h1,
+.kid-app[data-appearance] h2,
+.kid-app[data-appearance] h3 {
+  font-weight: 800;
+}
+
+/* Cards are flat glass with a fine edge (no coloured glow). */
+.kid-app[data-appearance="dark"] .k-card,
+.kid-app[data-appearance="dark"] .k-bottombar {
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.kid-app[data-appearance] .k-bottombar {
+  box-shadow: none;
+}
+
+.kid-app[data-appearance] .k-navitem--active .k-navbubble {
+  box-shadow: none;
+}
+
+.kid-app[data-appearance] .k-navitem--active .k-navlabel {
+  color: var(--a-accent-text);
+}
+
+.kid-app[data-appearance] :focus-visible {
+  outline-color: var(--a-accent);
+}
+
+/* Screens whose own styles fix colours from the old sky theme: follow the appearance instead. */
+.kid-app[data-appearance] .hm-cat {
+  color: var(--a-text);
+  border: 1px solid var(--a-line);
+  box-shadow: var(--a-shadow);
+}
+
+.kid-app[data-appearance] .hm-cat-art {
+  background: var(--a-surface-2);
+}
+
+.kid-app[data-appearance] .hm-cat-badge--muted {
+  color: var(--a-soft);
+  background: var(--a-surface-2);
+}
+
+.kid-app[data-appearance] .d-panel,
+.kid-app[data-appearance] .d-badge {
+  --glow: var(--a-accent);
+}
+
+.kid-app[data-appearance] .hm-pavatar {
+  border-color: var(--a-accent);
+}
+
+/* Library hero text uses the appearance's text colours (it was white on violet). */
+.kid-app[data-appearance] .hh .hh-hero-title {
+  color: var(--a-text);
+}
+
+.kid-app[data-appearance] .hh-hero-facts {
+  color: var(--a-soft);
+}
+
+.kid-app[data-appearance] .hh-hero-facts strong {
+  color: var(--a-accent-text);
+}
+
+/* Dark appearance: banners and game taglines with fixed light-theme colours stay readable. */
+.kid-app[data-appearance="dark"] .rh-hub {
+  background: var(--a-surface) !important;
+  border-color: rgba(var(--pal-gold-rgb), 0.4) !important;
+  box-shadow: none !important;
+}
+
+.kid-app[data-appearance="dark"] .rh-hub :is(h2, h3, p, span, strong) {
+  color: var(--a-text);
+}
+
+.kid-app[data-appearance="dark"] .hm-gcard-sub {
+  color: var(--a-accent-text) !important;
+}
+
+@keyframes k-skeleton-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
 }

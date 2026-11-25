@@ -29,8 +29,13 @@ export const KidPaths = {
   wordDetective: "/word-detective",
   rhymes: "/rhymes",
   rhymeCatcher: "/rhyme-catcher",
+  crisisHelp: "/crisis-help",
+  welcome: "/welcome",
+  world: "/world",
+  worldContinent: (id: string) => `/world/${encodeURIComponent(id)}`,
+  quiz: (storyId: number, childId: number) => `/quiz/${storyId}/${childId}`,
 
-  /** Existing parent pages (old AppLayout). */
+  /** Parent pages (opened inside the kids' app layout from Profile and the library). */
   parent: {
     stories: "/stories",
     dashboard: "/dashboard",

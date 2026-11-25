@@ -200,7 +200,7 @@ export function BodyText({ children, ink, size = 15, className = "" }: { childre
 export function OpBadge({ op, size = 44 }: { op: AbacusOp; size?: number }) {
   const c = opColor(op);
   return (
-    <span className="ab-opbadge" aria-hidden style={{ width: size, height: size, fontSize: size * 0.55, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 85%, transparent), ${c})` }}>
+    <span className="ab-opbadge" aria-hidden style={{ width: size, height: size, fontSize: size * 0.55, background: c }}>
       {OpInfo.symbol(op)}
     </span>
   );

@@ -43,10 +43,7 @@ export async function renderFamilyMissionCardPng(params: {
   const W = 900;
   const H = 520;
   const { canvas, ctx } = setupHiDpiCanvas(W, H);
-  const grd = ctx.createLinearGradient(0, 0, W, H);
-  grd.addColorStop(0, "#075e54");
-  grd.addColorStop(1, "#128c7e");
-  ctx.fillStyle = grd;
+  ctx.fillStyle = "#0b7466";
   ctx.beginPath();
   const r = 28;
   ctx.moveTo(r, 0);
@@ -95,11 +92,7 @@ export async function renderScamProofBadgePng(params: {
   const W = 900;
   const H = 520;
   const { canvas, ctx } = setupHiDpiCanvas(W, H);
-  const grd = ctx.createLinearGradient(0, 0, W, H);
-  grd.addColorStop(0, "#1a237e");
-  grd.addColorStop(0.5, "#3949ab");
-  grd.addColorStop(1, "#00897b");
-  ctx.fillStyle = grd;
+  ctx.fillStyle = "#3949ab";
   ctx.beginPath();
   const r = 28;
   ctx.moveTo(r, 0);

@@ -403,10 +403,3 @@ export const CULTURE: CultureTopic[] = [
 export const VOWELS = ["அ", "ஆ", "இ", "ஈ", "உ", "ஊ", "எ", "ஏ", "ஐ", "ஒ", "ஓ", "ஔ"];
 export const CONSONANTS = ["க்", "ங்", "ச்", "ஞ்", "ட்", "ண்", "த்", "ந்", "ப்", "ம்", "ய்", "ர்", "ல்", "வ்", "ழ்", "ள்", "ற்", "ன்"];
 export const AYTHAM = "ஃ";
-
-export const FACTS = [
-  { value: "2,000+", label: "years of continuous literature" },
-  { value: "247", label: "letters in the Tamil alphabet" },
-  { value: "1,330", label: "couplets in the Thirukkural" },
-  { value: "2004", label: "declared a classical language of India" },
-];

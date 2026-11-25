@@ -1,16 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
+import { setAppearance, useAppearance } from "../../kid/theme";
 import { useOptionalAuth } from "../../contexts/AuthContext";
 import { KidPaths } from "../../kid/paths";
 
 const LINKS = [
   { id: "top", label: "Home" },
-  { id: "app", label: "App" },
-  { id: "about", label: "About" },
-  { id: "traditions", label: "Culture" },
-  { id: "script", label: "Script" },
 ];
 
 function useActiveSection(ids: string[]) {
@@ -36,9 +33,36 @@ function useActiveSection(ids: string[]) {
 
 const IDS = LINKS.map((l) => l.id);
 
-export function HomeNav() {
+const NO_IDS: string[] = [];
+
+type NavLinkProps = { onHome: boolean; current: boolean; id: string; className?: string; onClick?: () => void; children: ReactNode };
+
+/** Same-page anchor on the home page; a router link to the home page elsewhere, so the app is not reloaded. */
+function NavLink({ onHome, current, id, className, onClick, children }: NavLinkProps) {
+  return onHome ? (
+    <a href={`#${id}`} className={className} onClick={onClick} aria-current={current ? "true" : undefined}>
+      {children}
+    </a>
+  ) : (
+    <Link to={id === "top" ? "/" : `/#${id}`} className={className} onClick={onClick}>
+      {children}
+    </Link>
+  );
+}
+
+/**
+ * The site's top bar. On the home page its links scroll to the page's sections; on every other page
+ * (`onHome={false}`) they go back to the home page, and the bar is labelled "Site" so it is not
+ * confused with the app's own "Main" rail.
+ */
+/** The signed-in app's own tabs (Home, Categories, Fun & Learn, Profile), shown in the bar on app pages. */
+export type AppNavLink = { to: string; label: string; icon: ReactNode; active: boolean };
+
+export function HomeNav({ onHome = true, appLinks }: { onHome?: boolean; appLinks?: AppNavLink[] }) {
   const signedIn = Boolean(useOptionalAuth()?.user);
-  const active = useActiveSection(IDS);
+  const appearance = useAppearance();
+  const tracked = useActiveSection(onHome ? IDS : NO_IDS);
+  const active = onHome ? tracked : null;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -65,8 +89,9 @@ export function HomeNav() {
 
   return (
     <header className={`tx-nav-wrap${scrolled ? " is-scrolled" : ""}`}>
-      <nav className="tx-nav" aria-label="Main">
-        <Link to="/" className="tx-logo" aria-label="Tamixa home">
+      <nav className="tx-nav" aria-label={onHome ? "Main" : "Site"}>
+        {/* On the old home page (now at /old-home) the logo returns to the top of it; elsewhere it opens the home page. */}
+        <Link to={onHome ? "/old-home" : "/"} className="tx-logo" aria-label="Tamixa home">
           <span className="tx-logo-mark">
             <img src="/tamixa-app-icon.png" alt="" width={40} height={40} />
                       </span>
@@ -74,19 +99,39 @@ export function HomeNav() {
         </Link>
 
         <ul className="tx-nav-links">
-          {LINKS.map((link) => (
+          {appLinks?.map((link) => (
+            <li key={link.to}>
+              <Link to={link.to} className={`tx-nav-link tx-nav-link--app${link.active ? " is-active" : ""}`} aria-current={link.active ? "page" : undefined}>
+                {link.active && <motion.span layoutId="tx-nav-pill" className="tx-nav-pill" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
+                <span className="tx-nav-text">
+                  {link.icon}
+                  {link.label}
+                </span>
+              </Link>
+            </li>
+          ))}
+          {!appLinks && LINKS.map((link) => (
             <li key={link.id}>
-              <a href={`#${link.id}`} className={`tx-nav-link${active === link.id ? " is-active" : ""}`} aria-current={active === link.id ? "true" : undefined}>
+              <NavLink onHome={onHome} current={active === link.id} id={link.id} className={`tx-nav-link${active === link.id ? " is-active" : ""}`}>
                 {active === link.id && <motion.span layoutId="tx-nav-pill" className="tx-nav-pill" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
                 <span className="tx-nav-text">{link.label}</span>
-              </a>
+              </NavLink>
             </li>
           ))}
         </ul>
 
         <div className="tx-nav-actions">
-          {signedIn ? (
-            <Link to={KidPaths.home} className="tx-btn tx-btn--primary tx-btn--sm">
+          <button
+            type="button"
+            className="tx-icon-btn tx-appearance-btn"
+            onClick={() => setAppearance(appearance === "dark" ? "light" : "dark")}
+            aria-label={appearance === "dark" ? "Switch to light appearance" : "Switch to dark appearance"}
+            title={appearance === "dark" ? "Light appearance" : "Dark appearance"}
+          >
+            {appearance === "dark" ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
+          </button>
+          {appLinks ? null : signedIn ? (
+            <Link to={KidPaths.home} className="tx-btn tx-btn--plum tx-btn--sm">
               My library
             </Link>
           ) : (
@@ -94,7 +139,7 @@ export function HomeNav() {
               <Link to="/login" className="tx-nav-signin">
                 Sign In
               </Link>
-              <Link to="/register" className="tx-btn tx-btn--primary tx-btn--sm">
+              <Link to="/register" className="tx-btn tx-btn--plum tx-btn--sm">
                 Get started
               </Link>
             </>
@@ -124,17 +169,24 @@ export function HomeNav() {
             transition={{ duration: 0.22 }}
           >
             <ul>
-              {LINKS.map((link) => (
-                <li key={link.id}>
-                  <a href={`#${link.id}`} onClick={() => setOpen(false)} className={active === link.id ? "is-active" : undefined}>
+              {appLinks?.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} onClick={() => setOpen(false)} className={link.active ? "is-active" : undefined} aria-current={link.active ? "page" : undefined}>
                     {link.label}
-                  </a>
+                  </Link>
+                </li>
+              ))}
+              {!appLinks && LINKS.map((link) => (
+                <li key={link.id}>
+                  <NavLink onHome={onHome} current={active === link.id} id={link.id} onClick={() => setOpen(false)} className={active === link.id ? "is-active" : undefined}>
+                    {link.label}
+                  </NavLink>
                 </li>
               ))}
             </ul>
             <div className="tx-mobile-actions">
-              {signedIn ? (
-                <Link to={KidPaths.home} className="tx-btn tx-btn--primary">
+              {appLinks ? null : signedIn ? (
+                <Link to={KidPaths.home} className="tx-btn tx-btn--plum">
                   My library
                 </Link>
               ) : (
@@ -142,7 +194,7 @@ export function HomeNav() {
                   <Link to="/login" className="tx-btn tx-btn--ghost">
                     Sign In
                   </Link>
-                  <Link to="/register" className="tx-btn tx-btn--primary">
+                  <Link to="/register" className="tx-btn tx-btn--plum">
                     Get started
                   </Link>
                 </>

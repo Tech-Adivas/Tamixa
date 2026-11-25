@@ -33,7 +33,7 @@ export default function DailyDiscovery() {
   let body;
   if (failed && !pkg) {
     body = (
-      <Panel glow="#7C3AED">
+      <Panel glow="var(--k-brand)">
         <div className="d-pad-lg d-stack d-center">
           <p className="d-text" style={{ fontSize: 16, fontWeight: 600 }} role="alert">
             {s.loadFailed()}
@@ -54,7 +54,7 @@ export default function DailyDiscovery() {
     );
   } else if (pkg.items.length === 0) {
     body = (
-      <Panel glow="#7C3AED">
+      <Panel glow="var(--k-brand)">
         <p className="d-text d-pad-lg" style={{ fontSize: 16, textAlign: "center" }}>
           {s.preparing()}
         </p>
@@ -64,9 +64,11 @@ export default function DailyDiscovery() {
     body = (
       <>
         {kural ? <KuralHero item={kural} s={s} lang={lang} onOpen={() => open(kural)} /> : null}
-        {others.map((item) => (
-          <CategoryCard key={item.id} item={item} s={s} lang={lang} onOpen={() => open(item)} />
-        ))}
+        <div className="d-kin-grid">
+          {others.map((item) => (
+            <CategoryCard key={item.id} item={item} s={s} lang={lang} onOpen={() => open(item)} />
+          ))}
+        </div>
       </>
     );
   }

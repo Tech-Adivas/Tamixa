@@ -1,0 +1,230 @@
+/* General Knowledge → World: the globe in a starry panel, and the reading cards. Follows the app's Light/Dark palette. */
+.wg-hint {
+  margin: 0 0 12px;
+  color: var(--k-text-on-bg-soft, var(--a-soft));
+  font-weight: 700;
+}
+
+.wg-space {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: clamp(16px, 4vw, 32px);
+  border-radius: 28px;
+  border: 1px solid var(--a-line, rgba(255, 255, 255, 0.1));
+  /* Space: stays dark in both appearances so the globe reads like the mobile one. */
+  background: radial-gradient(1.2px 1.2px at 12% 18%, rgba(255, 255, 255, 0.8), transparent 60%), radial-gradient(1px 1px at 28% 72%, rgba(255, 255, 255, 0.6), transparent 60%), radial-gradient(1.4px 1.4px at 74% 12%, rgba(255, 255, 255, 0.75), transparent 60%), radial-gradient(1px 1px at 88% 64%, rgba(255, 255, 255, 0.55), transparent 60%), radial-gradient(1.2px 1.2px at 52% 90%, rgba(255, 255, 255, 0.6), transparent 60%), radial-gradient(1px 1px at 6% 86%, rgba(255, 255, 255, 0.5), transparent 60%), radial-gradient(1.3px 1.3px at 94% 30%, rgba(255, 255, 255, 0.7), transparent 60%), var(--pal-page);
+}
+
+.wg-globe {
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 60px 6px rgba(79, 163, 224, 0.28);
+}
+
+.wg-canvas {
+  display: block;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.wg-canvas:active {
+  cursor: grabbing;
+}
+
+.wg-canvas:focus-visible {
+  outline: 3px solid var(--a-accent, var(--pal-gold));
+  outline-offset: 6px;
+}
+
+.wg-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 560px);
+  padding: 16px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f6f6f4;
+  background: rgba(22, 22, 24, 0.9);
+}
+
+.wg-swatch {
+  flex: none;
+  width: 14px;
+  height: 44px;
+  border-radius: 999px;
+}
+
+.wg-card-text {
+  flex: 1;
+  min-width: 160px;
+}
+
+.wg-card h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--pal-gold-text);
+}
+
+.wg-card p {
+  margin: 2px 0 0;
+  color: rgba(246, 246, 244, 0.78);
+}
+
+.wg-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.wg-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--k-chip-border, rgba(255, 255, 255, 0.2));
+  border-radius: 999px;
+  color: var(--k-chip-text, inherit);
+  background: var(--k-chip, transparent);
+  font: inherit;
+  font-weight: 700;
+  cursor: var(--cursor-point);
+}
+
+.wg-chip[aria-pressed="true"] {
+  color: var(--k-chip-sel-text, var(--pal-on-button));
+  background: var(--k-chip-sel, var(--pal-button));
+  border-color: var(--k-chip-sel, var(--pal-gold));
+}
+
+.wg-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+/* Reading cards. */
+.wq-body {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 680px);
+  margin: 0 auto;
+}
+
+.wq-count {
+  margin: 0;
+  font-weight: 800;
+  color: var(--k-text-on-bg-soft, var(--a-soft));
+}
+
+.wq-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--k-progress-track, rgba(255, 255, 255, 0.1));
+}
+
+.wq-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--k-progress, var(--pal-button));
+  transition: width 0.3s ease;
+}
+
+.wq-stage {
+  position: relative;
+  overflow: hidden;
+}
+
+/* A cream "book page" card, as on mobile. */
+.wq-card {
+  display: grid;
+  gap: 6px;
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: 24px;
+  color: #2a1f14;
+  background: #fbf3df;
+  box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(120, 90, 40, 0.18);
+}
+
+.wq-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wq-label {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: rgba(42, 31, 20, 0.6);
+}
+
+.wq-question {
+  margin: 0 0 14px;
+  font-size: clamp(1.3rem, 3.4vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.35;
+  color: #2a1f14;
+}
+
+.wq-answer {
+  margin: 0;
+  font-size: clamp(1.4rem, 3.6vw, 1.75rem);
+  font-weight: 900;
+  color: #1f6b3a;
+}
+
+.wq-explain {
+  margin: 6px 0 0;
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: rgba(42, 31, 20, 0.85);
+}
+
+.wq-speak {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: #2a1f14;
+  background: rgba(42, 31, 20, 0.08);
+  cursor: var(--cursor-point);
+}
+
+.wq-speak[aria-pressed="true"] {
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+}
+
+.wq-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wq-bar span {
+    transition: none;
+  }
+}

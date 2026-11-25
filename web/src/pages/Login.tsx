@@ -10,6 +10,7 @@ import {
 import { useAuth } from "../contexts/AuthContext";
 import { logger } from "../lib/logger";
 import { AuthGlassCard } from "../components/AuthGlassCard";
+import { AuthBrandSlides } from "../components/AuthBrandSlides";
 
 const OTP_LENGTH = 6;
 const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
@@ -171,6 +172,7 @@ export default function Login() {
       />
 
       <div className="auth-shell-brand">
+        <AuthBrandSlides />
         <div className="auth-shell-brand-inner">
           <button
             type="button"

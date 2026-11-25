@@ -116,3 +116,40 @@ export function useTheme(): { mode: ThemeMode; isAncient: boolean; assets: Theme
   const m = useThemeMode();
   return { mode: m, isAncient: m === "ancient", assets: m === "ancient" ? ANCIENT : MODERN };
 }
+
+/* ---------------- Light / Dark appearance (the website home page's look) ---------------- */
+
+export type Appearance = "dark" | "light";
+const APPEARANCE_KEY = "tamixa_kid_appearance";
+let appearance: Appearance = readStored<string>(APPEARANCE_KEY, "dark") === "light" ? "light" : "dark";
+const appearanceListeners = new Set<() => void>();
+
+/** Parent pages, the splash and public pages read the choice from `<html data-appearance>` (index.css). */
+function markDocumentAppearance(value: Appearance): void {
+  if (typeof document !== "undefined") document.documentElement.dataset.appearance = value;
+}
+markDocumentAppearance(appearance);
+
+export function getAppearance(): Appearance {
+  return appearance;
+}
+
+export function setAppearance(next: Appearance): void {
+  if (next === appearance) return;
+  appearance = next;
+  writeStored(APPEARANCE_KEY, next);
+  markDocumentAppearance(next);
+  appearanceListeners.forEach((l) => l());
+}
+
+/** Light or dark colours for every page (CSS: `.kid-app[data-appearance]` in `kid.css`, `html[data-appearance]` in `index.css`). */
+export function useAppearance(): Appearance {
+  return useSyncExternalStore(
+    (l) => {
+      appearanceListeners.add(l);
+      return () => appearanceListeners.delete(l);
+    },
+    getAppearance,
+    getAppearance,
+  );
+}

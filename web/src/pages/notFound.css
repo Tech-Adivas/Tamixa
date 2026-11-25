@@ -1,47 +1,42 @@
-/* Page not found: the light lavender, gold and white-glass look of the home page. */
+/* Page not found: the home page's look — the jungle picture, a glass card, one yellow accent.
+   Colours come from the site palette in index.css, so it follows Light/Dark. */
 .nf {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 24px 16px;
-  color: #17132f;
-  font-family: "Inter", "Noto Serif Tamil", system-ui, sans-serif;
-  background:
-    radial-gradient(60% 50% at 80% 10%, rgba(143, 124, 240, 0.22), transparent 70%),
-    radial-gradient(45% 40% at 10% 90%, rgba(242, 193, 78, 0.18), transparent 70%),
-    linear-gradient(180deg, #f8f6ff 0%, #f1edff 60%, #f8f6ff 100%);
+  color: var(--site-text);
+  font-family: "Nunito", "Noto Serif Tamil", "Inter", system-ui, sans-serif;
+  background: var(--site-bg) var(--site-backdrop) center / cover no-repeat;
 }
 
 .nf-card {
   width: min(560px, 100%);
   padding: clamp(28px, 6vw, 44px);
-  border: 1px solid rgba(90, 45, 214, 0.12);
+  border: 1px solid var(--site-line);
   border-radius: 28px;
   text-align: center;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.75));
-  box-shadow: inset 0 1px 0 #fff, 0 30px 60px -30px rgba(42, 34, 99, 0.45);
+  background: var(--site-surface);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
 }
 
 .nf-code {
   margin: 0;
-  font-family: "Fraunces", Georgia, serif;
   font-size: clamp(3.5rem, 12vw, 5rem);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1;
-  color: transparent;
-  background: linear-gradient(180deg, #8f7cf0, #5a2dd6);
-  -webkit-background-clip: text;
-  background-clip: text;
+  color: var(--site-accent-text);
 }
 
 .nf-title {
   display: grid;
   gap: 4px;
   margin: 14px 0 0;
-  font-family: "Fraunces", "Noto Serif Tamil", Georgia, serif;
   font-size: clamp(1.6rem, 4.5vw, 2rem);
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.2;
 }
 
@@ -49,20 +44,20 @@
   font-family: "Noto Serif Tamil", "Nirmala UI", "Latha", serif;
   font-size: 1.05rem;
   font-weight: 600;
-  color: #5a2dd6;
+  color: var(--site-accent-text);
 }
 
 .nf-text {
   margin: 12px 0 0;
-  color: #4c4767;
+  color: var(--site-soft);
   line-height: 1.6;
 }
 
 .nf-path {
   padding: 2px 8px;
   border-radius: 6px;
-  color: #2a2263;
-  background: rgba(90, 45, 214, 0.08);
+  color: var(--site-text);
+  background: var(--site-surface-2);
   font-size: 0.92em;
   word-break: break-all;
 }
@@ -82,10 +77,10 @@
   min-height: 48px;
   padding: 0 20px;
   border-radius: 999px;
-  color: #2a2263;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px rgba(90, 45, 214, 0.25);
-  font-weight: 600;
+  color: var(--site-text);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--site-line-strong);
+  font-weight: 700;
   text-decoration: none;
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -95,9 +90,13 @@
 }
 
 .nf-btn--primary {
-  color: #17132f;
-  background: linear-gradient(180deg, #f6d27a, #d4a440);
-  box-shadow: 0 10px 22px -12px rgba(166, 120, 30, 0.8);
+  color: var(--pal-on-button);
+  background: var(--site-accent);
+  box-shadow: none;
+}
+
+.nf-btn--primary:hover {
+  background: var(--site-accent-hover);
 }
 
 .nf-back {
@@ -108,15 +107,15 @@
   margin-top: 14px;
   padding: 0 8px;
   border: 0;
-  color: #5a2dd6;
+  color: var(--site-accent-text);
   background: none;
   font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+  font-weight: 700;
+  cursor: var(--cursor-point);
 }
 
 .nf :focus-visible {
-  outline: 3px solid #5a2dd6;
+  outline: 3px solid var(--site-accent);
   outline-offset: 3px;
 }
 

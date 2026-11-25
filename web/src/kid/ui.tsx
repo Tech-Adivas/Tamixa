@@ -56,7 +56,7 @@ export function SectionHeader({ title, icon, actionLabel, onAction }: { title: R
 export function Card({ children, className = "", style, onClick, label }: { children: ReactNode; className?: string; style?: CSSProperties; onClick?: () => void; label?: string }) {
   if (onClick) {
     return (
-      <button type="button" className={`k-card ${className}`} style={{ textAlign: "left", cursor: "pointer", color: "inherit", font: "inherit", ...style }} onClick={onClick} aria-label={label}>
+      <button type="button" className={`k-card ${className}`} style={{ textAlign: "left", cursor: "var(--cursor-point)", color: "inherit", font: "inherit", ...style }} onClick={onClick} aria-label={label}>
         {children}
       </button>
     );

@@ -97,7 +97,7 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   overflow: hidden;
 }
 .hm-avatar-btn img {
@@ -117,7 +117,7 @@
   flex-shrink: 0;
   width: 2px;
   height: 58px;
-  background: linear-gradient(180deg, transparent, #f2c14e, transparent);
+  background: transparent;
 }
 .hm-greeting-text {
   min-width: 0;
@@ -293,7 +293,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
-  background: linear-gradient(180deg, var(--k-card-strong), var(--k-card));
+  background: var(--k-card-strong);
   border: 2px solid #f2c14e;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
@@ -328,7 +328,7 @@
   border-radius: 28px;
   border: 2px solid #fff;
   box-shadow: 0 8px 20px rgba(109, 91, 208, 0.22);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .hm-dcard--ancient {
   height: 214px;
@@ -365,7 +365,7 @@
   width: 140px;
   height: 140px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.8), transparent 70%);
+  background: transparent;
 }
 .hm-dcard-temple {
   position: absolute;
@@ -488,14 +488,14 @@
   padding: 8px 18px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+  background: #8b5cf6;
   color: #fff;
   font-size: 14px;
   font-weight: 700;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .hm-dbtn--gold {
-  background: linear-gradient(180deg, #fbbf24, #f59e0b);
+  background: #fbbf24;
   color: #1e1b4b;
 }
 .hm-dbtn--ancient {
@@ -510,7 +510,7 @@
   border: 1.5px solid #fff;
   background: rgba(255, 255, 255, 0.9);
   font-size: 20px;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .hm-dcard--ancient .hm-dbtn-round {
   background: var(--k-panel);
@@ -529,7 +529,7 @@
   background: var(--k-icon-btn);
   color: var(--k-icon-btn-icon);
   box-shadow: var(--k-card-shadow);
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .hm-carousel-arrow:disabled {
   opacity: 0;
@@ -562,7 +562,7 @@
   padding: 0;
   border: 0;
   background: none;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   display: grid;
   place-items: center;
 }
@@ -608,7 +608,7 @@
   border: 1.5px solid #fff;
   box-shadow: 0 4px 10px rgba(109, 91, 208, 0.18);
   color: var(--k-text);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   text-align: left;
   transition: transform 0.12s ease;
 }
@@ -662,7 +662,7 @@
   color: var(--k-text);
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .hm-cover {
   flex-shrink: 0;
@@ -742,7 +742,7 @@
   border: 1.5px solid #fff;
   box-shadow: 0 4px 10px rgba(109, 91, 208, 0.18);
   color: var(--k-text);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   text-align: left;
 }
 .kid-app[data-kid-theme="ancient"] .hm-game {
@@ -786,15 +786,15 @@
   padding: 8px 10px;
   border: 0;
   border-radius: 30px;
-  background: linear-gradient(90deg, #7c3aed, #9f67ff, #b794ff);
+  background: #9f67ff;
   box-shadow: 0 8px 18px rgba(124, 58, 237, 0.35);
   color: #fff;
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .kid-app[data-kid-theme="ancient"] .hm-challenge {
-  background: linear-gradient(90deg, #013a3d, #0c8015, #2ba21e);
+  background: #0c8015;
   border: 2px solid #f2c14e;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
 }
@@ -846,7 +846,7 @@
   gap: 4px;
   padding: 8px 10px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ffd43b, #f5b400);
+  background: #ffd43b;
   color: #1e1b4b;
   font-size: 11px;
   font-weight: 800;
@@ -883,7 +883,7 @@
   color: #1e1b4b;
   font: inherit;
   text-align: center;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: transform 0.12s ease;
 }
 .hm-cat:active,
@@ -945,7 +945,7 @@
   border-radius: 26px;
   color: var(--k-text);
   font: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   transition: transform 0.12s ease;
 }
 .hm-hcat--wide {
@@ -973,7 +973,7 @@
   height: 100%;
   display: grid;
   place-items: center;
-  background: linear-gradient(180deg, #9fd3e8, #cfe9c9, #6faf6a);
+  background: #cfe9c9;
 }
 .hm-hcat-placeholder img {
   width: 84px;
@@ -1004,7 +1004,7 @@
   align-items: center;
   justify-content: center;
   padding: 6px 8px;
-  background: linear-gradient(180deg, var(--k-card-strong), var(--k-card));
+  background: var(--k-card-strong);
 }
 .hm-hcat-title {
   max-width: 100%;
@@ -1095,7 +1095,7 @@
   color: var(--k-violet);
   font-size: 15px;
   font-weight: 700;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .kid-app[data-kid-theme="ancient"] .hm-pedit {
   color: var(--k-text-highlight);
@@ -1177,7 +1177,7 @@
   font-size: 16px;
   font-weight: 600;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .hm-prow + .hm-prow {
   border-top: 1px solid var(--k-divider);
@@ -1239,7 +1239,7 @@
   font: inherit;
   font-size: 15px;
   font-weight: 700;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .hm-lang--on {
   background: var(--k-chip-sel);
@@ -1265,7 +1265,7 @@
   color: var(--k-text);
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .hm-theme--on {
   outline-color: var(--hm-accent);
@@ -1372,7 +1372,7 @@
   color: inherit;
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .hm-story-text {
   flex: 1;
@@ -1406,7 +1406,7 @@
   display: grid;
   place-items: center;
   color: #e11d48;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .hm-rowbtn svg {
   fill: currentColor;
@@ -1631,4 +1631,503 @@
 /* Search: heart outline when the story is not a favourite yet. */
 .hm-rowbtn--off svg {
   fill: none;
+}
+
+/* ==========================================================================
+   Categories, modern look: "kinetic" style glass cards in a wide, evenly
+   aligned grid (a back button above; the title is for screen readers). Each card is
+   glass (the site-wide glass style, which also brings them in one after
+   another and tilts them toward the mouse), with its picture in a glowing ring
+   of its own colour (--kin). A soft spotlight and a faint kolam dot pattern
+   follow the pointer over the section. Still under reduced motion.
+   ========================================================================== */
+.hm-kin {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(8px, 2vw, 20px) 0 clamp(24px, 4vw, 48px);
+}
+
+/* The spotlight and dots round the pointer are site-wide now (index.css, "Cursor dots"). */
+
+/* A wider page than the app's usual column, so the five cards have room. */
+.k-page.hm-kin-page {
+  max-width: 1880px;
+  /* Same side margins as the top bar, so the cards line up with its edges. */
+  padding-inline: clamp(16px, 3.2vw, 72px);
+}
+
+/* Evenly aligned cards: five in a row on wide screens, three and two (centred) on tablets,
+   two columns on phones (the fifth card takes the full last row). Built on a 6-column grid. */
+.hm-kin-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 22px);
+}
+
+.hm-kin-intro {
+  grid-column: 1 / -1;
+  padding: 4px 0 6px;
+}
+
+.hm-kin-card {
+  grid-column: span 3;
+}
+
+.hm-kin-card--5 {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 720px) {
+  .hm-kin-card,
+  .hm-kin-card--5 {
+    grid-column: span 2;
+  }
+  .hm-kin-card--4 {
+    grid-column: 2 / span 2;
+  }
+}
+
+@media (min-width: 1100px) {
+  .hm-kin-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .hm-kin-card,
+  .hm-kin-card--4,
+  .hm-kin-card--5 {
+    grid-column: auto;
+  }
+}
+
+.kid-app .hm-kin-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Top-aligned, so every card's picture and title line up across the row (Rhymes has no badge). */
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 240px;
+  padding: 26px 18px;
+  border: 0;
+  border-radius: 24px;
+  color: var(--a-text);
+  font: inherit;
+  text-align: center;
+  cursor: var(--cursor-point);
+}
+
+.kid-app .hm-kin-card:focus-visible {
+  outline: 3px solid rgb(var(--kin));
+  outline-offset: 3px;
+}
+
+/* The picture in a glowing ring of the category's colour. */
+.hm-kin-icon {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--kin), 0.55),
+    0 0 28px -6px rgba(var(--kin), 0.7);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+
+.hm-kin-icon img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(var(--kin), 0.55));
+}
+
+.hm-kin-card:hover .hm-kin-icon,
+.hm-kin-card:focus-visible .hm-kin-icon {
+  transform: scale(1.07);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--kin), 0.8),
+    0 0 40px -4px rgba(var(--kin), 0.85);
+}
+
+.hm-kin-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.hm-kin-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--a-soft);
+  background: rgba(var(--kin), 0.12);
+  box-shadow: inset 0 0 0 1px rgba(var(--kin), 0.35);
+}
+
+/* Not open yet: the picture rests a little dimmer. */
+.hm-kin-card.is-locked .hm-kin-icon img {
+  opacity: 0.8;
+}
+
+/* Light: softer glows so the colours stay gentle on the blush page. */
+.kid-app[data-appearance="light"] .hm-kin-icon {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--kin), 0.5),
+    0 0 24px -8px rgba(var(--kin), 0.6);
+}
+
+.kid-app[data-appearance="light"] .hm-kin-badge {
+  color: var(--a-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-kin-icon {
+    transition: none;
+  }
+  .hm-kin-card:hover .hm-kin-icon {
+    transform: none;
+  }
+}
+
+/* Categories: no background picture (the plain page with its drifting glow). */
+html[data-appearance] .kid-app[data-appearance]:has(.hm-kin-page) .k-bg,
+html[data-appearance] .kid-app[data-appearance]:has(.pf-page) .k-bg {
+  background: none;
+}
+
+/* ==========================================================================
+   Profile, modern look: a wide page with no background picture, and each
+   section's links as "kinetic" tiles like Categories: centred, the icon in a
+   glowing ring of its own colour (--glow), in an even grid.
+   ========================================================================== */
+.k-page.pf-page {
+  max-width: 1880px;
+  padding-inline: clamp(16px, 3.2vw, 72px);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-profile {
+  max-width: none;
+  gap: clamp(14px, 1.6vw, 22px);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-psection {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+  padding: 16px clamp(14px, 1.6vw, 22px) 20px;
+  border-radius: 24px;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-psection > .hm-psection-head,
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-psection > .hm-psection-body {
+  grid-column: 1 / -1;
+  padding-inline: 0;
+}
+
+/* Each link as a tile. */
+/* Each tile's colour (pink, mint, amber, violet, blue, repeating). */
+.pf-page .hm-prow {
+  --glow: 244, 114, 182;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 170px;
+  padding: 22px 14px 18px;
+  border: 0;
+  border-radius: 20px;
+  text-align: center;
+  font-weight: 700;
+  background: rgba(var(--pal-ink-rgb), 0.04);
+  box-shadow: inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.08);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, background 0.35s ease;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow + .hm-prow {
+  border-top: 0;
+}
+
+.pf-page .hm-psection .hm-prow:nth-of-type(5n + 2) { --glow: 52, 211, 153; }
+.pf-page .hm-psection .hm-prow:nth-of-type(5n + 3) { --glow: 251, 191, 36; }
+.pf-page .hm-psection .hm-prow:nth-of-type(5n + 4) { --glow: 167, 139, 250; }
+.pf-page .hm-psection .hm-prow:nth-of-type(5n + 5) { --glow: 96, 165, 250; }
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow:hover,
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow:focus-visible {
+  transform: translateY(-4px);
+  background: rgba(var(--glow), 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--glow), 0.45),
+    0 18px 36px -24px rgba(var(--glow), 0.7);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow:focus-visible {
+  outline: 3px solid rgb(var(--glow));
+  outline-offset: 2px;
+}
+
+/* The glowing ring round the icon or picture. */
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow-icon,
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow-art {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  padding: 14px;
+  border-radius: 50%;
+  color: rgb(var(--glow));
+  background: transparent;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--glow), 0.55),
+    0 0 28px -6px rgba(var(--glow), 0.7);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow-icon svg {
+  width: 34px;
+  height: 34px;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow:hover :is(.hm-prow-icon, .hm-prow-art) {
+  transform: scale(1.07);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--glow), 0.85),
+    0 0 40px -4px rgba(var(--glow), 0.85);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow-label {
+  flex: 0 1 auto;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow > svg:last-child {
+  display: none;
+}
+
+.kid-app[data-appearance="light"] .pf-page .hm-prow-icon {
+  color: color-mix(in srgb, rgb(var(--glow)) 75%, #000);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-page .hm-prow,
+  .pf-page :is(.hm-prow-icon, .hm-prow-art) {
+    transition: none;
+  }
+  .kid-app .pf-page .hm-prow:hover,
+  .kid-app .pf-page .hm-prow:hover :is(.hm-prow-icon, .hm-prow-art) {
+    transform: none;
+  }
+}
+
+/* Phones: two tiles per row, a little shorter. */
+@media (max-width: 560px) {
+  .kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-psection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow {
+    min-height: 140px;
+    padding: 16px 10px 14px;
+    font-size: 14px;
+  }
+  .kid-app:not([data-kid-theme="ancient"]) .pf-page :is(.hm-prow-icon, .hm-prow-art) {
+    width: 64px;
+    height: 64px;
+    padding: 11px;
+  }
+}
+
+/* Solid colours only (no gradients). */
+.hm-greeting-rule {
+  background: #f2c14e;
+}
+
+/* A category whose picture fills the whole circle (Kadhaikalam's storybook town). */
+.hm-kin-icon.hm-kin-icon--scene {
+  overflow: hidden;
+  padding: 0;
+}
+
+.hm-kin-icon.hm-kin-icon--scene img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: none;
+}
+
+/* Bigger category cards and circles (so the pictures show more detail). */
+.kid-app .hm-kin-card:not(#_) {
+  min-height: 330px;
+  gap: 14px;
+  padding: 32px 18px 26px;
+}
+
+.hm-kin-icon:not(#_) {
+  width: 168px;
+  height: 168px;
+}
+
+.hm-kin-icon:not(#_) img {
+  width: 104px;
+  height: 104px;
+}
+
+.hm-kin-icon.hm-kin-icon--scene:not(#_) img {
+  width: 100%;
+  height: 100%;
+}
+
+.hm-kin-name:not(#_) {
+  font-size: 1.3rem;
+}
+
+.hm-kin-badge:not(#_) {
+  font-size: 0.9rem;
+  padding: 5px 14px;
+}
+
+/* Phones: two per row, so a little smaller. */
+@media (max-width: 719px) {
+  .kid-app .hm-kin-card:not(#_) {
+    min-height: 250px;
+    padding: 22px 12px 18px;
+  }
+  .hm-kin-icon:not(#_) {
+    width: 120px;
+    height: 120px;
+  }
+  .hm-kin-icon:not(#_) img {
+    width: 74px;
+    height: 74px;
+  }
+  .hm-kin-name:not(#_) {
+    font-size: 1.1rem;
+  }
+}
+
+/* ==========================================================================
+   Profile, new layout: on wide screens a profile column on the left (a cover
+   band, the avatar over it, name, edit, log out) that stays in view, and the
+   sections on the right. Action tiles fill their row; languages are pills.
+   ========================================================================== */
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-profile {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: clamp(16px, 2vw, 28px);
+}
+
+@media (min-width: 1100px) {
+  .kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-profile {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+  .pf-side {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+.pf-side,
+.pf-main {
+  display: grid;
+  gap: clamp(14px, 1.6vw, 22px);
+  min-width: 0;
+}
+
+/* Profile card: a solid plum cover band, the avatar sitting over its edge. */
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-phead {
+  position: relative;
+  overflow: hidden;
+  gap: 6px;
+  padding: 0 20px 22px;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.pf-cover {
+  display: block;
+  align-self: stretch;
+  height: 96px;
+  margin: 0 -20px;
+  background: var(--pal-plum, #5b2a4e);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-pavatar {
+  width: 112px;
+  height: 112px;
+  margin-top: -56px;
+  border: 4px solid var(--pal-card);
+  border-radius: 50%;
+  background: var(--pal-card);
+  box-shadow: 0 10px 24px -12px rgba(var(--pal-shadow-rgb), 0.6);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-pname {
+  margin-top: 6px;
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--pal-ink);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-pnick {
+  color: rgba(var(--pal-ink-rgb), 0.65);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-pedit {
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 0 22px;
+  border: 1px solid rgba(var(--pal-ink-rgb), 0.18);
+  border-radius: 999px;
+  color: var(--pal-ink);
+  background: transparent;
+  font-weight: 700;
+}
+
+/* The edit form inside the card: fields stacked, buttons side by side. */
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-pform {
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-pform .k-input {
+  border-radius: 14px;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-logout {
+  margin: 0;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-logout .k-btn {
+  width: 100%;
+}
+
+/* Tiles: an even grid on wider screens (phones keep two per row). */
+@media (min-width: 561px) {
+  .kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-psection {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  }
+}
+
+/* Languages: pills that wrap, the chosen one filled. */
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-lang {
+  flex: none;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-lang--on {
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+  border-color: var(--pal-button);
 }

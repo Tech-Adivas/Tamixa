@@ -1,0 +1,95 @@
+/* Story quiz. Inherits the kid-app theme. */
+.qz-page {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+  padding-bottom: 32px;
+}
+
+.qz-form {
+  display: grid;
+  gap: 14px;
+}
+
+.qz-count {
+  margin: 0;
+  opacity: 0.8;
+}
+
+.qz-questions {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qz-question {
+  padding: 18px;
+}
+
+.qz-question fieldset {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.qz-question legend {
+  padding: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.qz-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.qz-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid rgba(0, 0, 0, 0.15);
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: var(--cursor-point);
+}
+
+.qz-option input {
+  accent-color: currentColor;
+}
+
+.qz-option.is-selected {
+  border-color: currentColor;
+}
+
+.qz-text {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(0, 0, 0, 0.18);
+  border-radius: 12px;
+  font: inherit;
+}
+
+.qz-result {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px;
+  text-align: center;
+}
+
+.qz-result-emoji {
+  font-size: 3rem;
+}
+
+.qz-result-score {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+}

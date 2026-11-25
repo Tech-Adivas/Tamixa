@@ -150,7 +150,7 @@
   border: 1px solid var(--k-icon-btn-border);
   color: var(--k-icon-btn-icon);
   box-shadow: var(--k-card-shadow);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   padding: 0;
 }
 .kid-app[data-kid-theme="ancient"] .ab-circle-btn {
@@ -165,7 +165,7 @@
   font-size: 16px;
   font-weight: 900;
   color: var(--ab-purple);
-  cursor: pointer;
+  cursor: var(--cursor-point);
   min-height: 44px;
 }
 .kid-app[data-kid-theme="ancient"] .ab-text-btn {
@@ -195,7 +195,7 @@
   box-shadow: var(--k-card-shadow);
 }
 button.ab-card {
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 button.ab-card:hover:not(:disabled) {
   transform: translateY(-1px);
@@ -230,14 +230,14 @@ button.ab-card:disabled {
   border-radius: 20px;
   border: none;
   padding: 12px 18px;
-  background: linear-gradient(180deg, var(--ab-c1), var(--ab-c2));
+  background: var(--ab-c1);
   box-shadow: 0 6px 14px color-mix(in srgb, var(--ab-c2) 45%, transparent);
   color: #fff;
   font: inherit;
   font-size: 17px;
   font-weight: 900;
   text-align: center;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   box-sizing: border-box;
 }
 .ab-btn:active:not(:disabled) {
@@ -268,7 +268,7 @@ button.ab-card:disabled {
   font-size: 16px;
   font-weight: 800;
   text-align: center;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   box-sizing: border-box;
 }
 .kid-app[data-kid-theme="ancient"] .ab-ghost {
@@ -316,7 +316,7 @@ button.ab-card:disabled {
   min-width: 0;
 }
 button.ab-stat {
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .ab-stat b {
   font-size: 20px;
@@ -369,7 +369,7 @@ button.ab-stat {
   font-size: 15px;
   font-weight: 800;
   padding: 8px 10px;
-  cursor: pointer;
+  cursor: var(--cursor-point);
 }
 .ab-pill[aria-checked="true"] {
   background: var(--ab-accent);
@@ -415,7 +415,7 @@ button.ab-stat {
   border: none;
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-point);
   color: inherit;
 }
 .ab-switch {
@@ -759,7 +759,7 @@ button.ab-stat {
   box-shadow: 0 8px 18px rgba(46, 36, 99, 0.25);
 }
 .ab-soroban-svg--live {
-  cursor: pointer;
+  cursor: var(--cursor-point);
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;

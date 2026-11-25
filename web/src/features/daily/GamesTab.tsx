@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getLevelResults, TamixaGames } from "../../kid/rewards";
 import { KidPaths } from "../../kid/paths";
-import { img } from "../../kid/theme";
+import { img, useTheme } from "../../kid/theme";
 import { ProgressBar } from "../../kid/ui";
 import { Play3DButton } from "./parts";
 import { GamesText } from "./strings";
@@ -36,6 +36,7 @@ const GAMES: GameCard[] = [
 
 export default function GamesTab() {
   const navigate = useNavigate();
+  const { isAncient } = useTheme();
   const [progress, setProgress] = useState<Record<string, LevelSummary>>({});
 
   useEffect(() => {
@@ -54,14 +55,14 @@ export default function GamesTab() {
         const p = progress[g.game] ?? { completed: 0, stars: 0 };
         const title = g.title();
         return (
-          <article key={g.game} className="d-game" style={{ "--glow": g.glow } as CssVars}>
+          <article key={g.game} className={isAncient ? "d-game" : "k-card d-game d-game--kin"} style={{ "--glow": g.glow } as CssVars}>
             <div className="d-row d-row--art">
               <div className="d-game-art" aria-hidden>
                 {"src" in g.art ? <img src={g.art.src} alt="" /> : g.art.emoji}
               </div>
               <div className="d-grow">
                 <h3>{title}</h3>
-                <p className="d-text" style={{ fontSize: 15, fontWeight: 700, color: g.button.depth, marginTop: 2 }}>
+                <p className="d-text d-game-sub" style={{ fontSize: 15, fontWeight: 700, color: g.button.depth, marginTop: 2 }}>
                   {g.subtitle()}
                 </p>
                 <p className="d-text d-soft" style={{ fontSize: 14, lineHeight: 1.35, marginTop: 6 }}>

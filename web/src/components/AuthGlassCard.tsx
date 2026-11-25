@@ -1,34 +1,37 @@
 import { useEffect, type PointerEvent, type ReactNode } from "react";
-import { motion, stagger, useAnimate, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { motion, stagger, useAnimate, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
- * Tamil letters that rise from the bottom of the panel to the top behind the card.
+ * Letters from the app's six languages (Tamil, English, Hindi, Telugu, Kannada, Malayalam) that
+ * rise from the bottom of the panel to the top behind the card.
  * x: across the panel (%), size (rem), dur: seconds per rise, delay: start offset (s).
  */
 const RISING = [
-  { ch: "அ", x: 4, size: 3.0, dur: 13, delay: 0 },
-  { ch: "க", x: 14, size: 2.2, dur: 10, delay: 2.2 },
-  { ch: "ழ", x: 24, size: 3.6, dur: 16, delay: 1 },
-  { ch: "த", x: 35, size: 2.4, dur: 11, delay: 4.5 },
-  { ch: "ம", x: 46, size: 3.2, dur: 14, delay: 1.8 },
-  { ch: "ஆ", x: 57, size: 2.6, dur: 12, delay: 5.5 },
-  { ch: "ஞ", x: 68, size: 3.4, dur: 15, delay: 3 },
-  { ch: "ண", x: 79, size: 2.3, dur: 10.5, delay: 6.5 },
-  { ch: "இ", x: 88, size: 2.8, dur: 12.5, delay: 0.6 },
-  { ch: "ற", x: 9, size: 2.1, dur: 9.5, delay: 7.5 },
-  { ch: "ஃ", x: 30, size: 2.8, dur: 13.5, delay: 8.5 },
-  { ch: "ஔ", x: 51, size: 2.4, dur: 11.5, delay: 9.5 },
-  { ch: "ங", x: 73, size: 2.6, dur: 12, delay: 10.5 },
-  { ch: "ஊ", x: 92, size: 2.2, dur: 10, delay: 11.5 },
-  { ch: "ச", x: 40, size: 3.0, dur: 14.5, delay: 12.5 },
-  { ch: "ள", x: 62, size: 2.2, dur: 9, delay: 13.5 },
+  { ch: "அ", lang: "ta", x: 4, size: 3.0, dur: 13, delay: 0 },
+  { ch: "A", lang: "en", x: 14, size: 2.2, dur: 10, delay: 2.2 },
+  { ch: "क", lang: "hi", x: 24, size: 3.6, dur: 16, delay: 1 },
+  { ch: "అ", lang: "te", x: 35, size: 2.4, dur: 11, delay: 4.5 },
+  { ch: "ಕ", lang: "kn", x: 46, size: 3.2, dur: 14, delay: 1.8 },
+  { ch: "അ", lang: "ml", x: 57, size: 2.6, dur: 12, delay: 5.5 },
+  { ch: "ழ", lang: "ta", x: 68, size: 3.4, dur: 15, delay: 3 },
+  { ch: "B", lang: "en", x: 79, size: 2.3, dur: 10.5, delay: 6.5 },
+  { ch: "अ", lang: "hi", x: 88, size: 2.8, dur: 12.5, delay: 0.6 },
+  { ch: "క", lang: "te", x: 9, size: 2.1, dur: 9.5, delay: 7.5 },
+  { ch: "ಅ", lang: "kn", x: 30, size: 2.8, dur: 13.5, delay: 8.5 },
+  { ch: "ക", lang: "ml", x: 51, size: 2.4, dur: 11.5, delay: 9.5 },
+  { ch: "க", lang: "ta", x: 73, size: 2.6, dur: 12, delay: 10.5 },
+  { ch: "म", lang: "hi", x: 92, size: 2.2, dur: 10, delay: 11.5 },
+  { ch: "త", lang: "te", x: 40, size: 3.0, dur: 14.5, delay: 12.5 },
+  { ch: "ಮ", lang: "kn", x: 62, size: 2.2, dur: 9, delay: 13.5 },
+  { ch: "മ", lang: "ml", x: 19, size: 2.7, dur: 12.8, delay: 14.5 },
+  { ch: "C", lang: "en", x: 83, size: 2.5, dur: 11.2, delay: 15.5 },
 ] as const;
 
 /**
  * Frosted-glass card for the sign-in pages: it rises in, its content follows in a short stagger,
- * and with a mouse it tilts toward the pointer under a soft moving highlight. Tamil letters rise
+ * and with a mouse it tilts toward the pointer. Letters from six languages rise
  * behind it so the glass has something to blur. Everything rests under reduced motion.
  */
 export function AuthGlassCard({ className, children }: { className: string; children: ReactNode }) {
@@ -42,9 +45,6 @@ export function AuthGlassCard({ className, children }: { className: string; chil
   const sy = useSpring(py, { stiffness: 160, damping: 20 });
   const rotateY = useTransform(sx, [0, 1], [-6, 6]);
   const rotateX = useTransform(sy, [0, 1], [5, -5]);
-  const glareX = useTransform(sx, (v) => `${v * 100}%`);
-  const glareY = useTransform(sy, (v) => `${v * 100}%`);
-  const glare = useMotionTemplate`radial-gradient(340px circle at ${glareX} ${glareY}, rgba(255, 255, 255, 0.6), transparent 62%)`;
 
   useEffect(() => {
     if (reduced || !scope.current) return;
@@ -72,7 +72,7 @@ export function AuthGlassCard({ className, children }: { className: string; chil
         {RISING.map((l, i) => (
           <motion.span
             key={l.ch}
-            lang="ta"
+            lang={l.lang}
             className="auth-glass-letter"
             style={{ left: `${l.x}%`, fontSize: `${l.size}rem`, top: reduced ? `${12 + ((i * 37) % 76)}%` : undefined }}
             initial={reduced ? false : { y: 0, opacity: 0 }}
@@ -104,7 +104,6 @@ export function AuthGlassCard({ className, children }: { className: string; chil
         onPointerLeave={onPointerLeave}
       >
         <span className="auth-glass-border" aria-hidden />
-        {!reduced && <motion.span className="auth-glass-glare" aria-hidden style={{ background: glare }} />}
         <div className="auth-glass-content">{children}</div>
       </motion.div>
     </div>

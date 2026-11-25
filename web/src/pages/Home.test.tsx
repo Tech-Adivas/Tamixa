@@ -1,9 +1,10 @@
-import { describe, it, expect, beforeAll, vi } from "vitest";
-import { act, render, screen, within } from "@testing-library/react";
+import { describe, it, expect, beforeAll } from "vitest";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import Home from "./Home";
 import { COLLECTIONS, CONSONANTS, ERAS, THINAI, VOWELS } from "./home/reference";
+import { HERO_CARDS } from "./home/homeContent";
 
 const routerFuture = { v7_startTransition: true, v7_relativeSplatPath: true } as const;
 
@@ -45,95 +46,63 @@ beforeAll(() => {
 });
 
 describe("Home page", () => {
-  it("introduces the Tamil literature reference with navigation to each section", () => {
+  it("opens on the featured banner with a page heading and the main navigation", () => {
     renderHome();
-    const h1 = screen.getByRole("heading", { level: 1 });
-    expect(h1).toHaveTextContent("Welcome to Tamixa");
-    expect(h1).toHaveTextContent("தமிக்ஸாவிற்கு வரவேற்கிறோம்");
-    expect(screen.getByRole("link", { name: /Explore culture/ })).toHaveAttribute("href", "#traditions");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Tamil stories, rhymes and games/);
     const nav = screen.getByRole("navigation", { name: "Main" });
-    for (const [label, anchor] of [["App", "#app"], ["About", "#about"], ["Culture", "#traditions"], ["Script", "#script"]]) {
+    for (const [label, anchor] of [["Home", "#top"]]) {
       expect(within(nav).getByRole("link", { name: label })).toHaveAttribute("href", anchor);
     }
     expect(screen.getAllByRole("link", { name: "Sign In" })[0]).toHaveAttribute("href", "/login");
   });
 
-  it("rotates through the five landscapes in the hero carousel", async () => {
+  it("shows the app's artwork in the curved card row, still when motion is reduced", () => {
+    renderHome();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Tamil stories, rhymes and games/);
+    const row = screen.getByRole("list", { name: "Inside the Tamixa app" });
+    for (const card of HERO_CARDS) expect(within(row).getAllByText(card.title).length).toBeGreaterThan(0);
+    // With reduced motion the row does not drift, so there is nothing to pause.
+    expect(screen.queryByRole("button", { name: /Pause cards/ })).toBeNull();
+  });
+
+  it("has no play buttons, list buttons or player bar before sign-in", () => {
+    renderHome();
+    expect(screen.queryByRole("button", { name: /^Play$/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /My List/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /My List/i })).toBeNull();
+  });
+
+  it("lists the age bands and story themes, with no For parents section", () => {
+    renderHome();
+    expect(within(screen.getByRole("list", { name: "Age groups in the app" })).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(screen.getByRole("list", { name: "Story themes" })).getAllByRole("listitem")).toHaveLength(9);
+    expect(document.getElementById("parents")).toBeNull();
+    expect(screen.queryByRole("link", { name: "For parents" })).toBeNull();
+    expect(screen.getByRole("link", { name: /Create a family account/ })).toHaveAttribute("href", "/register");
+  });
+});
+
+describe("Create a story", () => {
+  it("asks for a name before opening the story", async () => {
     const user = userEvent.setup();
     renderHome();
-    const hero = document.getElementById("landscapes") as HTMLElement;
-    expect(within(hero).getByText("01 / 05")).toBeInTheDocument();
-    expect(hero.querySelector(".tx-hero-name")).toHaveTextContent("Kurinji");
-
-    await user.click(within(hero).getByRole("button", { name: "Next landscape" }));
-    expect(within(hero).getByText("02 / 05")).toBeInTheDocument();
-    expect(hero.querySelector(".tx-hero-name")).toHaveTextContent("Mullai");
-
-    await new Promise((r) => setTimeout(r, 700));
-    await user.click(within(hero).getByRole("button", { name: "Previous landscape" }));
-    await new Promise((r) => setTimeout(r, 700));
-    await user.click(within(hero).getByRole("button", { name: "Previous landscape" }));
-    expect(within(hero).getByText("05 / 05")).toBeInTheDocument();
-    expect(hero.querySelector(".tx-hero-name")).toHaveTextContent("Paalai");
+    await user.click(screen.getByRole("button", { name: "Create a story" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Type your child’s name first.");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
-});
 
-describe("hero carousel", () => {
-  it("stays on a landscape until the visitor moves it", () => {
-    vi.useFakeTimers();
-    try {
-      renderHome();
-      const hero = document.getElementById("landscapes") as HTMLElement;
-      act(() => vi.advanceTimersByTime(30000));
-      expect(within(hero).getByText("01 / 05")).toBeInTheDocument();
-      expect(within(hero).getByRole("button", { name: "Next landscape" })).toBeInTheDocument();
-      expect(within(hero).getByRole("button", { name: "Previous landscape" })).toBeInTheDocument();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-});
-
-describe("about section", () => {
-  it("replaces the poets section and links to each part of the page", () => {
-    renderHome();
-    expect(document.getElementById("poets")).toBeNull();
-    const about = document.getElementById("about") as HTMLElement;
-    expect(within(about).getByRole("heading", { level: 2 })).toHaveTextContent(/தமிக்ஸா பற்றி\s*About Tamixa/);
-    for (const href of ["#landscapes", "#app", "#traditions", "#script"]) {
-      expect(about.querySelector(`a[href="${href}"]`)).not.toBeNull();
-    }
-  });
-});
-
-describe("app section", () => {
-  it("describes the mobile app's features, games, safety and plans in Tamil and English", () => {
-    renderHome();
-    const app = document.getElementById("app") as HTMLElement;
-    expect(within(app).getByRole("heading", { level: 2 })).toHaveTextContent(/கேள் · கற்றுக் கொள் · ஒளிர்\s*Listen · Learn · Shine/);
-    for (const game of ["Word Detective", "Abacus Speed Maths", "Tangram", "Memory Match", "Rhymes Catcher"]) {
-      expect(within(app).getByRole("heading", { level: 4, name: new RegExp(game) })).toBeInTheDocument();
-    }
-    expect(within(app).getByRole("list", { name: "Languages" }).children).toHaveLength(6);
-    expect(within(app).getByText("No ads anywhere in the app.")).toBeInTheDocument();
-    expect(within(app).getByText("What ages is Tamixa for?")).toBeInTheDocument();
-  });
-});
-
-describe("hero landscape photos", () => {
-  it("puts each landscape's photo behind the carousel, loading only the front ones up front", async () => {
+  it("shows a visitor a sample story with the child's name in a popup, and closes on Escape", async () => {
     const user = userEvent.setup();
     renderHome();
-    expect(document.getElementById("culture")).toBeNull();
-    const photo = (id: string) => document.querySelector<HTMLElement>(`#landscapes [data-photo="${id}"]`)!;
-    expect(photo("kurinji").style.backgroundImage).toContain("/landscapes/kurinji.webp");
-    expect(photo("kurinji").style.opacity).toBe("1");
-    expect(photo("marutham").style.backgroundImage).toBe("");
-
-    await user.click(screen.getByRole("button", { name: "Next landscape" }));
-    expect(photo("mullai").style.opacity).toBe("1");
-    expect(photo("mullai").style.backgroundImage).toContain("/landscapes/mullai.webp");
-    expect(photo("marutham").style.backgroundImage).toContain("/landscapes/marutham.webp");
+    await user.type(screen.getByRole("textbox", { name: "Child's name" }), "Meera");
+    await user.type(screen.getByRole("textbox", { name: "Story idea (optional)" }), "a trip to the moon");
+    await user.click(screen.getByRole("button", { name: "Create a story" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("heading", { level: 2 })).toHaveTextContent("Meera");
+    expect(within(dialog).getByText(/a trip to the moon/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: "Sign up free" })).toHaveAttribute("href", "/register");
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 

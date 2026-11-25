@@ -6,6 +6,10 @@ import { routes as activities } from "../features/activities/routes";
 import { routes as abacus } from "../features/abacus/routes";
 import { routes as puzzles } from "../features/puzzles/routes";
 import { routes as rhymes } from "../features/rhymes/routes";
+import { routes as safety } from "../features/safety/routes";
+import { routes as quiz } from "../features/quiz/routes";
+import { routes as welcome } from "../features/welcome/routes";
+import { routes as world } from "../features/world/routes";
 
 /** Every kid-experience route, rendered by App.tsx inside KidShell behind login. */
-export const kidRoutes: KidRoute[] = [...home, ...daily, ...discovery, ...activities, ...abacus, ...puzzles, ...rhymes];
+export const kidRoutes: KidRoute[] = [...home, ...daily, ...discovery, ...activities, ...abacus, ...puzzles, ...rhymes, ...safety, ...quiz, ...welcome, ...world];

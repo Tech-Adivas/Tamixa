@@ -42,6 +42,11 @@ import {
 } from "./content";
 import { useHeritageProgress } from "./progress";
 import { HeritageBackdrop } from "./HeritageBackdrop";
+import { UpcomingCards } from "./UpcomingCards";
+import { StoryArena } from "./StoryArena";
+import { MoralStories } from "./MoralStories";
+import { GeneralKnowledgeCard } from "./GeneralKnowledgeCard";
+import { useLibraryStories } from "./libraryStories";
 import { T, type UiLang } from "./strings";
 import "./heritage.css";
 
@@ -93,6 +98,7 @@ export default function HeritageHome() {
   const { state, toggleBookmark, setCompleted, opened, setLang } = useHeritageProgress(userKey);
   const lang: UiLang = state.lang;
   const t = T(lang);
+  const libraryStories = useLibraryStories();
   const reduced = useReducedMotion();
   const name = displayNameOrFallback(user, lang === "ta" ? "நண்பரே" : "friend");
 
@@ -293,6 +299,18 @@ export default function HeritageHome() {
           </button>
         </div>
       </motion.section>
+
+      {/* More to explore: Family, Context Lens and Game (content to come) */}
+      <UpcomingCards lang={lang} />
+
+      {/* Story Arena (கதைக்களம்), as on the mobile Home */}
+      <StoryArena lang={lang} stories={libraryStories} />
+
+      {/* Moral Stories (நீதிக் கதைகள்): the mobile Home lantern row */}
+      <MoralStories lang={lang} stories={libraryStories} />
+
+      {/* General Knowledge (பொது அறிவு): the World globe */}
+      <GeneralKnowledgeCard lang={lang} />
 
       {/* Collections */}
       <section className="hh-section" aria-labelledby="hh-col-title">

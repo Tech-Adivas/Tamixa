@@ -2,7 +2,7 @@
  * Pip, the little helper robot — SVG port of mobile `ui/components/PipRobot.kt` (dome head with a screen face,
  * glowing antenna, small arms, hover glow). Face, arms and extras change with the mood; motion only when [animate].
  */
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 export type PipMood =
   | "idle"
@@ -147,7 +147,7 @@ function Face({ mood, cx, cy, sw, sh, t }: { mood: PipMood; cx: number; cy: numb
   return <>{els}</>;
 }
 
-function PipDrawing({ mood, t, uid }: { mood: PipMood; t: number; uid: string }) {
+function PipDrawing({ mood, t }: { mood: PipMood; t: number }) {
   const cx = W / 2;
   const wave = Math.sin(t * TAU);
   const armUp =
@@ -234,28 +234,13 @@ function PipDrawing({ mood, t, uid }: { mood: PipMood; t: number; uid: string })
 
   return (
     <>
-      <defs>
-        <radialGradient id={`${uid}-glow`} cx={cx} cy={H * 0.93} r={W * 0.32} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={C.cyan} stopOpacity={0.45} />
-          <stop offset="1" stopColor={C.cyan} stopOpacity={0} />
-        </radialGradient>
-        <linearGradient id={`${uid}-body`} x1="0" y1={bodyTop} x2="0" y2={H * 0.86} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={C.body} />
-          <stop offset="1" stopColor={C.shade} />
-        </linearGradient>
-        <radialGradient id={`${uid}-head`} cx={cx - headR * 0.3} cy={headCy - headR * 0.4} r={headR * 1.5} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#fff" />
-          <stop offset="0.5" stopColor={C.body} />
-          <stop offset="1" stopColor={C.shade} />
-        </radialGradient>
-      </defs>
-      <ellipse cx={cx} cy={H * 0.93} rx={W * 0.3} ry={H * 0.05} fill={`url(#${uid}-glow)`} />
+      <ellipse cx={cx} cy={H * 0.93} rx={W * 0.3} ry={H * 0.05} fill={C.cyan} fillOpacity={0.2} />
       {arm(-1, (mood === "teaching" ? 0 : armUp) + swing, "l")}
       {arm(1, armUp - swing, "r")}
-      <rect x={cx - W * 0.22} y={bodyTop} width={W * 0.44} height={H * 0.34} rx={W * 0.14} fill={`url(#${uid}-body)`} />
+      <rect x={cx - W * 0.22} y={bodyTop} width={W * 0.44} height={H * 0.34} rx={W * 0.14} fill={C.body} />
       <rect x={cx - W * 0.16} y={bodyTop + H * 0.03} width={W * 0.18} height={H * 0.05} rx={W * 0.05} fill="#fff" fillOpacity={0.6} />
       <circle cx={cx} cy={H * 0.72} r={W * 0.04} fill={C.coral} opacity={heartGlow} />
-      <circle cx={cx} cy={headCy} r={headR} fill={`url(#${uid}-head)`} />
+      <circle cx={cx} cy={headCy} r={headR} fill={C.body} />
       <line x1={cx} y1={headCy - headR} x2={tipX} y2={tipY} stroke={C.shade} strokeWidth={W * 0.025} strokeLinecap="round" />
       <circle cx={tipX} cy={tipY} r={W * 0.07} fill={bulb} fillOpacity={0.35} />
       <circle cx={tipX} cy={tipY} r={W * 0.035} fill={bulb} />
@@ -288,7 +273,6 @@ function useLoop(active: boolean, durationMs: number): number {
 }
 
 export function Pip({ mood, size, animate, label = "Pip the robot" }: { mood: PipMood; size: number; animate: boolean; label?: string }) {
-  const uid = useId().replace(/:/g, "");
   const t = useLoop(animate, 1200);
   const jump = mood === "celebrating" || mood === "excited" ? 0.16 : 0.08;
   const rotate = mood === "confused" || mood === "curious" ? -6 : mood === "disappointed" ? 3 : 0;
@@ -302,7 +286,7 @@ export function Pip({ mood, size, animate, label = "Pip the robot" }: { mood: Pi
     >
       <span key={mood} className={hops ? "ab-pip-hop" : undefined} style={{ ["--ab-pip-jump" as string]: `${-jump * size}px` }}>
         <svg viewBox={`0 0 ${W} ${H}`} width={size} height={size} style={{ overflow: "visible", transform: `rotate(${rotate}deg)` }} aria-hidden>
-          <PipDrawing mood={mood} t={t} uid={uid} />
+          <PipDrawing mood={mood} t={t} />
         </svg>
       </span>
     </span>

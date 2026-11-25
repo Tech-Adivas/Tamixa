@@ -4,6 +4,7 @@
  * When avatarVideoUrl is provided, shows a small video preview and uses the video element for playback (video includes audio).
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import SleepTimer from "./SleepTimer";
 
 export interface StoryAudioPlayerProps {
   audioRef: React.RefObject<HTMLAudioElement | null>;
@@ -267,6 +268,7 @@ export default function StoryAudioPlayer({
         </div>
         )}
       </div>
+      <SleepTimer isPlaying={isPlaying} onPause={onPlayPause} />
       {reflectionCue ? (
         <p className="story-audio-player-reflection-cue muted" style={{ margin: "0.35rem 0 0", fontSize: "0.8rem", textAlign: "center" }}>
           New scene — pause if you’d like to chat together for a moment.

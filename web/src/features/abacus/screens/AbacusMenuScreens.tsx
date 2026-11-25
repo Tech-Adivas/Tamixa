@@ -148,7 +148,7 @@ function LevelRow({ save, n, onOpen }: { save: AbacusSave; n: number; onOpen: ()
   return (
     <AbacusCard accent={unlocked ? color : AbacusColors.locked} onClick={unlocked ? onOpen : undefined} label={description} className="ab-card--compact">
       <span className="ab-row" style={{ gap: 12 }} aria-hidden>
-        <span className="ab-level-num" style={{ background: unlocked ? `linear-gradient(180deg, color-mix(in srgb, ${color} 80%, transparent), ${color})` : AbacusColors.locked }}>
+        <span className="ab-level-num" style={{ background: unlocked ? color : AbacusColors.locked }}>
           {unlocked ? n : <Icons.Lock size={22} />}
         </span>
         <span className="ab-grow" style={{ display: "flex", flexDirection: "column" }}>

@@ -1,6 +1,8 @@
 /**
  * Fun & Learn tab — port of mobile `ShortContentScreen` as wired in `TamixaNavHost`: with Daily Discovery the screen
  * is just two tabs, Today (Daily Discovery) and Games; the old short-content list tabs are not shown.
+ * Modern look: a wide page with no background picture, and "kinetic" glass cards (as on Categories): each
+ * card's picture or emoji in a glowing ring of its own colour, laid out in an even grid.
  */
 import { useRef, type KeyboardEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -38,7 +40,7 @@ export default function FunAndLearnScreen() {
   };
 
   return (
-    <Page>
+    <Page className="dl-page">
       <ScreenHeader title={Common.funAndLearn()} onBack={() => navigate(KidPaths.home)} />
       <div className="d-tabs" role="tablist" aria-label={Common.funAndLearn()}>
         {tabs.map((t) => (
