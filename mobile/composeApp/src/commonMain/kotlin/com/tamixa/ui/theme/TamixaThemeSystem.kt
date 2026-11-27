@@ -3,6 +3,9 @@ package com.tamixa.ui.theme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -50,10 +53,17 @@ enum class TamixaThemeMode(val storageKey: String) {
     MODERN("modern"),
 
     /** Tamil heritage UI: emerald, warm ivory and restrained gold. */
-    ANCIENT("ancient");
+    ANCIENT("ancient"),
+
+    /** "Marutham" UI (storage key kept as twilight): deep green, amber and gold, matching the website home. */
+    TWILIGHT("twilight"),
+
+    /** "Emerald Heritage" UI (storage key kept as golden): emerald teal + metallic gold, cinematic Home (default since 2026-11-25). */
+    GOLDEN("golden");
 
     companion object {
-        val Default = MODERN
+        /** Used when the user never picked a theme (new installs and users who kept the default). */
+        val Default = GOLDEN
         fun fromStorageKey(key: String?): TamixaThemeMode = entries.firstOrNull { it.storageKey == key } ?: Default
     }
 }
@@ -217,6 +227,9 @@ object TamixaTheme {
     val fonts: TamixaFontTokens @Composable @ReadOnlyComposable get() = LocalTamixaDesign.current.fonts
     val assets: TamixaAssets @Composable @ReadOnlyComposable get() = LocalTamixaDesign.current.assets
     val isAncient: Boolean @Composable @ReadOnlyComposable get() = LocalTamixaDesign.current.mode == TamixaThemeMode.ANCIENT
+    /** True for the Twilight-family designs (Marutham and Golden): they share the Twilight screens and [TwilightPalette]. */
+    val isTwilight: Boolean @Composable @ReadOnlyComposable get() = LocalTamixaDesign.current.mode.let { it == TamixaThemeMode.TWILIGHT || it == TamixaThemeMode.GOLDEN }
+    val isGolden: Boolean @Composable @ReadOnlyComposable get() = LocalTamixaDesign.current.mode == TamixaThemeMode.GOLDEN
 }
 
 fun List<Color>.verticalBrush(): Brush = if (size == 1) Brush.verticalGradient(listOf(first(), first())) else Brush.verticalGradient(this)
@@ -224,6 +237,8 @@ fun List<Color>.verticalBrush(): Brush = if (size == 1) Brush.verticalGradient(l
 fun tamixaDesign(mode: TamixaThemeMode, darkTheme: Boolean): TamixaDesign = when (mode) {
     TamixaThemeMode.MODERN -> modernDesign(darkTheme)
     TamixaThemeMode.ANCIENT -> AncientDesign
+    TamixaThemeMode.TWILIGHT -> TwilightDesign
+    TamixaThemeMode.GOLDEN -> GoldenDesign
 }
 
 // ---------- Modern (Pastel Sky — values identical to the shipped UI) ----------
@@ -458,6 +473,239 @@ private val AncientDesign: TamixaDesign = run {
             actionHistory = Res.drawable.ancient_action_history,
             scrollIcon = Res.drawable.ancient_scroll,
             kuralTemple = Res.drawable.ancient_gopuram,
+        ),
+        lightSystemBarIcons = true,
+    )
+}
+
+// ---------- Twilight (Marutham: deep green, amber and gold, as on the website home) ----------
+
+/** One Twilight-family colour set. The names come from the first (night) design and are kept so every screen follows. */
+@Immutable
+class TwilightColors(
+    val night: Color,
+    val navy: Color,
+    val navyMid: Color,
+    val navyLight: Color,
+    val glass: Color,
+    val glassStrong: Color,
+    val gold: Color,
+    val goldBright: Color,
+    val goldDeep: Color,
+    val goldText: Color,
+    val goldInk: Color,
+    val ivory: Color,
+    val mist: Color,
+    val teal: Color,
+    val ocean: Color,
+    val aqua: Color,
+    val coral: Color,
+    val bandStart: Color,
+    val bandMid: Color,
+    val bandEnd: Color,
+    val violet: Color,
+    val amber: Color,
+    val amberLight: Color,
+    val maroon: Color,
+    val goldLine: Color,
+)
+
+/** Marutham: deep green, amber and gold with cream text (matches web/src/pages/maruthamHome.css). */
+val MaruthamColors = TwilightColors(
+    night = Color(0xFF07110A),
+    navy = Color(0xFF0D1A10),
+    navyMid = Color(0xFF12261A),
+    navyLight = Color(0xFF1C3A26),
+    glass = Color(0xFF152B1D),
+    glassStrong = Color(0xFF1B3524),
+    gold = Color(0xFFE9B25A),
+    goldBright = Color(0xFFFFD98A),
+    goldDeep = Color(0xFFC08A35),
+    goldText = Color(0xFF2B1A00),
+    goldInk = Color(0xFFF0C46E),
+    ivory = Color(0xFFFBF3E2),
+    mist = Color(0xFFCFC5AE),
+    teal = Color(0xFF5FA36B),
+    ocean = Color(0xFFE9B25A),
+    aqua = Color(0xFFFFD98A),
+    coral = Color(0xFFD9733A),
+    bandStart = Color(0xFF3A1D0E),
+    bandMid = Color(0xFF7A1F12),
+    bandEnd = Color(0xFFE9B25A),
+    violet = Color(0xFF7A1F12),
+    amber = Color(0xFF3A1D0E),
+    amberLight = Color(0xFF5A2E14),
+    maroon = Color(0xFF7A1F12),
+    goldLine = Color(0x8CE9B25A),
+)
+
+/** Golden slot = "Emerald Heritage" (approved 2026-11-25): emerald teal surfaces, metallic gold accents and warm cream text. */
+val GoldenColors = TwilightColors(
+    night = Color(0xFF001A1A),
+    navy = Color(0xFF003B3B),
+    navyMid = Color(0xFF005454),
+    navyLight = Color(0xFF0B6A66),
+    glass = Color(0xFF002827),
+    glassStrong = Color(0xFF003535),
+    gold = Color(0xFFD4A34B),
+    goldBright = Color(0xFFFFF1B8),
+    goldDeep = Color(0xFF956329),
+    goldText = Color(0xFF3A2206),
+    goldInk = Color(0xFFF6C65B),
+    ivory = Color(0xFFFBE9D2),
+    mist = Color(0xFFD9CBB4),
+    teal = Color(0xFF4FB3A6),
+    ocean = Color(0xFFF6C65B),
+    aqua = Color(0xFFFFF1B8),
+    coral = Color(0xFFE0864A),
+    bandStart = Color(0xFF003B3B),
+    bandMid = Color(0xFF005454),
+    bandEnd = Color(0xFFD4A34B),
+    violet = Color(0xFF7A4F1C),
+    amber = Color(0xFF3E2408),
+    amberLight = Color(0xFF7A4F1C),
+    maroon = Color(0xFF7A4F1C),
+    goldLine = Color(0x99D4A34B),
+)
+
+/**
+ * Raw Twilight palette for the active Twilight-family design (Marutham or Golden). [TamixaTheme] sets [current]; it is
+ * snapshot state, so composables that read a colour recompose when the theme changes. Screens should prefer
+ * [TamixaTheme.colors].
+ */
+object TwilightPalette {
+    var current: TwilightColors by mutableStateOf(MaruthamColors)
+        internal set
+    val night: Color get() = current.night
+    val navy: Color get() = current.navy
+    val navyMid: Color get() = current.navyMid
+    val navyLight: Color get() = current.navyLight
+    val glass: Color get() = current.glass
+    val glassStrong: Color get() = current.glassStrong
+    val gold: Color get() = current.gold
+    val goldBright: Color get() = current.goldBright
+    val goldDeep: Color get() = current.goldDeep
+    val goldText: Color get() = current.goldText
+    val goldInk: Color get() = current.goldInk
+    val ivory: Color get() = current.ivory
+    val mist: Color get() = current.mist
+    val teal: Color get() = current.teal
+    val ocean: Color get() = current.ocean
+    val aqua: Color get() = current.aqua
+    val coral: Color get() = current.coral
+    val bandStart: Color get() = current.bandStart
+    val bandMid: Color get() = current.bandMid
+    val bandEnd: Color get() = current.bandEnd
+    val violet: Color get() = current.violet
+    val amber: Color get() = current.amber
+    val amberLight: Color get() = current.amberLight
+    val maroon: Color get() = current.maroon
+    val goldLine: Color get() = current.goldLine
+}
+
+private val TwilightDesign: TamixaDesign = twilightFamilyDesign(MaruthamColors, TamixaThemeMode.TWILIGHT)
+private val GoldenDesign: TamixaDesign = twilightFamilyDesign(GoldenColors, TamixaThemeMode.GOLDEN)
+
+private fun twilightFamilyDesign(t: TwilightColors, mode: TamixaThemeMode): TamixaDesign = run {
+    TamixaDesign(
+        mode = mode,
+        colors = TamixaColorTokens(
+            screenBackground = t.navy,
+            textOnBackground = t.ivory,
+            textOnBackgroundSoft = t.mist,
+            textPrimary = t.ivory,
+            textSecondary = t.mist,
+            textHighlight = t.goldInk,
+            link = t.goldInk,
+            brand = t.gold,
+            brandSoft = t.navyLight,
+            cardFill = t.glass.copy(alpha = 0.92f),
+            cardFillStrong = t.glassStrong,
+            cardBorder = t.goldLine,
+            cardShadow = Color.Black.copy(alpha = 0.45f),
+            panelFill = t.navyMid,
+            panelBorder = t.gold.copy(alpha = 0.25f),
+            divider = t.mist.copy(alpha = 0.18f),
+            primaryButton = listOf(t.goldBright, t.gold, t.goldDeep),
+            primaryButtonText = t.goldText,
+            primaryButtonBorder = t.goldBright,
+            secondaryButtonFill = t.navyMid,
+            secondaryButtonText = t.goldInk,
+            secondaryButtonBorder = t.gold.copy(alpha = 0.7f),
+            chipFill = t.navyMid,
+            chipText = t.ivory,
+            chipBorder = t.gold.copy(alpha = 0.35f),
+            chipSelectedFill = t.maroon,
+            chipSelectedText = t.ivory,
+            chipSelectedBorder = t.gold,
+            chipMutedFill = t.navyMid,
+            chipMutedText = t.mist,
+            tabTrackFill = t.navyMid,
+            tabTrackBorder = t.gold.copy(alpha = 0.3f),
+            tabSelected = listOf(t.maroon, t.amberLight),
+            tabSelectedText = t.ivory,
+            tabText = t.mist,
+            iconButtonFill = Color.Transparent,
+            iconButtonBorder = Color.Transparent,
+            iconButtonIcon = t.ivory,
+            iconBadgeFill = t.navyLight,
+            iconBadgeBorder = t.gold.copy(alpha = 0.4f),
+            iconBadgeIcon = t.goldInk,
+            headerFill = Color.Transparent,
+            headerBorder = Color.Transparent,
+            headerText = t.ivory,
+            headerTextSoft = t.mist,
+            navBar = t.navyMid.copy(alpha = 0.92f),
+            navBarBorder = t.goldLine,
+            navBubble = t.maroon,
+            navBubbleBorder = t.gold,
+            navBubbleIcon = t.ivory,
+            navIcon = t.ivory,
+            navShadow = Color.Black.copy(alpha = 0.5f),
+            progressTrack = t.navyLight,
+            progressFill = t.gold,
+            inputFill = t.navyMid,
+            inputBorder = t.gold.copy(alpha = 0.4f),
+            inputText = t.ivory,
+            inputLabel = t.mist,
+            success = Color(0xFF5FC27A),
+            lockBadge = t.navyMid,
+            lockIcon = t.goldInk,
+        ),
+        shapes = TamixaShapeTokens(
+            cardRadius = 22.dp,
+            tileRadius = 18.dp,
+            buttonRadius = 50.dp,
+            cardBorderWidth = 1.dp,
+            tileBorderWidth = 1.dp,
+            cardElevation = 10.dp,
+        ),
+        fonts = TamixaFontTokens(display = FontFamily.Serif),
+        assets = TamixaAssets(
+            logo = Res.drawable.home_logo_tamixa,
+            homeBackground = null,
+            screenBackground = null,
+            homeHero = Res.drawable.home_mascot_pointing,
+            avatarDefault = Res.drawable.home_avatar_default,
+            giftBox = Res.drawable.home_gift_box,
+            kuralArt = Res.drawable.cat_thirukkural,
+            kuralArtIsScene = false,
+            exploreTales = Res.drawable.az_tales,
+            exploreRhymes = Res.drawable.az_rhymes,
+            exploreSeries = Res.drawable.az_series,
+            explorePov = Res.drawable.az_pov,
+            exploreLearn = Res.drawable.az_learn_tamixa,
+            exploreActivities = Res.drawable.az_activities,
+            categoryTalesScene = null,
+            categoryPovScene = null,
+            categorySeriesScene = null,
+            categoryLearnScene = null,
+            categoryRhymesScene = null,
+            actionVoice = null,
+            actionFavorites = null,
+            actionHistory = null,
+            scrollIcon = null,
+            kuralTemple = null,
         ),
         lightSystemBarIcons = true,
     )

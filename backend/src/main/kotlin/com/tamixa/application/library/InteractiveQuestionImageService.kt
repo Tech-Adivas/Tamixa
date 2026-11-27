@@ -1,8 +1,10 @@
 package com.tamixa.application.library
 
+import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.node.ObjectNode
 import com.tamixa.api.ApiVersion
+import com.tamixa.application.narration.NarrationTextUtils
 import com.tamixa.application.port.ImageGenerationPort
 import com.tamixa.application.port.ImageStoragePort
 import com.tamixa.application.port.ProxyStoragePort
@@ -56,13 +58,17 @@ class InteractiveQuestionImageService(
         val wanted = segmentIds?.map { it.trim() }?.filter { it.isNotBlank() }?.toSet()
         // [picture]: the editor's own description of this option's picture (`imagePrompt`, best in English), drawn for this
         // option only; else the picture is drawn from the label.
-        data class Option(val segmentId: String, val index: Int, val choiceId: String, val label: String, val narration: String, val picture: String)
+        data class Option(
+            val segmentId: String, val index: Int, val choiceId: String, val label: String, val narration: String, val picture: String,
+            /** Ids of the characters in this option's picture (`cast`); null = every playable character. */
+            val cast: Set<String>? = null,
+        )
         val options = root.path("segments").fields().asSequence().flatMap { (segId, seg) ->
             if (wanted != null && wanted.isNotEmpty() && segId !in wanted) return@flatMap emptySequence()
             val narration = seg.path("text").asText("").trim()
             seg.path("choices").takeIf { it.isArray }?.mapIndexedNotNull { i, c ->
                 val label = c.path("label").asText("").trim().takeIf { it.isNotBlank() } ?: return@mapIndexedNotNull null
-                Option(segId, i, c.path("id").asText("c$i").ifBlank { "c$i" }, label, narration, c.path(CHOICE_IMAGE_PROMPT_FIELD).asText("").trim())
+                Option(segId, i, c.path("id").asText("c$i").ifBlank { "c$i" }, label, narration, c.path(CHOICE_IMAGE_PROMPT_FIELD).asText("").trim(), castIds(c))
             }.orEmpty().asSequence()
         }.toList()
         if (options.isEmpty()) throw IllegalArgumentException("No choices to draw in this story")
@@ -81,7 +87,9 @@ class InteractiveQuestionImageService(
         val urls = mutableMapOf<Pair<String, Int>, String>()
         for (o in options) {
             val ref = "${o.segmentId}#${o.choiceId}"
-            val bytes = generateWithRetry(buildOptionPrompt(title, o.narration, o.label, cast, editorNotes, o.picture), references)
+            val optionCast = if (o.cast != null) castDescription(story, o.cast) else cast
+            val optionReferences = if (o.cast != null) characterReferences(story, o.cast) else references
+            val bytes = generateWithRetry(buildOptionPrompt(title, o.narration, o.label, optionCast, editorNotes, o.picture), optionReferences)
             if (bytes == null) {
                 log.warn("Option image generation failed storyId={} option={}", storyId, ref)
                 failed += SegmentImageResult(ref, status = "FAILED", message = "Image generation failed (provider policy, API key or quota)")
@@ -110,19 +118,33 @@ class InteractiveQuestionImageService(
     }
 
     /**
-     * Picture-book pictures that follow the narration: each story scene of [storyId] (all, or only [segmentIds]) is
-     * split into [perScene] moments by sentence, one picture is drawn per moment (what is happening at that point of
-     * the narration), and the scene gets `pictures: [{imageUrl, at}]`, where `at` is the moment's start as a fraction of
-     * the narration — the app crossfades to each picture at that point of the scene's audio. Choices, tap areas and the
-     * scene's single `imageUrl` are left alone. Stored as `interactive_images/{storyId}/{segment}__pic_{n}.jpg`.
+     * Picture-book pictures that follow the narration like one continuous film: each story scene of [storyId] (all, or
+     * only [segmentIds]) is split into moments by sentence — [perScene] of them, or with null about one per
+     * [WORDS_PER_PICTURE] words (a new picture every ~9 s of narration) — and one picture is drawn per moment. Each
+     * picture is drawn from the one before it (the previous moment of the scene, or for a scene's first picture the
+     * last picture of the scene that leads to it), so place, light and characters carry on and only what the moment
+     * changes is new. The scene gets `pictures: [{imageUrl, at}]`, where `at` is the moment's start as a fraction of the
+     * spoken narration — the app crossfades to each picture at that point of the scene's audio. Choices, tap areas and
+     * the scene's single `imageUrl` are left alone. Stored as `interactive_images/{storyId}/{segment}__pic_{n}.jpg`.
      */
     fun generateScenePictures(storyId: Long, segmentIds: List<String>?, perScene: Int?, customPrompt: String?): QuestionImagesResult {
         val story = repository.findById(storyId) ?: throw IllegalArgumentException("Story not found")
-        val count = (perScene ?: DEFAULT_PICTURES_PER_SCENE).coerceIn(1, MAX_PICTURES_PER_SCENE)
         val wanted = segmentIds?.map { it.trim() }?.filter { it.isNotBlank() }?.toSet()
-        val scenes = storyScenes(story).filter { wanted.isNullOrEmpty() || it.segmentId in wanted }
+        val storyGraph = readGraph(story)
+        val allScenes = storyScenes(story)
+        val previousScene = previousSceneOf(storyGraph, allScenes.map { it.segmentId }.toSet())
+        // Reading order, so a scene's lead-in scene is drawn (in this request) before it.
+        val scenes = readingOrder(storyGraph, allScenes).filter { wanted.isNullOrEmpty() || it.segmentId in wanted }
         if (scenes.isEmpty()) throw IllegalArgumentException("No story scenes with narration to draw")
-        val beatsByScene = scenes.associate { it.segmentId to narrationBeats(it.narration, count) }
+        // Scenes with editor-written shots (`pictureShots`) are drawn from those; the rest from their narration.
+        val shotScenes = scenes.filter { pictureShots(storyGraph, it.segmentId).isNotEmpty() }.map { it.segmentId }.toSet()
+        val beatsByScene = scenes.associate { s ->
+            val shots = pictureShots(storyGraph, s.segmentId)
+            if (shots.isNotEmpty()) return@associate s.segmentId to shots
+            val spoken = NarrationTextUtils.stripRemainingMarkers(s.narration)
+            val count = (perScene ?: autoPictureCount(spoken)).coerceIn(1, MAX_PICTURES_PER_SCENE)
+            s.segmentId to narrationBeats(spoken, count)
+        }
         val total = beatsByScene.values.sumOf { it.size }
         if (total > MAX_IMAGES_PER_REQUEST) {
             throw IllegalArgumentException("Too many pictures in one request ($total, max $MAX_IMAGES_PER_REQUEST); pass fewer segmentIds")
@@ -131,27 +153,61 @@ class InteractiveQuestionImageService(
         val title = story.title?.takeIf { it.isNotBlank() } ?: story.theme
         val editorNotes = customPrompt?.trim()?.take(CUSTOM_PROMPT_MAX_CHARS)?.takeIf { it.isNotBlank() }
         val references = characterReferences(story)
+        val style = storyGraph.path(PICTURE_STYLE_FIELD).asText("").let(::clean).takeIf { it.isNotBlank() }
         log.info("Scene pictures storyId={} scenes={} pictures={} references={}", storyId, scenes.size, total, references.size)
 
         val generated = mutableListOf<SegmentImageResult>()
         val failed = mutableListOf<SegmentImageResult>()
         // Per scene: picture index → (url, at). A picture that fails keeps the scene's earlier picture at that place.
         val pictures = mutableMapOf<String, MutableMap<Int, Pair<String, Double>>>()
+        // Last picture (small JPEG) drawn per scene in this request: the lead-in for the scenes that follow it.
+        val lastFrame = mutableMapOf<String, Frame>()
+        val castReferences = mutableMapOf<Set<String>, List<ByteArray>>()
         for (scene in scenes) {
             val beats = beatsByScene[scene.segmentId].orEmpty()
+            val leadIn = previousScene[scene.segmentId]
+            // What the picture before this scene's first one shows: drawn in this request, else the stored one.
+            var previous: Frame? = leadIn?.let { id ->
+                lastFrame[id] ?: lastStoredPicture(storyGraph, id)?.let { picture ->
+                    val text = allScenes.firstOrNull { it.segmentId == id }?.narration
+                        ?.let { NarrationTextUtils.stripRemainingMarkers(it).takeLast(PREVIOUS_MOMENT_CHARS) }.orEmpty()
+                    Frame(picture, text)
+                }
+            }
+            val shot = scene.segmentId in shotScenes
             beats.forEachIndexed { i, beat ->
                 val ref = "${scene.segmentId}#pic_${i + 1}"
-                val prompt = buildBeatPrompt(title, scene.narration, beat.text, i, beats.size, cast, editorNotes)
-                val bytes = generateWithRetry(prompt, references)
+                // A shot that names its cast gets only those characters' portraits and looks, so the model does not
+                // draw characters who are not in this moment (it tends to draw everyone it is shown).
+                val beatCast = if (beat.cast != null) castDescription(story, beat.cast) else cast
+                val beatReferences = if (beat.cast != null) castReferences.getOrPut(beat.cast) { characterReferences(story, beat.cast) } else references
+                // A written shot says the place, weather and feelings itself; the picture before is not sent, so its
+                // background (and the wrong weather or mood) is not copied into every following picture.
+                val prompt = if (shot) {
+                    buildShotPrompt(title, scene.narration, beat.text, i, beats.size, beatCast, editorNotes, heroOf(storyGraph, scene.segmentId), style)
+                } else {
+                    buildBeatPrompt(
+                        title, scene.narration, beat.text, i, beats.size, cast, editorNotes, previous?.moment, heroOf(storyGraph, scene.segmentId), style,
+                    )
+                }
+                val continuity = if (shot) null else previous
+                val bytes = generateWithRetry(
+                    prompt,
+                    listOfNotNull(continuity?.picture) + beatReferences,
+                    if (continuity != null) CONTINUITY_NOTE else REFERENCE_NOTE,
+                )
                 val key = bytes?.let { storeImage(storyId, "${scene.segmentId}__pic_${i + 1}", it) }
-                if (key == null) {
+                if (bytes == null || key == null) {
                     log.warn("Scene picture failed storyId={} picture={} (generation={})", storyId, ref, bytes != null)
                     failed += SegmentImageResult(ref, status = "FAILED", message = if (bytes == null) "Image generation failed" else "Image storage failed")
+                    // The next picture continues from the last one that exists.
                     return@forEachIndexed
                 }
                 val url = "${ApiVersion.V1}/covers/$key?v=${System.currentTimeMillis()}"
                 pictures.getOrPut(scene.segmentId) { mutableMapOf() }[i] = url to beat.at
                 generated += SegmentImageResult(ref, imageUrl = url, status = "GENERATED")
+                val small = StoryImageCompression.toJpeg(bytes, maxSide = CONTINUITY_REFERENCE_MAX_SIDE) ?: bytes
+                previous = Frame(small, beat.text).also { lastFrame[scene.segmentId] = it }
             }
         }
         // Re-read: generating takes ~20 s per picture and the story may have been saved meanwhile.
@@ -162,16 +218,135 @@ class InteractiveQuestionImageService(
             val seg = segments?.get(segmentId) as? ObjectNode ?: return@forEach
             val earlier = seg.path(PICTURES_FIELD).takeIf { it.isArray }?.toList().orEmpty()
             val beats = beatsByScene[segmentId].orEmpty()
+            // A redrawn picture loses its moving clip (it showed the old picture); a kept picture keeps its clip.
             val merged = beats.indices.mapNotNull { i ->
-                made[i] ?: earlier.getOrNull(i)?.path("imageUrl")?.asText("")?.takeIf { it.isNotBlank() }?.let { it to beats[i].at }
+                made[i]?.let { (url, at) -> Triple(url, at, null) }
+                    ?: earlier.getOrNull(i)?.let { old ->
+                        old.path("imageUrl").asText("").takeIf { it.isNotBlank() }
+                            ?.let { Triple(it, beats[i].at, old.path(InteractiveSceneClipService.VIDEO_URL_FIELD).asText("").takeIf { v -> v.isNotBlank() }) }
+                    }
             }
             val array = seg.putArray(PICTURES_FIELD)
-            merged.sortedBy { it.second }.forEach { (url, at) -> array.addObject().put("imageUrl", url).put("at", at) }
+            merged.sortedBy { it.second }.forEach { (url, at, video) ->
+                array.addObject().put("imageUrl", url).put("at", at).also { p -> video?.let { p.put(InteractiveSceneClipService.VIDEO_URL_FIELD, it) } }
+            }
         }
         val graph = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root)
         if (generated.isNotEmpty()) repository.update(latest.copy(interactiveGraphJson = graph))
         log.info("Scene pictures storyId={} generated={} failed={}", storyId, generated.size, failed.size)
         return QuestionImagesResult(interactiveGraph = graph, generated = generated, failed = failed)
+    }
+
+    /** Name of the playable character scene [segmentId] belongs to (its `characterId`), not the companion. */
+    private fun heroOf(root: JsonNode, segmentId: String): String? {
+        val id = root.path("segments").path(segmentId).path("characterId").asText("").takeIf { it.isNotBlank() } ?: return null
+        return root.path("characters").firstOrNull { it.path("id").asText("") == id && !it.path("companion").asBoolean(false) }
+            ?.path("name")?.asText("")?.takeIf { it.isNotBlank() }
+    }
+
+    /** A picture already drawn and the narration it shows: the reference the next picture continues from. */
+    private class Frame(val picture: ByteArray, val moment: String)
+
+    /**
+     * For each story scene, the scene that leads to it (a choice's, `nextSegmentId`'s or branch's target), found by
+     * walking each character's path from its first scene — so the first scene reached from wins when several lead in.
+     */
+    private fun previousSceneOf(root: JsonNode, sceneIds: Set<String>): Map<String, String> {
+        val previous = mutableMapOf<String, String>()
+        val seen = mutableSetOf<String>()
+        val queue = ArrayDeque(startScenes(root).filter { it in sceneIds })
+        seen += queue
+        while (queue.isNotEmpty()) {
+            val id = queue.removeFirst()
+            nextScenes(root.path("segments").path(id)).filter { it in sceneIds && seen.add(it) }.forEach {
+                previous[it] = id
+                queue.addLast(it)
+            }
+        }
+        return previous
+    }
+
+    /** [scenes] in the order a child hears them (each character's path, breadth first); unreachable ones last. */
+    private fun readingOrder(root: JsonNode, scenes: List<QuestionScene>): List<QuestionScene> {
+        val byId = scenes.associateBy { it.segmentId }
+        val order = mutableListOf<String>()
+        val queue = ArrayDeque(startScenes(root).filter { it in byId }.distinct())
+        val seen = queue.toMutableSet()
+        while (queue.isNotEmpty()) {
+            val id = queue.removeFirst()
+            order += id
+            nextScenes(root.path("segments").path(id)).filter { it in byId && seen.add(it) }.forEach { queue.addLast(it) }
+        }
+        return order.mapNotNull { byId[it] } + scenes.filter { it.segmentId !in seen }
+    }
+
+    private fun startScenes(root: JsonNode): List<String> =
+        listOf(root.path("startSegmentId").asText("")) +
+            root.path("characters").mapNotNull { it.path("startSegmentId").asText("").takeIf { s -> s.isNotBlank() } }
+
+    private fun nextScenes(segment: JsonNode): List<String> =
+        (segment.path("choices").map { it.path("nextSegmentId").asText("") } +
+            segment.path("nextSegmentId").asText("") +
+            segment.path("branches").map { it.path("nextSegmentId").asText("") })
+            .filter { it.isNotBlank() }
+            .distinct()
+
+    /** The last stored picture of scene [segmentId] (its `pictures`, else its single `imageUrl`), small. */
+    private fun lastStoredPicture(root: JsonNode, segmentId: String): ByteArray? {
+        val seg = root.path("segments").path(segmentId)
+        val last = seg.path(PICTURES_FIELD).takeIf { it.isArray }?.toList()
+            ?.maxByOrNull { it.path("at").asDouble(0.0) }?.path("imageUrl")?.asText("")
+            ?.takeIf { it.isNotBlank() }
+            ?: seg.path(InteractiveGraphImages.IMAGE_URL_FIELD).asText("").takeIf { it.isNotBlank() }
+            ?: return null
+        return readStoredImage(last, CONTINUITY_REFERENCE_MAX_SIDE)
+    }
+
+    /**
+     * Editor-written shots of scene [segmentId] (`pictureShots: [{at, prompt}]`, prompt best in English): one picture
+     * per shot, shown from `at` (fraction of the narration). Empty when the scene has none or none is valid.
+     */
+    private fun pictureShots(root: JsonNode, segmentId: String): List<NarrationBeat> =
+        root.path("segments").path(segmentId).path(PICTURE_SHOTS_FIELD).takeIf { it.isArray }
+            ?.mapNotNull { s ->
+                val prompt = s.path("prompt").asText("").trim().takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                NarrationBeat(prompt.take(SHOT_PROMPT_MAX_CHARS), s.path("at").asDouble(0.0).coerceIn(0.0, 1.0), castIds(s))
+            }
+            ?.sortedBy { it.at }
+            ?.take(MAX_PICTURES_PER_SCENE)
+            .orEmpty()
+
+    /**
+     * One editor-written shot ([pictureShots]): who is in the frame, what they do, how each one feels and where. The
+     * shot is followed exactly; the narration is only context.
+     */
+    private fun buildShotPrompt(
+        title: String,
+        narration: String,
+        shot: String,
+        index: Int,
+        count: Int,
+        cast: String?,
+        editorNotes: String?,
+        hero: String? = null,
+        style: String? = null,
+    ): String {
+        val base =
+            "Children's picture-book illustration for one moment of a narrated story in the Tamixa app (ages 4-10, " +
+                "South Indian Tamil setting). This is picture ${index + 1} of $count for this scene. " +
+                (style?.let { "Art style for every picture of this story: $it. " }
+                    ?: "Consistent soft 3D animated storybook style; palette suited to a dark app UI. ") +
+                "No text, words, letters, numbers, signs or speech bubbles in the image. " +
+                "A normal rectangular full-bleed scene edge to edge: no circle, vignette, border, frame, tree-branch " +
+                "arch or rounded corners. " +
+                (cast?.let { "Characters (draw them the same way in every picture of this story): $it. " } ?: "") +
+                ONE_OF_EACH_RULE + EMOTION_RULE +
+                (hero?.let { "The child listening plays ${clean(it)}; when ${clean(it)} is in the shot, show them clearly. " } ?: "") +
+                "Story title: ${clean(title)}. Scene narration, for context only: " +
+                "${clean(NarrationTextUtils.stripRemainingMarkers(narration).take(SCENE_EXCERPT_CHARS))}. " +
+                "DRAW EXACTLY THIS SHOT (who is in it, what they do, how each one feels, the place, weather and light): " +
+                clean(shot)
+        return appendNotes(base, editorNotes)
     }
 
     /** One moment of a scene's narration ([narrationBeats]) shown as a single picture while that part is narrated. */
@@ -183,18 +358,36 @@ class InteractiveQuestionImageService(
         count: Int,
         cast: String?,
         editorNotes: String?,
+        /** Narration of the picture this one continues from (sent as the first reference), if any. */
+        previousMoment: String? = null,
+        /** Name of the character whose point of view this scene is told from (the child plays them), if any. */
+        hero: String? = null,
+        /** The story's own art style (graph `pictureStyle`); null = the default soft 3D storybook look. */
+        style: String? = null,
     ): String {
         val base =
             "Children's picture-book illustration for one moment of a narrated story in the Tamixa app (ages 4-10, " +
                 "South Indian Tamil setting). This is picture ${index + 1} of $count for this scene; draw ONLY what " +
                 "happens in this moment, so a young child listening understands it at a glance: who is there, where " +
-                "they are and what they are doing, with clear expressions. Do not show later events of the scene. " +
-                "Warm, friendly, emotionally safe; even a tense moment stays gentle (no fear, injury or violence). " +
-                "Consistent soft 3D animated storybook style; palette suited to a dark app UI. " +
+                "they are and what they are doing. Do not show later events of the scene. " +
+                ONE_OF_EACH_RULE + EMOTION_RULE +
+                (style?.let { "Art style for every picture of this story: $it. " }
+                    ?: "Consistent soft 3D animated storybook style; palette suited to a dark app UI. ") +
                 "No text, words, letters, numbers, signs or speech bubbles in the image. " +
                 "A normal rectangular full-bleed scene edge to edge: no circle, vignette, border, frame or rounded corners. " +
                 (cast?.let { "Characters (draw them the same way in every picture of this story): $it. " } ?: "") +
-                "Story title: ${clean(title)}. Whole scene for context: ${clean(narration.take(SCENE_EXCERPT_CHARS))}. " +
+                "Story title: ${clean(title)}. Whole scene for context: " +
+                "${clean(NarrationTextUtils.stripRemainingMarkers(narration).take(SCENE_EXCERPT_CHARS))}. " +
+                (hero?.let {
+                    "This scene is told from ${clean(it)}'s point of view and the child listening plays ${clean(it)}: " +
+                        "whenever ${clean(it)} is in the moment, show them large, clear and near the front, never as a tiny " +
+                        "figure in the background. "
+                } ?: "") +
+                (previousMoment?.takeIf { it.isNotBlank() }?.let {
+                    "THE MOMENT JUST BEFORE (already drawn): ${clean(it).trimEnd('.', '!', '?')}. If this moment changes little from it (someone " +
+                        "thinking, listening or talking), still make the picture move on: a closer view of the face that " +
+                        "matters, or the same place from another angle. "
+                } ?: "") +
                 "THIS MOMENT TO DRAW: ${clean(beat)}"
         return appendNotes(base, editorNotes)
     }
@@ -283,13 +476,17 @@ class InteractiveQuestionImageService(
      * The image provider allows only a few pictures a minute (HTTP 429 when they come back to back), so a failed
      * picture is retried after a pause (15 s, then 30 s) before it is reported as failed.
      */
-    private fun generateWithRetry(prompt: String, references: List<ByteArray> = emptyList()): ByteArray? {
+    private fun generateWithRetry(
+        prompt: String,
+        references: List<ByteArray> = emptyList(),
+        referenceNote: String = REFERENCE_NOTE,
+    ): ByteArray? {
         RETRY_PAUSES_MS.forEachIndexed { attempt, pauseMs ->
             val bytes = if (references.isEmpty()) {
                 imageGeneration.generateImage(prompt)
             } else {
                 // Providers without reference images return null here; then draw from the text alone.
-                imageGeneration.generateStoryScene("$prompt $REFERENCE_NOTE", references)
+                imageGeneration.generateStoryScene("$prompt $referenceNote", references)
                     ?: imageGeneration.generateImage(prompt)
             }
             bytes?.let { return it }
@@ -312,18 +509,28 @@ class InteractiveQuestionImageService(
     }
 
     /** A stored story picture (a `/api/v1/covers/<key>` path) read back from storage, made small for a reference. */
-    private fun readStoredImage(url: String): ByteArray? {
+    private fun readStoredImage(url: String, maxSide: Int = REFERENCE_MAX_SIDE): ByteArray? {
         val key = url.substringAfter("${ApiVersion.V1}/covers/", "").substringBefore('?').takeIf { it.isNotBlank() }
             ?: return null
         val bytes = proxyStorage?.getObject(key) ?: return null
-        return StoryImageCompression.toJpeg(bytes, maxSide = REFERENCE_MAX_SIDE) ?: bytes
+        return StoryImageCompression.toJpeg(bytes, maxSide = maxSide) ?: bytes
     }
 
-    /** Portraits of the playable characters (in order), sent with every picture so they always look the same. */
-    private fun characterReferences(story: LibraryStory): List<ByteArray> =
+    /**
+     * Pictures of the playable characters (in order), sent with every picture so they always look the same: the
+     * portrait, else a pose picture (front turntable view, then the thinking pose) for stories drawn only in poses.
+     */
+    private fun characterReferences(story: LibraryStory, only: Set<String>? = null): List<ByteArray> =
         readGraph(story).path("characters").takeIf { it.isArray }
             ?.filter { !it.path("companion").asBoolean(false) }
-            ?.mapNotNull { readStoredImage(it.path("imageUrl").asText("")) }
+            ?.filter { only == null || it.path("id").asText("").trim().lowercase() in only }
+            ?.mapNotNull { c ->
+                sequenceOf(
+                    c.path("imageUrl").asText(""),
+                    c.path("poses").path(TURNTABLE_FRONT).asText(""),
+                    c.path("poses").path("thinking").asText(""),
+                ).filter { it.isNotBlank() }.firstNotNullOfOrNull { readStoredImage(it) }
+            }
             .orEmpty()
             .take(MAX_REFERENCES)
 
@@ -454,12 +661,22 @@ class InteractiveQuestionImageService(
      * The story's characters ("name: about"), so every picture draws them the same way. The companion (Tamixa) is left
      * out: she appears on top of the pictures in the app, not inside them.
      */
-    private fun castDescription(story: LibraryStory): String? {
+    /**
+     * A picture's `cast`: the ids of the characters in it (lower case). Null when the field is missing, so the picture
+     * gets every playable character as before; an empty list means no main character is in the picture.
+     */
+    private fun castIds(node: com.fasterxml.jackson.databind.JsonNode): Set<String>? =
+        node.path(CAST_FIELD).takeIf { it.isArray }
+            ?.mapNotNull { it.asText("").trim().lowercase().takeIf { id -> id.isNotEmpty() } }
+            ?.toSet()
+
+    private fun castDescription(story: LibraryStory, only: Set<String>? = null): String? {
         val raw = story.interactiveGraphJson ?: return null
         val characters = runCatching { objectMapper.readTree(raw) }.getOrNull()?.path("characters")
             ?.takeIf { it.isArray } ?: return null
         return characters.mapNotNull { c ->
             if (c.path("companion").asBoolean(false)) return@mapNotNull null
+            if (only != null && c.path("id").asText("").trim().lowercase() !in only) return@mapNotNull null
             val name = clean(c.path("name").asText("")).takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val look = lookOf(c)
             if (look.isBlank()) name else "$name: $look"
@@ -690,8 +907,25 @@ class InteractiveQuestionImageService(
             "The reference pictures are the story's characters: whenever a character appears, draw them exactly like " +
                 "their reference (same face, hair, age, skin tone, clothes, crown and colours). Do not copy the " +
                 "reference's background or pose."
+        /**
+         * Picture-book pictures: the first reference is the picture just before, the rest are the characters. The new
+         * picture is the next frame of the same film, not a new illustration.
+         */
+        private const val CONTINUITY_NOTE =
+            "The FIRST reference picture is the moment just before this one in the same story: continue directly from " +
+                "it, like the next frame of one animated film. Keep the same place, time of day, light, colours, art " +
+                "style and the characters' looks, clothes and size, and keep the camera close to that view (a small " +
+                "move closer, further or to the side is fine); change only what this moment changes, and move to a new " +
+                "place only when this moment says the characters went somewhere else. The other reference pictures " +
+                "are the story's characters: draw them exactly like their reference (same face, hair, age, skin tone, " +
+                "clothes, crown and colours), without copying those pictures' background, pose or drawing style: draw " +
+                "everything in this story's art style."
         private const val REFERENCE_MAX_SIDE = 512
+        /** The picture before is sent larger than the character references: its whole scene carries on. */
+        private const val CONTINUITY_REFERENCE_MAX_SIDE = 768
         private const val MAX_REFERENCES = 3
+        /** How much of the lead-in scene's narration (its end) the first picture of a scene is told about. */
+        private const val PREVIOUS_MOMENT_CHARS = 300
 
         /** Front full-body view of the turntable: drawn first, the reference for the other angles and frames. */
         const val TURNTABLE_FRONT = "turn_0"
@@ -729,18 +963,56 @@ class InteractiveQuestionImageService(
         private const val CUSTOM_PROMPT_MAX_CHARS = 2000
         private const val MAX_IMAGES_PER_REQUEST = 12
 
+        /**
+         * Optional story-wide art style for picture-book pictures (graph root `pictureStyle`, best in English), so
+         * every picture of a story is drawn the same way; without it the default soft 3D storybook look is used.
+         */
+        private const val PICTURE_STYLE_FIELD = "pictureStyle"
+
+        /** Optional editor-written shots per scene (`segments.{id}.pictureShots: [{at, prompt}]`), see pictureShots. */
+        private const val PICTURE_SHOTS_FIELD = "pictureShots"
+        /** On a written shot or a choice: ids of the characters in that picture (only their portraits are sent). */
+        private const val CAST_FIELD = "cast"
+        private const val SHOT_PROMPT_MAX_CHARS = 1000
+
+        /** Every story character is one individual: the model otherwise sometimes draws the bird (or a person) twice. */
+        private const val ONE_OF_EACH_RULE =
+            "Each named character is one single individual: draw each one AT MOST ONCE in the picture (never two " +
+                "copies of the same bird, animal or person, no look-alikes), and draw only the characters this " +
+                "moment is about. "
+
+        /** Faces follow the narration, not a default smile. */
+        private const val EMOTION_RULE =
+            "Show each character's feeling in this moment clearly on the face and in the body, as the story says: sad " +
+                "(drooping eyes and shoulders), worried (raised brows, hand on chin), angry or frustrated (frown, " +
+                "clenched fists), surprised (wide eyes, open mouth), tired, determined, relieved or joyful. Do not give " +
+                "everyone the same smile. The weather and place match the story (for example a drought shows dry cracked earth, " +
+                "brown grass and empty riverbeds, not green meadows and flowing water). Child-safe: feelings can be " +
+                "strong but nothing scary, no injury or violence. "
+
         /** Graph field read by the app's picture-book playback (`segments.{id}.pictures`). */
         private const val PICTURES_FIELD = "pictures"
 
         /** Optional per-choice picture description read by [generateChoiceImages] (`segments.{id}.choices[i].imagePrompt`). */
         private const val CHOICE_IMAGE_PROMPT_FIELD = "imagePrompt"
-        private const val DEFAULT_PICTURES_PER_SCENE = 3
-        private const val MAX_PICTURES_PER_SCENE = 4
+        private const val MIN_AUTO_PICTURES_PER_SCENE = 4
+        const val MAX_PICTURES_PER_SCENE = 12
+
+        /** About this many spoken words per picture (~9 s of Tamil narration) when no count is asked for. */
+        private const val WORDS_PER_PICTURE = 15
+
+        /** Pictures for a scene whose spoken narration is [spoken]: one per [WORDS_PER_PICTURE] words, 4..12. */
+        fun autoPictureCount(spoken: String): Int {
+            val words = spoken.split(Regex("\\s+")).count { it.isNotBlank() }
+            return Math.round(words.toDouble() / WORDS_PER_PICTURE).toInt()
+                .coerceIn(MIN_AUTO_PICTURES_PER_SCENE, MAX_PICTURES_PER_SCENE)
+        }
 
         private val SENTENCE_END = Regex("(?<=[.!?।])\\s+")
 
         /** A moment of a scene: its text and where it starts, as a fraction (0..1) of the narration. */
-        data class NarrationBeat(val text: String, val at: Double)
+        /** [cast]: ids of the characters in this picture (a written shot's `cast`); null = every playable character. */
+        data class NarrationBeat(val text: String, val at: Double, val cast: Set<String>? = null)
 
         /**
          * Splits [narration] into at most [count] moments of whole sentences with about the same length, so each

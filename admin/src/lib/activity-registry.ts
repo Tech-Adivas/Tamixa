@@ -316,6 +316,107 @@ export const ACTIVITY_TYPES: ActivityTypeDef[] = [
       return out;
     },
   },
+  {
+    type: "catalogue_search",
+    label: "Catalogue search (புத்தகம் தேடு)",
+    description: "The child types a word into a library catalogue, sees the matching books and taps the right one.",
+    image: "none",
+    fields: [
+      { key: "question", label: "Question", kind: "text" },
+      { key: "placeholder", label: "Search box placeholder", kind: "text" },
+      { key: "suggestions", label: "Suggested search words", kind: "stringList", help: "Tap-to-fill chips, e.g. Solar System, Planets, Space" },
+      {
+        key: "records",
+        label: "Catalogue records",
+        kind: "list",
+        itemFields: [
+          { key: "id", label: "Id", kind: "text" },
+          { key: "title", label: "Title", kind: "text" },
+          { key: "author", label: "Author", kind: "text" },
+          { key: "callNumber", label: "Call number", kind: "text" },
+          { key: "shelf", label: "Shelf", kind: "text" },
+          { key: "status", label: "Status", kind: "text" },
+          { key: "keywords", label: "Search words", kind: "stringList" },
+          { key: "correct", label: "Right book", kind: "boolean" },
+        ],
+        newItem: () => ({ title: "", correct: false }),
+      },
+      { key: "emptyText", label: "Text before searching", kind: "text" },
+      { key: "noMatchText", label: "Text when nothing matches", kind: "text" },
+      { key: "hint", label: "Hint after 2 wrong tries", kind: "text" },
+    ],
+    defaultConfig: () => ({ question: "", suggestions: [], records: [] }),
+    validate: (c) => {
+      const records = arr(c.records);
+      const out: string[] = [];
+      if (records.length < 2) out.push("add at least 2 catalogue records");
+      if (!records.some((r) => r.correct === true)) out.push("mark the right book");
+      if (records.some((r) => !str(r.title).trim())) out.push("every record needs a title");
+      return out;
+    },
+  },
+  {
+    type: "floor_plan",
+    label: "Floor plan (இடத்தைக் கண்டுபிடி)",
+    description: "A room seen from above with labelled areas; the child taps the right one and a marker walks there.",
+    image: "none",
+    fields: [
+      { key: "question", label: "Question", kind: "text" },
+      {
+        key: "zones",
+        label: "Areas",
+        kind: "list",
+        help: "x, y, w, h are fractions (0–1) of the plan's width and height.",
+        itemFields: [
+          { key: "id", label: "Id", kind: "text" },
+          { key: "label", label: "Label", kind: "text" },
+          { key: "emoji", label: "Emoji", kind: "text" },
+          { key: "x", label: "x", kind: "number" },
+          { key: "y", label: "y", kind: "number" },
+          { key: "w", label: "Width", kind: "number" },
+          { key: "h", label: "Height", kind: "number" },
+          { key: "color", label: "Colour", kind: "color" },
+        ],
+        newItem: () => ({ label: "", x: 0.1, y: 0.1, w: 0.25, h: 0.2 }),
+      },
+      { key: "answerId", label: "Right area id", kind: "text" },
+      { key: "walkerEmoji", label: "Walker emoji", kind: "text" },
+      { key: "hint", label: "Hint after 2 wrong tries", kind: "text" },
+    ],
+    defaultConfig: () => ({ question: "", zones: [], answerId: "", walkerEmoji: "🧒" }),
+    validate: (c) => {
+      const zones = arr(c.zones);
+      const out: string[] = [];
+      if (zones.length < 2) out.push("add at least 2 areas");
+      if (!zones.some((z) => str(z.id) === str(c.answerId))) out.push("the right area id is not one of the areas");
+      if (zones.some((z) => !(num(z.w) > 0) || !(num(z.h) > 0) || !(num(z.x) >= 0 && num(z.x) <= 1) || !(num(z.y) >= 0 && num(z.y) <= 1))) out.push("an area is outside the plan");
+      return out;
+    },
+  },
+  {
+    type: "calendar_date",
+    label: "Calendar date (தேதியைக் கண்டுபிடி)",
+    description: "One month of a calendar; the child taps the right day (dates come from the story, not the phone).",
+    image: "none",
+    fields: [
+      { key: "question", label: "Question", kind: "text" },
+      { key: "year", label: "Year", kind: "number" },
+      { key: "month", label: "Month (1–12)", kind: "number" },
+      { key: "monthLabel", label: "Month title", kind: "text", placeholder: "ஆகஸ்ட் 2026" },
+      { key: "markedDay", label: "Marked day (e.g. borrow date)", kind: "number" },
+      { key: "answerDay", label: "Right day", kind: "number" },
+      { key: "explanation", label: "Explanation shown on the right day", kind: "textarea" },
+      { key: "hint", label: "Hint after 2 wrong tries", kind: "text" },
+    ],
+    defaultConfig: () => ({ question: "", year: 2026, month: 1, markedDay: 0, answerDay: 1 }),
+    validate: (c) => {
+      const year = num(c.year), month = num(c.month), day = num(c.answerDay);
+      const out: string[] = [];
+      if (!(year >= 1900 && year <= 2100) || !(month >= 1 && month <= 12)) out.push("year/month are not a real month");
+      else if (!(day >= 1 && day <= new Date(year, month, 0).getDate())) out.push("the right day is not in the month");
+      return out;
+    },
+  },
 ];
 
 const BY_TYPE = new Map(ACTIVITY_TYPES.map((d) => [d.type, d]));

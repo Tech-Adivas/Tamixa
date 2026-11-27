@@ -55,7 +55,11 @@ fun StoryCoverImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
     apiBaseUrl: String? = null,
-    coverRefreshKey: Long? = null
+    coverRefreshKey: Long? = null,
+    /** Asks to play the cover clip with this priority (0 = most important); null = show the still picture only. */
+    clipPriority: Int? = 0,
+    /** Slow zoom and drift on the still picture whenever no clip is playing (Home story rows). */
+    livingPhoto: Boolean = false,
 ) {
     val reduceMotion = platformIsReduceMotionEnabled()
     val rawUrl = story.coverImageUrl?.takeIf { it.isNotBlank() }
@@ -89,6 +93,10 @@ fun StoryCoverImage(
 
     val (bgStart, bgEnd) = themeGradient(story.theme)
     val gifCoverUrl = videoUrl?.takeIf { it.lowercase().contains(".gif") }
+    // MP4 clips share a small on-screen budget (front cards first); others keep the still picture.
+    val clipWanted = videoUrl != null && gifCoverUrl == null && !reduceMotion
+    val clipGranted = rememberCoverClipGranted(if (clipWanted) clipPriority else null)
+    val stillMoves = livingPhoto && !reduceMotion && !clipGranted
     val coverContentDescription = Strings.storyCoverContentDescription(story.title, story.theme)
     Box(
         modifier = modifier
@@ -140,7 +148,7 @@ fun StoryCoverImage(
                     coil3.compose.SubcomposeAsyncImage(
                         model = imageUrl,
                         contentDescription = coverContentDescription,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().livingPhoto(stillMoves, story.id.hashCode()),
                         contentScale = contentScale,
                         error = { 
                             DefaultStoryCoverPlaceholder(modifier = Modifier.fillMaxSize()) 
@@ -149,7 +157,7 @@ fun StoryCoverImage(
                 } else {
                     DefaultStoryCoverPlaceholder(modifier = Modifier.fillMaxSize())
                 }
-                if (videoUrl != null && !reduceMotion) {
+                if (videoUrl != null && clipGranted) {
                     CoverVideoSurface(
                         videoUrl = videoUrl,
                         modifier = Modifier.fillMaxSize()

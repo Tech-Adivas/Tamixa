@@ -9,6 +9,8 @@ enum class MemoryTone {
     Tap, Flip, Match, Complete,
     /** Abacus Speed Maths: a soft wooden click for a bead, a gentle low "try again" and a timer tick. */
     Bead, TryAgain, TimerTick,
+    /** Home storybook: a soft paper swish with a light landing tap when a child turns a page. */
+    PageTurn,
 }
 
 /**
@@ -32,6 +34,8 @@ object MemoryTones {
         // Two soft falling notes: never a harsh buzzer.
         MemoryTone.TryAgain -> Spec(380, 0.20, listOf(Note(440.0, 0.0, 0.10), Note(349.23, 0.12, 0.14)))
         MemoryTone.TimerTick -> Spec(80, 0.14, listOf(Note(1318.5, 0.0, 0.015)))
+        // Not a note: shaped noise, see [paperSwish].
+        MemoryTone.PageTurn -> Spec(440, 0.08, emptyList())
         // Little arpeggio (C5 E5 G5 C6) for finishing a level.
         MemoryTone.Complete -> Spec(
             1_100, 0.30,
@@ -42,6 +46,7 @@ object MemoryTones {
     /** Mono 16-bit PCM samples. */
     fun pcm16(tone: MemoryTone, sampleRate: Int = SAMPLE_RATE): ShortArray {
         val s = spec(tone)
+        if (tone == MemoryTone.PageTurn) return paperSwish(s.durationMs, s.peak, sampleRate)
         val n = sampleRate * s.durationMs / 1000
         val out = ShortArray(n)
         val fadeSamples = sampleRate * 0.015
@@ -58,6 +63,40 @@ object MemoryTones {
             val tail = ((n - i) / fadeSamples).coerceAtMost(1.0)
             out[i] = (v / (1.2 * s.notes.size.coerceAtLeast(1)) * tail * s.peak * Short.MAX_VALUE)
                 .toInt().coerceIn(-32767, 32767).toShort()
+        }
+        return out
+    }
+
+    /**
+     * A page turning: band-limited noise that swells and fades (the sheet moving through the air), its brightness
+     * falling as the page comes down, a light rustle flutter, and a soft low tap as it lands. Deterministic noise,
+     * so it sounds the same every time.
+     */
+    private fun paperSwish(durationMs: Int, peak: Double, sampleRate: Int): ShortArray {
+        val n = sampleRate * durationMs / 1000
+        val out = ShortArray(n)
+        var seed = 0x2545F491L
+        var low = 0.0
+        var lowSlow = 0.0
+        for (i in 0 until n) {
+            val t = i.toDouble() / sampleRate
+            val p = t * 1000.0 / durationMs // 0..1
+            seed = (seed * 6364136223846793005L + 1442695040888963407L)
+            val white = ((seed ushr 33).toDouble() / (1L shl 31).toDouble()) * 2.0 - 1.0
+            // Band-pass: a sweeping low-pass minus a slow one (removes rumble).
+            val bright = 0.45 - 0.3 * p
+            low += bright * (white - low)
+            lowSlow += 0.02 * (low - lowSlow)
+            val band = low - lowSlow
+            // Swell (0–45 %), then fade; a light flutter for the paper texture.
+            val env = if (p < 0.45) sin(p / 0.45 * PI / 2) else exp(-(p - 0.45) * 7.0)
+            val flutter = 0.78 + 0.22 * sin(2 * PI * 31.0 * t)
+            var v = band * 2.4 * env * flutter
+            // Landing tap near the end.
+            val tapT = t - durationMs * 0.62 / 1000.0
+            if (tapT >= 0) v += 0.2 * exp(-tapT / 0.025) * sin(2 * PI * 150.0 * tapT)
+            val tail = ((n - i) / (sampleRate * 0.015)).coerceAtMost(1.0)
+            out[i] = (v * tail * peak * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
         }
         return out
     }

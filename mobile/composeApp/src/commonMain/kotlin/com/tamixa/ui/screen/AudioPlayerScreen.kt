@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -743,9 +744,6 @@ private fun PlayerCompactAction(
     }
 }
 
-/** Without a touch for this long while playing, the player panel fades away (any touch brings it back). */
-private const val PLAYER_AUTO_HIDE_MS = 4_000L
-
 @Composable
 private fun PlayerContent(
     story: com.tamixa.domain.Story,
@@ -887,29 +885,11 @@ private fun PlayerContent(
         prevSceneIndexForCue = cur
     }
 
-    // Immersive playback: while the story plays, tapping the picture hides/shows the player, and a shown player fades
-    // away by itself after a few seconds without a touch; the picture grows into the freed space. Paused = player
-    // always shown.
-    var playerControlsVisible by remember(story.id) { mutableStateOf(true) }
-    var screenTouches by remember(story.id) { mutableStateOf(0) }
-    LaunchedEffect(isPlaying, playerControlsVisible, screenTouches) {
-        if (!isPlaying) {
-            playerControlsVisible = true
-        } else if (playerControlsVisible) {
-            delay(PLAYER_AUTO_HIDE_MS)
-            playerControlsVisible = false
-        }
-    }
+    // The player panel always stays in place under the picture, so the layout never jumps while the story plays.
+    val playerControlsVisible = true
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
-                // Observe every touch (without consuming it) so buttons and scrolling keep working.
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                    screenTouches++
-                }
-            }
     ) {
         // Top bar: back, story title (and genre), actions.
         Row(
@@ -1024,16 +1004,24 @@ private fun PlayerContent(
             }
             }
         }
+        // Interactive stories: picture + movie subtitle at the top; the player panel takes all the height left, so its
+        // top touches the subtitle and its controls sit in the middle of it (no empty gap above the player).
+        val subtitleScreen = showInteractivePracticeChip && transcriptForDisplay.isNotBlank()
         BoxWithConstraints(
             modifier = Modifier
-                .weight(1f)
+                .then(if (subtitleScreen) Modifier else Modifier.weight(1f))
                 .fillMaxWidth()
         ) {
-        val pictureHeight = (maxHeight - 16.dp).coerceAtLeast(240.dp)
+        // Story pictures are square: the frame is the largest square that fits, so the whole picture shows with no
+        // empty or blurred bands, and it keeps the same size for the whole story.
+        // Interactive stories: picture + movie subtitle + player fill the screen exactly, nothing scrolls.
+        val subtitleHeight = if (subtitleScreen) SUBTITLE_AREA_HEIGHT else 0.dp
+        // The player panel below needs room too (its controls are about 150dp tall).
+        val panelRoom = if (subtitleScreen) 160.dp else 0.dp
+        val pictureSide = minOf(maxWidth - 24.dp, (maxHeight - 16.dp - subtitleHeight - panelRoom).coerceAtLeast(200.dp))
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState)
+                .then(if (subtitleScreen) Modifier.fillMaxWidth() else Modifier.fillMaxSize().verticalScroll(scrollState))
         ) {
         val heroHasAvatarMedia =
             storytellingAvatarVideoContent != null || storytellingAvatarUrl != null
@@ -1046,16 +1034,8 @@ private fun PlayerContent(
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(pictureHeight)
+                    .size(pictureSide)
                     .clip(RoundedCornerShape(TamixaDesignTokens.storyIllustrationFrameRadius))
-                    // Tap the picture to hide or bring back the player (no ripple over the story art).
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) {
-                        if (isPlaying) playerControlsVisible = !playerControlsVisible
-                    }
             ) {
                 StoryCoverImage(
                     story = story,
@@ -1069,7 +1049,8 @@ private fun PlayerContent(
                         scenes = narrativeVisuals,
                         apiBaseUrl = apiBaseUrl,
                         reduceMotion = platformIsReduceMotionEnabled(),
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
+                        isPlaying = isPlaying,
                     )
                 }
                 if (storytellingAvatarVideoContent != null) {
@@ -1146,37 +1127,21 @@ private fun PlayerContent(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
         ) {
-            if (showInteractivePracticeChip) {
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
+            // Interactive stories: a movie subtitle under the picture — only the line being narrated, one after another,
+            // in a fixed-height strip so the layout never moves.
+            if (subtitleScreen) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(subtitleHeight),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    ThemedChip(text = Strings.playerInteractivePracticeChip(), selected = true)
+                    StorySubtitleLine(
+                        content = transcriptForDisplay,
+                        progress = progress,
+                        wordTimings = interactiveApproximateWordTimings,
+                        durationSeconds = totalSec,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
-            }
-            if (showInteractivePracticeChip && transcriptForDisplay.isNotBlank()) {
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    text = if (sceneTranscriptStripped.isNotBlank()) {
-                        Strings.playerInteractiveSceneTranscriptTitle()
-                    } else {
-                        Strings.transcript()
-                    },
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = PlayerScreenInk,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(10.dp))
-                StoryTranscriptSection(
-                    content = transcriptForDisplay,
-                    progress = progress,
-                    wordTimings = interactiveApproximateWordTimings,
-                    durationSeconds = totalSec,
-                    wordWeightedHeuristic = interactiveApproximateWordTimings == null && sceneTranscriptStripped.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth(),
-                )
             } else if (playbackUsesDeviceTts && storyTextForDisplay.isNotBlank()) {
                 Spacer(Modifier.height(18.dp))
                 Text(
@@ -1202,7 +1167,7 @@ private fun PlayerContent(
                 }
             }
             // Related Stories Section
-            if (relatedStories.isNotEmpty() && onRelatedStoryClick != null) {
+            if (!subtitleScreen && relatedStories.isNotEmpty() && onRelatedStoryClick != null) {
                 Spacer(Modifier.height(24.dp))
                 Column(
                     modifier = Modifier
@@ -1302,6 +1267,7 @@ private fun PlayerContent(
 
         AnimatedVisibility(
             visible = playerControlsVisible,
+            modifier = if (subtitleScreen) Modifier.weight(1f) else Modifier,
             enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
             exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
         ) {
@@ -1310,13 +1276,16 @@ private fun PlayerContent(
             color = Color.Transparent,
             modifier = Modifier
                 .fillMaxWidth()
+                .then(if (subtitleScreen) Modifier.fillMaxHeight() else Modifier)
                 .padding(top = 4.dp)
                 .themedCard(panelShape)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .then(if (subtitleScreen) Modifier.fillMaxHeight().navigationBarsPadding() else Modifier)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = if (subtitleScreen) Arrangement.Center else Arrangement.Top,
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1392,7 +1361,9 @@ private fun PlayerContent(
                         textAlign = TextAlign.End
                     )
                 }
-                if (reflectionCueVisible) {
+                // Not on interactive stories: their pictures change every few seconds, and the extra line would make
+                // the player panel grow and push the picture around.
+                if (reflectionCueVisible && !showInteractivePracticeChip) {
                     Text(
                         text = Strings.playerReflectionCue(),
                         style = MaterialTheme.typography.bodySmall,
@@ -2022,6 +1993,8 @@ private fun subtitleChunks(words: List<String>): List<IntRange> {
 }
 
 private const val SUBTITLE_MAX_WORDS = 8
+/** Fixed strip under the picture for the interactive-story subtitle (two lines). */
+private val SUBTITLE_AREA_HEIGHT = 80.dp
 private const val SUBTITLE_MIN_WORDS = 3
 private val SUBTITLE_PAUSE_CHARS = setOf(',', ';', ':', '—', '–', '…')
 

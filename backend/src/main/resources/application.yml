@@ -244,6 +244,17 @@ app:
       person-generation: ${COVER_ANIMATION_VEO_PERSON_GENERATION:allow_adult}
       poll-interval-sec: ${COVER_ANIMATION_VEO_POLL_INTERVAL_SEC:10}
       max-wait-sec: ${COVER_ANIMATION_VEO_MAX_WAIT_SEC:360}
+      # google-ai | vertex (vertex: key works on aiplatform only; set base-url to a regional aiplatform host)
+      api-url-style: ${COVER_ANIMATION_VEO_API_URL_STYLE:google-ai}
+      # vertex only: Google Cloud project ID (required for Veo jobs) and region (default: taken from base-url)
+      project: ${COVER_ANIMATION_VEO_PROJECT:}
+      location: ${COVER_ANIMATION_VEO_LOCATION:}
+  # Moving clips for picture-book scene pictures (Veo image-to-video; uses the veo settings above). Does NOT turn on
+  # cover animation. Admin: POST /api/v1/admin/stories/{id}/interactive-segments/generate-clips
+  scene-clips:
+    enabled: ${SCENE_CLIPS_ENABLED:false}
+    duration-seconds: ${SCENE_CLIPS_DURATION_SECONDS:8}
+    max-clips-per-request: ${SCENE_CLIPS_MAX_PER_REQUEST:8}
   story:
     cache-ttl-hours: ${STORY_CACHE_TTL_HOURS:24}
     # Max words for generated stories and for curated pipeline translation + rewrite (prompts + hard clamp).
@@ -350,6 +361,10 @@ app:
     # HMAC secret for signed links to cloned-voice audio via /audio (required in production, same on every instance)
     link-signing-secret: ${AUDIO_LINK_SIGNING_SECRET:}
     link-expiry-minutes: ${AUDIO_LINK_EXPIRY_MINUTES:360}
+    # Disk copies of narration served by GET /audio, so each file comes from S3 once per instance instead of on every
+    # play (blank = off). Production: a persistent volume path, e.g. /var/cache/tamixa/audio. Versioned by the URL's ?v=.
+    proxy-cache-dir: ${AUDIO_PROXY_CACHE_DIR:}
+    proxy-cache-max-mb: ${AUDIO_PROXY_CACHE_MAX_MB:2048}
   storage:
     type: ${STORAGE_TYPE:s3}
     # S3_BUCKET: bucket name (e.g. tamixa-audio) OR Access Point ARN (e.g. arn:aws:s3:us-east-1:ACCOUNT:accesspoint/name)
@@ -401,7 +416,15 @@ app:
     elevenlabs-stability: ${NARRATION_ELEVENLABS_STABILITY:0.7}
     elevenlabs-similarity-boost: ${NARRATION_ELEVENLABS_SIMILARITY_BOOST:0.9}
     elevenlabs-speed: ${NARRATION_ELEVENLABS_SPEED:0.9}
-    # TTS provider: tamixa | google | openai | elevenlabs | sample | simulated. tamixa/sample = SAME pre-recorded audio for ALL stories (no story narration). For story-specific narration use google (or openai). Set NARRATION_TTS_PROVIDER=google and GOOGLE_CLOUD_TTS_API_KEY.
+    # Gemini TTS narrator (NARRATION_TTS_PROVIDER=gemini): uses GEMINI_API_KEY / GEMINI_BASE_URL (Vertex: us-central1).
+    # Prebuilt voices e.g. Sulafat (warm female), Kore (firm female), Leda (youthful), Charon (male), Puck (upbeat).
+    gemini-tts-model: ${NARRATION_GEMINI_TTS_MODEL:gemini-2.5-flash-tts}
+    gemini-tts-voice: ${NARRATION_GEMINI_TTS_VOICE:Sulafat}
+    # Tamixa, the story companion; blank = the narrator voice.
+    gemini-tts-companion-voice: ${NARRATION_GEMINI_TTS_COMPANION_VOICE:Leda}
+    # Optional reading instruction sent before the text; blank = native storyteller of the story's language.
+    gemini-tts-style: ${NARRATION_GEMINI_TTS_STYLE:}
+    # TTS provider: tamixa | google | openai | elevenlabs | gemini | sample | simulated. tamixa/sample = SAME pre-recorded audio for ALL stories (no story narration). For story-specific narration use google (or openai). Set NARRATION_TTS_PROVIDER=google and GOOGLE_CLOUD_TTS_API_KEY.
     tts-provider: ${NARRATION_TTS_PROVIDER:tamixa}
     # Backup TTS when tts-provider=google fails (billing, key, quota, outage): openai | none. Requires OPENAI_API_KEY.
     tts-fallback: ${NARRATION_TTS_FALLBACK:none}

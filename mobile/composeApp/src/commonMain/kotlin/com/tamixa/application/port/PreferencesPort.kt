@@ -127,6 +127,16 @@ interface PreferencesPort {
 
     suspend fun setMemoryMatchProgress(value: String)
 
+    /** Class 1 Tamil vowel matching game progress ([com.tamixa.school.VowelMatchingProgress.encode]); empty when none. On-device only. */
+    suspend fun getVowelMatchingProgress(): String
+
+    suspend fun setVowelMatchingProgress(value: String)
+
+    /** Class 1 Tamil handwriting practice: completed letters ([com.tamixa.school.TracingProgress.encode]); empty when none. On-device only. */
+    suspend fun getTracingProgress(): String
+
+    suspend fun setTracingProgress(value: String)
+
     /** Rhymes Catcher progress per rhyme ID (JSON, [com.tamixa.game.rhymecatcher.RhymeCatcherProgress]); empty when none. On-device only. */
     suspend fun getRhymeCatcherProgress(): String
 
@@ -156,4 +166,20 @@ interface PreferencesPort {
     suspend fun getDiscoveryData(): String
 
     suspend fun setDiscoveryData(value: String)
+
+    /**
+     * General Knowledge → World quiz: best score per continent ([com.tamixa.world.WorldQuizProgress.encode]); empty when
+     * none. On-device only. The defaults keep nothing, so a platform that has not added storage yet (iOS) still works.
+     */
+    suspend fun getWorldQuizProgress(): String = ""
+
+    suspend fun setWorldQuizProgress(value: String) {}
+
+    /**
+     * Notes tab: the child's typed notes and whiteboard drawings ([com.tamixa.notes.NotesData.encode]); empty when none.
+     * On-device only. The defaults keep nothing, so a platform that has not added storage yet (iOS) still works.
+     */
+    suspend fun getNotesData(): String = ""
+
+    suspend fun setNotesData(value: String) {}
 }

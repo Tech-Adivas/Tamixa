@@ -36,6 +36,7 @@ import com.tamixa.ui.edu.autoNextSegmentId
 import com.tamixa.ui.edu.pictureBookShots
 import com.tamixa.ui.edu.isLearningQuestion
 import com.tamixa.ui.edu.isPlayTheStory
+import com.tamixa.ui.edu.isLearnWithTamixa
 import com.tamixa.ui.edu.play.allEndings
 import com.tamixa.ui.edu.activitySegmentOf
 import com.tamixa.ui.edu.resumeSegmentId
@@ -231,6 +232,30 @@ fun TamixaNavHost(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+    // Twilight bottom bar: the centre Tamixa AI star offers two things — make a story, or learn with Tamixa.
+    var tamixaAiChooserOpen by remember { mutableStateOf(false) }
+    if (tamixaAiChooserOpen) {
+        com.tamixa.ui.components.TamixaAiChooserSheet(
+            onDismiss = { tamixaAiChooserOpen = false },
+            onMakeStory = {
+                tamixaAiChooserOpen = false
+                navController.navigate(Screen.StoryGeneration.route) { launchSingleTop = true }
+            },
+            onLearnWithTamixa = {
+                tamixaAiChooserOpen = false
+                navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_WITH_TAMIXA)) { launchSingleTop = true }
+            },
+        )
+    }
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.tamixa.ui.components.LocalTwilightNavActions provides remember(navController) {
+            com.tamixa.ui.components.TwilightNavActions(
+                onTamixaAi = { tamixaAiChooserOpen = true },
+                onClasses = { navController.navigate(Screen.SchoolClasses.route) { launchSingleTop = true } },
+                onFamily = { navController.navigate(Screen.MyFamily.route) { launchSingleTop = true } },
+            )
+        },
+    ) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -467,6 +492,20 @@ fun TamixaNavHost(
             LaunchedEffect(Unit) { appAnalytics.trackScreenView("dashboard") }
             val recentPlaybackWithStories by storyViewModel.recentPlaybackWithStories.collectAsState()
             val dashboardRefreshing by storyViewModel.dashboardRefreshing.collectAsState()
+            // Home "Play the Story" row: Play the Story stories first, then Learn with Tamixa ones (both are played, not just heard).
+            // All ages: there are only a few of these stories, so the age band would leave the row nearly empty.
+            val homeLibraryStories by storyViewModel.allAgesLibraryStories.collectAsState()
+            val homeFeaturedStories = remember(homeLibraryStories) {
+                homeLibraryStories.filter { com.tamixa.ui.isPlayTheStoryStory(it) }
+            }
+            // Home "Tamixa உடன் கற்போம்" arc-fan row: the Learn with Tamixa stories (own row since 2026-11-19).
+            val homeLearnStories = remember(homeLibraryStories) {
+                homeLibraryStories.filter { com.tamixa.ui.isLearnWithTamixaStory(it) }
+            }
+            // Home "நீதிக் கதைகள்" row: plain library stories (no interactive graph), newest first.
+            val homeMoralStories = remember(homeLibraryStories) {
+                homeLibraryStories.filterNot { com.tamixa.ui.isInteractivePracticeLibraryStory(it) }.sortedByDescending { it.id }
+            }
             val prefLang = settingsState.languageCode.ifEmpty { TamixaConstants.DEFAULT_LANGUAGE }
             LaunchedEffect(prefLang) {
                 storyViewModel.loadLibraryStories(prefLang)
@@ -509,6 +548,8 @@ fun TamixaNavHost(
             val kuralLang = dailyLangSetting ?: com.tamixa.ui.screen.daily.DailyDiscoverySettings.defaultLanguage(prefLang)
             var kuralItem by remember { mutableStateOf<com.tamixa.domain.DailyItem?>(null) }
             LaunchedEffect(dailyVersion) {
+                // Fun & Learn off: no Thirukkural banner, so skip the network call on every Home visit.
+                if (!com.tamixa.ui.FunAndLearnFeature.ENABLED) return@LaunchedEffect
                 kuralItem = runCatching { dailyApi.today() }
                     .onFailure { println("Home: Thirukkural banner load failed (${it::class.simpleName})") }
                     .getOrNull()
@@ -533,15 +574,23 @@ fun TamixaNavHost(
             val curated by storyViewModel.libraryStories.collectAsState()
             val openFunAndLearn = { navController.navigate(Screen.ShortContent.route) }
             val showComingSoon = { appMessageNotifier.show(Strings.comingSoon(), tag = "home_coming_soon") }
-            val doYouKnowHome = com.tamixa.ui.screen.discovery.rememberDoYouKnowHome(
-                repository = koinInject(),
-                onOpen = { id -> navController.navigate(Screen.DoYouKnow.with(id)) },
-                onMyDiscoveries = { navController.navigate(Screen.MyDiscoveries.route) },
-            )
+            // "Do you know?" is Fun & Learn content: when the section is off, don't load it at all.
+            val doYouKnowHome = if (com.tamixa.ui.FunAndLearnFeature.ENABLED) {
+                com.tamixa.ui.screen.discovery.rememberDoYouKnowHome(
+                    repository = koinInject(),
+                    onOpen = { id -> navController.navigate(Screen.DoYouKnow.with(id)) },
+                    onMyDiscoveries = { navController.navigate(Screen.MyDiscoveries.route) },
+                )
+            } else {
+                null
+            }
             DashboardScreen(
                 greeting = timeBasedGreeting,
                 childName = dashboardChildName,
                 onStoryClick = { story -> navController.openHomeStory(story.id, story.parentId == 0L, curated, story) },
+                featuredStories = homeFeaturedStories,
+                learnStories = homeLearnStories,
+                moralStories = homeMoralStories,
                 onNewStory = { navController.navigate(Screen.StoryGeneration.route) },
                 onRefresh = {
                     storyViewModel.refreshDashboard(prefLang)
@@ -556,16 +605,33 @@ fun TamixaNavHost(
                         HomeDestination.DailyChallenge,
                         -> openFunAndLearn()
                         HomeDestination.Activities -> navController.navigate(Screen.ActivitiesHome.route)
+                        // Home storybook "General Knowledge" page: the World globe quiz.
+                        HomeDestination.GeneralKnowledge -> navController.navigate(Screen.WorldGlobe.route) { launchSingleTop = true }
                         // Today's Thirukkural directly when it is loaded (same as the banner's Read), else Fun & Learn.
                         HomeDestination.Thirukkural ->
                             homeKural?.let { navController.navigate(Screen.DailyItem.withId(it.itemId)) } ?: openFunAndLearn()
                         HomeDestination.Tales -> navController.navigate(Screen.Library.withHub(Screen.Library.HUB_BROWSE))
+                        // Home "Stories" tile: the story categories (Tales, POV, Play the story, Series, ...), not only Tales.
+                        HomeDestination.StoryCategories ->
+                            navController.navigate(Screen.Library.withHub(Screen.Library.HUB_CATEGORIES)) { launchSingleTop = true }
                         HomeDestination.Rhymes -> navController.navigate(Screen.RhymesLibrary.route)
                         // Curiosity Corner "See all": its tiles are Fun & Learn content (riddles, proverbs, ...).
                         HomeDestination.AllCategories -> openFunAndLearn()
                         // Learn with Tamixa = short stories where Tamixa teaches one small skill (e.g. a bank slip).
                         HomeDestination.LearnWithTamixa ->
                             navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_WITH_TAMIXA))
+                        HomeDestination.PlayTheStory ->
+                            if (com.tamixa.ui.edu.InteractiveFeatures.PLAY_THE_STORY) {
+                                navController.navigate(Screen.Library.withHub(Screen.Library.HUB_PLAY_THE_STORY))
+                            } else {
+                                navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_WITH_TAMIXA))
+                            }
+                        HomeDestination.Rashomon ->
+                            if (com.tamixa.ui.edu.InteractiveFeatures.PLAY_THE_STORY) {
+                                navController.navigate(Screen.Library.withHub(Screen.Library.HUB_RASHOMON))
+                            } else {
+                                navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_WITH_TAMIXA))
+                            }
                         // POV = the interactive stories (choose a character, questions, activities).
                         HomeDestination.Pov -> navController.navigate(Screen.Library.withHub(Screen.Library.HUB_SIMULATOR))
                         HomeDestination.AllGames -> navController.navigate(Screen.AllGames.route)
@@ -577,6 +643,14 @@ fun TamixaNavHost(
                         HomeDestination.Series,
                         HomeDestination.Notifications,
                         -> showComingSoon()
+                        HomeDestination.OpenWorld -> navController.navigate(Screen.OpenWorld.route) { launchSingleTop = true }
+                        HomeDestination.MyFamily -> navController.navigate(Screen.MyFamily.route) { launchSingleTop = true }
+                        HomeDestination.StoryArena -> navController.navigate(Screen.StoryArena.route) { launchSingleTop = true }
+                        // கற்போம் is switched off (SchoolClassesFeature); its buttons are hidden, so this only guards.
+                        HomeDestination.SchoolClasses -> if (com.tamixa.ui.SchoolClassesFeature.ENABLED) {
+                            navController.navigate(Screen.SchoolClasses.route) { launchSingleTop = true }
+                        }
+                        HomeDestination.Settings -> navController.navigate(Screen.Settings.route)
                     }
                 },
                 onNavigateToSearch = { navController.navigate(Screen.Search.route) },
@@ -588,8 +662,8 @@ fun TamixaNavHost(
                 listeningStreakDays = settingsState.listeningStreakDays,
                 starsCount = rewardBalance?.stars,
                 kural = homeKural,
-                doYouKnow = doYouKnowHome.slide,
-                doYouKnowReview = doYouKnowHome.review,
+                doYouKnow = doYouKnowHome?.slide,
+                doYouKnowReview = doYouKnowHome?.review,
                 onOpenKural = { id -> navController.navigate(Screen.DailyItem.withId(id)) },
             )
         }
@@ -608,7 +682,9 @@ fun TamixaNavHost(
             val buildEnv: String = koinInject(named("tamixaBuildEnvironment"))
             val libraryPrepareScope = rememberCoroutineScope()
             var devDsgPrepareBusy by remember { mutableStateOf(false) }
-            val showDevDsgPrepare = buildEnv == "dev"
+            // The "Dev: prepare Digital Survival E2E seed" test button is hidden (user, 2026-11-27): it showed on story
+            // lists in dev builds. Set back to `buildEnv == "dev"` to use it for E2E tests.
+            val showDevDsgPrepare = false
             val hubArg = libEntry.arguments?.getString("hub") ?: Screen.Library.HUB_CATEGORIES
             val initialLibraryHub = when (hubArg) {
                 Screen.Library.HUB_FUN -> com.tamixa.ui.screen.LibraryHubTab.FunCorner
@@ -616,6 +692,8 @@ fun TamixaNavHost(
                 Screen.Library.HUB_SIMULATOR -> com.tamixa.ui.screen.LibraryHubTab.Interactive
                 Screen.Library.HUB_LEARN_WITH_TAMIXA -> com.tamixa.ui.screen.LibraryHubTab.LearnWithTamixa
                 Screen.Library.HUB_PLAY_THE_STORY -> com.tamixa.ui.screen.LibraryHubTab.PlayTheStory
+                Screen.Library.HUB_RASHOMON -> com.tamixa.ui.screen.LibraryHubTab.Rashomon
+                Screen.Library.HUB_THIRAIYATTAM -> com.tamixa.ui.screen.LibraryHubTab.Thiraiyattam
                 Screen.Library.HUB_SERIES -> com.tamixa.ui.screen.LibraryHubTab.Series
                 else -> com.tamixa.ui.screen.LibraryHubTab.Browse
             }
@@ -628,49 +706,16 @@ fun TamixaNavHost(
             val libraryStoriesForBand by storyViewModel.libraryStories.collectAsState()
             val goHomeFromLibrary = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } }
             // Category screen → back to the category picker (pop when it is right below, else replace this screen).
+            // A story list goes back to where it was opened from (கதைக்களம்); with nothing below it, to கதைக்களம்.
             val backToLibraryCategories: () -> Unit = {
-                if (navController.previousBackStackEntry?.arguments?.getString("hub") == Screen.Library.HUB_CATEGORIES) {
-                    navController.popBackStack()
-                } else {
-                    navController.navigate(Screen.Library.withHub()) { popUpTo(Screen.Library.route) { inclusive = true } }
-                }
+                if (!navController.popBackStack()) navController.navigate(Screen.StoryArena.route)
             }
             if (hubArg == Screen.Library.HUB_CATEGORIES) {
-                val counts = com.tamixa.ui.screen.libraryCategoryCounts(libraryStoriesForBand.let { storyViewModel.allStories() })
-                val countsKnown = !libraryLoading && libraryError == null
-                val categoriesComingSoon = { appMessageNotifier.show(Strings.comingSoon(), tag = "library_coming_soon") }
-                com.tamixa.ui.screen.LibraryCategoriesScreen(
-                    moralStoriesCount = counts.moral.takeIf { countsKnown },
-                    povStoriesCount = counts.pov.takeIf { countsKnown },
-                    learnWithTamixaCount = counts.learnWithTamixa.takeIf { countsKnown },
-                    playTheStoryCount = counts.playTheStory.takeIf { countsKnown },
-                    onOpenPlayTheStory = if (com.tamixa.ui.edu.InteractiveFeatures.PLAY_THE_STORY) {
-                        { navController.navigate(Screen.Library.withHub(Screen.Library.HUB_PLAY_THE_STORY)) }
-                    } else null,
-                    onOpenCategory = { category ->
-                        when (category) {
-                            // Tales (the Categories tile) = the regular listen-through stories (interactive ones excluded).
-                            com.tamixa.ui.screen.StoryCategory.Moral ->
-                                navController.navigate(Screen.Library.withHub(Screen.Library.HUB_BROWSE))
-                            // POV Stories = the interactive stories (choose a character, questions, activities).
-                            com.tamixa.ui.screen.StoryCategory.Pov ->
-                                if (countsKnown && counts.pov == 0) categoriesComingSoon()
-                                else navController.navigate(Screen.Library.withHub(Screen.Library.HUB_SIMULATOR))
-                            // Learn with Tamixa = short stories where Tamixa teaches one small skill (e.g. a bank slip).
-                            com.tamixa.ui.screen.StoryCategory.LearnWithTamixa ->
-                                if (countsKnown && counts.learnWithTamixa == 0) categoriesComingSoon()
-                                else navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_WITH_TAMIXA))
-                            com.tamixa.ui.screen.StoryCategory.Rhymes ->
-                                navController.navigate(Screen.RhymesLibrary.route)
-                            // No stories are assigned to these yet: tell the child instead of ignoring the tap.
-                            com.tamixa.ui.screen.StoryCategory.Series -> categoriesComingSoon()
-                        }
-                    },
-                    onNavigateToHome = goHomeFromLibrary,
-                    onNavigateToLibrary = { },
-                    onNavigateToShortContent = { navController.navigate(Screen.ShortContent.route) },
-                    onNavigateToProfile = { navController.navigate(Screen.Profile.route) },
-                )
+                // வகைகள் (the category grid) was removed at the user's request (2026-11-27): every story now lives in
+                // கதைக்களம், so the bottom-bar tab and any "library" link open that page instead.
+                LaunchedEffect(Unit) {
+                    navController.navigate(Screen.StoryArena.route) { popUpTo(Screen.Library.route) { inclusive = true } }
+                }
                 return@composable
             }
             LibraryScreen(
@@ -718,6 +763,7 @@ fun TamixaNavHost(
             )
         }
         composable(Screen.RhymesLibrary.route) {
+            if (!com.tamixa.ui.FunAndLearnFeature.ENABLED) { LaunchedEffect(Unit) { navController.popBackStack() }; return@composable }
             val rhymeApi: com.tamixa.network.RhymeApi = koinInject()
             val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
             com.tamixa.ui.screen.rhyme.RhymesLibraryScreen(
@@ -738,6 +784,7 @@ fun TamixaNavHost(
             Screen.RhymePlayer.route,
             arguments = listOf(navArgument("rhymeId") { type = NavType.LongType }),
         ) { entry ->
+            if (!com.tamixa.ui.FunAndLearnFeature.ENABLED) { LaunchedEffect(Unit) { navController.popBackStack() }; return@composable }
             val rhymeApi: com.tamixa.network.RhymeApi = koinInject()
             val voiceApi: com.tamixa.network.VoiceApi = koinInject()
             val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
@@ -750,6 +797,7 @@ fun TamixaNavHost(
             )
         }
         composable(Screen.RhymeCatcher.route) {
+            if (!com.tamixa.ui.FunAndLearnFeature.ENABLED) { LaunchedEffect(Unit) { navController.popBackStack() }; return@composable }
             val rhymeApi: com.tamixa.network.RhymeApi = koinInject()
             val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
             val catcherProgress: com.tamixa.game.rhymecatcher.RhymeCatcherProgressStore = koinInject()
@@ -767,6 +815,7 @@ fun TamixaNavHost(
             Screen.RhymeCatcherSession.route,
             arguments = listOf(navArgument("rhymeId") { type = NavType.LongType }),
         ) { entry ->
+            if (!com.tamixa.ui.FunAndLearnFeature.ENABLED) { LaunchedEffect(Unit) { navController.popBackStack() }; return@composable }
             val rhymeApi: com.tamixa.network.RhymeApi = koinInject()
             val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
             val catcherProgress: com.tamixa.game.rhymecatcher.RhymeCatcherProgressStore = koinInject()
@@ -861,6 +910,10 @@ fun TamixaNavHost(
         }
         activitiesGraph(navController)
         discoveryGraph(navController)
+        worldGraph(navController)
+        notesGraph(navController)
+        familyGraph(navController)
+        storyArenaGraph(navController)
         composable(Screen.AbacusHome.route) {
             val store: com.tamixa.game.abacus.AbacusProgressStore = koinInject()
             com.tamixa.ui.screen.abacus.AbacusHomeScreen(
@@ -1282,6 +1335,7 @@ fun TamixaNavHost(
             Screen.DailyItem.route,
             arguments = listOf(navArgument("itemId") { type = NavType.LongType }),
         ) { entry ->
+            if (!com.tamixa.ui.FunAndLearnFeature.ENABLED) { LaunchedEffect(Unit) { navController.popBackStack() }; return@composable }
             val prefLang = settingsState.languageCode.ifEmpty { TamixaConstants.DEFAULT_LANGUAGE }
             val apiBaseUrl: String = koinInject(named("apiBaseUrl"))
             val dailyAnalytics: AppAnalytics = koinInject()
@@ -1299,6 +1353,7 @@ fun TamixaNavHost(
             )
         }
         composable(Screen.ShortContent.route) {
+            if (!com.tamixa.ui.FunAndLearnFeature.ENABLED) { LaunchedEffect(Unit) { navController.popBackStack() }; return@composable }
             val prefLang = settingsState.languageCode.ifEmpty { TamixaConstants.DEFAULT_LANGUAGE }
             ShortContentScreen(
                 shortContentViewModel = shortContentViewModel,
@@ -1337,6 +1392,168 @@ fun TamixaNavHost(
                     )
                 },
             )
+        }
+        composable(Screen.OpenWorld.route) {
+            com.tamixa.ui.screen.OpenWorldComingSoonScreen(
+                onBack = { navController.popBackStack() },
+                onPlayStory = { navController.navigate(Screen.Library.withHub(Screen.Library.HUB_SIMULATOR)) },
+            )
+        }
+        composable(Screen.SchoolClasses.route) {
+            com.tamixa.ui.screen.school.SchoolClassesScreen(
+                onBack = { navController.popBackStack() },
+                onOpenClass = { grade -> navController.navigate(Screen.SchoolClass.withGrade(grade)) },
+            )
+        }
+        composable(
+            Screen.SchoolClass.route,
+            arguments = listOf(navArgument("grade") { type = NavType.IntType }),
+        ) { entry ->
+            val grade = (entry.arguments?.getInt("grade") ?: com.tamixa.ui.screen.school.SCHOOL_MIN_GRADE)
+                .coerceIn(com.tamixa.ui.screen.school.SCHOOL_MIN_GRADE, com.tamixa.ui.screen.school.SCHOOL_MAX_GRADE)
+            com.tamixa.ui.screen.school.SchoolClassScreen(
+                grade = grade,
+                onBack = { navController.popBackStack() },
+                onOpenSubject = { subject ->
+                    when (subject) {
+                        com.tamixa.ui.screen.school.SchoolSubject.Tamil ->
+                            navController.navigate(Screen.SchoolTamilTopics.withGrade(grade))
+                        com.tamixa.ui.screen.school.SchoolSubject.English ->
+                            navController.navigate(Screen.SchoolEnglishTopics.withGrade(grade))
+                        else -> Unit
+                    }
+                },
+            )
+        }
+        composable(
+            Screen.SchoolTamilTopics.route,
+            arguments = listOf(navArgument("grade") { type = NavType.IntType }),
+        ) { entry ->
+            val grade = (entry.arguments?.getInt("grade") ?: com.tamixa.ui.screen.school.SCHOOL_MIN_GRADE)
+                .coerceIn(com.tamixa.ui.screen.school.SCHOOL_MIN_GRADE, com.tamixa.ui.screen.school.SCHOOL_MAX_GRADE)
+            com.tamixa.ui.screen.school.SchoolTamilTopicsScreen(
+                grade = grade,
+                onBack = { navController.popBackStack() },
+                onOpenVowels = { navController.navigate(Screen.SchoolTamilVowels.route) },
+                onOpenMatching = { navController.navigate(Screen.SchoolVowelMatching.route) },
+                onOpenWriting = { navController.navigate(Screen.SchoolTracingLetters.route) },
+                onOpenMissingVowel = { navController.navigate(Screen.SchoolMissingVowel.route) },
+            )
+        }
+        composable(
+            Screen.SchoolEnglishTopics.route,
+            arguments = listOf(navArgument("grade") { type = NavType.IntType }),
+        ) { entry ->
+            val grade = (entry.arguments?.getInt("grade") ?: com.tamixa.ui.screen.school.SCHOOL_MIN_GRADE)
+                .coerceIn(com.tamixa.ui.screen.school.SCHOOL_MIN_GRADE, com.tamixa.ui.screen.school.SCHOOL_MAX_GRADE)
+            com.tamixa.ui.screen.school.SchoolEnglishTopicsScreen(
+                grade = grade,
+                onBack = { navController.popBackStack() },
+                onOpenAlphabet = { navController.navigate(Screen.SchoolEnglishLetters.route) },
+                onOpenWriting = { navController.navigate(Screen.SchoolEnglishTracingLetters.route) },
+                onOpenSpeaking = { navController.navigate(Screen.SchoolEnglishSpeak.route) },
+                onOpenLookAndSay = { navController.navigate(Screen.SchoolEnglishLookAndSay.route) },
+                onOpenMatching = { navController.navigate(Screen.SchoolEnglishMatching.route) },
+            )
+        }
+        composable(Screen.SchoolEnglishMatching.route) {
+            com.tamixa.ui.screen.school.EnglishMatchingScreen(
+                onBack = { navController.popBackStack() },
+                onOpenLevel = { level -> navController.navigate(Screen.SchoolEnglishMatchingLevel.withLevel(level)) },
+            )
+        }
+        composable(
+            Screen.SchoolEnglishMatchingLevel.route,
+            arguments = listOf(navArgument("level") { type = NavType.IntType }),
+        ) { entry ->
+            val level = (entry.arguments?.getInt("level") ?: 1).coerceIn(1, com.tamixa.school.EnglishMatching.course.count)
+            com.tamixa.ui.screen.school.EnglishMatchingLevelScreen(
+                levelNumber = level,
+                onBack = { navController.popBackStack() },
+                onLevels = { navController.popBackStack() },
+                // Next level replaces this one, so Back returns to the level list.
+                onNextLevel = { next ->
+                    navController.navigate(Screen.SchoolEnglishMatchingLevel.withLevel(next)) {
+                        popUpTo(Screen.SchoolEnglishMatchingLevel.route) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable(Screen.SchoolEnglishLookAndSay.route) {
+            com.tamixa.ui.screen.school.LookAndSayScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Screen.SchoolEnglishSpeak.route) {
+            com.tamixa.ui.screen.school.SpeakAndCompleteScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Screen.SchoolEnglishLetters.route) {
+            com.tamixa.ui.screen.school.EnglishLettersScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Screen.SchoolEnglishTracingLetters.route) {
+            com.tamixa.ui.screen.school.EnglishTracingLettersScreen(
+                onBack = { navController.popBackStack() },
+                onOpenLetter = { letter -> navController.navigate(Screen.SchoolEnglishTracingLetter.withLetter(letter)) },
+            )
+        }
+        composable(
+            Screen.SchoolEnglishTracingLetter.route,
+            arguments = listOf(navArgument("letter") { type = NavType.IntType }),
+        ) { entry ->
+            val letter = com.tamixa.school.EnglishTracingLessons.LETTERS.getOrElse(entry.arguments?.getInt("letter") ?: 0) { "A" }
+            com.tamixa.ui.screen.school.EnglishTracingScreen(
+                letter = letter,
+                onBack = { navController.popBackStack() },
+                onLetters = { navController.popBackStack() },
+            )
+        }
+        composable(Screen.SchoolMissingVowel.route) {
+            com.tamixa.ui.screen.school.MissingVowelScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Screen.SchoolTracingLetters.route) {
+            com.tamixa.ui.screen.school.TracingLettersScreen(
+                repository = koinInject(),
+                onBack = { navController.popBackStack() },
+                onOpenLetter = { letter -> navController.navigate(Screen.SchoolTracingLetter.withLetter(letter)) },
+            )
+        }
+        composable(
+            Screen.SchoolTracingLetter.route,
+            arguments = listOf(navArgument("letter") { type = NavType.IntType }),
+        ) { entry ->
+            val letter = com.tamixa.school.TamilTracingLessons.LETTERS.getOrElse(entry.arguments?.getInt("letter") ?: 0) { "அ" }
+            com.tamixa.ui.screen.school.TamilTracingScreen(
+                letter = letter,
+                repository = koinInject(),
+                onBack = { navController.popBackStack() },
+                onLetters = { navController.popBackStack() },
+            )
+        }
+        composable(Screen.SchoolVowelMatching.route) {
+            com.tamixa.ui.screen.school.VowelMatchingScreen(
+                repository = koinInject(),
+                onBack = { navController.popBackStack() },
+                onOpenLevel = { level -> navController.navigate(Screen.SchoolVowelMatchingLevel.withLevel(level)) },
+            )
+        }
+        composable(
+            Screen.SchoolVowelMatchingLevel.route,
+            arguments = listOf(navArgument("level") { type = NavType.IntType }),
+        ) { entry ->
+            val level = (entry.arguments?.getInt("level") ?: 1).coerceIn(1, com.tamixa.school.MatchingLevel.COUNT)
+            com.tamixa.ui.screen.school.VowelMatchingLevelScreen(
+                levelNumber = level,
+                repository = koinInject(),
+                onBack = { navController.popBackStack() },
+                onLevels = { navController.popBackStack() },
+                // Next level replaces this one, so Back returns to the level list.
+                onNextLevel = { next ->
+                    navController.navigate(Screen.SchoolVowelMatchingLevel.withLevel(next)) {
+                        popUpTo(Screen.SchoolVowelMatchingLevel.route) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable(Screen.SchoolTamilVowels.route) {
+            com.tamixa.ui.screen.school.TamilVowelLearningScreen(onBack = { navController.popBackStack() })
         }
         composable(Screen.AllGames.route) {
             com.tamixa.ui.screen.puzzle.AllGamesScreen(
@@ -1552,6 +1769,10 @@ fun TamixaNavHost(
             // Scenes already heard and their total length, so the whole interactive story plays as one (one bar).
             var playedSegmentIds by remember(story?.id) { mutableStateOf<List<String>>(emptyList()) }
             var playedSegmentSeconds by remember(story?.id) { mutableIntStateOf(0) }
+            // Scenes played before the story was reopened: their length wasn't measured in this session.
+            var untimedPlayedCount by remember(story?.id) { mutableIntStateOf(0) }
+            // Interactive scenes: milliseconds skipped with fast-forward in the current scene (see the scene-end check).
+            var sceneSkippedMs by remember(story?.id) { mutableStateOf(0L) }
             val interactiveTimeline = remember(interactiveStoryGraph) {
                 interactiveStoryGraph?.let { com.tamixa.ui.edu.InteractiveStoryTimeline(it) }
             }
@@ -1566,8 +1787,9 @@ fun TamixaNavHost(
                 // are kept by PlayProgressStore); a saved mid-story scene may belong to another character or run.
                 if (graph != null && s != null && storySource == TamixaConstants.STORY_SOURCE_LIBRARY && !graph.isPlayTheStory) {
                     // Resume where the child left off; a finished story starts over (and its saved progress resets).
+                    // Learn with Tamixa lessons always start over: every visit is a full lesson with all activities.
                     val saved = storyApi.getInteractiveProgress(s.id, storySource)
-                    val finished = saved?.completed == true
+                    val finished = saved?.completed == true || graph.isLearnWithTamixa
                     start = graph.resumeSegmentId(saved?.currentSegmentId, finished)
                     learning.completedActivities = if (finished) emptySet() else saved?.completedActivities.orEmpty().toSet()
                     if (finished) storyApi.saveInteractiveProgress(s.id, storySource, 0, start, emptyList(), completed = false)
@@ -1584,6 +1806,7 @@ fun TamixaNavHost(
                 missionPromptShownForSegmentId = null
                 playedSegmentIds = if (graph != null && start != null) graph.scenesBefore(start) else emptyList()
                 playedSegmentSeconds = 0
+                untimedPlayedCount = playedSegmentIds.size
                 resumeChecked = true
             }
             val effectiveInteractiveMode =
@@ -1732,6 +1955,8 @@ fun TamixaNavHost(
                                 else -> null
                             }
                         } ?: defaultVoiceUrl
+                        // While this scene plays, download the next scenes' audio so they start without a wait.
+                        play.prefetchAfter(segId) { ApiConfig.resolveAudioUrl(apiBaseUrl, it) ?: it }
                         streamAvatarUrl = null
                         streamAvatarVideoUrl = null
                         streamAvatarStatus = null
@@ -1936,13 +2161,16 @@ fun TamixaNavHost(
                         val seg = currentInteractiveSegment?.text?.trim().orEmpty()
                         if (seg.isNotBlank()) {
                             val w = seg.split(Regex("\\s+")).count { it.isNotBlank() }
-                            (w * 3 + 8).coerceIn(12, 180)
+                            // Calm Tamil narration runs about 0.6 s a word (story 89: 1,115 words in 11.6 min).
+                            (w * 65 / 100 + 3).coerceIn(5, 180)
                         } else {
                             null
                         }
                     } else {
                         null
                     }
+                // Remember the scene's real length: once its clip ends the player reports none (see continueToNextScene).
+                if (effectiveInteractiveMode) interactiveTimeline?.noteClipSeconds(currentSegmentId ?: interactiveStoryGraph?.startSegmentId, fromPlayer)
                 meta ?: fromPlayer ?: interactiveGuess ?: reading
             }
             // Interactive stories: progress and length of the whole story, not just the current scene's clip.
@@ -1951,7 +2179,10 @@ fun TamixaNavHost(
                 interactiveTimeline?.progress(playedSegmentIds, seg, controller.progress)
             }
             val storyDurationSeconds = interactiveSegmentForTimeline?.let { seg ->
-                interactiveTimeline?.durationSeconds(playedSegmentIds, seg, playedSegmentSeconds, playbackDurationSeconds)
+                interactiveTimeline?.durationSeconds(
+                    playedSegmentIds, seg, playedSegmentSeconds, playbackDurationSeconds,
+                    timedPlayed = playedSegmentIds.drop(untimedPlayedCount),
+                )
             }
             val interactiveQuestionMarks = remember(interactiveTimeline, playedSegmentIds, interactiveSegmentForTimeline) {
                 interactiveSegmentForTimeline?.let { interactiveTimeline?.questionMarks(playedSegmentIds, it) }.orEmpty()
@@ -2021,7 +2252,7 @@ fun TamixaNavHost(
                 learning.activityVisible = false
                 play.sceneHeard(interactiveStoryGraph?.segments?.get((currentSegmentId ?: interactiveStoryGraph?.startSegmentId).orEmpty()))
                 playedSegmentIds = playedSegmentIds + (currentSegmentId ?: interactiveStoryGraph?.startSegmentId).orEmpty()
-                playedSegmentSeconds += playbackDurationSeconds
+                playedSegmentSeconds += interactiveTimeline?.clipSeconds((currentSegmentId ?: interactiveStoryGraph?.startSegmentId).orEmpty()) ?: playbackDurationSeconds
                 currentSegmentId = next
                 interactiveSegmentEpoch++
                 saveInteractiveProgress(next, null)
@@ -2041,8 +2272,14 @@ fun TamixaNavHost(
                 if (!effectiveInteractiveMode || interactiveStoryGraph == null) return@LaunchedEffect
                 var stoppedNearEndPolls = 0
                 var endSaved = false
+                // How long this scene's clip has really been playing: a scene only counts as ended once most of its
+                // clip was heard (or skipped), so a stale or misreported position can never open the activity (with
+                // its own voice) while the narration is still playing.
+                var playedMs = 0L
+                sceneSkippedMs = 0L
                 while (true) {
                     delay(400)
+                    if (sceneController.isPlaying) playedMs += 400
                     val segId = currentSegmentId ?: interactiveStoryGraph.startSegmentId
                     val seg = interactiveStoryGraph.segments[segId] ?: continue
                     // A scene's question comes once its clip has played to the end, so its last words are heard;
@@ -2051,7 +2288,12 @@ fun TamixaNavHost(
                     // the final position just short of 1).
                     val nearEnd = sceneController.progress >= SCENE_NEAR_END_PROGRESS
                     stoppedNearEndPolls = if (nearEnd && !sceneController.isPlaying) stoppedNearEndPolls + 1 else 0
-                    val clipEnded = sceneController.progress >= SCENE_END_PROGRESS || stoppedNearEndPolls >= 3
+                    val clipMs = sceneController.durationMillis
+                    // Spoken narration takes well over 5 s per 100 characters; also guards a misreported clip length.
+                    val minByTextMs = seg.text.length * 50L
+                    val heardEnough = (clipMs <= 0L || playedMs + sceneSkippedMs >= clipMs * 8 / 10) &&
+                        playedMs + sceneSkippedMs >= minByTextMs
+                    val clipEnded = (sceneController.progress >= SCENE_END_PROGRESS || stoppedNearEndPolls >= 3) && heardEnough
                     if (clipEnded && stoppedNearEndPolls <= 1) {
                         com.tamixa.util.TamixaLog.i(
                             "InteractivePlayer",
@@ -2226,8 +2468,8 @@ fun TamixaNavHost(
                 isPlayerReady = controller.isReady,
                 isPlaying = controller.isPlaying,
                 onPlayPause = controller::playPause,
-                onRewind = controller::rewind,
-                onFastForward = controller::fastForward,
+                onRewind = { controller.rewind(); sceneSkippedMs = (sceneSkippedMs - TamixaConstants.SEEK_MS).coerceAtLeast(0L) },
+                onFastForward = { controller.fastForward(); sceneSkippedMs += TamixaConstants.SEEK_MS },
                 apiBaseUrl = apiBaseUrl,
                 storytellingAvatarUrl = if (avatarVideoResult == null || avatarVideoSurfaceFailed) streamAvatarUrl else null,
                 storytellingAvatarVideoContent = if (!avatarVideoSurfaceFailed && avatarVideoResult != null) {
@@ -2492,7 +2734,7 @@ fun TamixaNavHost(
                     }
                     play.choiceMade(currentInteractiveSegment, segKey, ch)
                     playedSegmentIds = playedSegmentIds + segKey
-                    playedSegmentSeconds += playbackDurationSeconds
+                    playedSegmentSeconds += interactiveTimeline?.clipSeconds(segKey) ?: playbackDurationSeconds
                     currentSegmentId = ch.nextSegmentId
                     interactiveSegmentEpoch++
                     saveInteractiveProgress(ch.nextSegmentId, null)
@@ -3016,6 +3258,7 @@ fun TamixaNavHost(
                 }
             )
         }
+    }
     }
         SnackbarHost(
             hostState = snackbarHostState,

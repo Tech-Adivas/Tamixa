@@ -62,7 +62,7 @@ data class ActivityGoal(val id: String, val label: String, val imageUrl: String?
 
 object ActivityRegistry {
     private val games: Map<String, ActivityGame> by lazy {
-        (listOf<ActivityGame>(FillFormGame) + slotBoardGames + pictureGames + puzzleGames).associateBy { it.type }
+        (listOf<ActivityGame>(FillFormGame) + slotBoardGames + pictureGames + puzzleGames + libraryGames).associateBy { it.type }
     }
 
     /** The game for [type], or null when this app version doesn't have it. */

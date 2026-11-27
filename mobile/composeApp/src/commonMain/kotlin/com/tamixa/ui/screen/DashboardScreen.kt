@@ -1,9 +1,12 @@
 package com.tamixa.ui.screen
 
+import com.tamixa.ui.components.HoloColors
+import com.tamixa.ui.components.HelixStoryVisual
 import androidx.compose.ui.unit.Constraints
 import com.tamixa.ui.components.ThemedPrimaryButton
 import com.tamixa.ui.theme.HeritagePalette
 import com.tamixa.ui.theme.TamixaTheme
+import com.tamixa.ui.theme.TwilightPalette
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -38,8 +41,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -99,6 +106,7 @@ import com.tamixa.ui.components.StoryCoverImage
 import com.tamixa.ui.components.TamixaBottomBar
 import com.tamixa.ui.components.TamixaTab
 import com.tamixa.ui.strings.HomeStrings
+import com.tamixa.ui.strings.TwilightStrings
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.theme.TamixaPastel
 import org.jetbrains.compose.resources.DrawableResource
@@ -108,8 +116,26 @@ import org.jetbrains.compose.resources.painterResource
 enum class HomeDestination {
     Riddles, TongueTwisters, DidYouKnow, BrainTeasers, Proverbs, Thirukkural,
     Tales, Rhymes, Series, Pov, LearnWithTamixa, Activities,
+    /** முடிவெடு hub (the child becomes a character and decides by tapping the picture). */
+    PlayTheStory,
+    /** மாற்றி யோசி hub (Rashomon: one event told by several characters, no choices). */
+    Rashomon,
+    /** Home கதைக்களம் object: a page with two choices, மாற்றி யோசி (Rashomon) and கதையோடு விளையாடு. */
+    StoryArena,
+    /** All story kinds in one place (Tales, POV, Play the story, Series, Learn with Tamixa, Rhymes): the Stories hub. */
+    StoryCategories,
     Tangram, Abacus,
     DailyDiscovery, DailyChallenge, Notifications, ListeningHistory, AllCategories, AllGames,
+    /** Home storybook "General Knowledge" page: GK → World (spin the globe, quiz per continent). */
+    GeneralKnowledge,
+    /** Tamixa Open World (Godot game); a coming-soon screen until the game is in the app. */
+    OpenWorld,
+    /** Home "Family Circle": the My Family hub (voice, avatar, moral stories, Play the Story). */
+    MyFamily,
+    /** Home "கற்போம்" tile: school lessons by class (1–5). */
+    SchoolClasses,
+    /** Twilight header menu. */
+    Settings,
 }
 
 data class RecentPlaybackItem(
@@ -165,7 +191,7 @@ private val exploreCategoryTiles = listOf(
 private val azTiles = listOf(
     HomeTile(Strings::categoryTales, { TamixaTheme.assets.exploreTales }, TamixaPastel.tintPink, HomeDestination.Tales),
     HomeTile(Strings::categoryRhymes, { TamixaTheme.assets.exploreRhymes }, TamixaPastel.tintLavender, HomeDestination.Rhymes),
-    HomeTile(HomeStrings::series, { TamixaTheme.assets.exploreSeries }, TamixaPastel.tintYellow, HomeDestination.Series),
+    // தொடர் கதைகள் (Series) tile removed until series stories exist.
     HomeTile(HomeStrings::pov, { TamixaTheme.assets.explorePov }, TamixaPastel.tintMint, HomeDestination.Pov),
     HomeTile(Strings::categoryLearnWithTamixa, { TamixaTheme.assets.exploreLearn }, TamixaPastel.tintSky, HomeDestination.LearnWithTamixa),
     HomeTile(HomeStrings::activities, { TamixaTheme.assets.exploreActivities }, TamixaPastel.tintPeach, HomeDestination.Activities),
@@ -214,7 +240,15 @@ fun DashboardScreen(
     doYouKnow: HomeDoYouKnowSlide? = null,
     /** 🧠 Remember? card under the carousel, only when a Do You Know? review is due. */
     doYouKnowReview: (@Composable () -> Unit)? = null,
+    /** Twilight featured row: real library stories shown as poster cards (Learn with Tamixa first); empty = fixed cards. */
+    featuredStories: List<Story> = emptyList(),
+    /** Home "Tamixa உடன் கற்போம்" arc-fan row: Learn with Tamixa stories; hidden when empty. */
+    learnStories: List<Story> = emptyList(),
+    /** Home "நீதிக் கதைகள்" row: published plain (non-interactive) library stories. */
+    moralStories: List<Story> = emptyList(),
 ) {
+    val twilight = TamixaTheme.isTwilight
+    val golden = TamixaTheme.isGolden
     Box(Modifier.fillMaxSize()) {
         ThemedScreenBackground(home = true)
         Scaffold(
@@ -232,12 +266,71 @@ fun DashboardScreen(
             PullToRefreshBox(
                 isRefreshing = isRefreshing,
                 onRefresh = onRefresh,
-                modifier = Modifier.fillMaxSize().padding(padding),
+                // Emerald Heritage draws its hero under the status bar, so only the bottom (nav) padding applies there.
+                modifier = Modifier.fillMaxSize().then(
+                    if (golden) Modifier.padding(bottom = padding.calculateBottomPadding()) else Modifier.padding(padding),
+                ),
             ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 24.dp),
                 ) {
+                    if (golden) {
+                        // Emerald Heritage home (approved 2026-11-25): edge-to-edge hero with today's adventure (the last
+                        // unfinished story, else a featured one), the four feature cards, then the moral stories row.
+                        val resume = recentPlayback.firstOrNull()
+                        val heroStory = resume?.story ?: featuredStories.firstOrNull()
+                        val heroProgress = resume?.let { r ->
+                            r.progressFraction?.takeIf { it in 0f..1f }
+                                ?: if (r.story.readingTimeMinutes > 0) (r.positionSeconds / 60.0 / r.story.readingTimeMinutes).toFloat().coerceIn(0f, 1f) else 0f
+                        }
+                        item(key = "hg_hero") {
+                            HeritageHero(
+                                childName = childName,
+                                streakDays = listeningStreakDays,
+                                title = heroStory?.let { it.title?.takeIf { t -> t.isNotBlank() } ?: it.theme } ?: TwilightStrings.heritageHeroFallback(),
+                                progress = heroProgress,
+                                onSearch = onNavigateToSearch,
+                                onAvatar = onNavigateToProfile,
+                                onContinue = { heroStory?.let(onStoryClick) ?: onHomeDestination(HomeDestination.OpenWorld) },
+                            )
+                        }
+                        item(key = "hg_cards") { HeritageFeatureCards(onHomeDestination) }
+                        // Popular Stories coverflow removed from Home at the user's request (2026-11-25).
+                        // நீதிக் கதைகள் row removed from Home at the user's request (2026-11-27).
+                        return@LazyColumn
+                    }
+                    if (twilight) {
+                        // Marutham home (2026-11-25, matching the website home): the arch hero with the glass top bar
+                        // and Enter World, the four feature cards, then the story rows with Marutham headings.
+                        item(key = "tw_hero") {
+                            MaruthamHomeHero(
+                                onSearch = onNavigateToSearch,
+                                onNotifications = { onHomeDestination(HomeDestination.Notifications) },
+                                onAvatar = onNavigateToProfile,
+                                onEnterWorld = { onHomeDestination(HomeDestination.OpenWorld) },
+                            )
+                        }
+                        item(key = "tw_cards") { MaruthamFeatureCards(onHomeDestination) }
+                        item(key = "tw_featured") {
+                            MaruthamSectionHeader(TwilightStrings.featuredStories(), onSeeAll = { onHomeDestination(HomeDestination.PlayTheStory) })
+                            TwilightFeaturedRow(onHomeDestination, featuredStories, apiBaseUrl, onStoryClick)
+                        }
+                        // Learn with Tamixa stories as a comet orbit of cards; hidden until there are some.
+                        if (learnStories.isNotEmpty()) {
+                            item(key = "tw_learn") {
+                                MaruthamSectionHeader(TwilightStrings.playTheStory(), onSeeAll = { onHomeDestination(HomeDestination.LearnWithTamixa) })
+                                com.tamixa.ui.components.CometOrbitStoryRow(
+                                    stories = learnStories,
+                                    apiBaseUrl = apiBaseUrl,
+                                    playLabel = TwilightStrings.play(),
+                                    onOpen = onStoryClick,
+                                )
+                            }
+                        }
+                        // நீதிக் கதைகள் row removed from Home at the user's request (2026-11-27).
+                        return@LazyColumn
+                    }
                     item(key = "header") {
                         if (TamixaTheme.isAncient) {
                             HeritageHomeHeader(
@@ -280,9 +373,10 @@ fun DashboardScreen(
                             title = HomeStrings.exploreSection(),
                             leading = { Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = TamixaTheme.colors.link, modifier = Modifier.size(28.dp)) },
                         )
-                        TileGrid(azTiles, onHomeDestination, tileHeight = if (TamixaTheme.isAncient) 76.dp else 66.dp)
+                        TileGrid(azTiles.filterNot { com.tamixa.ui.FunAndLearnFeature.hides(it.destination) }, onHomeDestination, tileHeight = if (TamixaTheme.isAncient) 76.dp else 66.dp)
                     }
-                    item(key = "explore_categories") {
+                    // Curiosity Corner is all Fun & Learn content (riddles, proverbs, ...): hidden while the section is off.
+                    if (com.tamixa.ui.FunAndLearnFeature.ENABLED) item(key = "explore_categories") {
                         SectionHeader(
                             title = HomeStrings.curiosityCorner(),
                             leading = { Icon(Icons.Filled.Star, null, tint = TamixaTheme.colors.link, modifier = Modifier.size(28.dp)) },
@@ -319,7 +413,7 @@ fun DashboardScreen(
                             }
                         }
                     }
-                    item(key = "daily_challenge") {
+                    if (com.tamixa.ui.FunAndLearnFeature.ENABLED) item(key = "daily_challenge") {
                         DailyChallengeBar(onStart = { onHomeDestination(HomeDestination.DailyChallenge) })
                     }
                 }
@@ -401,7 +495,7 @@ private fun HomeHeader(
                 Text(
                     text = "$greeting,",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = TamixaPastel.ink,
+                    color = TamixaTheme.colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -409,7 +503,7 @@ private fun HomeHeader(
                     Text(
                         text = "$childName! 👋",
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                        color = TamixaPastel.violet,
+                        color = TamixaTheme.colors.brand,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -417,7 +511,7 @@ private fun HomeHeader(
                 Text(
                     text = HomeStrings.readyForAdventure(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = TamixaPastel.inkSoft,
+                    color = TamixaTheme.colors.textSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -464,13 +558,13 @@ private fun HomeStatsCard(streakDays: Int, stars: Int?) {
                             Modifier
                                 .size(15.dp)
                                 .clip(CircleShape)
-                                .background(if (i < filled) TamixaPastel.violet else TamixaPastel.violetSoft),
+                                .background(if (i < filled) TamixaTheme.colors.brand else TamixaTheme.colors.brandSoft),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 Icons.Filled.Star,
                                 contentDescription = null,
-                                tint = if (i < filled) Color.White else TamixaPastel.violet.copy(alpha = 0.45f),
+                                tint = if (i < filled) Color.White else TamixaTheme.colors.brand.copy(alpha = 0.45f),
                                 modifier = Modifier.size(10.dp),
                             )
                         }
@@ -519,7 +613,7 @@ private fun StatDivider() {
             .padding(horizontal = 4.dp)
             .width(1.dp)
             .height(40.dp)
-            .background(if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaPastel.ink.copy(alpha = 0.12f)),
+            .background(if (TamixaTheme.isAncient) TamixaTheme.colors.divider else TamixaTheme.colors.textPrimary.copy(alpha = 0.12f)),
     )
 }
 
@@ -537,7 +631,7 @@ private fun KeepLearningPill() {
             Text(
                 HomeStrings.keepLearning(),
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = TamixaPastel.ink,
+                color = TamixaTheme.colors.textPrimary,
             )
         }
     }
@@ -611,15 +705,18 @@ private fun DiscoveryCarousel(
             onSecondary = d.onMyDiscoveries,
         )
     }
-    val slides = listOfNotNull(kuralSlide, doYouKnowSlide) + listOf(
+    val slides = listOfNotNull(
+        kuralSlide,
+        doYouKnowSlide,
         DiscoverySlide(
             HomeStrings.createStoryTitle(), HomeStrings.createStoryBody(), HomeStrings.create(),
             listOf(Color(0xFFF3EAFF), Color(0xFFDCC8FF)), onCreateStory,
         ),
-        DiscoverySlide(
+        // The riddle slide opens Fun & Learn: left out while that section is off.
+        if (com.tamixa.ui.FunAndLearnFeature.ENABLED) DiscoverySlide(
             HomeStrings.riddleSlideTitle(), HomeStrings.riddleSlideBody(), HomeStrings.play(),
             listOf(Color(0xFFFFF4DA), Color(0xFFFFDFA8)), onExplore,
-        ),
+        ) else null,
     )
     val pagerState = rememberPagerState(pageCount = { slides.size })
     Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
@@ -646,8 +743,8 @@ private fun DiscoveryCarousel(
                             when {
                                 TamixaTheme.isAncient && active -> TamixaTheme.colors.link
                                 TamixaTheme.isAncient -> TamixaTheme.colors.cardFill.copy(alpha = 0.85f)
-                                active -> TamixaPastel.violet
-                                else -> TamixaPastel.violet.copy(alpha = 0.25f)
+                                active -> TamixaTheme.colors.brand
+                                else -> TamixaTheme.colors.brand.copy(alpha = 0.25f)
                             },
                         ),
                 )
@@ -667,8 +764,14 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
             .height(if (ancient) 214.dp else 196.dp)
             .then(
                 if (ancient) Modifier.themedCard(shape)
+                // Twilight: dark glass with a gold rim (the pastel slide colours would hide its ivory text).
+                else if (TamixaTheme.isTwilight) Modifier
+                    .shadow(10.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
+                    .clip(shape)
+                    .background(Brush.linearGradient(listOf(TwilightPalette.glassStrong, TwilightPalette.navyMid, Color(0xFF2A1F5C))))
+                    .border(1.dp, TwilightPalette.gold.copy(alpha = 0.5f), shape)
                 else Modifier
-                    .shadow(10.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+                    .shadow(10.dp, shape, ambientColor = TamixaTheme.colors.cardShadow, spotColor = TamixaTheme.colors.cardShadow)
                     .clip(shape)
                     .background(Brush.linearGradient(slide.background))
                     .border(2.dp, Color.White, shape),
@@ -744,7 +847,8 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
                 Text(
                     slide.chipLabel,
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (ancient) 14.sp else MaterialTheme.typography.labelMedium.fontSize),
-                    color = c.textPrimary,
+                    // The light-yellow chip keeps dark text in Twilight too (its ivory text would vanish).
+                    color = if (TamixaTheme.isTwilight) TwilightPalette.goldText else c.textPrimary,
                     maxLines = 1,
                 )
             }
@@ -807,7 +911,7 @@ private fun DiscoveryCard(slide: DiscoverySlide) {
                     .padding(horizontal = 18.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val onButton = if (slide.isKural) TamixaPastel.ink else Color.White
+                val onButton = if (slide.isKural) TamixaTheme.colors.textPrimary else Color.White
                 Text(
                     slide.button,
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
@@ -881,7 +985,7 @@ private fun CategoryTile(tile: HomeTile, modifier: Modifier, onClick: () -> Unit
             .then(
                 if (ancient) Modifier.themedCard(shape)
                 else Modifier
-                    .shadow(4.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+                    .shadow(4.dp, shape, ambientColor = TamixaTheme.colors.cardShadow, spotColor = TamixaTheme.colors.cardShadow)
                     .clip(shape)
                     .background(Brush.verticalGradient(tile.tint))
                     .border(1.5.dp, Color.White, shape),
@@ -942,6 +1046,15 @@ private fun ContinueStoryCard(item: RecentPlaybackItem, apiBaseUrl: String?, onC
         } else {
             0f
         }
+    if (TamixaTheme.isTwilight) {
+        OceanContinueCard(
+            title = item.story.title?.takeIf { it.isNotBlank() } ?: item.story.theme,
+            subtitle = HomeStrings.percentCompleted((progress * 100).toInt()),
+            progress = progress,
+            onClick = onClick,
+        )
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -986,10 +1099,98 @@ private fun ContinueStoryCard(item: RecentPlaybackItem, apiBaseUrl: String?, onC
                 .size(52.dp)
                 .shadow(6.dp, CircleShape, spotColor = TamixaTheme.colors.brand)
                 .clip(CircleShape)
-                .background(if (TamixaTheme.isAncient) Brush.verticalGradient(TamixaTheme.colors.primaryButton) else TamixaPastel.violetButtonBrush()),
+                .background(if (TamixaTheme.isAncient || TamixaTheme.isTwilight) Brush.verticalGradient(TamixaTheme.colors.primaryButton) else TamixaPastel.violetButtonBrush()),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
+        }
+    }
+}
+
+/** Pictures of the story itself for the helix: its scene pictures (interactive stories), else its cover. */
+private fun continuePictureUrls(story: Story, apiBaseUrl: String?): List<String> {
+    val scenes = com.tamixa.ui.edu.parseInteractiveStoryGraph(story.interactiveGraph)
+        ?.segments?.values?.flatMap { seg -> seg.pictures.map { it.imageUrl } }
+        .orEmpty().filter { it.isNotBlank() }.distinct().take(9)
+    val raw = scenes.ifEmpty { listOfNotNull(story.coverImageUrl?.takeIf { it.isNotBlank() }) }
+    return raw.mapNotNull { url ->
+        when {
+            url.startsWith("http://") || url.startsWith("https://") -> url
+            apiBaseUrl != null -> com.tamixa.network.ApiConfig.resolveCoverUrl(apiBaseUrl, url)
+            else -> null
+        }
+    }
+}
+
+/**
+ * Twilight Home "continue" card as a hologram: the story's own pictures spin up a glowing helix on the left; title,
+ * progress and a glowing play button on the right.
+ */
+@Composable
+private fun HoloContinueCard(item: RecentPlaybackItem, progress: Float, apiBaseUrl: String?, onClick: () -> Unit) {
+    val story = item.story
+    val urls = remember(story.id, story.interactiveGraph, story.coverImageUrl, apiBaseUrl) { continuePictureUrls(story, apiBaseUrl) }
+    val shape = RoundedCornerShape(26.dp)
+    val title = story.title?.takeIf { it.isNotBlank() } ?: story.theme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ScreenGutter)
+            .clip(shape)
+            .background(
+                Brush.linearGradient(listOf(HoloColors.CardTop, HoloColors.CardBottom)),
+            )
+            .border(1.dp, HoloColors.Gold.copy(alpha = 0.55f), shape)
+            .clickable(onClickLabel = title, onClick = onClick)
+            .padding(end = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        HelixStoryVisual(urls, Modifier.width(150.dp).height(156.dp))
+        Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.ExtraBold,
+                    lineHeight = 22.sp,
+                    shadow = null,
+                ),
+                color = TwilightPalette.ivory,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                HomeStrings.percentCompleted((progress * 100).toInt()),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = TwilightPalette.goldInk,
+            )
+            Spacer(Modifier.height(8.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(HoloColors.Gold.copy(alpha = 0.25f)),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(progress.coerceAtLeast(0.04f))
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(50))
+                        .background(Brush.horizontalGradient(listOf(Color(0xFFF4A261), Color(0xFFFFD166)))),
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .shadow(10.dp, CircleShape, ambientColor = HoloColors.Gold, spotColor = HoloColors.Gold)
+                    .clip(CircleShape)
+                    .background(Brush.radialGradient(listOf(Color(0xFFFFE08A), Color(0xFFF4B400), Color(0xFFD48C00)))),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
+            }
         }
     }
 }
@@ -1004,7 +1205,7 @@ private fun GameCard(game: HomeGame, modifier: Modifier, onClick: () -> Unit) {
             .then(
                 if (TamixaTheme.isAncient) Modifier.themedCard(shape)
                 else Modifier
-                    .shadow(4.dp, shape, ambientColor = TamixaPastel.cardShadow, spotColor = TamixaPastel.cardShadow)
+                    .shadow(4.dp, shape, ambientColor = TamixaTheme.colors.cardShadow, spotColor = TamixaTheme.colors.cardShadow)
                     .clip(shape)
                     .background(Brush.verticalGradient(game.tint))
                     .border(1.5.dp, Color.White, shape),
@@ -1096,11 +1297,11 @@ private fun DailyChallengeBar(onStart: () -> Unit) {
             Text(
                 HomeStrings.startChallenge(),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, letterSpacing = 0.sp),
-                color = TamixaPastel.ink,
+                color = TamixaTheme.colors.textPrimary,
                 maxLines = 1,
             )
             Spacer(Modifier.width(4.dp))
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = TamixaPastel.ink, modifier = Modifier.size(14.dp))
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = TamixaTheme.colors.textPrimary, modifier = Modifier.size(14.dp))
         }
     }
 }

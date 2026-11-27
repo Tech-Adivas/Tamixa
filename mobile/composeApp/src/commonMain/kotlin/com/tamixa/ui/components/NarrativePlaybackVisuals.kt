@@ -23,6 +23,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import com.tamixa.network.NarrativeSceneVisual
+import com.tamixa.platform.PreloadSceneClips
+import com.tamixa.platform.SceneClipSurface
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import kotlin.time.TimeSource
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -62,7 +69,9 @@ fun NarrativeSceneOverlay(
     scenes: List<NarrativeSceneVisual>,
     apiBaseUrl: String?,
     reduceMotion: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Narration playing: moving clips play and pause with it. */
+    isPlaying: Boolean = true,
 ) {
     if (!narrativeLayerWorthShowing(scenes)) return
     val active = activeNarrativeScene(progress, scenes) ?: return
@@ -77,26 +86,39 @@ fun NarrativeSceneOverlay(
         }
     }
     val illustration = resolve(active.illustrationUrl)
+    // A picture with a moving clip plays it over the still (reduced motion keeps the still).
+    val clip = if (reduceMotion) null else resolve(active.videoUrl)
     PreloadNextIllustration(scenes, active, resolve)
+    val clipUrls = remember(scenes, reduceMotion, apiBaseUrl) {
+        if (reduceMotion) emptyList() else scenes.sortedBy { it.startProgress }.mapNotNull { resolve(it.videoUrl) }.distinct()
+    }
+    PreloadSceneClips(clipUrls)
+    // Clip speed for this picture, fixed once the narration pace is known, so its motion lasts as long as the
+    // picture is narrated (then it holds its last frame).
+    val narrationRate = rememberNarrationRate(progress, isPlaying)
+    var clipSpeed by remember(active.sceneIndex, active.startProgress, clip) { mutableStateOf<Float?>(null) }
+    if (clipSpeed == null && clip != null && narrationRate != null) {
+        clipSpeed = sceneClipSpeed(shotLengthFraction(active, scenes), narrationRate)
+    }
     Box(modifier = modifier.fillMaxSize()) {
         if (!illustration.isNullOrBlank()) {
             Crossfade(
-                targetState = illustration,
-                // Slow, gentle scene change for bedtime listening.
-                animationSpec = tween(if (reduceMotion) 300 else 1400),
+                targetState = ScenePictureFrame(illustration, clip),
+                // Slow, gentle change: picture-book frames continue from each other, so a long dissolve reads as one
+                // moving picture rather than a slideshow.
+                animationSpec = tween(if (reduceMotion) 300 else PICTURE_DISSOLVE_MS),
                 modifier = Modifier.fillMaxSize(),
                 label = "narrativeIllustration"
-            ) { url ->
-                // The latest shot on this picture: the active one, or (while fading out) the one it showed last.
-                val shot = scenes.filter { resolve(it.illustrationUrl) == url && it.startProgress <= progress + 0.0001f }
-                    .maxByOrNull { it.startProgress }
-                    ?: active.takeIf { resolve(it.illustrationUrl) == url }
-                CameraIllustration(
-                    url = url,
-                    shot = shot,
-                    shotProgress = shot?.let { narrativeShotProgress(progress, it, scenes) } ?: 0f,
-                    reduceMotion = reduceMotion,
-                )
+            ) { frame ->
+                StableIllustration(frame.url)
+                if (frame.clip != null) {
+                    SceneClipSurface(
+                        videoUrl = frame.clip,
+                        playing = isPlaying,
+                        playbackSpeed = clipSpeed ?: DEFAULT_CLIP_SPEED,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
             AmbientStoryLight(reduceMotion = reduceMotion)
         }
@@ -110,6 +132,55 @@ fun NarrativeSceneOverlay(
         }
     }
 }
+
+/** Part of the scene's narration (0..1) during which [shot] is shown: until the next picture starts, or the end. */
+fun shotLengthFraction(shot: NarrativeSceneVisual, scenes: List<NarrativeSceneVisual>): Float {
+    val end = scenes.map { it.startProgress }.filter { it > shot.startProgress }.minOrNull() ?: 1f
+    return (end - shot.startProgress).coerceAtLeast(0f)
+}
+
+/**
+ * Playback speed for a [SCENE_CLIP_SECONDS] clip shown for [shotFraction] of a narration that advances
+ * [narrationRatePerSecond] (fraction per second): slowed to last as long as the picture is narrated, between
+ * half speed (slower looks unnatural) and normal speed (a shorter picture just cuts the clip). Rounded to 0.05.
+ */
+fun sceneClipSpeed(shotFraction: Float, narrationRatePerSecond: Float): Float {
+    if (shotFraction <= 0f || narrationRatePerSecond <= 0f) return DEFAULT_CLIP_SPEED
+    val shotSeconds = shotFraction / narrationRatePerSecond
+    val speed = (SCENE_CLIP_SECONDS / shotSeconds).coerceIn(MIN_CLIP_SPEED, 1f)
+    return kotlin.math.round(speed * 20f) / 20f
+}
+
+/**
+ * How fast the narration moves (fraction of the scene per second), measured from [progress] while [playing].
+ * Null until measured; jumps (a new scene, seeking) are ignored.
+ */
+@Composable
+private fun rememberNarrationRate(progress: Float, playing: Boolean): Float? {
+    val latest = rememberUpdatedState(progress)
+    var rate by remember { mutableStateOf<Float?>(null) }
+    LaunchedEffect(playing) {
+        if (!playing) return@LaunchedEffect
+        var lastProgress = latest.value
+        var lastMark = TimeSource.Monotonic.markNow()
+        while (true) {
+            delay(RATE_SAMPLE_MS)
+            val now = latest.value
+            val seconds = lastMark.elapsedNow().inWholeMilliseconds / 1000f
+            val step = now - lastProgress
+            if (seconds > 0f && step > 0f && step < MAX_RATE_STEP) {
+                val sample = step / seconds
+                rate = rate?.let { it * 0.7f + sample * 0.3f } ?: sample
+            }
+            lastProgress = now
+            lastMark = TimeSource.Monotonic.markNow()
+        }
+    }
+    return rate
+}
+
+/** What one shot shows: the still picture and, when it has one, the moving clip played over it. */
+private data class ScenePictureFrame(val url: String, val clip: String?)
 
 /** Starts downloading the next different picture early so it is ready when its shot begins. */
 @Composable
@@ -129,47 +200,16 @@ private fun PreloadNextIllustration(
     }
 }
 
-/**
- * A still picture filmed like a camera: the shot's framing (wide / medium / close-up on the subject's region) plus one
- * slow, eased move (push in, pull out or drift sideways) across the shot. The move is paced by [shotProgress] — the
- * narration — and smoothed between progress updates, so it glides while the story plays and rests when it pauses.
- * The picture is never moved far enough to show its edge.
- */
+/** The whole picture, still and fully visible (no zoom, pan or blur), changing only by a soft crossfade. */
 @Composable
-private fun CameraIllustration(url: String, shot: NarrativeSceneVisual?, shotProgress: Float, reduceMotion: Boolean) {
-    val framing = cameraFraming(shot, url)
-    val glide = tween<Float>(durationMillis = if (reduceMotion) 0 else CAMERA_GLIDE_MS)
-    val scale by animateFloatAsState(if (reduceMotion) 1f else framing.scale, glide, label = "cameraScale")
-    val centerX by animateFloatAsState(if (reduceMotion) 0.5f else framing.centerX, glide, label = "cameraX")
-    val centerY by animateFloatAsState(if (reduceMotion) 0.5f else framing.centerY, glide, label = "cameraY")
-    // A new move per shot; between narration progress updates it eases to the latest position (no steps).
-    val drift = remember(url, shot?.sceneIndex, shot?.startProgress) { Animatable(shotProgress) }
-    LaunchedEffect(url, shot?.sceneIndex, shotProgress, reduceMotion) {
-        if (reduceMotion) drift.snapTo(0f)
-        else drift.animateTo(shotProgress, tween(durationMillis = PROGRESS_SMOOTHING_MS, easing = LinearEasing))
-    }
+private fun StableIllustration(url: String) {
     coil3.compose.SubcomposeAsyncImage(
         model = url,
         contentDescription = null,
-        modifier = Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                // Ease in and out, so the move starts and ends softly instead of at constant speed.
-                val t = ((1f - cos(PI.toFloat() * drift.value)) / 2f)
-                val s = (scale * (1f + framing.zoomDrift * t)).coerceAtLeast(1f)
-                val cx = centerX + framing.panDriftX * t
-                val cy = centerY + framing.panDriftY * t
-                scaleX = s
-                scaleY = s
-                // Bring (cx, cy) of the picture to the middle, but only as far as the zoom leaves spare picture.
-                val maxX = (s - 1f) / 2f * size.width
-                val maxY = (s - 1f) / 2f * size.height
-                translationX = ((0.5f - cx) * size.width * s).coerceIn(-maxX, maxX)
-                translationY = ((0.5f - cy) * size.height * s).coerceIn(-maxY, maxY)
-            },
+        modifier = Modifier.fillMaxSize(),
         contentScale = ContentScale.Crop,
         loading = { Box(Modifier.fillMaxSize()) },
-        error = { Box(Modifier.fillMaxSize()) }
+        error = { Box(Modifier.fillMaxSize()) },
     )
 }
 
@@ -218,58 +258,15 @@ internal fun AmbientStoryLight(reduceMotion: Boolean) {
 
 private fun fraction(v: Float): Float = v - kotlin.math.floor(v)
 
-private data class CameraFraming(
-    val scale: Float,
-    val centerX: Float,
-    val centerY: Float,
-    val zoomDrift: Float = 0f,
-    val panDriftX: Float = 0f,
-    val panDriftY: Float = 0f,
-)
-
-private fun cameraFraming(shot: NarrativeSceneVisual?, url: String): CameraFraming {
-    if (shot?.camera == null && shot?.movement == null) {
-        // Older story scenes: gentle zoom with a pan that alternates per picture.
-        val panLeft = (url.hashCode() and 1) == 0
-        return CameraFraming(1.02f, 0.5f, 0.5f, zoomDrift = 0.08f, panDriftX = if (panLeft) 0.04f else -0.04f)
-    }
-    val scale = when (shot.camera) {
-        "close_up" -> 1.75f
-        "medium" -> 1.35f
-        else -> 1f
-    }
-    val (cx, cy) = when (shot.focus) {
-        "left" -> 0.28f to 0.5f
-        "right" -> 0.72f to 0.5f
-        "top" -> 0.5f to 0.3f
-        "bottom" -> 0.5f to 0.7f
-        "top_left" -> 0.3f to 0.3f
-        "top_right" -> 0.7f to 0.3f
-        "bottom_left" -> 0.3f to 0.7f
-        "bottom_right" -> 0.7f to 0.7f
-        else -> 0.5f to 0.5f
-    }
-    return when (shot.movement) {
-        // Picture-book moves: small and slow — the picture is always mostly in view.
-        "push_in" -> CameraFraming(maxOf(scale, 1.04f), cx, cy, zoomDrift = 0.10f)
-        "pull_out" -> CameraFraming(maxOf(scale, 1.15f), cx, cy, zoomDrift = -0.09f)
-        "drift_left" -> CameraFraming(maxOf(scale, 1.12f), cx + 0.04f, cy, panDriftX = -0.08f)
-        "drift_right" -> CameraFraming(maxOf(scale, 1.12f), cx - 0.04f, cy, panDriftX = 0.08f)
-        "slow_zoom_in" -> CameraFraming(scale, cx, cy, zoomDrift = 0.12f)
-        "slow_zoom_out" -> CameraFraming(scale * 1.12f, cx, cy, zoomDrift = -0.1f)
-        // A pan needs spare picture: start slightly zoomed and move the view across.
-        "pan_left" -> CameraFraming(maxOf(scale, 1.15f), cx + 0.08f, cy, panDriftX = -0.16f)
-        "pan_right" -> CameraFraming(maxOf(scale, 1.15f), cx - 0.08f, cy, panDriftX = 0.16f)
-        "pan_up" -> CameraFraming(maxOf(scale, 1.15f), cx, cy + 0.08f, panDriftY = -0.16f)
-        "pan_down" -> CameraFraming(maxOf(scale, 1.15f), cx, cy - 0.08f, panDriftY = 0.16f)
-        else -> CameraFraming(scale, cx, cy, zoomDrift = 0.03f)
-    }
-}
-
-/** Time to glide from one shot's framing to the next on the same picture. */
-private const val CAMERA_GLIDE_MS = 1_600
-/** Narration progress arrives in steps; the camera eases between them over about this long. */
-private const val PROGRESS_SMOOTHING_MS = 900
+/** Short crossfade from one picture to the next, so two pictures are never seen on top of each other for long. */
+private const val PICTURE_DISSOLVE_MS = 600
+/** Length of a scene clip (Veo, 8 s). */
+private const val SCENE_CLIP_SECONDS = 8f
+private const val MIN_CLIP_SPEED = 0.5f
+/** Until the narration pace is measured (about half a second). */
+private const val DEFAULT_CLIP_SPEED = 0.75f
+private const val RATE_SAMPLE_MS = 500L
+private const val MAX_RATE_STEP = 0.2f
 /** One full rise of the light specks. */
 private const val LIGHT_CYCLE_MS = 30_000
 private const val LIGHT_SPECKS = 14

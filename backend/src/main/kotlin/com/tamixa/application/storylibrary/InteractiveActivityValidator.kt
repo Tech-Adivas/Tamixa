@@ -14,6 +14,7 @@ object InteractiveActivityValidator {
     val KNOWN_TYPES = setOf(
         "fill_form", "hidden_object", "drag_and_drop", "path_building", "maze", "color_matching", "shape_matching",
         "jigsaw_puzzle", "memory_game", "object_matching", "counting", "logic_puzzle", "choice",
+        "catalogue_search", "floor_plan", "calendar_date",
     )
     private val BOARD_TYPES = setOf("drag_and_drop", "path_building", "shape_matching", "logic_puzzle", "object_matching")
     private val mapper = ObjectMapper()
@@ -114,6 +115,29 @@ object InteractiveActivityValidator {
                 val options = c.path("options").toList()
                 if (options.size < 2) add("needs at least 2 answers")
                 if (options.none { it.path("correct").asBoolean(false) }) add("no answer is marked right")
+            }
+            "catalogue_search" -> buildList {
+                val records = c.path("records").toList()
+                if (records.size < 2) add("needs at least 2 catalogue records")
+                if (records.none { it.path("correct").asBoolean(false) }) add("no book is marked right")
+                if (records.any { it.path("title").asText("").isBlank() }) add("a catalogue record has no title")
+            }
+            "floor_plan" -> buildList {
+                val zones = c.path("zones").toList()
+                if (zones.size < 2) add("needs at least 2 areas")
+                if (zones.none { it.path("id").asText("") == c.path("answerId").asText("") }) add("the right area is not one of the areas")
+                if (zones.any { z ->
+                        z.path("w").asDouble(0.0) <= 0 || z.path("h").asDouble(0.0) <= 0 ||
+                            z.path("x").asDouble(-1.0) !in 0.0..1.0 || z.path("y").asDouble(-1.0) !in 0.0..1.0
+                    }
+                ) add("an area is outside the plan")
+            }
+            "calendar_date" -> buildList {
+                val year = c.path("year").asInt(0)
+                val month = c.path("month").asInt(0)
+                val day = c.path("answerDay").asInt(0)
+                if (year !in 1900..2100 || month !in 1..12) add("year/month are not a real month")
+                else if (day !in 1..java.time.YearMonth.of(year, month).lengthOfMonth()) add("the right day is not in the month")
             }
             "counting" -> buildList {
                 val count = c.path("count").asInt(0)

@@ -58,6 +58,8 @@ dependencies {
 
     /** Decode MP3 length for narration duration + truncation_warning (per-segment and single-blob TTS). */
     implementation("com.mpatric:mp3agic:0.9.1")
+    // Pure-Java LAME MP3 encoder: Gemini TTS returns raw PCM; no ffmpeg on hosts / in the image.
+    implementation("de.sciss:jump3r:1.0.5")
 
     implementation("com.google.cloud:google-cloud-speech:4.81.0")
 

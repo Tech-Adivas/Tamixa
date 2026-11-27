@@ -31,8 +31,12 @@ sealed class Screen(val route: String) {
         const val HUB_SIMULATOR = "simulator"
         /** Tamixa உடன் கற்போம்: short interactive stories where Tamixa teaches one small skill. */
         const val HUB_LEARN_WITH_TAMIXA = "tamixa"
-        /** கதையாக மாறு: become a character, decide by tapping the picture. */
+        /** முடிவெடு: become a character, decide by tapping the picture. */
         const val HUB_PLAY_THE_STORY = "play_story"
+        /** மாற்றி யோசி: one event told by several characters (Rashomon), no choices. */
+        const val HUB_RASHOMON = "rashomon"
+        /** திரையாட்டம்: its own கதைக்களம் category. */
+        const val HUB_THIRAIYATTAM = "thiraiyattam"
         fun withHub(hub: String = HUB_CATEGORIES): String = "library?hub=$hub"
     }
     data object StorySelection : Screen("stories")
@@ -115,6 +119,56 @@ sealed class Screen(val route: String) {
     /** Abacus Speed Maths: home, lessons, levels, modes, play, progress, daily challenge, settings. */
     /** Home → Explore Educational Games → See all: every Tamixa game. */
     data object AllGames : Screen("puzzle/all")
+    /** Tamixa Open World (Godot game) — coming-soon screen until the game is embedded. */
+    data object OpenWorld : Screen("open-world")
+    /** Home "கற்போம்": school lessons, pick a class (1–5). */
+    data object SchoolClasses : Screen("school/classes")
+    /** One class's subjects. */
+    data object SchoolClass : Screen("school/class/{grade}") {
+        fun withGrade(grade: Int) = "school/class/$grade"
+    }
+    /** A class's Tamil topics (Class 1: உயிரெழுத்துகள்). */
+    data object SchoolTamilTopics : Screen("school/class/{grade}/tamil") {
+        fun withGrade(grade: Int) = "school/class/$grade/tamil"
+    }
+    /** A class's English topics (Class 1: Alphabet Learning). */
+    data object SchoolEnglishTopics : Screen("school/class/{grade}/english") {
+        fun withGrade(grade: Int) = "school/class/$grade/english"
+    }
+    /** English alphabet: letter (A a) + five picture words, Previous / Next. */
+    data object SchoolEnglishLetters : Screen("school/english/alphabet/letters")
+    /** English: Speak & Complete ("A for …", the child says the word). */
+    data object SchoolEnglishSpeak : Screen("school/english/alphabet/speak")
+    /** English: match letters and pictures — the level list (A B … Y Z + revision). */
+    data object SchoolEnglishMatching : Screen("school/english/alphabet/match")
+    /** One English matching level. */
+    data object SchoolEnglishMatchingLevel : Screen("school/english/alphabet/match/{level}") {
+        fun withLevel(level: Int) = "school/english/alphabet/match/$level"
+    }
+    /** English: Look and Say — a picture scene with tappable word labels. */
+    data object SchoolEnglishLookAndSay : Screen("school/english/look-and-say")
+    /** English Topic 2: handwriting practice — capital and small letters. */
+    data object SchoolEnglishTracingLetters : Screen("school/english/alphabet/write")
+    /** One English letter's handwriting lesson; index into [com.tamixa.school.EnglishTracingLessons.LETTERS]. */
+    data object SchoolEnglishTracingLetter : Screen("school/english/alphabet/write/{letter}") {
+        fun withLetter(letter: String) = "school/english/alphabet/write/${com.tamixa.school.EnglishTracingLessons.LETTERS.indexOf(letter).coerceAtLeast(0)}"
+    }
+    /** Tamil vowels: letter + five picture words, Previous / Next. */
+    data object SchoolTamilVowels : Screen("school/tamil/uyir-eluthukkal")
+    /** Topic 2: match vowels to pictures — the level list. */
+    data object SchoolVowelMatching : Screen("school/tamil/uyir-eluthukkal/match")
+    /** Topic 3: handwriting practice — the letter list. */
+    data object SchoolTracingLetters : Screen("school/tamil/uyir-eluthukkal/write")
+    /** Topic 4: find the missing vowel in a word. */
+    data object SchoolMissingVowel : Screen("school/tamil/uyir-eluthukkal/missing-vowel")
+    /** One letter's handwriting lesson (Watch → Trace → Write). */
+    data object SchoolTracingLetter : Screen("school/tamil/uyir-eluthukkal/write/{letter}") {
+        fun withLetter(letter: String) = "school/tamil/uyir-eluthukkal/write/${com.tamixa.school.TamilTracingLessons.LETTERS.indexOf(letter).coerceAtLeast(0)}"
+    }
+    /** One matching level (1–7). */
+    data object SchoolVowelMatchingLevel : Screen("school/tamil/uyir-eluthukkal/match/{level}") {
+        fun withLevel(level: Int) = "school/tamil/uyir-eluthukkal/match/$level"
+    }
     data object AbacusHome : Screen("puzzle/abacus")
     data object AbacusHowTo : Screen("puzzle/abacus/how-to-play")
     data object AbacusLearn : Screen("puzzle/abacus/learn")
@@ -136,6 +190,31 @@ sealed class Screen(val route: String) {
         fun with(discoveryId: String) = "do-you-know/$discoveryId"
     }
     data object MyDiscoveries : Screen("my-discoveries")
+
+    // ---------- General Knowledge → World (globe + continent quiz) ----------
+    data object WorldGlobe : Screen("gk/world")
+    /** One continent's quiz; [continent] is a [com.tamixa.world.Continent.id]. */
+    data object WorldQuiz : Screen("gk/world/{continent}") {
+        fun with(continent: String) = "gk/world/$continent"
+    }
+
+    // ---------- Notes tab: typed notes + whiteboard ----------
+    data object Notes : Screen("notes")
+    /** My Family hub, opened from the Home "Family Circle" object. */
+    data object MyFamily : Screen("my-family")
+    /** Home கதைக்களம்: choose மாற்றி யோசி (Rashomon stories) or கதையோடு விளையாடு. */
+    data object StoryArena : Screen("story-arena")
+    /** Family Circle: the private family graph (people, relationships worked out by the server). */
+    data object NotesList : Screen("notes/write")
+    /** One note; id 0 = a new note. */
+    data object NoteEditor : Screen("notes/write/{id}") {
+        fun with(id: Long) = "notes/write/$id"
+    }
+    data object Drawings : Screen("notes/draw")
+    /** The whiteboard; id 0 = a new drawing. */
+    data object Whiteboard : Screen("notes/draw/{id}") {
+        fun with(id: Long) = "notes/draw/$id"
+    }
 
     // ---------- Explore → Activities (crafts) ----------
     data object ActivitiesHome : Screen("explore/activities")

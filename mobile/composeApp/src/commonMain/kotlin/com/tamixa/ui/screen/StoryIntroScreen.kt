@@ -65,7 +65,8 @@ fun StoryIntroScreen(
     summary: String?,
     characters: List<StoryCharacter>,
     apiBaseUrl: String?,
-    onPlay: (characterId: String) -> Unit,
+    /** Play as the chosen character; null for a story told by the narrator alone (no characters to choose). */
+    onPlay: (characterId: String?) -> Unit,
     onBack: () -> Unit,
     /** "Play the story": endings found so far (e.g. "Endings found 2/5"); null hides it. */
     progressLine: String? = null,
@@ -103,7 +104,15 @@ fun StoryIntroScreen(
         },
         bottomBar = {
             Column(modifier = Modifier.padding(horizontal = TamixaDesignTokens.screenPadding)) {
-                if (!onCharacterSelect) {
+                if (characters.isEmpty()) {
+                    // Narrated straight through: no character select, the story plays from its first scene.
+                    PrimaryButton(
+                        text = Strings.storyIntroListen(),
+                        enabled = true,
+                        leadingPlay = true,
+                        onClick = { onPlay(null) },
+                    )
+                } else if (!onCharacterSelect) {
                     PrimaryButton(
                         text = Strings.storyIntroNext(),
                         enabled = characters.isNotEmpty(),
@@ -150,15 +159,6 @@ fun StoryIntroScreen(
                 )
             } else {
                 Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = Strings.storyIntroChooseCharacter(),
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
-                        color = TamixaColors.cream,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = TamixaDesignTokens.screenPadding, vertical = 8.dp),
-                    )
                     CharacterSelectStage(
                         characters = characters,
                         index = shownIndex,

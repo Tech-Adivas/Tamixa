@@ -1,0 +1,448 @@
+{
+  "id": "class1_tamil_uyir_eluthukkal",
+  "grade": 1,
+  "subject": "tamil",
+  "title": "உயிரெழுத்துகள்",
+  "titleEn": "Tamil vowels",
+  "imageStyle": "High-quality 3D rendered children's educational illustration, like a still from a modern animated film: soft, realistic materials and textures, gentle depth and soft shadows; attractive but not overly cartoonish; bright, natural colours. Exactly one clearly recognizable subject, centred, filling about 70 percent of the frame. Full-bleed square image: a plain soft light-cream background that fills the whole canvas edge to edge, with a gentle shadow under the subject. No frame, no border, no rounded card or app-icon shape, no black edges. Soft, consistent studio lighting from the upper left. Absolutely no text, letters, numbers, labels, logos or watermarks anywhere in the image.",
+  "vowels": [
+    {
+      "letter": "அ",
+      "key": "a",
+      "title": "'அ' அறிவோம்",
+      "status": "approved",
+      "words": [
+        {
+          "word": "அம்மா",
+          "meaning": "Mother",
+          "image": "images/a/amma.webp",
+          "prompt": "A warm, smiling young Tamil mother wearing a simple cotton saree with jasmine flowers in her braided hair, upper body portrait"
+        },
+        {
+          "word": "அல்லி",
+          "meaning": "Water lily",
+          "image": "images/a/alli.webp",
+          "prompt": "A single violet water lily flower in bloom resting on round green lily pads on a small patch of calm water"
+        },
+        {
+          "word": "அப்பளம்",
+          "meaning": "Papad",
+          "image": "images/a/appalam.webp",
+          "prompt": "A stack of three golden, crispy fried South Indian appalam (papad) on a small steel plate"
+        },
+        {
+          "word": "அன்னம்",
+          "meaning": "Swan",
+          "image": "images/a/annam.webp",
+          "prompt": "A graceful white swan floating on a small patch of calm blue water"
+        },
+        {
+          "word": "அணில்",
+          "meaning": "Squirrel",
+          "image": "images/a/anil.webp",
+          "prompt": "An Indian palm squirrel with three light stripes on its back, sitting upright holding a nut"
+        }
+      ]
+    },
+    {
+      "letter": "ஆ",
+      "key": "aa",
+      "title": "'ஆ' அறிவோம்",
+      "status": "approved",
+      "words": [
+        {
+          "word": "ஆடு",
+          "meaning": "Goat",
+          "image": "images/aa/aadu.webp",
+          "prompt": "A friendly white goat with small horns standing on a little patch of grass, side view"
+        },
+        {
+          "word": "ஆமை",
+          "meaning": "Tortoise",
+          "image": "images/aa/aamai.webp",
+          "prompt": "A land tortoise with a patterned brown domed shell walking slowly, three-quarter view"
+        },
+        {
+          "word": "ஆந்தை",
+          "meaning": "Owl",
+          "image": "images/aa/aanthai.webp",
+          "prompt": "A spotted owlet with big round yellow eyes perched on a short tree branch"
+        },
+        {
+          "word": "ஆறு",
+          "meaning": "River",
+          "image": "images/aa/aaru.webp",
+          "prompt": "A gentle river winding through green fields with grassy banks, seen as a small rounded landscape scene"
+        },
+        {
+          "word": "ஆலமரம்",
+          "meaning": "Banyan tree",
+          "image": "images/aa/aalamaram.webp",
+          "prompt": "A large banyan tree with a wide green canopy and hanging aerial roots, standing alone on a small grassy mound"
+        }
+      ]
+    },
+    {
+      "letter": "இ",
+      "key": "i",
+      "title": "'இ' அறிவோம்",
+      "status": "approved",
+      "words": [
+        {
+          "word": "இஞ்சி",
+          "meaning": "Ginger",
+          "image": "images/i/inji.webp",
+          "prompt": "A fresh knobbly ginger root with light brown skin, one piece cut to show the pale yellow inside"
+        },
+        {
+          "word": "இட்லி",
+          "meaning": "Idli",
+          "image": "images/i/idli.webp",
+          "prompt": "Three soft white South Indian idlis on a fresh green banana leaf"
+        },
+        {
+          "word": "இலை",
+          "meaning": "Leaf",
+          "image": "images/i/ilai.webp",
+          "prompt": "A single fresh green leaf with clearly visible veins and a short stem"
+        },
+        {
+          "word": "இறகு",
+          "meaning": "Feather",
+          "image": "images/i/iragu.webp",
+          "prompt": "A single colourful peacock feather with its shining blue and green eye pattern, lying diagonally"
+        },
+        {
+          "word": "இறால்",
+          "meaning": "Prawn",
+          "image": "images/i/iraal.webp",
+          "prompt": "A single pink-orange cooked prawn with its curled tail, side view"
+        }
+      ]
+    },
+    {
+      "letter": "ஈ",
+      "key": "ii",
+      "title": "'ஈ' அறிவோம்",
+      "status": "approved",
+      "words": [
+        {
+          "word": "ஈ",
+          "meaning": "Housefly",
+          "image": "images/ii/ee.webp",
+          "prompt": "A single housefly, gentle and not scary, with transparent wings, close-up side view"
+        },
+        {
+          "word": "ஈச்சமரம்",
+          "meaning": "Date palm",
+          "image": "images/ii/eechamaram.webp",
+          "prompt": "A date palm tree with feathery fronds and hanging bunches of orange-brown dates, standing alone"
+        },
+        {
+          "word": "ஈரப்பலா",
+          "meaning": "Breadfruit",
+          "image": "images/ii/eerappalaa.webp",
+          "prompt": "A round green breadfruit with bumpy skin, beside one of its large deeply lobed leaves"
+        },
+        {
+          "word": "ஈசல்",
+          "meaning": "Winged termite",
+          "image": "images/ii/eesal.webp",
+          "prompt": "A single winged termite (flying ant) with long pale translucent wings, gentle and not scary"
+        },
+        {
+          "word": "ஈட்டி",
+          "meaning": "Spear",
+          "image": "images/ii/eetti.webp",
+          "prompt": "A traditional wooden spear with a polished metal tip, displayed lying diagonally, museum style"
+        }
+      ]
+    },
+    {
+      "letter": "உ",
+      "key": "u",
+      "title": "'உ' அறிவோம்",
+      "status": "approved",
+      "words": [
+        {
+          "word": "உரல்",
+          "meaning": "Grinding mortar",
+          "image": "images/u/ural.webp",
+          "prompt": "A traditional South Indian stone ural (grinding mortar) with a wooden pestle (ulakkai) resting in it"
+        },
+        {
+          "word": "உப்பு",
+          "meaning": "Salt",
+          "image": "images/u/uppu.webp",
+          "prompt": "A small clay bowl filled with white crystal salt, a few grains scattered beside it"
+        },
+        {
+          "word": "உடை",
+          "meaning": "Dress",
+          "image": "images/u/udai.webp",
+          "prompt": "A child's colourful traditional South Indian pattu pavadai dress (silk skirt and blouse) neatly displayed on a hanger"
+        },
+        {
+          "word": "உளி",
+          "meaning": "Chisel",
+          "image": "images/u/uli.webp",
+          "prompt": "A carpenter's chisel with a wooden handle and a steel blade, lying diagonally next to a few wood shavings"
+        },
+        {
+          "word": "உருளைக்கிழங்கு",
+          "meaning": "Potato",
+          "image": "images/u/urulaikizhangu.webp",
+          "prompt": "Two whole brown potatoes and one cut in half showing the pale yellow inside"
+        }
+      ]
+    },
+    {
+      "letter": "ஊ",
+      "key": "uu",
+      "title": "'ஊ' அறிவோம்",
+      "status": "approved",
+      "words": [
+        {
+          "word": "ஊஞ்சல்",
+          "meaning": "Swing",
+          "image": "images/uu/oonjal.webp",
+          "prompt": "A wooden plank swing hanging by two ropes from a strong tree branch, empty"
+        },
+        {
+          "word": "ஊசி",
+          "meaning": "Sewing needle",
+          "image": "images/uu/oosi.webp",
+          "prompt": "A shiny steel sewing needle threaded with red thread, the thread loosely curled"
+        },
+        {
+          "word": "ஊதல்",
+          "meaning": "Whistle",
+          "image": "images/uu/oothal.webp",
+          "prompt": "A small shiny silver whistle on a coloured cord"
+        },
+        {
+          "word": "ஊர்",
+          "meaning": "Village",
+          "image": "images/uu/oor.webp",
+          "prompt": "A small South Indian village with a few tiled-roof houses, coconut trees and a dirt path, seen as a small rounded diorama scene"
+        },
+        {
+          "word": "ஊதுபத்தி",
+          "meaning": "Incense stick",
+          "image": "images/uu/oothupathi.webp",
+          "prompt": "Two lit incense sticks standing in a small brass holder with thin curls of soft grey smoke"
+        }
+      ]
+    },
+    {
+      "letter": "எ",
+      "key": "e",
+      "title": "'எ' அறிவோம்",
+      "status": "approved",
+      "words": [
+        {
+          "word": "எலி",
+          "meaning": "Rat",
+          "image": "images/e/eli.webp",
+          "prompt": "A small cute grey field mouse with pink ears and a long tail, sitting, not scary"
+        },
+        {
+          "word": "எறும்பு",
+          "meaning": "Ant",
+          "image": "images/e/erumbu.webp",
+          "prompt": "A single red ant, friendly looking, close-up side view, standing on a small leaf"
+        },
+        {
+          "word": "எலுமிச்சை",
+          "meaning": "Lemon",
+          "image": "images/e/elumichai.webp",
+          "prompt": "Two whole yellow lemons and one cut in half showing the juicy inside, with a small green leaf"
+        },
+        {
+          "word": "எருமை",
+          "meaning": "Buffalo",
+          "image": "images/e/erumai.webp",
+          "prompt": "A dark grey-black Indian water buffalo with curved horns standing on grass, side view"
+        },
+        {
+          "word": "எழுதுகோல்",
+          "meaning": "Pen",
+          "image": "images/e/ezhuthukol.webp",
+          "prompt": "A single blue ink pen with its cap off, lying diagonally"
+        }
+      ]
+    },
+    {
+      "letter": "ஏ",
+      "key": "ee",
+      "title": "'ஏ' அறிவோம்",
+      "status": "approved",
+      "words": [
+        {
+          "word": "ஏணி",
+          "meaning": "Ladder",
+          "image": "images/ee/eni.webp",
+          "prompt": "A simple wooden ladder standing upright, slightly leaning, front three-quarter view"
+        },
+        {
+          "word": "ஏரி",
+          "meaning": "Lake",
+          "image": "images/ee/eri.webp",
+          "prompt": "A calm blue lake surrounded by green trees and soft hills, seen as a small rounded landscape scene"
+        },
+        {
+          "word": "ஏர்",
+          "meaning": "Plough",
+          "image": "images/ee/er.webp",
+          "prompt": "A traditional South Indian wooden plough with its long wooden beam, resting on a small patch of ploughed soil, no animals"
+        },
+        {
+          "word": "ஏலக்காய்",
+          "meaning": "Cardamom",
+          "image": "images/ee/elakkai.webp",
+          "prompt": "A small heap of green cardamom pods, one pod opened to show the black seeds inside"
+        },
+        {
+          "word": "ஏடு",
+          "meaning": "Palm-leaf manuscript",
+          "image": "images/ee/edu.webp",
+          "prompt": "A traditional palm-leaf manuscript bundle (olai chuvadi) with wooden covers tied with a cord, the leaves blank with no writing"
+        }
+      ]
+    },
+    {
+      "letter": "ஐ",
+      "key": "ai",
+      "title": "'ஐ' அறிவோம்",
+      "status": "approved",
+      "words": [
+        {
+          "word": "ஐந்து",
+          "meaning": "Five",
+          "image": "images/ai/ainthu.webp",
+          "prompt": "Exactly five ripe yellow mangoes arranged in a neat row"
+        },
+        {
+          "word": "ஐவிரல்",
+          "meaning": "Five fingers",
+          "image": "images/ai/aiviral.webp",
+          "prompt": "A child's open hand showing all five fingers spread, palm facing the viewer"
+        },
+        {
+          "word": "ஐஸ்கிரீம்",
+          "meaning": "Ice cream",
+          "image": "images/ai/icecream.webp",
+          "prompt": "A colourful ice cream cone with two scoops, strawberry and vanilla"
+        },
+        {
+          "word": "ஐம்பொன்",
+          "meaning": "Five-metal (panchaloha) lamp",
+          "image": "images/ai/aimpon.webp",
+          "prompt": "A traditional South Indian golden panchaloha kuthuvilakku oil lamp with a small flame"
+        },
+        {
+          "word": "ஐவர்",
+          "meaning": "Five people",
+          "image": "images/ai/aivar.webp",
+          "prompt": "Five happy Tamil children standing together side by side in simple colourful clothes"
+        }
+      ]
+    },
+    {
+      "letter": "ஒ",
+      "key": "o",
+      "title": "'ஒ' அறிவோம்",
+      "status": "approved",
+      "words": [
+        {
+          "word": "ஒட்டகம்",
+          "meaning": "Camel",
+          "image": "images/o/ottagam.webp",
+          "prompt": "A single-humped camel standing on a small patch of sand, side view"
+        },
+        {
+          "word": "ஒட்டகச்சிவிங்கி",
+          "meaning": "Giraffe",
+          "image": "images/o/ottagachivingi.webp",
+          "prompt": "A tall giraffe with brown patches, standing, full body visible"
+        },
+        {
+          "word": "ஒலிபெருக்கி",
+          "meaning": "Loudspeaker",
+          "image": "images/o/oliperukki.webp",
+          "prompt": "A classic horn loudspeaker (cone-shaped public address speaker) mounted on a short pole"
+        },
+        {
+          "word": "ஒன்று",
+          "meaning": "One",
+          "image": "images/o/ondru.webp",
+          "prompt": "Exactly one red apple"
+        },
+        {
+          "word": "ஒன்பது",
+          "meaning": "Nine",
+          "image": "images/o/onbathu.webp",
+          "prompt": "Exactly nine (9) round colourful balloons, no more and no fewer, arranged neatly in three rows of three, each on its own short string, clearly countable"
+        }
+      ]
+    },
+    {
+      "letter": "ஓ",
+      "key": "oo",
+      "title": "'ஓ' அறிவோம்",
+      "status": "approved",
+      "words": [
+        {
+          "word": "ஓணான்",
+          "meaning": "Garden lizard",
+          "image": "images/oo/onaan.webp",
+          "prompt": "An Indian garden lizard (oriental garden lizard) with a reddish head sitting on a small rock, side view"
+        },
+        {
+          "word": "ஓடம்",
+          "meaning": "Boat",
+          "image": "images/oo/odam.webp",
+          "prompt": "A small traditional wooden rowing boat floating on calm water"
+        },
+        {
+          "word": "ஓநாய்",
+          "meaning": "Wolf",
+          "image": "images/oo/onaai.webp",
+          "prompt": "A grey Indian wolf standing calmly, friendly not scary, side view"
+        },
+        {
+          "word": "ஓலை",
+          "meaning": "Palm leaf",
+          "image": "images/oo/olai.webp",
+          "prompt": "A large green coconut palm frond (leaf) lying diagonally"
+        },
+        {
+          "word": "ஓவியம்",
+          "meaning": "Painting",
+          "image": "images/oo/oviyam.webp",
+          "prompt": "A colourful painting of flowers on a wooden easel, with a paintbrush and palette beside it"
+        }
+      ]
+    },
+    {
+      "letter": "ஔ",
+      "key": "au",
+      "title": "'ஔ' அறிவோம்",
+      "status": "approved",
+      "words": [
+        {
+          "word": "ஔவையார்",
+          "meaning": "Avvaiyar (poet)",
+          "image": "images/au/auvaiyar.webp",
+          "prompt": "A kind elderly Tamil woman poet with white hair tied in a bun, wearing a plain white saree, holding a palm-leaf manuscript, gentle smile"
+        },
+        {
+          "word": "ஔடதம்",
+          "meaning": "Medicine",
+          "image": "images/au/audatham.webp",
+          "prompt": "A small traditional Siddha medicine set: a stone mortar with herbs and a few small brown glass bottles"
+        }
+      ]
+    }
+  ]
+}

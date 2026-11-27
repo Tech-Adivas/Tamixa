@@ -182,6 +182,141 @@ class InteractiveQuestionImageServiceTest {
     }
 
     @Test
+    fun `scene pictures continue from the picture before, across scenes, in reading order`() {
+        // "end" is listed first in the graph, but "start" leads to it, so it is drawn first.
+        val film = """
+            {"startSegmentId":"start","segments":{
+              "end":{"text":"[Happy bird voice] Rain falls on the fields.","audioUrl":"","choices":[]},
+              "start":{"text":"[Warm storytelling tone] Keechu flies up. Keechu sees the dry river.","audioUrl":"",
+                       "choices":[{"id":"c1","label":"Go","nextSegmentId":"end"}]}}}
+        """.trimIndent()
+        whenever(repository.findById(7)).thenReturn(story(film))
+        whenever(imageGeneration.generateImage(any())).thenReturn(byteArrayOf(1))
+        whenever(imageGeneration.generateStoryScene(any(), any())).thenReturn(byteArrayOf(2), byteArrayOf(3))
+        whenever(imageStorage.storeInteractiveSegmentImage(eq(7L), any(), any()))
+            .thenAnswer { "interactive_images/7/${it.getArgument<String>(1)}.png" }
+
+        val result = service.generateScenePictures(7, null, null, null)
+
+        assertEquals(listOf("start#pic_1", "start#pic_2", "end#pic_1"), result.generated.map { it.segmentId })
+        // The very first picture has nothing before it.
+        val first = argumentCaptor<String>()
+        verify(imageGeneration, times(1)).generateImage(first.capture())
+        assertFalse(first.firstValue.contains("MOMENT JUST BEFORE"))
+        assertTrue(first.firstValue.contains("THIS MOMENT TO DRAW: Keechu flies up."))
+        assertFalse(first.firstValue.contains("storytelling tone"), "narration markers are not drawn")
+        // Every later picture is drawn from the one before it — inside the scene and into the next scene.
+        val prompts = argumentCaptor<String>()
+        val refs = argumentCaptor<List<ByteArray>>()
+        verify(imageGeneration, times(2)).generateStoryScene(prompts.capture(), refs.capture())
+        assertEquals(listOf(1.toByte()), refs.firstValue.single().toList())
+        assertEquals(listOf(2.toByte()), refs.secondValue.single().toList())
+        assertTrue(prompts.firstValue.contains("THE MOMENT JUST BEFORE (already drawn): Keechu flies up. If this moment changes little"))
+        assertTrue(prompts.secondValue.contains("THE MOMENT JUST BEFORE (already drawn): Keechu sees the dry river."))
+        prompts.allValues.forEach { assertTrue(it.contains("FIRST reference picture is the moment just before")) }
+        // Picture start points follow the spoken text (markers removed).
+        val start = mapper.readTree(result.interactiveGraph).path("segments").path("start").path("pictures")
+        assertEquals(0.0, start[0].path("at").asDouble())
+        assertEquals(round3("Keechu flies up. ".length / "Keechu flies up. Keechu sees the dry river.".length.toDouble()), start[1].path("at").asDouble())
+    }
+
+    private fun round3(v: Double) = kotlin.math.round(v * 1000) / 1000
+
+    @Test
+    fun `autoPictureCount gives about one picture per 15 words, 4 to 12`() {
+        fun words(n: Int) = List(n) { "சொல்" }.joinToString(" ")
+        assertEquals(4, InteractiveQuestionImageService.autoPictureCount(words(20)))
+        assertEquals(7, InteractiveQuestionImageService.autoPictureCount(words(100)))
+        assertEquals(12, InteractiveQuestionImageService.autoPictureCount(words(213)))
+        assertEquals(12, InteractiveQuestionImageService.autoPictureCount(words(900)))
+    }
+
+    @Test
+    fun `scene pictures use the story's own art style when it has one`() {
+        val styled = """
+            {"startSegmentId":"s1","pictureStyle":"hand-painted watercolour anime film look",
+             "segments":{"s1":{"text":"Keechu flies.","audioUrl":"","choices":[]}}}
+        """.trimIndent()
+        whenever(repository.findById(7)).thenReturn(story(styled))
+        whenever(imageGeneration.generateImage(any())).thenReturn(byteArrayOf(1))
+        whenever(imageStorage.storeInteractiveSegmentImage(eq(7L), any(), any())).thenReturn("interactive_images/7/s1__pic_1.png")
+
+        service.generateScenePictures(7, null, null, null)
+
+        val prompt = argumentCaptor<String>()
+        verify(imageGeneration).generateImage(prompt.capture())
+        assertTrue(prompt.firstValue.contains("Art style for every picture of this story: hand-painted watercolour anime film look."))
+        assertFalse(prompt.firstValue.contains("soft 3D"), "the story style replaces the default look")
+    }
+
+    @Test
+    fun `scene with written shots draws one picture per shot, with feelings, without the picture before`() {
+        val shots = """
+            {"startSegmentId":"s1","segments":{
+              "s1":{"text":"Keechu flies. The king is sad. Rain falls.","audioUrl":"","choices":[],"nextSegmentId":"s2",
+                    "pictures":[{"imageUrl":"/api/v1/covers/interactive_images/7/s1__pic_1.jpg","at":0.0}],
+                    "pictureShots":[{"at":0.6,"prompt":"Keechu looks up, surprised, as the first raindrops fall."},
+                                    {"at":0.0,"prompt":"The king sits alone, sad, beside a dry cracked riverbed."}]},
+              "s2":{"text":"The end.","audioUrl":"","choices":[]}}}
+        """.trimIndent()
+        whenever(repository.findById(7)).thenReturn(story(shots))
+        whenever(imageGeneration.generateImage(any())).thenReturn(byteArrayOf(1))
+        whenever(imageStorage.storeInteractiveSegmentImage(eq(7L), any(), any()))
+            .thenAnswer { "interactive_images/7/${it.getArgument<String>(1)}.png" }
+
+        val result = service.generateScenePictures(7, listOf("s1"), null, null)
+
+        assertEquals(listOf("s1#pic_1", "s1#pic_2"), result.generated.map { it.segmentId })
+        // No character portraits and no earlier frame are sent: shots are drawn from text alone here.
+        verify(imageGeneration, never()).generateStoryScene(any(), any())
+        val prompts = argumentCaptor<String>()
+        verify(imageGeneration, times(2)).generateImage(prompts.capture())
+        assertTrue(prompts.firstValue.contains("DRAW EXACTLY THIS SHOT"))
+        assertTrue(prompts.firstValue.endsWith("The king sits alone, sad, beside a dry cracked riverbed."), "shots in time order")
+        assertTrue(prompts.secondValue.endsWith("Keechu looks up, surprised, as the first raindrops fall."))
+        prompts.allValues.forEach {
+            assertTrue(it.contains("AT MOST ONCE"), "one of each character")
+            assertTrue(it.contains("Do not give everyone the same smile"), "feelings follow the story")
+            assertFalse(it.contains("MOMENT JUST BEFORE"))
+        }
+        val pics = mapper.readTree(result.interactiveGraph).path("segments").path("s1").path("pictures")
+        assertEquals(listOf(0.0, 0.6), pics.map { it.path("at").asDouble() })
+    }
+
+    @Test
+    fun `a shot with a cast gets only those characters' portraits and looks, a shot without keeps all`() {
+        val graphJson = """
+            {"startSegmentId":"s1","characters":[
+               {"id":"king","name":"Arul","appearance":"young king in blue","imageUrl":"/api/v1/covers/interactive_images/7/character_king.jpg"},
+               {"id":"keechu","name":"Keechu","appearance":"small blue bird","imageUrl":"/api/v1/covers/interactive_images/7/character_keechu.jpg"}],
+             "segments":{"s1":{"text":"The king pushes the rock. Keechu watches.","audioUrl":"","choices":[],
+               "pictureShots":[{"at":0.0,"cast":["King"],"prompt":"The king pushes the boulder alone at night."},
+                               {"at":0.5,"prompt":"The king and Keechu look at the rock."}]}}}
+        """.trimIndent()
+        val proxy: com.tamixa.application.port.ProxyStoragePort = mock()
+        whenever(proxy.getObject("interactive_images/7/character_king.jpg")).thenReturn(byteArrayOf(11))
+        whenever(proxy.getObject("interactive_images/7/character_keechu.jpg")).thenReturn(byteArrayOf(22))
+        val withPortraits = InteractiveQuestionImageService(repository, imageGeneration, imageStorage, mapper, proxy)
+        whenever(repository.findById(7)).thenReturn(story(graphJson))
+        whenever(imageGeneration.generateStoryScene(any(), any())).thenReturn(byteArrayOf(1))
+        whenever(imageStorage.storeInteractiveSegmentImage(eq(7L), any(), any()))
+            .thenAnswer { "interactive_images/7/${it.getArgument<String>(1)}.png" }
+
+        withPortraits.generateScenePictures(7, listOf("s1"), null, null)
+
+        val prompts = argumentCaptor<String>()
+        val refs = argumentCaptor<List<ByteArray>>()
+        verify(imageGeneration, times(2)).generateStoryScene(prompts.capture(), refs.capture())
+        // Shot 1 names only the king (ids match case-insensitively): only his portrait and look are sent.
+        assertEquals(listOf(listOf(11.toByte())), refs.firstValue.map { it.toList() })
+        assertTrue(prompts.firstValue.contains("Arul: young king in blue"))
+        assertFalse(prompts.firstValue.contains("Keechu: small blue bird"))
+        // Shot 2 has no cast: every playable character, as before.
+        assertEquals(listOf(listOf(11.toByte()), listOf(22.toByte())), refs.secondValue.map { it.toList() })
+        assertTrue(prompts.secondValue.contains("Keechu: small blue bird"))
+    }
+
+    @Test
     fun `narrationBeats never makes more moments than sentences`() {
         assertEquals(2, InteractiveQuestionImageService.narrationBeats("Short one. Short two.", 4).size)
         assertEquals(1, InteractiveQuestionImageService.narrationBeats("Just one sentence", 3).size)

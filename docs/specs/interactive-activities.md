@@ -38,6 +38,11 @@ replay finished activities; a finished story starts over.
 | `memory_game` | `pairs[{id,emoji,label,imageUrl}]` (2–8) | – |
 | `choice` | `question`, `options[{id,label,emoji,imageUrl,correct}]` | optional |
 | `counting` | `emoji`, `count` (1–20), `question`, `options[]` | – |
+| `catalogue_search` | `question`, `placeholder`, `suggestions[]`, `records[{id,title,author,callNumber,shelf,status,keywords[],correct}]`, `emptyText`, `noMatchText`, `hint` — a working search box: every typed word (2+ letters) must appear in a record's title/author/number/shelf/keywords | – |
+| `floor_plan` | `question`, `zones[{id,label,emoji,x,y,w,h,color}]` (fractions 0–1), `answerId`, `walkerEmoji`, `startX`, `startY`, `aspect`, `hint` — tap the right area; the walker moves there | – |
+| `calendar_date` | `question`, `year`, `month`, `monthLabel`, `markedDay`, `markedEmoji`, `answerDay`, `explanation`, `weekdays[7]` (from Sunday), `hint` — the story's fixed dates, never the phone's | – |
+
+`catalogue_search`, `floor_plan` and `calendar_date` show their `hint` after 2 wrong tries (first used by story 79, "நூலகத்தில் ஒரு சாகசம்").
 
 Shapes the games draw: star, moon, heart, circle, square, triangle, diamond, rose.
 

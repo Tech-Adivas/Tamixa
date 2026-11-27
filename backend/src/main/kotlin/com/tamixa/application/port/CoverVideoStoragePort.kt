@@ -25,6 +25,13 @@ interface CoverVideoStoragePort {
     fun storeUploadedCoverClip(curatedStoryId: Long, clipBytes: ByteArray, extension: String): String?
 
     /**
+     * Upload a scene picture's moving clip (MP4) next to the story's pictures under a new, unique key
+     * (`interactive_images/{storyId}/{name}_clip_{random}.mp4`, served by the covers proxy). Returns the key, or null
+     * when storage failed or this storage can't.
+     */
+    fun storeSceneClip(libraryStoryId: Long, name: String, clipBytes: ByteArray): String? = null
+
+    /**
      * Delete curated cover video at the given storage key (e.g. curated_cover_videos/33.gif or .mp4). No-op if key is null/blank.
      */
     fun deleteCuratedCoverVideo(storageKey: String?)

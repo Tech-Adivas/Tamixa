@@ -6,8 +6,11 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.tamixa.navigation.LaunchUriBus
+import com.tamixa.school.LocalSpeechServicesFactory
+import com.tamixa.school.rememberAndroidSpeechServices
 import com.tamixa.ui.TamixaApp
 
 class MainActivity : ComponentActivity() {
@@ -17,10 +20,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         dispatchLaunchUri(intent)
         setContent {
-            TamixaApp(onSensitiveScreen = { secure ->
-                if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            })
+            // Speech recognition + narration for Speak & Complete (Android only; null elsewhere).
+            CompositionLocalProvider(LocalSpeechServicesFactory provides { rememberAndroidSpeechServices() }) {
+                TamixaApp(onSensitiveScreen = { secure ->
+                    if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                })
+            }
         }
     }
 

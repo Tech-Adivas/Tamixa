@@ -31,6 +31,8 @@ data class AppProperties(
     val imageGeneration: ImageGenerationProperties = ImageGenerationProperties(),
     /** Cover GIF pipeline: FFmpeg MP4→GIF; optional Google Veo Lite image-to-video. */
     val coverAnimation: CoverAnimationProperties = CoverAnimationProperties(),
+    /** Moving clips for picture-book scene pictures (Veo image-to-video, same Veo settings as cover animation). */
+    val sceneClips: SceneClipProperties = SceneClipProperties(),
     val story: StoryProperties = StoryProperties(),
     /** Admin interactive library episodes: LLM graph generation, segment script fill, batch segment TTS. */
     val interactiveEpisode: InteractiveEpisodeProperties = InteractiveEpisodeProperties(),
@@ -418,8 +420,29 @@ data class AppProperties(
             val personGeneration: String = "allow_adult",
             val pollIntervalSec: Long = 10,
             val maxWaitSec: Long = 360,
+            /**
+             * `google-ai` (generativelanguage `v1beta/models/...`) or `vertex` (aiplatform `v1/publishers/google/models/...`,
+             * for keys that only work on Vertex; use a regional base URL such as `https://us-central1-aiplatform.googleapis.com`).
+             */
+            val apiUrlStyle: String = "google-ai",
+            /**
+             * Vertex only: Google Cloud project ID. Veo jobs (predictLongRunning) are rejected with
+             * RESOURCE_PROJECT_INVALID without it. [location] defaults to the region in [baseUrl] (e.g. us-central1).
+             */
+            val project: String = "",
+            val location: String = "",
         )
     }
+
+    /**
+     * Scene clips: [enabled] turns on the Veo client for scene pictures only (cover animation keeps its own switch).
+     * [durationSeconds] is "4", "6" or "8"; [maxClipsPerRequest] caps one admin request.
+     */
+    data class SceneClipProperties(
+        val enabled: Boolean = false,
+        val durationSeconds: String = "8",
+        val maxClipsPerRequest: Int = 8,
+    )
 
     data class StoryProperties(
         val cacheTtlHours: Long = 24,
@@ -511,7 +534,15 @@ data class AppProperties(
          */
         val linkSigningSecret: String = "",
         /** How long a signed cloned-voice audio link stays valid. */
-        val linkExpiryMinutes: Long = 360
+        val linkExpiryMinutes: Long = 360,
+        /**
+         * Local folder where GET /audio keeps a copy of each narration file after its first download from storage
+         * (and of newly generated audio), so later plays and the player's range requests don't go back to S3.
+         * Blank = off. See [com.tamixa.application.stream.AudioProxyCache].
+         */
+        val proxyCacheDir: String = "",
+        /** Size limit of [proxyCacheDir] in MB; least recently used files are deleted above it. */
+        val proxyCacheMaxMb: Long = 2048,
     )
 
     /** CDN/signed URLs: S3 presigned URLs (10 min expiry). Not a data class: includes derived [effectiveS3Bucket]. */

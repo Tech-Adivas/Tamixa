@@ -95,6 +95,7 @@ fun ThemedScreenBackground(
             emeraldWash = home,
             readabilityScrim = textScrim && !home,
         )
+        TamixaThemeMode.TWILIGHT, TamixaThemeMode.GOLDEN -> TwilightBackground(modifier)
     }
 }
 

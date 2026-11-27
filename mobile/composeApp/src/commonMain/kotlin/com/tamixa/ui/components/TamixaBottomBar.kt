@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -60,7 +59,9 @@ enum class TamixaTab {
     /** Voice/Avatar hub; show Profile tab as selected. */
     MyVoiceAndAvatar,
     /** Settings; show Profile tab as selected. */
-    Settings
+    Settings,
+    /** Notes (Twilight bar only; the classic bar has no Notes tab and shows Home). */
+    Notes,
 }
 
 /** Bar geometry (approved reference: curved notch that slides to the selected tab). */
@@ -85,6 +86,9 @@ private object BottomBarMemory {
 
 private data class NavItem(val icon: ImageVector, val label: () -> String, val onClick: () -> Unit)
 
+/** Whether screens show the bottom navigation bar. Off for now: the app is navigated from Home and the top bar. */
+const val BOTTOM_BAR_ENABLED = false
+
 /**
  * Floating notched nav: a rounded bar with a curved cut-out under the selected tab, which sits in a raised
  * circle. Colours come from [TamixaTheme]: Modern = white/blue (black/lavender at night); Ancient = ivory bar with a
@@ -99,6 +103,13 @@ fun TamixaBottomBar(
     onProfile: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // 2026-11-27: the bottom bar (and its Context Lens button) is switched off at the user's request. Home holds
+    // கதைக்களம் and the family circle, and the profile is in the top-right corner. Set to true to bring it back.
+    if (!BOTTOM_BAR_ENABLED) return
+    if (TamixaTheme.isTwilight) {
+        TwilightBottomBar(selectedTab, onHome, onLibrary, onFunAndLearn, onProfile, modifier)
+        return
+    }
     val colors = TamixaTheme.colors
     val barColor = colors.navBar
     val bubbleColor = colors.navBubble
@@ -107,17 +118,21 @@ fun TamixaBottomBar(
     val barBorder = colors.navBarBorder
     val bubbleBorder = colors.navBubbleBorder
 
-    val items = listOf(
+    // The Fun & Learn tab is left out while that section is off (see FunAndLearnFeature).
+    val showFunAndLearn = com.tamixa.ui.FunAndLearnFeature.ENABLED
+    val items = listOfNotNull(
         NavItem(Icons.Filled.Home, Strings::home, onHome),
-        NavItem(Icons.Outlined.GridView, Strings::categoriesTab, onLibrary),
-        NavItem(Icons.Filled.AutoAwesome, Strings::funAndLearn, onFunAndLearn),
+        // No library tab: stories open from Home (கதைக்களம்) and the family circle (நீதிக் கதைகள்).
+        if (showFunAndLearn) NavItem(Icons.Filled.AutoAwesome, Strings::funAndLearn, onFunAndLearn) else null,
         NavItem(Icons.Filled.Person, Strings::profile, onProfile),
     )
+    val profileIndex = items.lastIndex
     val selectedIndex = when (selectedTab) {
         TamixaTab.Home -> 0
-        TamixaTab.Library -> 1
-        TamixaTab.FunAndLearn -> 2
-        TamixaTab.Profile, TamixaTab.MyVoiceAndAvatar, TamixaTab.Settings -> 3
+        TamixaTab.Library -> 0
+        TamixaTab.FunAndLearn -> if (showFunAndLearn) 1 else 0
+        TamixaTab.Profile, TamixaTab.MyVoiceAndAvatar, TamixaTab.Settings -> profileIndex
+        TamixaTab.Notes -> 0
     }
     val position = remember { Animatable(BottomBarMemory.lastIndex.toFloat()) }
     LaunchedEffect(selectedIndex) {

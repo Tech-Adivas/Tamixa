@@ -58,9 +58,21 @@ fun isInteractivePracticeLibraryStory(story: Story): Boolean {
     return !segments.isNullOrEmpty()
 }
 
-/** "Play the story": the child becomes a character and decides by tapping the scene picture (marked in Admin). */
+/** Any "Play the story" story: decision ones and Rashomon ones (marked in Admin). */
 fun isPlayTheStoryStory(story: Story): Boolean =
     isInteractivePracticeLibraryStory(story) && com.tamixa.ui.edu.isPlayTheStoryGraph(story.interactiveGraph)
+
+/** முடிவெடு: the child becomes a character and decides by tapping the scene picture. */
+fun isDecisionStory(story: Story): Boolean =
+    isPlayTheStoryStory(story) && !isRashomonStory(story) && !isThiraiyattamStory(story)
+
+/** திரையாட்டம்: its own கதைக்களம் category (stories marked storyStyle "thiraiyattam"). */
+fun isThiraiyattamStory(story: Story): Boolean =
+    isInteractivePracticeLibraryStory(story) && com.tamixa.ui.edu.isThiraiyattamGraph(story.interactiveGraph)
+
+/** மாற்றி யோசி: one event told by several characters, no choices. */
+fun isRashomonStory(story: Story): Boolean =
+    isInteractivePracticeLibraryStory(story) && com.tamixa.ui.edu.isRashomonGraph(story.interactiveGraph)
 
 /**
  * Tamixa உடன் கற்போம்: a short interactive story where Tamixa teaches one small skill (e.g. filling a bank slip),

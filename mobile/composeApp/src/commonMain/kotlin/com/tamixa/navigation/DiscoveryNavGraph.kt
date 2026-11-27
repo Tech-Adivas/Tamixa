@@ -1,5 +1,6 @@
 package com.tamixa.navigation
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -15,6 +16,7 @@ import org.koin.compose.koinInject
 /** Home → Do You Know? screens. Related links go to existing Explore / Activities routes (no duplicate pages). */
 internal fun NavGraphBuilder.discoveryGraph(navController: NavController) {
     composable(Screen.DoYouKnow.route, arguments = listOf(navArgument("discoveryId") { type = NavType.StringType })) { entry ->
+        if (!com.tamixa.ui.FunAndLearnFeature.ENABLED) { LaunchedEffect(Unit) { navController.popBackStack() }; return@composable }
         DoYouKnowScreen(
             discoveryId = entry.arguments?.getString("discoveryId").orEmpty(),
             repository = koinInject(),

@@ -232,6 +232,22 @@ class NsUserDefaultsPreferences : PreferencesPort {
         defaults.synchronize()
     }
 
+    override suspend fun getVowelMatchingProgress(): String =
+        defaults.stringForKey("${prefix}vowel_matching_progress").orEmpty()
+
+    override suspend fun setVowelMatchingProgress(value: String) {
+        defaults.setObject(value, forKey = "${prefix}vowel_matching_progress")
+        defaults.synchronize()
+    }
+
+    override suspend fun getTracingProgress(): String =
+        defaults.stringForKey("${prefix}tracing_progress").orEmpty()
+
+    override suspend fun setTracingProgress(value: String) {
+        defaults.setObject(value, forKey = "${prefix}tracing_progress")
+        defaults.synchronize()
+    }
+
     override suspend fun getRhymeCatcherProgress(): String =
         defaults.stringForKey("${prefix}rhyme_catcher_progress").orEmpty()
 

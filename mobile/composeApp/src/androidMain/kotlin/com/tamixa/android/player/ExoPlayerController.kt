@@ -65,14 +65,13 @@ fun rememberExoPlayerController(
         if (streamUrl.isNullOrBlank()) {
             onDispose { }
         } else {
-        // Local file:// and backend /audio/ URLs: skip cache to always play latest after regeneration.
-        // Cache can serve stale flat audio when backend has new conversational narration.
+        // Local files and unversioned backend /audio/ URLs always come fresh (a regenerated file can keep its name);
+        // versioned (?v=) narration and other remote audio go through the disk cache. See AudioCache.isCacheable.
         val isLocalFile = streamUrl.startsWith("file://")
-        val isBackendAudio = "/audio/" in streamUrl
-        val dataSourceFactory = if (isLocalFile || isBackendAudio) {
+        val dataSourceFactory = if (isLocalFile) {
             DefaultDataSource.Factory(context)
         } else {
-            AudioCache.getCacheDataSourceFactory(context)
+            AudioCache.getRoutingDataSourceFactory(context)
         }
         val mediaSourceFactory = DefaultMediaSourceFactory(context)
             .setDataSourceFactory(dataSourceFactory)

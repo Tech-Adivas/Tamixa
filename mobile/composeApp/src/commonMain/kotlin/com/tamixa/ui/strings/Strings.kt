@@ -2572,16 +2572,6 @@ object Strings {
         else -> "Transcript"
     }
 
-    /** Interactive library: text shown matches the current segment audio, not the full story body. */
-    fun playerInteractiveSceneTranscriptTitle(): String = when (languageCode) {
-        "ta" -> "இந்த காட்சி — கேட்கும் உரை"
-        "hi" -> "यह दृश्य — सुनी जा रही पंक्तियाँ"
-        "te" -> "ఈ సన్నివేశం — మీరు వింటున్నది"
-        "kn" -> "ಈ ದೃಶ್ಯ — ನೀವು ಕೇಳುತ್ತಿರುವುದು"
-        "ml" -> "ഈ രംഗം — നിങ്ങൾ കേൾക്കുന്നത്"
-        else -> "This scene — what you hear"
-    }
-
     fun transcriptUnavailable(): String = when (languageCode) {
         "ta" -> "உரை இல்லை"
         "hi" -> "पाठ उपलब्ध नहीं"
@@ -3011,16 +3001,6 @@ object Strings {
         else -> "Which story world shall we visit today?"
     }
 
-    /** Story intro (point-of-view stories): heading above the character cards. */
-    fun storyIntroChooseCharacter(): String = when (languageCode) {
-        "ta" -> "நீ யாராக விளையாடப் போகிறாய்?"
-        "kn" -> "ನೀನು ಯಾರಾಗಿ ಆಡುತ್ತೀಯ?"
-        "ml" -> "നീ ആരായി കളിക്കും?"
-        "te" -> "నువ్వు ఎవరిలా ఆడతావు?"
-        "hi" -> "तुम किसके रूप में खेलोगे?"
-        else -> "Who will you play as?"
-    }
-
     /** Story intro: start button once a character is chosen, e.g. "குரங்காக விளையாடு". */
     fun storyIntroPlayAs(name: String): String = when (languageCode) {
         "ta" -> "$name ஆக விளையாடு"
@@ -3042,6 +3022,16 @@ object Strings {
     }
 
     /** Story intro, first step: button under the summary that opens the character select. */
+    /** Story intro of a story told straight through by the narrator (no character to choose). */
+    fun storyIntroListen(): String = when (languageCode) {
+        "ta" -> "கதையைக் கேள்"
+        "kn" -> "ಕಥೆ ಕೇಳು"
+        "ml" -> "കഥ കേൾക്കൂ"
+        "te" -> "కథ విను"
+        "hi" -> "कहानी सुनो"
+        else -> "Listen to the story"
+    }
+
     fun storyIntroNext(): String = when (languageCode) {
         "ta" -> "கதை உலகிற்கு வரவேற்கிறோம்"
         "kn" -> "ಮುಂದೆ"
@@ -3049,16 +3039,6 @@ object Strings {
         "te" -> "తరువాత"
         "hi" -> "आगे"
         else -> "Next"
-    }
-
-    /** Character select: hint under the character, who can be turned all round by dragging. */
-    fun characterSelectTurnHint(): String = when (languageCode) {
-        "ta" -> "இழுத்துச் சுற்றிப் பார்"
-        "kn" -> "ಎಳೆದು ತಿರುಗಿಸು"
-        "ml" -> "വലിച്ച് തിരിക്കൂ"
-        "te" -> "లాగి తిప్పు"
-        "hi" -> "खींचकर घुमाओ"
-        else -> "Drag to spin"
     }
 
     /** Character select: arrow to the next character (screen readers). */
@@ -3332,18 +3312,47 @@ object Strings {
     // ── Play the story (become a character, decide by tapping the picture) ──
 
     fun categoryPlayTheStory(): String = when (languageCode) {
-        "ta" -> "கதையாக மாறு"
-        else -> "Play the Story"
+        "ta" -> "சொல்லியடி"
+        else -> "You Decide"
     }
 
     fun playTheStoryTileSubtitle(): String = when (languageCode) {
-        "ta" -> "ஒரு கதாபாத்திரமாக மாறு. என்ன செய்வது என்று நீயே முடிவு செய்!"
+        "ta" -> "கதையில நீயே முடிவு எடு! நீ சொல்றபடி கதை மாறும்."
         else -> "Become a character. You decide what happens!"
     }
 
     fun playTheStoryEmptyHint(): String = when (languageCode) {
         "ta" -> "நீயே கதாபாத்திரமாக மாறி விளையாடும் கதைகள் தயாரானதும் இங்கே தோன்றும்."
         else -> "Stories where your child becomes a character and decides what happens will appear here when they're ready."
+    }
+
+    // ── Rashomon stories (one event, a different version from each character, no choices) ──
+
+    // ── திரையாட்டம் (its own கதைக்களம் category) ──
+
+    fun categoryThiraiyattam(): String = when (languageCode) {
+        "ta" -> "திரையாட்டம்"
+        else -> "Screen Play"
+    }
+
+    fun thiraiyattamEmptyHint(): String = when (languageCode) {
+        "ta" -> "திரையாட்டம் கதைகள் விரைவில் இங்கே வரும்."
+        else -> "Screen Play stories are coming here soon."
+    }
+
+    fun categoryRashomon(): String = when (languageCode) {
+        "ta" -> "எதிர் புதிர்"
+        else -> "Think Differently"
+    }
+
+    fun rashomonTileSubtitle(): String = when (languageCode) {
+        "ta" -> "ஒரே நிகழ்வு, ஒவ்வொருவருக்கும் ஒரு கதை. உண்மையைக் கண்டுபிடி!"
+        else -> "One event, a different story from everyone. Find the truth!"
+    }
+
+    fun rashomonEmptyHint(): String = when (languageCode) {
+        "ta" -> "ஒவ்வொருவரும் தன் பார்வையில் சொல்லும் கதைகள் தயாரானதும் இங்கே தோன்றும்."
+        else -> "Stories told by each character from their own side will appear here when they're ready."
     }
 
     fun playTransformDefault(name: String): String = when (languageCode) {
@@ -4534,16 +4543,6 @@ object Strings {
         "kn" -> "ಆಯ್ಕೆಗಳಿರುವ ಸಂವಾದಾತ್ಮಕ ಲೈಬ್ರರಿ ಕಥೆಗಳು—ಅವುಗಳದೇ ಆದ ವಿಭಾಗದಲ್ಲಿ."
         "ml" -> "തിരഞ്ഞെടുപ്പുകളുള്ള ഇന്ററാക്ടീവ് ലൈബ്രറി കഥകൾ—അവയുടെ സ്വന്തം ഇടത്തിൽ."
         else -> "Interactive library stories with choices—in their own hub."
-    }
-
-    /** Library story with interactive graph: parent-facing player cue. */
-    fun playerInteractivePracticeChip(): String = when (languageCode) {
-        "ta" -> "பயிற்சிக் கதை · தேர்வுகள்"
-        "hi" -> "अभ्यास कहानी · विकल्प"
-        "te" -> "సాధన కథ · ఎంపికలు"
-        "kn" -> "ಅಭ್ಯಾಸ ಕಥೆ · ಆಯ್ಕೆಗಳು"
-        "ml" -> "പരിശീലന കഥ · തിരഞ്ഞെടുപ്പുകൾ"
-        else -> "Practice story · choices"
     }
 
     fun openLibraryForMore(): String = when (languageCode) {

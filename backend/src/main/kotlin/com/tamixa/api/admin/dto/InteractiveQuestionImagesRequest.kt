@@ -17,12 +17,12 @@ data class InteractiveQuestionImagesRequest(
     /** "Play the story": one cover-style picture per option of each decision (written to the choice's imageUrl). */
     val choiceImages: Boolean = false,
     /**
-     * Picture-book pictures that follow the narration: [picturesPerScene] pictures per story scene, each of one
-     * moment, written to the scene's `pictures` with the moment's start (`at`).
+     * Picture-book pictures that follow the narration: [picturesPerScene] pictures per story scene (null = about one
+     * per 9 s of narration, 4..12), each of one moment, written to the scene's `pictures` with the moment's start (`at`).
      */
     val scenePictures: Boolean = false,
     @field:Min(1)
-    @field:Max(4)
+    @field:Max(12)
     val picturesPerScene: Int? = null,
     /**
      * A portrait per character (written to the character's imageUrl); with [segmentIds], only the characters with

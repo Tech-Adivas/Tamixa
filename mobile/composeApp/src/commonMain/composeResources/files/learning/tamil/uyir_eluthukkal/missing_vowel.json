@@ -1,0 +1,113 @@
+{
+  "id": "class1_tamil_uyir_missing_vowel",
+  "title": "விடுபட்ட எழுத்தை நிரப்புவோம்",
+  "titleEn": "Fill in the missing letter",
+  "note": "Each word is stored as vowel + rest (word = vowel + rest); only the leading independent vowel is hidden. Pictures and words are the approved Topic 1 vocabulary (content.json). 'items' are the pictures in screen order (4 top, 1 left, 1 right, 4 bottom; Level 6 has 7: 3 top, 1 left, 1 right, 2 bottom because ஔ has only two words); 'playable' is the question order (empty = screen order). Levels follow the vowel pairs of the other உயிரெழுத்துகள் activities.",
+  "levels": [
+    {
+      "level": 1,
+      "vowels": ["அ", "ஆ"],
+      "choices": ["அ", "ஆ", "இ"],
+      "playable": ["ஆடு", "அணில்", "ஆமை", "அம்மா", "ஆறு", "அப்பளம்", "ஆந்தை", "அன்னம்", "ஆலமரம்", "அல்லி"],
+      "items": [
+        { "word": "அப்பளம்", "vowel": "அ", "rest": "ப்பளம்", "meaning": "Papad", "image": "images/a/appalam.webp" },
+        { "word": "ஆறு", "vowel": "ஆ", "rest": "று", "meaning": "River", "image": "images/aa/aaru.webp" },
+        { "word": "அணில்", "vowel": "அ", "rest": "ணில்", "meaning": "Squirrel", "image": "images/a/anil.webp" },
+        { "word": "ஆந்தை", "vowel": "ஆ", "rest": "ந்தை", "meaning": "Owl", "image": "images/aa/aanthai.webp" },
+        { "word": "அல்லி", "vowel": "அ", "rest": "ல்லி", "meaning": "Water lily", "image": "images/a/alli.webp" },
+        { "word": "ஆலமரம்", "vowel": "ஆ", "rest": "லமரம்", "meaning": "Banyan tree", "image": "images/aa/aalamaram.webp" },
+        { "word": "ஆமை", "vowel": "ஆ", "rest": "மை", "meaning": "Tortoise", "image": "images/aa/aamai.webp" },
+        { "word": "அம்மா", "vowel": "அ", "rest": "ம்மா", "meaning": "Mother", "image": "images/a/amma.webp" },
+        { "word": "அன்னம்", "vowel": "அ", "rest": "ன்னம்", "meaning": "Swan", "image": "images/a/annam.webp" },
+        { "word": "ஆடு", "vowel": "ஆ", "rest": "டு", "meaning": "Goat", "image": "images/aa/aadu.webp" }
+      ]
+    },
+    {
+      "level": 2,
+      "vowels": ["இ", "ஈ"],
+      "choices": ["இ", "ஈ", "உ"],
+      "playable": ["ஈ", "இஞ்சி", "ஈச்சமரம்", "இட்லி", "ஈரப்பலா", "இலை", "ஈசல்", "இறகு", "ஈட்டி", "இறால்"],
+      "items": [
+        { "word": "இஞ்சி", "vowel": "இ", "rest": "ஞ்சி", "meaning": "Ginger", "image": "images/i/inji.webp" },
+        { "word": "ஈ", "vowel": "ஈ", "rest": "", "meaning": "Housefly", "image": "images/ii/ee.webp" },
+        { "word": "இட்லி", "vowel": "இ", "rest": "ட்லி", "meaning": "Idli", "image": "images/i/idli.webp" },
+        { "word": "ஈச்சமரம்", "vowel": "ஈ", "rest": "ச்சமரம்", "meaning": "Date palm", "image": "images/ii/eechamaram.webp" },
+        { "word": "இலை", "vowel": "இ", "rest": "லை", "meaning": "Leaf", "image": "images/i/ilai.webp" },
+        { "word": "ஈரப்பலா", "vowel": "ஈ", "rest": "ரப்பலா", "meaning": "Breadfruit", "image": "images/ii/eerappalaa.webp" },
+        { "word": "ஈசல்", "vowel": "ஈ", "rest": "சல்", "meaning": "Winged termite", "image": "images/ii/eesal.webp" },
+        { "word": "இறகு", "vowel": "இ", "rest": "றகு", "meaning": "Feather", "image": "images/i/iragu.webp" },
+        { "word": "இறால்", "vowel": "இ", "rest": "றால்", "meaning": "Prawn", "image": "images/i/iraal.webp" },
+        { "word": "ஈட்டி", "vowel": "ஈ", "rest": "ட்டி", "meaning": "Spear", "image": "images/ii/eetti.webp" }
+      ]
+    },
+    {
+      "level": 3,
+      "vowels": ["உ", "ஊ"],
+      "choices": ["உ", "ஊ", "எ"],
+      "playable": ["ஊஞ்சல்", "உரல்", "ஊசி", "உப்பு", "ஊதல்", "உடை", "ஊர்", "உளி", "ஊதுபத்தி", "உருளைக்கிழங்கு"],
+      "items": [
+        { "word": "உரல்", "vowel": "உ", "rest": "ரல்", "meaning": "Grinding mortar", "image": "images/u/ural.webp" },
+        { "word": "ஊஞ்சல்", "vowel": "ஊ", "rest": "ஞ்சல்", "meaning": "Swing", "image": "images/uu/oonjal.webp" },
+        { "word": "உப்பு", "vowel": "உ", "rest": "ப்பு", "meaning": "Salt", "image": "images/u/uppu.webp" },
+        { "word": "ஊசி", "vowel": "ஊ", "rest": "சி", "meaning": "Sewing needle", "image": "images/uu/oosi.webp" },
+        { "word": "உடை", "vowel": "உ", "rest": "டை", "meaning": "Dress", "image": "images/u/udai.webp" },
+        { "word": "ஊதல்", "vowel": "ஊ", "rest": "தல்", "meaning": "Whistle", "image": "images/uu/oothal.webp" },
+        { "word": "ஊர்", "vowel": "ஊ", "rest": "ர்", "meaning": "Village", "image": "images/uu/oor.webp" },
+        { "word": "உளி", "vowel": "உ", "rest": "ளி", "meaning": "Chisel", "image": "images/u/uli.webp" },
+        { "word": "உருளைக்கிழங்கு", "vowel": "உ", "rest": "ருளைக்கிழங்கு", "meaning": "Potato", "image": "images/u/urulaikizhangu.webp" },
+        { "word": "ஊதுபத்தி", "vowel": "ஊ", "rest": "துபத்தி", "meaning": "Incense stick", "image": "images/uu/oothupathi.webp" }
+      ]
+    },
+    {
+      "level": 4,
+      "vowels": ["எ", "ஏ"],
+      "choices": ["எ", "ஏ", "ஐ"],
+      "playable": ["ஏணி", "எலி", "ஏரி", "எறும்பு", "ஏர்", "எலுமிச்சை", "ஏலக்காய்", "எருமை", "ஏடு", "எழுதுகோல்"],
+      "items": [
+        { "word": "எலி", "vowel": "எ", "rest": "லி", "meaning": "Rat", "image": "images/e/eli.webp" },
+        { "word": "ஏணி", "vowel": "ஏ", "rest": "ணி", "meaning": "Ladder", "image": "images/ee/eni.webp" },
+        { "word": "எறும்பு", "vowel": "எ", "rest": "றும்பு", "meaning": "Ant", "image": "images/e/erumbu.webp" },
+        { "word": "ஏரி", "vowel": "ஏ", "rest": "ரி", "meaning": "Lake", "image": "images/ee/eri.webp" },
+        { "word": "எலுமிச்சை", "vowel": "எ", "rest": "லுமிச்சை", "meaning": "Lemon", "image": "images/e/elumichai.webp" },
+        { "word": "ஏர்", "vowel": "ஏ", "rest": "ர்", "meaning": "Plough", "image": "images/ee/er.webp" },
+        { "word": "ஏலக்காய்", "vowel": "ஏ", "rest": "லக்காய்", "meaning": "Cardamom", "image": "images/ee/elakkai.webp" },
+        { "word": "எருமை", "vowel": "எ", "rest": "ருமை", "meaning": "Buffalo", "image": "images/e/erumai.webp" },
+        { "word": "எழுதுகோல்", "vowel": "எ", "rest": "ழுதுகோல்", "meaning": "Pen", "image": "images/e/ezhuthukol.webp" },
+        { "word": "ஏடு", "vowel": "ஏ", "rest": "டு", "meaning": "Palm-leaf manuscript", "image": "images/ee/edu.webp" }
+      ]
+    },
+    {
+      "level": 5,
+      "vowels": ["ஐ", "ஒ"],
+      "choices": ["ஐ", "ஒ", "ஓ"],
+      "playable": ["ஒட்டகம்", "ஐந்து", "ஒட்டகச்சிவிங்கி", "ஐவிரல்", "ஒலிபெருக்கி", "ஐஸ்கிரீம்", "ஒன்று", "ஐம்பொன்", "ஒன்பது", "ஐவர்"],
+      "items": [
+        { "word": "ஐந்து", "vowel": "ஐ", "rest": "ந்து", "meaning": "Five", "image": "images/ai/ainthu.webp" },
+        { "word": "ஒட்டகம்", "vowel": "ஒ", "rest": "ட்டகம்", "meaning": "Camel", "image": "images/o/ottagam.webp" },
+        { "word": "ஐவிரல்", "vowel": "ஐ", "rest": "விரல்", "meaning": "Five fingers", "image": "images/ai/aiviral.webp" },
+        { "word": "ஒட்டகச்சிவிங்கி", "vowel": "ஒ", "rest": "ட்டகச்சிவிங்கி", "meaning": "Giraffe", "image": "images/o/ottagachivingi.webp" },
+        { "word": "ஐஸ்கிரீம்", "vowel": "ஐ", "rest": "ஸ்கிரீம்", "meaning": "Ice cream", "image": "images/ai/icecream.webp" },
+        { "word": "ஒலிபெருக்கி", "vowel": "ஒ", "rest": "லிபெருக்கி", "meaning": "Loudspeaker", "image": "images/o/oliperukki.webp" },
+        { "word": "ஒன்று", "vowel": "ஒ", "rest": "ன்று", "meaning": "One", "image": "images/o/ondru.webp" },
+        { "word": "ஐம்பொன்", "vowel": "ஐ", "rest": "ம்பொன்", "meaning": "Five-metal (panchaloha) lamp", "image": "images/ai/aimpon.webp" },
+        { "word": "ஐவர்", "vowel": "ஐ", "rest": "வர்", "meaning": "Five people", "image": "images/ai/aivar.webp" },
+        { "word": "ஒன்பது", "vowel": "ஒ", "rest": "ன்பது", "meaning": "Nine", "image": "images/o/onbathu.webp" }
+      ]
+    },
+    {
+      "level": 6,
+      "vowels": ["ஓ", "ஔ"],
+      "choices": ["ஓ", "ஔ", "ஒ"],
+      "playable": ["ஓணான்", "ஔவையார்", "ஓடம்", "ஓநாய்", "ஔடதம்", "ஓலை", "ஓவியம்"],
+      "items": [
+        { "word": "ஓணான்", "vowel": "ஓ", "rest": "ணான்", "meaning": "Garden lizard", "image": "images/oo/onaan.webp" },
+        { "word": "ஔவையார்", "vowel": "ஔ", "rest": "வையார்", "meaning": "Avvaiyar (poet)", "image": "images/au/auvaiyar.webp" },
+        { "word": "ஓடம்", "vowel": "ஓ", "rest": "டம்", "meaning": "Boat", "image": "images/oo/odam.webp" },
+        { "word": "ஓநாய்", "vowel": "ஓ", "rest": "நாய்", "meaning": "Wolf", "image": "images/oo/onaai.webp" },
+        { "word": "ஔடதம்", "vowel": "ஔ", "rest": "டதம்", "meaning": "Medicine", "image": "images/au/audatham.webp" },
+        { "word": "ஓலை", "vowel": "ஓ", "rest": "லை", "meaning": "Palm leaf", "image": "images/oo/olai.webp" },
+        { "word": "ஓவியம்", "vowel": "ஓ", "rest": "வியம்", "meaning": "Painting", "image": "images/oo/oviyam.webp" }
+      ]
+    }
+  ]
+}
