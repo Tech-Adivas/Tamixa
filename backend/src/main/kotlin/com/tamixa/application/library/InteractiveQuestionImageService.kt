@@ -58,13 +58,17 @@ class InteractiveQuestionImageService(
         val wanted = segmentIds?.map { it.trim() }?.filter { it.isNotBlank() }?.toSet()
         // [picture]: the editor's own description of this option's picture (`imagePrompt`, best in English), drawn for this
         // option only; else the picture is drawn from the label.
-        data class Option(val segmentId: String, val index: Int, val choiceId: String, val label: String, val narration: String, val picture: String)
+        data class Option(
+            val segmentId: String, val index: Int, val choiceId: String, val label: String, val narration: String, val picture: String,
+            /** Ids of the characters in this option's picture (`cast`); null = every playable character. */
+            val cast: Set<String>? = null,
+        )
         val options = root.path("segments").fields().asSequence().flatMap { (segId, seg) ->
             if (wanted != null && wanted.isNotEmpty() && segId !in wanted) return@flatMap emptySequence()
             val narration = seg.path("text").asText("").trim()
             seg.path("choices").takeIf { it.isArray }?.mapIndexedNotNull { i, c ->
                 val label = c.path("label").asText("").trim().takeIf { it.isNotBlank() } ?: return@mapIndexedNotNull null
-                Option(segId, i, c.path("id").asText("c$i").ifBlank { "c$i" }, label, narration, c.path(CHOICE_IMAGE_PROMPT_FIELD).asText("").trim())
+                Option(segId, i, c.path("id").asText("c$i").ifBlank { "c$i" }, label, narration, c.path(CHOICE_IMAGE_PROMPT_FIELD).asText("").trim(), castIds(c))
             }.orEmpty().asSequence()
         }.toList()
         if (options.isEmpty()) throw IllegalArgumentException("No choices to draw in this story")
@@ -83,7 +87,9 @@ class InteractiveQuestionImageService(
         val urls = mutableMapOf<Pair<String, Int>, String>()
         for (o in options) {
             val ref = "${o.segmentId}#${o.choiceId}"
-            val bytes = generateWithRetry(buildOptionPrompt(title, o.narration, o.label, cast, editorNotes, o.picture), references)
+            val optionCast = if (o.cast != null) castDescription(story, o.cast) else cast
+            val optionReferences = if (o.cast != null) characterReferences(story, o.cast) else references
+            val bytes = generateWithRetry(buildOptionPrompt(title, o.narration, o.label, optionCast, editorNotes, o.picture), optionReferences)
             if (bytes == null) {
                 log.warn("Option image generation failed storyId={} option={}", storyId, ref)
                 failed += SegmentImageResult(ref, status = "FAILED", message = "Image generation failed (provider policy, API key or quota)")
@@ -156,6 +162,7 @@ class InteractiveQuestionImageService(
         val pictures = mutableMapOf<String, MutableMap<Int, Pair<String, Double>>>()
         // Last picture (small JPEG) drawn per scene in this request: the lead-in for the scenes that follow it.
         val lastFrame = mutableMapOf<String, Frame>()
+        val castReferences = mutableMapOf<Set<String>, List<ByteArray>>()
         for (scene in scenes) {
             val beats = beatsByScene[scene.segmentId].orEmpty()
             val leadIn = previousScene[scene.segmentId]
@@ -170,10 +177,14 @@ class InteractiveQuestionImageService(
             val shot = scene.segmentId in shotScenes
             beats.forEachIndexed { i, beat ->
                 val ref = "${scene.segmentId}#pic_${i + 1}"
+                // A shot that names its cast gets only those characters' portraits and looks, so the model does not
+                // draw characters who are not in this moment (it tends to draw everyone it is shown).
+                val beatCast = if (beat.cast != null) castDescription(story, beat.cast) else cast
+                val beatReferences = if (beat.cast != null) castReferences.getOrPut(beat.cast) { characterReferences(story, beat.cast) } else references
                 // A written shot says the place, weather and feelings itself; the picture before is not sent, so its
                 // background (and the wrong weather or mood) is not copied into every following picture.
                 val prompt = if (shot) {
-                    buildShotPrompt(title, scene.narration, beat.text, i, beats.size, cast, editorNotes, heroOf(storyGraph, scene.segmentId), style)
+                    buildShotPrompt(title, scene.narration, beat.text, i, beats.size, beatCast, editorNotes, heroOf(storyGraph, scene.segmentId), style)
                 } else {
                     buildBeatPrompt(
                         title, scene.narration, beat.text, i, beats.size, cast, editorNotes, previous?.moment, heroOf(storyGraph, scene.segmentId), style,
@@ -182,7 +193,7 @@ class InteractiveQuestionImageService(
                 val continuity = if (shot) null else previous
                 val bytes = generateWithRetry(
                     prompt,
-                    listOfNotNull(continuity?.picture) + references,
+                    listOfNotNull(continuity?.picture) + beatReferences,
                     if (continuity != null) CONTINUITY_NOTE else REFERENCE_NOTE,
                 )
                 val key = bytes?.let { storeImage(storyId, "${scene.segmentId}__pic_${i + 1}", it) }
@@ -299,7 +310,7 @@ class InteractiveQuestionImageService(
         root.path("segments").path(segmentId).path(PICTURE_SHOTS_FIELD).takeIf { it.isArray }
             ?.mapNotNull { s ->
                 val prompt = s.path("prompt").asText("").trim().takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                NarrationBeat(prompt.take(SHOT_PROMPT_MAX_CHARS), s.path("at").asDouble(0.0).coerceIn(0.0, 1.0))
+                NarrationBeat(prompt.take(SHOT_PROMPT_MAX_CHARS), s.path("at").asDouble(0.0).coerceIn(0.0, 1.0), castIds(s))
             }
             ?.sortedBy { it.at }
             ?.take(MAX_PICTURES_PER_SCENE)
@@ -509,9 +520,10 @@ class InteractiveQuestionImageService(
      * Pictures of the playable characters (in order), sent with every picture so they always look the same: the
      * portrait, else a pose picture (front turntable view, then the thinking pose) for stories drawn only in poses.
      */
-    private fun characterReferences(story: LibraryStory): List<ByteArray> =
+    private fun characterReferences(story: LibraryStory, only: Set<String>? = null): List<ByteArray> =
         readGraph(story).path("characters").takeIf { it.isArray }
             ?.filter { !it.path("companion").asBoolean(false) }
+            ?.filter { only == null || it.path("id").asText("").trim().lowercase() in only }
             ?.mapNotNull { c ->
                 sequenceOf(
                     c.path("imageUrl").asText(""),
@@ -649,12 +661,22 @@ class InteractiveQuestionImageService(
      * The story's characters ("name: about"), so every picture draws them the same way. The companion (Tamixa) is left
      * out: she appears on top of the pictures in the app, not inside them.
      */
-    private fun castDescription(story: LibraryStory): String? {
+    /**
+     * A picture's `cast`: the ids of the characters in it (lower case). Null when the field is missing, so the picture
+     * gets every playable character as before; an empty list means no main character is in the picture.
+     */
+    private fun castIds(node: com.fasterxml.jackson.databind.JsonNode): Set<String>? =
+        node.path(CAST_FIELD).takeIf { it.isArray }
+            ?.mapNotNull { it.asText("").trim().lowercase().takeIf { id -> id.isNotEmpty() } }
+            ?.toSet()
+
+    private fun castDescription(story: LibraryStory, only: Set<String>? = null): String? {
         val raw = story.interactiveGraphJson ?: return null
         val characters = runCatching { objectMapper.readTree(raw) }.getOrNull()?.path("characters")
             ?.takeIf { it.isArray } ?: return null
         return characters.mapNotNull { c ->
             if (c.path("companion").asBoolean(false)) return@mapNotNull null
+            if (only != null && c.path("id").asText("").trim().lowercase() !in only) return@mapNotNull null
             val name = clean(c.path("name").asText("")).takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val look = lookOf(c)
             if (look.isBlank()) name else "$name: $look"
@@ -949,6 +971,8 @@ class InteractiveQuestionImageService(
 
         /** Optional editor-written shots per scene (`segments.{id}.pictureShots: [{at, prompt}]`), see pictureShots. */
         private const val PICTURE_SHOTS_FIELD = "pictureShots"
+        /** On a written shot or a choice: ids of the characters in that picture (only their portraits are sent). */
+        private const val CAST_FIELD = "cast"
         private const val SHOT_PROMPT_MAX_CHARS = 1000
 
         /** Every story character is one individual: the model otherwise sometimes draws the bird (or a person) twice. */
@@ -987,7 +1011,8 @@ class InteractiveQuestionImageService(
         private val SENTENCE_END = Regex("(?<=[.!?।])\\s+")
 
         /** A moment of a scene: its text and where it starts, as a fraction (0..1) of the narration. */
-        data class NarrationBeat(val text: String, val at: Double)
+        /** [cast]: ids of the characters in this picture (a written shot's `cast`); null = every playable character. */
+        data class NarrationBeat(val text: String, val at: Double, val cast: Set<String>? = null)
 
         /**
          * Splits [narration] into at most [count] moments of whole sentences with about the same length, so each

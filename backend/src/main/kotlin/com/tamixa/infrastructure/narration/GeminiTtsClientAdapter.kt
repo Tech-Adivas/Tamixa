@@ -78,8 +78,16 @@ class GeminiTtsClientAdapter(
         return Mp3Joiner.join(mp3Parts)
     }
 
-    internal fun voiceFor(voiceProfile: String): String =
-        if (voiceProfile.trim().equals("companion", ignoreCase = true)) companionVoice else narratorVoice
+    /**
+     * The Gemini voice for [voiceProfile]: "companion" = the companion voice, "voice:<Name>" = that prebuilt voice
+     * (a story's own narrator, see [com.tamixa.application.narration.InteractiveEpisodeAdminService]), else the narrator.
+     */
+    internal fun voiceFor(voiceProfile: String): String {
+        val profile = voiceProfile.trim()
+        if (profile.equals("companion", ignoreCase = true)) return companionVoice
+        storyVoiceName(profile)?.let { return it }
+        return narratorVoice
+    }
 
     /**
      * How to read the text, as one short "Say in a … voice:" line before it — the form Gemini TTS treats as a reading
@@ -158,6 +166,15 @@ class GeminiTtsClientAdapter(
         private const val MIN_SECONDS = 8
         /** Slower than any real reading, so a genuine slow narration never trips the limit. */
         private const val SLOWEST_CHARS_PER_SECOND = 4
+
+        /** Voice profile prefix naming a story's own prebuilt Gemini voice, e.g. "voice:Leda". */
+        const val STORY_VOICE_PREFIX = "voice:"
+        private val VOICE_NAME = Regex("[A-Za-z]{2,30}")
+
+        /** The voice name in a "voice:<Name>" profile, or null (any other profile, or an odd name). */
+        fun storyVoiceName(profile: String): String? =
+            profile.trim().takeIf { it.startsWith(STORY_VOICE_PREFIX, ignoreCase = true) }
+                ?.substring(STORY_VOICE_PREFIX.length)?.trim()?.takeIf { VOICE_NAME.matches(it) }
 
         fun languageName(code: String): String = when (code.trim().lowercase().substringBefore('-').substringBefore('_')) {
             "ta" -> "Tamil"

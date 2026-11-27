@@ -361,6 +361,10 @@ app:
     # HMAC secret for signed links to cloned-voice audio via /audio (required in production, same on every instance)
     link-signing-secret: ${AUDIO_LINK_SIGNING_SECRET:}
     link-expiry-minutes: ${AUDIO_LINK_EXPIRY_MINUTES:360}
+    # Disk copies of narration served by GET /audio, so each file comes from S3 once per instance instead of on every
+    # play (blank = off). Production: a persistent volume path, e.g. /var/cache/tamixa/audio. Versioned by the URL's ?v=.
+    proxy-cache-dir: ${AUDIO_PROXY_CACHE_DIR:}
+    proxy-cache-max-mb: ${AUDIO_PROXY_CACHE_MAX_MB:2048}
   storage:
     type: ${STORAGE_TYPE:s3}
     # S3_BUCKET: bucket name (e.g. tamixa-audio) OR Access Point ARN (e.g. arn:aws:s3:us-east-1:ACCOUNT:accesspoint/name)

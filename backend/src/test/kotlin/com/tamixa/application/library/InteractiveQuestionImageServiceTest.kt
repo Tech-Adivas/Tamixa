@@ -284,6 +284,39 @@ class InteractiveQuestionImageServiceTest {
     }
 
     @Test
+    fun `a shot with a cast gets only those characters' portraits and looks, a shot without keeps all`() {
+        val graphJson = """
+            {"startSegmentId":"s1","characters":[
+               {"id":"king","name":"Arul","appearance":"young king in blue","imageUrl":"/api/v1/covers/interactive_images/7/character_king.jpg"},
+               {"id":"keechu","name":"Keechu","appearance":"small blue bird","imageUrl":"/api/v1/covers/interactive_images/7/character_keechu.jpg"}],
+             "segments":{"s1":{"text":"The king pushes the rock. Keechu watches.","audioUrl":"","choices":[],
+               "pictureShots":[{"at":0.0,"cast":["King"],"prompt":"The king pushes the boulder alone at night."},
+                               {"at":0.5,"prompt":"The king and Keechu look at the rock."}]}}}
+        """.trimIndent()
+        val proxy: com.tamixa.application.port.ProxyStoragePort = mock()
+        whenever(proxy.getObject("interactive_images/7/character_king.jpg")).thenReturn(byteArrayOf(11))
+        whenever(proxy.getObject("interactive_images/7/character_keechu.jpg")).thenReturn(byteArrayOf(22))
+        val withPortraits = InteractiveQuestionImageService(repository, imageGeneration, imageStorage, mapper, proxy)
+        whenever(repository.findById(7)).thenReturn(story(graphJson))
+        whenever(imageGeneration.generateStoryScene(any(), any())).thenReturn(byteArrayOf(1))
+        whenever(imageStorage.storeInteractiveSegmentImage(eq(7L), any(), any()))
+            .thenAnswer { "interactive_images/7/${it.getArgument<String>(1)}.png" }
+
+        withPortraits.generateScenePictures(7, listOf("s1"), null, null)
+
+        val prompts = argumentCaptor<String>()
+        val refs = argumentCaptor<List<ByteArray>>()
+        verify(imageGeneration, times(2)).generateStoryScene(prompts.capture(), refs.capture())
+        // Shot 1 names only the king (ids match case-insensitively): only his portrait and look are sent.
+        assertEquals(listOf(listOf(11.toByte())), refs.firstValue.map { it.toList() })
+        assertTrue(prompts.firstValue.contains("Arul: young king in blue"))
+        assertFalse(prompts.firstValue.contains("Keechu: small blue bird"))
+        // Shot 2 has no cast: every playable character, as before.
+        assertEquals(listOf(listOf(11.toByte()), listOf(22.toByte())), refs.secondValue.map { it.toList() })
+        assertTrue(prompts.secondValue.contains("Keechu: small blue bird"))
+    }
+
+    @Test
     fun `narrationBeats never makes more moments than sentences`() {
         assertEquals(2, InteractiveQuestionImageService.narrationBeats("Short one. Short two.", 4).size)
         assertEquals(1, InteractiveQuestionImageService.narrationBeats("Just one sentence", 3).size)

@@ -20,6 +20,8 @@ class InteractiveEpisodeAdminService(
     private val narrationLLMPort: NarrationLLMPort,
     private val objectMapper: ObjectMapper,
     private val appProperties: AppProperties,
+    private val audioProxyCache: com.tamixa.application.stream.AudioProxyCache =
+        com.tamixa.application.stream.AudioProxyCache(appProperties),
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -103,7 +105,12 @@ class InteractiveEpisodeAdminService(
             throw IllegalArgumentException("At least one segment is required for audio generation")
         }
         val audioTag = audioKeyTag(root)
-        log.info("Interactive segment audio batch storyId={} lang={} segmentCount={} tag={}", storyId, safeLang, segments.size, audioTag)
+        // A story may name its own narrator (graph root "narratorVoice", a prebuilt Gemini voice such as "Leda"):
+        // the default narration of this story then uses it, other stories keep the configured narrator.
+        val storyVoice = root.path(NARRATOR_VOICE_FIELD).asText("").trim()
+            .takeIf { safeVoiceProfile == "default" && STORY_VOICE_NAME.matches(it) }
+        val ttsVoiceProfile = storyVoice?.let { "voice:$it" } ?: safeVoiceProfile
+        log.info("Interactive segment audio batch storyId={} lang={} segmentCount={} tag={} storyVoice={}", storyId, safeLang, segments.size, audioTag, storyVoice)
         val generated = mutableListOf<SegmentAudioResult>()
         val skipped = mutableListOf<SegmentAudioResult>()
         val failed = mutableListOf<SegmentAudioResult>()
@@ -131,7 +138,7 @@ class InteractiveEpisodeAdminService(
             }
             try {
                 val ssml = ssmlBuilder.buildSSML(rawText, safeLang, story.age.coerceIn(1, 21), toneMode)
-                val bytes = ttsService.synthesize(ssml, safeLang, safeVoiceProfile)
+                val bytes = ttsService.synthesize(ssml, safeLang, ttsVoiceProfile)
                     ?: throw IllegalStateException("TTS provider returned empty audio")
                 val key = audioStorageService.uploadNarrationAudio(
                     storyId,
@@ -142,7 +149,11 @@ class InteractiveEpisodeAdminService(
                 // Store the full CDN URL (e.g. https://d1ga398w5nxxhc.cloudfront.net/stories/...)
                 // when INTERACTIVE_AUDIO_CDN_BASE_URL is configured, otherwise fall back to the
                 // backend audio proxy URL. CloudFront URLs don't expire so they are safe to store in DB.
-                val publicUrl = resolvePublicAudioUrl(key)
+                // Re-recording reuses the key, so the URL carries a new ?v=: phones, the CDN and the /audio disk
+                // cache then never play the old take, and may keep this one for good.
+                val version = com.tamixa.application.stream.AudioProxyCache.newVersion()
+                audioProxyCache.put(key, version, bytes)
+                val publicUrl = resolvePublicAudioUrl(key) + "?v=" + version
                 (segmentNode as ObjectNode).put("audioUrl", publicUrl)
                 generated += SegmentAudioResult(segmentId = sid, audioUrl = publicUrl, status = "GENERATED")
             } catch (e: Exception) {
@@ -568,3 +579,7 @@ private const val SEGMENT_NARRATION_MAX_TOKENS = 3_000
 /** Graph root field holding the story's audio file tag (see InteractiveEpisodeAdminService.audioKeyTag). */
 private const val AUDIO_KEY_TAG_FIELD = "audioKeyTag"
 private val AUDIO_KEY_TAG = Regex("[a-z0-9]{6,32}")
+
+/** Graph root field naming the story's own narrator voice (a prebuilt Gemini voice name, e.g. "Leda"). */
+private const val NARRATOR_VOICE_FIELD = "narratorVoice"
+private val STORY_VOICE_NAME = Regex("[A-Za-z]{2,30}")

@@ -83,6 +83,9 @@ class GeminiTtsClientAdapterTest {
         assertThat(adapter().voiceFor("companion")).isEqualTo("Leda")
         assertThat(adapter().voiceFor("calm")).isEqualTo("Sulafat")
         assertThat(adapter(companion = "").voiceFor("companion")).isEqualTo("Sulafat")
+        // A story's own narrator ("voice:<Name>"); an odd name falls back to the narrator.
+        assertThat(adapter().voiceFor("voice:Leda")).isEqualTo("Leda")
+        assertThat(adapter().voiceFor("voice:Le da!")).isEqualTo("Sulafat")
     }
 
     @Test

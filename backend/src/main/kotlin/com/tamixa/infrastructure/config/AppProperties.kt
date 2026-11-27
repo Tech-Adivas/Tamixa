@@ -534,7 +534,15 @@ data class AppProperties(
          */
         val linkSigningSecret: String = "",
         /** How long a signed cloned-voice audio link stays valid. */
-        val linkExpiryMinutes: Long = 360
+        val linkExpiryMinutes: Long = 360,
+        /**
+         * Local folder where GET /audio keeps a copy of each narration file after its first download from storage
+         * (and of newly generated audio), so later plays and the player's range requests don't go back to S3.
+         * Blank = off. See [com.tamixa.application.stream.AudioProxyCache].
+         */
+        val proxyCacheDir: String = "",
+        /** Size limit of [proxyCacheDir] in MB; least recently used files are deleted above it. */
+        val proxyCacheMaxMb: Long = 2048,
     )
 
     /** CDN/signed URLs: S3 presigned URLs (10 min expiry). Not a data class: includes derived [effectiveS3Bucket]. */

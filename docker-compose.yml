@@ -164,6 +164,9 @@ services:
       ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
       # Audio stream fallback: use 10.0.2.2 for Android emulator
       AUDIO_PUBLIC_BASE_URL: ${AUDIO_PUBLIC_BASE_URL:-http://localhost:8080}
+      # Disk copies of narration served by /audio: each file comes from S3 once, not on every play (blank = off)
+      AUDIO_PROXY_CACHE_DIR: ${AUDIO_PROXY_CACHE_DIR:-/var/cache/tamixa/audio}
+      AUDIO_PROXY_CACHE_MAX_MB: ${AUDIO_PROXY_CACHE_MAX_MB:-2048}
       # S3 storage
       STORAGE_TYPE: ${STORAGE_TYPE:-s3}
       S3_BUCKET: ${S3_BUCKET:-tamixa-audio}
@@ -180,6 +183,7 @@ services:
       - "${SERVER_PORT:-8080}:8080"
     volumes:
       - ./.cursor:/workspace-debug:rw
+      - audio_cache:/var/cache/tamixa/audio
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 15s
@@ -244,3 +248,4 @@ volumes:
   postgres_data:
   redis_data:
   local_s3_data:
+  audio_cache:

@@ -69,4 +69,20 @@ class InteractiveSegmentAudioKeyTest {
         verify(storage, times(2)).uploadNarrationAudio(eq(78L), eq("en"), again.capture(), any())
         assertThat(again.allValues).containsExactly("interactive_s1_default_$tag", "interactive_s2_default_$tag")
     }
+
+    @Test
+    fun `a story's own narrator voice is used for its default narration, file names stay the same`() {
+        whenever(repository.findById(78)).thenReturn(story())
+        whenever(ssml.buildSSML(any(), any(), any(), any())).thenReturn("<speak>x</speak>")
+        whenever(tts.synthesize(any(), any(), any())).thenReturn(byteArrayOf(1))
+        whenever(storage.uploadNarrationAudio(eq(78L), any(), any(), any())).thenAnswer { "stories/78/ta/${it.getArgument<String>(2)}.mp3" }
+        val withVoice = graph.replaceFirst("{", """{"narratorVoice":"Leda","audioKeyTag":"abc123def0",""")
+
+        service.generateSegmentAudio(78, "ta", "default", withVoice, inputs())
+
+        verify(tts, times(2)).synthesize(any(), eq("ta"), eq("voice:Leda"))
+        val names = argumentCaptor<String>()
+        verify(storage, times(2)).uploadNarrationAudio(eq(78L), eq("ta"), names.capture(), any())
+        assertThat(names.allValues).containsExactly("interactive_s1_default_abc123def0", "interactive_s2_default_abc123def0")
+    }
 }

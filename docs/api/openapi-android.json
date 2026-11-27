@@ -1920,6 +1920,20 @@
         "required" : [ "bestStars", "completions", "levelKey" ],
         "type" : "object"
       },
+      "GenerateCoverClipRequest" : {
+        "properties" : {
+          "motionNote" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "overwrite" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "overwrite" ],
+        "type" : "object"
+      },
       "GenerateSceneClipsRequest" : {
         "properties" : {
           "maxClips" : {
