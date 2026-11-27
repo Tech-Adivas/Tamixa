@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useParams, usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
-import { api, getApiBaseUrl, reconcileAdminAuthCookie, refreshTokensIfNeeded } from "@/lib/api";
+import { api, reconcileAdminAuthCookie, refreshTokensIfNeeded } from "@/lib/api";
 import type { CreateLibraryStoryRequest, LibraryStorySummary } from "@/types/api";
 import {
   STORY_CATEGORIES,
@@ -39,14 +38,13 @@ import {
 } from "@/lib/library-story-workflow";
 import { parseJsonStoryContent, resolveLibraryStoryEditorBody } from "@/lib/utils";
 import { lintInteractiveGraphJson } from "@/lib/interactive-graph-lint";
-import { outlineInteractiveGraphJson } from "@/lib/interactive-graph-outline";
 import {
   DIGITAL_SAFETY_INTERACTIVE_GRAPH_TEMPLATE,
   DIGITAL_SAFETY_SIMULATOR_POST_MISSION,
   DIGITAL_SAFETY_SIMULATOR_THEME,
   getDefaultDecisionJournalUrl,
 } from "@/lib/edu-simulator-template";
-import { SIMULATOR_THEME_PREFIX, validateInteractiveStoryCategory } from "@/lib/story-interactive-conventions";
+import { validateInteractiveStoryCategory } from "@/lib/story-interactive-conventions";
 import { validateInteractiveSegmentUrls } from "@/lib/interactive-segment-audio-url";
 import {
   ADMIN_LIBRARY_PIPELINE_POLL_FIRST_MS,
@@ -70,7 +68,6 @@ import {
 } from "@/lib/library-story-admin-constants";
 import {
   mergeSegmentImageUrls,
-  parseInteractiveSegments,
   segmentStudioActivityMessage,
   type SegmentStudioActivity,
 } from "@/lib/library-story-segment-studio";
@@ -80,7 +77,6 @@ import {
   ImagePlus,
   Sparkles,
   RefreshCw,
-  ExternalLink,
   Braces,
   LayoutTemplate,
   FileText,
@@ -98,21 +94,21 @@ import {
   StoryWorkflowStepFooter,
   EDIT_LIBRARY_STORY_WORKFLOW_STEPS,
 } from "@/components/story-workflow-stepper";
-import { StoryReviewStepPanel, StoryNarrationStepPanel } from "@/components/story-workflow-contextual-panels";
-
-function stringifyInteractiveGraphOverlay(raw: unknown): string {
-  if (raw == null) return "";
-  if (typeof raw === "string") return raw;
-  try {
-    return JSON.stringify(raw, null, 2);
-  } catch {
-    return "";
-  }
-}
-
-function isSimulatorTheme(theme: string | null | undefined): boolean {
-  return (theme?.trim() ?? "").startsWith(SIMULATOR_THEME_PREFIX);
-}
+import {
+  countWords,
+  segmentStudioLanguageFor,
+  stringifyInteractiveGraphOverlay,
+  syncSegmentScripts,
+} from "@/features/stories/story-form-helpers";
+import { useInteractiveGraphChecks } from "@/features/stories/use-interactive-graph-checks";
+import { CoverStep } from "@/features/stories/edit-steps/cover-step";
+import {
+  BulkQueueCard,
+  NarrationStepCard,
+  nextStepLabel,
+  ReviewStepCard,
+  SubmitStepCard,
+} from "@/features/stories/edit-steps/workflow-step-cards";
 
 function sourceLangLabel(code: string): string {
   return LIBRARY_SOURCE_LANGUAGE_OPTIONS.find((l) => l.code === code)?.label?.replace(/ \(recommended\)/, "") ?? code;
@@ -273,30 +269,6 @@ function renderInlineFieldDiff(beforeValue: string, afterValue: string) {
 }
 
 /** Resolve cover URL: relative paths get API base (e.g. /api/v1/covers/... → full API URL). */
-function resolveCoverSrc(coverImageUrl: string | null | undefined): string | null {
-  if (!coverImageUrl?.trim()) return null;
-  const u = coverImageUrl.trim();
-  if (u.startsWith("http://") || u.startsWith("https://")) return u;
-  const base = getApiBaseUrl();
-  if (base) return u.startsWith("/") ? `${base}${u}` : `${base}/${u}`;
-  return u.startsWith("/") ? u : null; // SSR: relative path, same-origin
-}
-
-function CoverImageWithFallback({ src }: { src: string }) {
-  const [errored, setErrored] = useState(false);
-  if (errored) return <span className="text-3xl opacity-50">📖</span>;
-  return (
-    <Image
-      src={src}
-      alt="Story cover"
-      fill
-      unoptimized
-      className="object-cover rounded-lg"
-      onError={() => setErrored(true)}
-    />
-  );
-}
-
 const WORKFLOW_STEP_COUNT = EDIT_LIBRARY_STORY_WORKFLOW_STEPS.length;
 
 /** Keys on pipeline-status payload that are not per-language stage strings. */
@@ -335,9 +307,7 @@ export default function EditLibraryStoryPage() {
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<CreateLibraryStoryRequest | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [coverGenerating, setCoverGenerating] = useState(false);
   const [coverCustomPrompt, setCoverCustomPrompt] = useState("");
-  const [coverRefreshKey, setCoverRefreshKey] = useState(0);
   const [coverVideoUrl, setCoverVideoUrl] = useState<string | null>(null);
   const [rephrasing, setRephrasing] = useState(false);
   const [rephraseSuggestion, setRephraseSuggestion] = useState<{
@@ -413,53 +383,21 @@ export default function EditLibraryStoryPage() {
   const regenerateBlockedForRole =
     regenerateGate.locked && !regenerateGate.lockApproved && !elevatedAdmin;
 
-  const wordCount = form?.content
-    ? form.content.split(/\s+/).filter((w) => w.trim()).length
-    : 0;
-  const interactiveGraphLint = useMemo(() => {
-    const ig = form?.interactiveGraph?.trim();
-    if (!ig) return { ok: true as const, errors: [] as string[] };
-    return lintInteractiveGraphJson(ig);
-  }, [form?.interactiveGraph]);
-  const interactiveCategoryHint = useMemo(() => {
-    const ig = form?.interactiveGraph?.trim();
-    if (!ig || !interactiveGraphLint.ok) return null;
-    return validateInteractiveStoryCategory(form?.theme, ig);
-  }, [form?.theme, form?.interactiveGraph, interactiveGraphLint.ok]);
-  const interactiveGraphOutline = useMemo(() => {
-    const ig = form?.interactiveGraph?.trim();
-    if (!ig || !interactiveGraphLint.ok) return null;
-    return outlineInteractiveGraphJson(ig);
-  }, [form?.interactiveGraph, interactiveGraphLint.ok]);
-  const simulatorSelected = useMemo(() => isSimulatorTheme(form?.theme), [form?.theme]);
-  const interactiveGraphRequiredError = useMemo(() => {
-    if (!simulatorSelected) return null;
-    if (!form?.interactiveGraph?.trim()) {
-      return 'Simulator stories require "Interactive graph (JSON)".';
-    }
-    return null;
-  }, [simulatorSelected, form?.interactiveGraph]);
-  const interactiveSegmentUrlErrors = useMemo(() => {
-    const ig = form?.interactiveGraph?.trim();
-    if (!ig || !interactiveGraphLint.ok) return [];
-    return validateInteractiveSegmentUrls(ig);
-  }, [form?.interactiveGraph, interactiveGraphLint.ok]);
-  const interactiveSegments = useMemo(
-    () => parseInteractiveSegments(form?.interactiveGraph),
-    [form?.interactiveGraph]
-  );
-  const simulatorSegmentsMissingAudio = useMemo(
-    () => interactiveSegments.filter((s) => !s.audioUrl?.trim()),
-    [interactiveSegments]
-  );
-  const simulatorSubmitBlockedByAudio =
-    simulatorSelected && interactiveSegments.length > 0 && simulatorSegmentsMissingAudio.length > 0;
+  const wordCount = countWords(form?.content);
+  const {
+    lint: interactiveGraphLint,
+    categoryHint: interactiveCategoryHint,
+    outline: interactiveGraphOutline,
+    simulatorSelected,
+    requiredError: interactiveGraphRequiredError,
+    segmentUrlErrors: interactiveSegmentUrlErrors,
+    segments: interactiveSegments,
+    missingAudio: simulatorSegmentsMissingAudio,
+    submitBlockedByAudio: simulatorSubmitBlockedByAudio,
+  } = useInteractiveGraphChecks(form?.interactiveGraph, form?.theme);
   /** TTS / script fill language for the graph being edited (locale-specific overlays use that locale code). */
   const segmentStudioLanguage = useMemo(
-    () =>
-      interactiveGraphEditLocale === INTERACTIVE_GRAPH_MASTER_LOCALE_KEY
-        ? (form?.language ?? DEFAULT_LIBRARY_SOURCE_LANGUAGE).toLowerCase()
-        : interactiveGraphEditLocale.toLowerCase(),
+    () => segmentStudioLanguageFor(interactiveGraphEditLocale, form?.language),
     [form?.language, interactiveGraphEditLocale]
   );
   /** LLM context for graph/script tools: master body, or the translation tab matching Graph locale when non-empty. */
@@ -520,13 +458,7 @@ export default function EditLibraryStoryPage() {
   );
 
   useEffect(() => {
-    setSegmentScripts((prev) => {
-      const next: Record<string, string> = {};
-      for (const seg of interactiveSegments) {
-        next[seg.id] = prev[seg.id]?.trim() ? prev[seg.id] : seg.text;
-      }
-      return next;
-    });
+    setSegmentScripts((prev) => syncSegmentScripts(prev, interactiveSegments));
   }, [interactiveSegments]);
 
   useEffect(() => {
@@ -2610,198 +2542,40 @@ export default function EditLibraryStoryPage() {
           )}
 
           {workflowStep === 2 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold">Cover</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  After scripts are synced on the previous step, add the poster. AI-generated or paste a URL — same controls as
-                  before, moved here so cover comes <strong>after</strong> language sync.
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <Input
-                  value={form.coverImageUrl ?? ""}
-                  onChange={(e) => setForm((f) => (f ? { ...f, coverImageUrl: e.target.value || null } : f))}
-                  placeholder="URL or generate below"
-                  className="rounded-lg h-9 text-sm"
-                />
-                <div className="space-y-1.5">
-                  <Label htmlFor="cover-custom-prompt-main" className="text-xs font-medium">
-                    Custom cover instructions (optional)
-                  </Label>
-                  <textarea
-                    id="cover-custom-prompt-main"
-                    className="w-full min-h-[88px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                    placeholder="e.g. Warmer evening light; show the river in the background; keep characters younger…"
-                    value={coverCustomPrompt}
-                    onChange={(e) => setCoverCustomPrompt(e.target.value.slice(0, 8000))}
-                    disabled={coverGenerating || !id}
-                    maxLength={8000}
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Standard Tamixa cover template is always applied first; your text is appended. {coverCustomPrompt.length}
-                    /8000 characters.
-                  </p>
-                </div>
-                <div className="flex gap-2 flex-wrap">
-                  {id && (
-                    <Button asChild type="button" variant="outline" size="sm">
-                      <Link href={`/dashboard/stories/${id}/slideshow`}>Story slideshow</Link>
-                    </Button>
-                  )}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={coverGenerating || !id}
-                    onClick={async () => {
-                      if (!id) return;
-                      setCoverGenerating(true);
-                      try {
-                        const hasCover = !!(form.coverImageUrl?.trim() || coverVideoUrl?.trim());
-                        const updated = await api.admin.regenerateLibraryStoryCover(
-                          id,
-                          hasCover,
-                          coverCustomPrompt.trim() || null,
-                          { title: form.title, content: form.content }
-                        );
-                        setForm((f) =>
-                          f ? { ...f, coverImageUrl: updated?.coverImageUrl?.trim() ?? f.coverImageUrl ?? "" } : f
-                        );
-                        setCoverVideoUrl(updated?.coverVideoUrl ?? null);
-                        setCoverRefreshKey(Date.now());
-                        showSuccess("Generate cover", hasCover ? "New cover generated." : "Cover generated.");
-                      } catch (e) {
-                        showError("Failed", e instanceof Error ? e.message : "Generate cover failed");
-                      } finally {
-                        setCoverGenerating(false);
-                      }
-                    }}
-                  >
-                    <ImagePlus className="h-3.5 w-3.5 mr-1" />
-                    {coverGenerating ? "Generating…" : "Generate cover"}
-                  </Button>
-                </div>
-                {(form.coverImageUrl?.trim() || coverVideoUrl) && (
-                  <div className="space-y-2 pt-1">
-                    {coverVideoUrl?.trim() && (
-                      <div className="relative aspect-video max-w-xl rounded-lg border bg-muted/30 overflow-hidden">
-                        {coverVideoUrl.includes(".gif") ? (
-                          <Image
-                            key={coverRefreshKey}
-                            src={`${resolveCoverSrc(coverVideoUrl) ?? coverVideoUrl}?t=${coverRefreshKey}`}
-                            alt="Animated"
-                            fill
-                            unoptimized
-                            className="object-cover"
-                          />
-                        ) : (
-                          <video
-                            key={coverRefreshKey}
-                            src={resolveCoverSrc(coverVideoUrl) ?? coverVideoUrl}
-                            className="w-full h-full object-cover"
-                            controls
-                            loop
-                            muted
-                            playsInline
-                          />
-                        )}
-                      </div>
-                    )}
-                    {form.coverImageUrl?.trim() && (
-                      <div className="relative aspect-video max-w-xl rounded-lg border bg-muted/30 overflow-hidden">
-                        <CoverImageWithFallback
-                          key={coverRefreshKey}
-                          src={`${resolveCoverSrc(form.coverImageUrl) ?? form.coverImageUrl}?t=${coverRefreshKey}`}
-                        />
-                      </div>
-                    )}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+            <CoverStep
+              storyId={id}
+              title={form.title}
+              content={form.content}
+              coverImageUrl={form.coverImageUrl}
+              coverVideoUrl={coverVideoUrl}
+              customPrompt={coverCustomPrompt}
+              onCustomPromptChange={setCoverCustomPrompt}
+              onCoverImageUrlChange={(url) => setForm((f) => (f ? { ...f, coverImageUrl: url } : f))}
+              onCoverGenerated={(updated) => {
+                setForm((f) =>
+                  f ? { ...f, coverImageUrl: updated?.coverImageUrl?.trim() ?? f.coverImageUrl ?? "" } : f
+                );
+                setCoverVideoUrl(updated?.coverVideoUrl ?? null);
+              }}
+            />
           )}
 
-          {workflowStep === 3 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold">Save &amp; submit for review</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  When content, languages, and cover are ready, save a draft or send the story to the review queue. Use the
-                  actions in the right column.
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm text-muted-foreground">
-                <ul className="list-disc space-y-1 pl-5">
-                  <li>
-                    <strong>Save draft</strong> keeps the story in your library without sending it to review.
-                  </li>
-                  <li>
-                    <strong>Submit for review</strong> moves it to <strong>Story for review</strong> for an approver.
-                  </li>
-                  <li>Wait for any running pipeline to finish before submitting (or use Refresh content first).</li>
-                </ul>
-              </CardContent>
-            </Card>
-          )}
+          {workflowStep === 3 && <SubmitStepCard />}
 
           {workflowStep === 4 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold">Story for review</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Review this story here, or use the <strong>Story for review</strong> tab when you are working through many
-                  titles at once.
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {id != null && !Number.isNaN(id) ? (
-                  <StoryReviewStepPanel
-                    storyId={id}
-                    onGoToSubmitStep={() => setWorkflowStep(3)}
-                    onStoryRefresh={() => void loadStoryContent(id)}
-                  />
-                ) : null}
-                <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href="/dashboard/stories/approve">
-                      Open full Review tab <ExternalLink className="h-3.5 w-3.5 ml-1 opacity-70" />
-                    </Link>
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  After approval, use the <strong>Narration</strong> step or the Narration tab → <strong>Generate audio</strong> unless your backend has <code className="text-xs">AUTO_TTS_ON_APPROVE=true</code>.
-                </p>
-              </CardContent>
-            </Card>
+            <ReviewStepCard
+              storyId={id}
+              onGoToStep={() => setWorkflowStep(3)}
+              onStoryRefresh={() => id != null && void loadStoryContent(id)}
+            />
           )}
 
           {workflowStep === 5 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold">Narration (audio)</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Generate or monitor TTS for <strong>this story</strong> below, or open the <strong>Narration</strong> tab for
-                  the full approved queue.
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {id != null && !Number.isNaN(id) ? (
-                  <StoryNarrationStepPanel
-                    storyId={id}
-                    onGoToReviewStep={() => setWorkflowStep(4)}
-                    onStoryRefresh={() => void loadStoryContent(id)}
-                  />
-                ) : null}
-                <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href="/dashboard/stories/to-speech">
-                      Open full Narration tab <ExternalLink className="h-3.5 w-3.5 ml-1 opacity-70" />
-                    </Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <NarrationStepCard
+              storyId={id}
+              onGoToStep={() => setWorkflowStep(4)}
+              onStoryRefresh={() => id != null && void loadStoryContent(id)}
+            />
           )}
         </div>
 
@@ -3031,35 +2805,19 @@ export default function EditLibraryStoryPage() {
           )}
 
           {workflowStep === 4 && (
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">Bulk queue</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button variant="outline" className="w-full" size="sm" asChild>
-                <Link href="/dashboard/stories/approve">
-                  All stories — Review <ExternalLink className="h-3.5 w-3.5 ml-1 opacity-70" />
-                </Link>
-              </Button>
-              <p className="text-xs text-muted-foreground">Use when you are clearing the whole review list, not only this title.</p>
-            </CardContent>
-          </Card>
+            <BulkQueueCard
+              href="/dashboard/stories/approve"
+              label="All stories — Review"
+              note="Use when you are clearing the whole review list, not only this title."
+            />
           )}
 
           {workflowStep === 5 && (
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">Bulk queue</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button variant="outline" className="w-full" size="sm" asChild>
-                <Link href="/dashboard/stories/to-speech">
-                  All stories — Narration <ExternalLink className="h-3.5 w-3.5 ml-1 opacity-70" />
-                </Link>
-              </Button>
-              <p className="text-xs text-muted-foreground">Use when batching audio work across many approved stories.</p>
-            </CardContent>
-          </Card>
+            <BulkQueueCard
+              href="/dashboard/stories/to-speech"
+              label="All stories — Narration"
+              note="Use when batching audio work across many approved stories."
+            />
           )}
         </div>
       </div>
@@ -3070,17 +2828,7 @@ export default function EditLibraryStoryPage() {
         onBack={() => setWorkflowStep(workflowStep - 1)}
         onNext={goNextWorkflowStep}
         disableNext={blockNextStepForPipeline}
-        nextLabel={
-          workflowStep === 0
-            ? "All languages"
-            : workflowStep === 1
-              ? "Cover"
-              : workflowStep === 2
-                ? "Submit"
-                : workflowStep === 3
-                  ? "Review"
-                  : "Next step"
-        }
+        nextLabel={nextStepLabel(workflowStep)}
       />
     </div>
   );

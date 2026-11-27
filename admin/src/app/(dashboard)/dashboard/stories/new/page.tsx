@@ -6,7 +6,6 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   api,
-  getApiBaseUrl,
   reconcileAdminAuthCookie,
   refreshTokensIfNeeded,
 } from "@/lib/api";
@@ -52,14 +51,13 @@ import {
   buildLibraryStoryAdminProgressSteps,
 } from "@/lib/library-story-workflow";
 import { lintInteractiveGraphJson } from "@/lib/interactive-graph-lint";
-import { outlineInteractiveGraphJson } from "@/lib/interactive-graph-outline";
 import {
   DIGITAL_SAFETY_INTERACTIVE_GRAPH_TEMPLATE,
   DIGITAL_SAFETY_SIMULATOR_POST_MISSION,
   DIGITAL_SAFETY_SIMULATOR_THEME,
   getDefaultDecisionJournalUrl,
 } from "@/lib/edu-simulator-template";
-import { SIMULATOR_THEME_PREFIX, validateInteractiveStoryCategory } from "@/lib/story-interactive-conventions";
+import { validateInteractiveStoryCategory } from "@/lib/story-interactive-conventions";
 import { validateInteractiveSegmentUrls } from "@/lib/interactive-segment-audio-url";
 import {
   ADMIN_LIBRARY_PIPELINE_POLL_FIRST_MS,
@@ -87,10 +85,18 @@ import {
   type LibraryTranslationTabFields,
 } from "@/lib/library-story-admin-constants";
 import {
-  parseInteractiveSegments,
   segmentStudioActivityMessage,
   type SegmentStudioActivity,
 } from "@/lib/library-story-segment-studio";
+import { CoverImageWithFallback } from "@/features/stories/cover-image-with-fallback";
+import {
+  countWords,
+  resolveCoverSrc,
+  segmentStudioLanguageFor,
+  stringifyInteractiveGraphOverlay,
+  syncSegmentScripts,
+} from "@/features/stories/story-form-helpers";
+import { useInteractiveGraphChecks } from "@/features/stories/use-interactive-graph-checks";
 
 const AUTOSAVE_KEY = ADMIN_STORY_DRAFT_AUTOSAVE_STORAGE_KEY;
 
@@ -102,24 +108,10 @@ function formatDraftAutosavedLabel(savedAt: number): string {
   return `${Math.floor(sec / 3600)} hr ago`;
 }
 
-function isSimulatorTheme(theme: string | null | undefined): boolean {
-  return (theme?.trim() ?? "").startsWith(SIMULATOR_THEME_PREFIX);
-}
-
 /** Survives refresh so Regenerate / Cover keep using UPDATE instead of CREATE (avoids duplicate title). */
 const ADMIN_NEW_STORY_SESSION_ID_KEY = ADMIN_NEW_LIBRARY_STORY_SESSION_STORAGE_KEY;
 /** Statuses a story can have while still being created on this page (draft + "Regenerate & sync" pipeline). */
 const NEW_STORY_RESUMABLE_STATUSES = new Set(["DRAFT", "TRANSLATING", "TRANSLATION_FAILED"]);
-
-function stringifyInteractiveGraphOverlay(raw: unknown): string {
-  if (raw == null) return "";
-  if (typeof raw === "string") return raw;
-  try {
-    return JSON.stringify(raw, null, 2);
-  } catch {
-    return "";
-  }
-}
 
 async function loadTranslationTabEntries(
   storyId: number,
@@ -201,30 +193,6 @@ async function findLibraryStoryIdByTitleIgnoreCase(title: string): Promise<numbe
   return null;
 }
 
-function resolveCoverSrc(coverImageUrl: string | null | undefined): string | null {
-  if (!coverImageUrl?.trim()) return null;
-  const u = coverImageUrl.trim();
-  if (u.startsWith("http://") || u.startsWith("https://")) return u;
-  const base = getApiBaseUrl();
-  if (base) return u.startsWith("/") ? `${base}${u}` : `${base}/${u}`;
-  return u.startsWith("/") ? u : null;
-}
-
-function CoverImageWithFallback({ src }: { src: string }) {
-  const [errored, setErrored] = useState(false);
-  if (errored) return <span className="text-3xl opacity-50">📖</span>;
-  return (
-    <Image
-      src={src}
-      alt="Story cover"
-      fill
-      unoptimized
-      className="object-cover rounded-lg"
-      onError={() => setErrored(true)}
-    />
-  );
-}
-
 /** Edit workflow: Submit step index after cover. */
 const EDIT_STEP_SUBMIT = 3;
 
@@ -279,58 +247,23 @@ export default function NewLibraryStoryPage() {
   /** Prevents parallel CREATE requests that both hit duplicate-title. */
   const ensureDraftPromiseRef = useRef<Promise<number> | null>(null);
 
-  const wordCount = form.content
-    ? form.content.split(/\s+/).filter((w) => w.trim()).length
-    : 0;
+  const wordCount = countWords(form.content);
   const isValidWordCount = wordCount >= MIN_WORD_COUNT;
 
-  const interactiveGraphLint = useMemo(() => {
-    const ig = form.interactiveGraph?.trim();
-    if (!ig) return { ok: true as const, errors: [] as string[] };
-    return lintInteractiveGraphJson(ig);
-  }, [form.interactiveGraph]);
-
-  const interactiveCategoryHint = useMemo(() => {
-    const ig = form.interactiveGraph?.trim();
-    if (!ig || !interactiveGraphLint.ok) return null;
-    return validateInteractiveStoryCategory(form.theme, ig);
-  }, [form.theme, form.interactiveGraph, interactiveGraphLint.ok]);
-
-  const interactiveGraphOutline = useMemo(() => {
-    const ig = form.interactiveGraph?.trim();
-    if (!ig || !interactiveGraphLint.ok) return null;
-    return outlineInteractiveGraphJson(ig);
-  }, [form.interactiveGraph, interactiveGraphLint.ok]);
-
-  const simulatorSelected = useMemo(() => isSimulatorTheme(form.theme), [form.theme]);
-  const interactiveGraphRequiredError = useMemo(() => {
-    if (!simulatorSelected) return null;
-    if (!form.interactiveGraph?.trim()) {
-      return 'Simulator stories require "Interactive graph (JSON)".';
-    }
-    return null;
-  }, [simulatorSelected, form.interactiveGraph]);
-  const interactiveSegmentUrlErrors = useMemo(() => {
-    const ig = form.interactiveGraph?.trim();
-    if (!ig || !interactiveGraphLint.ok) return [];
-    return validateInteractiveSegmentUrls(ig);
-  }, [form.interactiveGraph, interactiveGraphLint.ok]);
-  const interactiveSegments = useMemo(
-    () => parseInteractiveSegments(form.interactiveGraph),
-    [form.interactiveGraph]
-  );
-  const simulatorSegmentsMissingAudio = useMemo(
-    () => interactiveSegments.filter((s) => !s.audioUrl?.trim()),
-    [interactiveSegments]
-  );
-  const simulatorSubmitBlockedByAudio =
-    simulatorSelected && interactiveSegments.length > 0 && simulatorSegmentsMissingAudio.length > 0;
+  const {
+    lint: interactiveGraphLint,
+    categoryHint: interactiveCategoryHint,
+    outline: interactiveGraphOutline,
+    simulatorSelected,
+    requiredError: interactiveGraphRequiredError,
+    segmentUrlErrors: interactiveSegmentUrlErrors,
+    segments: interactiveSegments,
+    missingAudio: simulatorSegmentsMissingAudio,
+    submitBlockedByAudio: simulatorSubmitBlockedByAudio,
+  } = useInteractiveGraphChecks(form.interactiveGraph, form.theme);
 
   const segmentStudioLanguage = useMemo(
-    () =>
-      interactiveGraphEditLocale === INTERACTIVE_GRAPH_MASTER_LOCALE_KEY
-        ? (form.language ?? DEFAULT_LIBRARY_SOURCE_LANGUAGE).toLowerCase()
-        : interactiveGraphEditLocale.toLowerCase(),
+    () => segmentStudioLanguageFor(interactiveGraphEditLocale, form.language),
     [form.language, interactiveGraphEditLocale]
   );
 
@@ -352,13 +285,7 @@ export default function NewLibraryStoryPage() {
   );
 
   useEffect(() => {
-    setSegmentScripts((prev) => {
-      const next: Record<string, string> = {};
-      for (const seg of interactiveSegments) {
-        next[seg.id] = prev[seg.id]?.trim() ? prev[seg.id] : seg.text;
-      }
-      return next;
-    });
+    setSegmentScripts((prev) => syncSegmentScripts(prev, interactiveSegments));
   }, [interactiveSegments]);
 
   useEffect(() => {
