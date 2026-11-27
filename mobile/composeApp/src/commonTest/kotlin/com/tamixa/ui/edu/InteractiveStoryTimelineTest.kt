@@ -87,4 +87,18 @@ class InteractiveStoryTimelineTest {
         assertEquals(1f / 3f, t.progress(emptyList(), "a", 1f), 0.001f)
         assertEquals(1f, t.progress(listOf("a", "b"), "c", 1f), 0.001f)
     }
+
+    @Test
+    fun aFinishedSceneKeepsItsMeasuredLengthNotAGuess() {
+        val t = InteractiveStoryTimeline(graph)
+        t.noteClipSeconds("hook", 38)
+        // The player reports no length once the clip ended: that must not wipe the measurement.
+        t.noteClipSeconds("hook", null)
+        t.noteClipSeconds("hook", 0)
+        assertEquals(38, t.clipSeconds("hook"))
+        assertEquals(null, t.clipSeconds("long"))
+        // A later real measurement replaces the earlier one.
+        t.noteClipSeconds("hook", 40)
+        assertEquals(40, t.clipSeconds("hook"))
+    }
 }

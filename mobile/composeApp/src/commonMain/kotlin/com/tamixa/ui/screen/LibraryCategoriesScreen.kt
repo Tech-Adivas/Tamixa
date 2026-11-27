@@ -26,6 +26,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.TheaterComedy
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -65,13 +67,15 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /** Category screens inside the library (used by [LibraryScreen]). */
-enum class LibraryCategory { Stories, Play, LearnWithTamixa, PlayTheStory, Series }
+enum class LibraryCategory { Stories, Play, LearnWithTamixa, PlayTheStory, Rashomon, Thiraiyattam, Series }
 
 /** The story categories shown in the Categories tab grid (2 columns), in display order. Games live in Fun & Learn. */
 enum class StoryCategory { Moral, Pov, Series, LearnWithTamixa, Rhymes }
 
 /** Story category tiles shown in the Stories hub. தொடர் கதைகள் (Series) is hidden until series stories exist. */
-private val VisibleStoryCategories = StoryCategory.entries.filter { it != StoryCategory.Series }
+private val VisibleStoryCategories = StoryCategory.entries.filter {
+    it != StoryCategory.Series && (com.tamixa.ui.FunAndLearnFeature.ENABLED || it != StoryCategory.Rhymes)
+}
 
 private data class CategoryTileStyle(
     val title: () -> String,
@@ -104,8 +108,12 @@ fun LibraryCategoriesScreen(
     onOpenCategory: (StoryCategory) -> Unit,
     /** "Play the story" stories after the age filter; null hides the count. */
     playTheStoryCount: Int? = null,
-    /** Opens "Play the story"; null hides its featured tile. */
+    /** Opens முடிவெடு (decision stories); null hides its featured tile. */
     onOpenPlayTheStory: (() -> Unit)? = null,
+    /** மாற்றி யோசி (Rashomon) stories after the age filter; null hides the count. */
+    rashomonCount: Int? = null,
+    /** Opens மாற்றி யோசி; null hides its featured tile. */
+    onOpenRashomon: (() -> Unit)? = null,
     onNavigateToHome: () -> Unit,
     onNavigateToLibrary: () -> Unit,
     onNavigateToShortContent: () -> Unit,
@@ -143,8 +151,20 @@ fun LibraryCategoriesScreen(
             ) {
                 if (onOpenPlayTheStory != null) {
                     PlayTheStoryTile(
+                        title = Strings.categoryPlayTheStory(),
+                        subtitle = Strings.playTheStoryTileSubtitle(),
+                        icon = Icons.Filled.TheaterComedy,
                         badge = playTheStoryCount?.let { Strings.libraryCategoryStoryCount(it) },
                         onClick = onOpenPlayTheStory,
+                    )
+                }
+                if (onOpenRashomon != null) {
+                    PlayTheStoryTile(
+                        title = Strings.categoryRashomon(),
+                        subtitle = Strings.rashomonTileSubtitle(),
+                        icon = Icons.Filled.Groups,
+                        badge = rashomonCount?.let { Strings.libraryCategoryStoryCount(it) },
+                        onClick = onOpenRashomon,
                     )
                 }
                 // A category with stories shows its count; one known to be empty (or not wired yet) is "Coming soon".
@@ -208,12 +228,16 @@ fun LibraryCategoriesScreen(
     }
 }
 
-/** Full-width featured tile above the grid: "Play the story" (become a character, you decide). */
+/** Full-width featured tile above the grid: முடிவெடு (you decide) or மாற்றி யோசி (one event, many versions). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlayTheStoryTile(badge: String?, onClick: () -> Unit) {
-    val title = Strings.categoryPlayTheStory()
-    val subtitle = Strings.playTheStoryTileSubtitle()
+private fun PlayTheStoryTile(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    badge: String?,
+    onClick: () -> Unit,
+) {
     val shape = RoundedCornerShape(28.dp)
     Surface(
         onClick = onClick,
@@ -241,7 +265,7 @@ private fun PlayTheStoryTile(badge: String?, onClick: () -> Unit) {
                 modifier = Modifier.size(64.dp).background(Color.White.copy(alpha = 0.22f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.TheaterComedy, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
+                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
             }
             Spacer(Modifier.size(16.dp))
             Column(modifier = Modifier.weight(1f)) {

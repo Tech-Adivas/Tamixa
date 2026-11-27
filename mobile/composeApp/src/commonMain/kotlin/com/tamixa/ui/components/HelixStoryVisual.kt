@@ -44,8 +44,9 @@ internal object HoloColors {
     val GoldDeep = Color(0xFF9A6B12)
     val Cream = Color(0xFFFFF8E1)
     val Night = Color(0xFF0B1430)
-    val CardTop = Color(0xFF1B2A5C)
-    val CardBottom = Color(0xFF0F1A3D)
+    // Bright day card (2026-11-23): white to warm cream, matching the storybook.
+    val CardTop = Color(0xFFFFFFFF)
+    val CardBottom = Color(0xFFFFEFD2)
 }
 
 private const val HelixTiles = 9

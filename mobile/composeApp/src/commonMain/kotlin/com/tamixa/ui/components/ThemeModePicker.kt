@@ -36,7 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tamixa.ui.strings.AppearanceStrings
 import com.tamixa.ui.theme.HeritagePalette
-import com.tamixa.ui.theme.TwilightPalette
+import com.tamixa.ui.theme.GoldenColors
+import com.tamixa.ui.theme.MaruthamColors
 import com.tamixa.ui.theme.TamixaPastel
 import com.tamixa.ui.theme.TamixaThemeMode
 
@@ -64,46 +65,59 @@ fun ThemeModePicker(
             modifier = Modifier.semantics { heading() },
         )
         Spacer(Modifier.height(8.dp))
-        Row(
-            Modifier.fillMaxWidth().selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            ThemeOption(
-                title = AppearanceStrings.modern(),
-                hint = AppearanceStrings.modernHint(),
-                selected = selected == TamixaThemeMode.MODERN,
-                previewBackground = TamixaPastel.skyBrush(),
-                previewCard = Color.White.copy(alpha = 0.9f),
-                previewAccent = TamixaPastel.violet,
-                previewBorder = Color.White,
-                accent = TamixaPastel.violet,
-                onClick = { onSelect(TamixaThemeMode.MODERN) },
-                modifier = Modifier.weight(1f),
-            )
-            ThemeOption(
-                title = AppearanceStrings.ancient(),
-                hint = AppearanceStrings.ancientHint(),
-                selected = selected == TamixaThemeMode.ANCIENT,
-                previewBackground = Brush.verticalGradient(listOf(HeritagePalette.emeraldDeep, HeritagePalette.emerald)),
-                previewCard = HeritagePalette.cream,
-                previewAccent = HeritagePalette.green,
-                previewBorder = HeritagePalette.gold,
-                accent = HeritagePalette.green,
-                onClick = { onSelect(TamixaThemeMode.ANCIENT) },
-                modifier = Modifier.weight(1f),
-            )
-            ThemeOption(
-                title = AppearanceStrings.twilight(),
-                hint = AppearanceStrings.twilightHint(),
-                selected = selected == TamixaThemeMode.TWILIGHT,
-                previewBackground = Brush.verticalGradient(listOf(TwilightPalette.night, TwilightPalette.navyMid)),
-                previewCard = TwilightPalette.glassStrong,
-                previewAccent = TwilightPalette.gold,
-                previewBorder = TwilightPalette.gold,
-                accent = TwilightPalette.gold,
-                onClick = { onSelect(TamixaThemeMode.TWILIGHT) },
-                modifier = Modifier.weight(1f),
-            )
+        Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ThemeOption(
+                    title = AppearanceStrings.golden(),
+                    hint = AppearanceStrings.goldenHint(),
+                    selected = selected == TamixaThemeMode.GOLDEN,
+                    previewBackground = Brush.verticalGradient(listOf(GoldenColors.goldDeep, GoldenColors.navy)),
+                    previewCard = GoldenColors.glassStrong,
+                    previewAccent = GoldenColors.gold,
+                    previewBorder = GoldenColors.gold,
+                    accent = GoldenColors.gold,
+                    onClick = { onSelect(TamixaThemeMode.GOLDEN) },
+                    modifier = Modifier.weight(1f),
+                )
+                ThemeOption(
+                    title = AppearanceStrings.twilight(),
+                    hint = AppearanceStrings.twilightHint(),
+                    selected = selected == TamixaThemeMode.TWILIGHT,
+                    previewBackground = Brush.verticalGradient(listOf(MaruthamColors.night, MaruthamColors.navyMid)),
+                    previewCard = MaruthamColors.glassStrong,
+                    previewAccent = MaruthamColors.gold,
+                    previewBorder = MaruthamColors.gold,
+                    accent = MaruthamColors.gold,
+                    onClick = { onSelect(TamixaThemeMode.TWILIGHT) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ThemeOption(
+                    title = AppearanceStrings.modern(),
+                    hint = AppearanceStrings.modernHint(),
+                    selected = selected == TamixaThemeMode.MODERN,
+                    previewBackground = TamixaPastel.skyBrush(),
+                    previewCard = Color.White.copy(alpha = 0.9f),
+                    previewAccent = TamixaPastel.violet,
+                    previewBorder = Color.White,
+                    accent = TamixaPastel.violet,
+                    onClick = { onSelect(TamixaThemeMode.MODERN) },
+                    modifier = Modifier.weight(1f),
+                )
+                ThemeOption(
+                    title = AppearanceStrings.ancient(),
+                    hint = AppearanceStrings.ancientHint(),
+                    selected = selected == TamixaThemeMode.ANCIENT,
+                    previewBackground = Brush.verticalGradient(listOf(HeritagePalette.emeraldDeep, HeritagePalette.emerald)),
+                    previewCard = HeritagePalette.cream,
+                    previewAccent = HeritagePalette.green,
+                    previewBorder = HeritagePalette.gold,
+                    accent = HeritagePalette.green,
+                    onClick = { onSelect(TamixaThemeMode.ANCIENT) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }

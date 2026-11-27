@@ -153,7 +153,7 @@ fun LookAndSayScreen(onBack: () -> Unit, scene: VocabularyScene = VocabularyScen
             Text(
                 "Tap the speaker to hear the word!",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = TwilightPalette.goldBright,
+                color = TwilightPalette.goldInk,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = SchoolGutter),
             )

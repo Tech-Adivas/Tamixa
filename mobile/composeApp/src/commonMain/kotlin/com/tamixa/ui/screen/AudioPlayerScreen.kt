@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -1003,21 +1004,24 @@ private fun PlayerContent(
             }
             }
         }
+        // Interactive stories: picture + movie subtitle at the top; the player panel takes all the height left, so its
+        // top touches the subtitle and its controls sit in the middle of it (no empty gap above the player).
+        val subtitleScreen = showInteractivePracticeChip && transcriptForDisplay.isNotBlank()
         BoxWithConstraints(
             modifier = Modifier
-                .weight(1f)
+                .then(if (subtitleScreen) Modifier else Modifier.weight(1f))
                 .fillMaxWidth()
         ) {
         // Story pictures are square: the frame is the largest square that fits, so the whole picture shows with no
         // empty or blurred bands, and it keeps the same size for the whole story.
         // Interactive stories: picture + movie subtitle + player fill the screen exactly, nothing scrolls.
-        val subtitleScreen = showInteractivePracticeChip && transcriptForDisplay.isNotBlank()
         val subtitleHeight = if (subtitleScreen) SUBTITLE_AREA_HEIGHT else 0.dp
-        val pictureSide = minOf(maxWidth - 24.dp, (maxHeight - 16.dp - subtitleHeight).coerceAtLeast(200.dp))
+        // The player panel below needs room too (its controls are about 150dp tall).
+        val panelRoom = if (subtitleScreen) 160.dp else 0.dp
+        val pictureSide = minOf(maxWidth - 24.dp, (maxHeight - 16.dp - subtitleHeight - panelRoom).coerceAtLeast(200.dp))
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .then(if (subtitleScreen) Modifier else Modifier.verticalScroll(scrollState))
+                .then(if (subtitleScreen) Modifier.fillMaxWidth() else Modifier.fillMaxSize().verticalScroll(scrollState))
         ) {
         val heroHasAvatarMedia =
             storytellingAvatarVideoContent != null || storytellingAvatarUrl != null
@@ -1263,6 +1267,7 @@ private fun PlayerContent(
 
         AnimatedVisibility(
             visible = playerControlsVisible,
+            modifier = if (subtitleScreen) Modifier.weight(1f) else Modifier,
             enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
             exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
         ) {
@@ -1271,13 +1276,16 @@ private fun PlayerContent(
             color = Color.Transparent,
             modifier = Modifier
                 .fillMaxWidth()
+                .then(if (subtitleScreen) Modifier.fillMaxHeight() else Modifier)
                 .padding(top = 4.dp)
                 .themedCard(panelShape)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .then(if (subtitleScreen) Modifier.fillMaxHeight().navigationBarsPadding() else Modifier)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = if (subtitleScreen) Arrangement.Center else Arrangement.Top,
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

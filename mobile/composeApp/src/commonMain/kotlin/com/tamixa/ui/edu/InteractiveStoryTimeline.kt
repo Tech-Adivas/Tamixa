@@ -14,6 +14,20 @@ class InteractiveStoryTimeline(private val graph: InteractiveStoryGraph) {
 
     private val useWordCounts = graph.segments.values.all { wordCount(it.text) > 0 }
     private val remainingCache = HashMap<String, Float>()
+    private val clipSeconds = HashMap<String, Int>()
+
+    /**
+     * Remembers the measured length of [segmentId]'s clip. The player reports no length once a clip has ended, so the
+     * time a finished scene adds to the story comes from here rather than from a word-count guess. Non-positive or
+     * missing values are ignored; a later measurement replaces an earlier one.
+     */
+    fun noteClipSeconds(segmentId: String?, seconds: Int?) {
+        if (segmentId.isNullOrBlank() || seconds == null || seconds <= 0) return
+        clipSeconds[segmentId] = seconds
+    }
+
+    /** The measured length of [segmentId]'s clip, or null when it was never measured. */
+    fun clipSeconds(segmentId: String): Int? = clipSeconds[segmentId]
 
     /** Share of the story [segmentId] takes (0 for an unknown scene). */
     fun weight(segmentId: String): Float {

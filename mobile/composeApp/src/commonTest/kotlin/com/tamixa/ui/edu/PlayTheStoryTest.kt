@@ -145,4 +145,95 @@ class PlayTheStoryTest {
         assertFalse(TapArea(0.8f, 0.1f, 0.3f, 0.3f).isValid)
         assertFalse(TapArea(0.1f, 0.1f, 0f, 0.3f).isValid)
     }
+
+    private val rashomon = """
+        {
+          "startSegmentId": "a_end",
+          "format": "play_the_story",
+          "storyStyle": "rashomon",
+          "characters": [{"id": "a", "name": "A"}, {"id": "b", "name": "B"}],
+          "segments": {
+            "a_end": {"audioUrl": "", "characterId": "a", "text": "A's side.", "sets": {"heard_a": true},
+              "branches": [{"when": {"heard_b": true}, "nextSegmentId": "truth"}], "nextSegmentId": "a_version"},
+            "b_end": {"audioUrl": "", "characterId": "b", "text": "B's side.", "sets": {"heard_b": true},
+              "branches": [{"when": {"heard_a": true}, "nextSegmentId": "truth"}], "nextSegmentId": "b_version"},
+            "a_version": {"audioUrl": "", "characterId": "a", "text": "Now ask B.", "ending": "version"},
+            "b_version": {"audioUrl": "", "characterId": "b", "text": "Now ask A.", "ending": "version"},
+            "truth": {"audioUrl": "", "characterId": "a", "text": "It was both.", "ending": "truth"}
+          }
+        }
+    """.trimIndent()
+
+    @Test
+    fun rashomonStoriesAreTheirOwnKind() {
+        val g = parseInteractiveStoryGraph(json(rashomon))!!
+        assertTrue(g.isRashomon)
+        assertTrue(isRashomonGraph(json(rashomon)))
+        assertFalse(isRashomonGraph(json(story)))
+        assertFalse(graph.isRashomon)
+    }
+
+    @Test
+    fun theTruthOpensOnlyAfterEveryVersionIsHeard() {
+        val g = parseInteractiveStoryGraph(json(rashomon))!!
+        var p = PlayProgress()
+        // First version (A): B not heard yet, so A's side ends without the truth.
+        assertEquals("a_version", g.segments["a_end"]!!.nextSceneFor(p.facts, g))
+        p = p.afterScene("a", g.segments["a_end"]!!)
+        assertEquals(true, p.facts["heard_a"])
+        // Second version (B): A was heard, so the truth opens.
+        assertEquals("truth", g.segments["b_end"]!!.nextSceneFor(p.facts, g))
+    }
+
+    @Test
+    fun theNextScenesAreFoundForPreloadingNearestFirst() {
+        val session = com.tamixa.ui.edu.play.PlayTheStorySession(1L, graph, graph, null, PlayProgressStore())
+        // Choices: all three doors lead to the same scene, found once.
+        assertEquals(listOf("raja_end"), session.upcomingScenes("raja_1"))
+        // A branch and the plain next scene are both pre-loaded, because the facts may still change.
+        assertEquals(listOf("priya_no_key", "priya_key"), session.upcomingScenes("priya_1"))
+        assertEquals(emptyList(), session.upcomingScenes("priya_key"))
+        assertEquals(listOf("priya_no_key"), session.upcomingScenes("priya_1", max = 1))
+    }
+
+    @Test
+    fun preloadingSkipsScenesWithoutAudio() {
+        val asked = mutableListOf<String>()
+        val prefetcher = object : com.tamixa.player.AudioPrefetcher {
+            override fun prefetch(urls: List<String>) { asked += urls }
+        }
+        val withAudio = parseInteractiveStoryGraph(json(story.replace("\"text\": \"She finds it.\"", "\"text\": \"She finds it.\", \"audioUrl\": \"/audio/stories/1/ta/k.mp3?v=1\"")
+            .replace("\"priya_key\": { \"characterId\": \"priya\", \"audioUrl\": \"\",", "\"priya_key\": { \"characterId\": \"priya\",")))!!
+        val session = com.tamixa.ui.edu.play.PlayTheStorySession(1L, withAudio, withAudio, null, PlayProgressStore(), null, prefetcher)
+        session.prefetchAfter("priya_1") { "http://host$it" }
+        assertEquals(listOf("http://host/audio/stories/1/ta/k.mp3?v=1"), asked)
+    }
+
+    @Test
+    fun rashomonStoriesNeverAskForADecision() {
+        // A Rashomon graph that wrongly carries a choice: it is dropped, decisions belong to the decision stories.
+        val withChoice = json(rashomon.replace("\"text\": \"A's side.\"",
+            "\"text\": \"A's side.\", \"choices\": [{\"id\": \"x\", \"label\": \"Pick\", \"nextSegmentId\": \"truth\"}]"))
+        val g = parseInteractiveStoryGraph(withChoice)!!
+        assertTrue(g.isRashomon)
+        assertTrue(g.segments.values.all { it.choices.isEmpty() })
+        // Decision stories keep their choices.
+        assertTrue(graph.segments.getValue("raja_1").choices.size == 3)
+    }
+
+    @Test
+    fun aReplayWithADifferentChoiceForgetsTheEarlierPick() {
+        val kit = InteractiveChoice("kit", "Kit", "c1a", sets = mapOf("kit" to true))
+        val rush = InteractiveChoice("rush", "Rush", "c1b", sets = mapOf("rush" to true))
+        val keep = mapOf("heard_a" to true)
+        // First listen: the kit was packed.
+        var p = PlayProgress(facts = keep).afterChoice(kit, listOf(kit, rush))
+        assertEquals(true, p.facts["kit"])
+        // Replay: this time the child leaves at once; the old "kit" must not stay remembered.
+        p = p.afterChoice(rush, listOf(kit, rush))
+        assertEquals(true, p.facts["rush"])
+        assertNull(p.facts["kit"])
+        // Facts from other decisions are kept.
+        assertEquals(true, p.facts["heard_a"])
+    }
 }

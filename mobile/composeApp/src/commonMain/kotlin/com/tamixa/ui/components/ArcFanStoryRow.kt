@@ -228,7 +228,7 @@ fun ArcFanStoryRow(
                 )
                 Text(
                     (story.title ?: story.theme).substringBefore(" — ").removePrefix("[டெமோ]").trim(),
-                    style = TextStyle(fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 23.sp, color = Color.White),
+                    style = TextStyle(fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 23.sp, color = com.tamixa.ui.theme.TwilightPalette.ivory),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -269,7 +269,7 @@ fun ArcFanStoryRow(
                     Modifier
                         .height(5.dp)
                         .width(if (i == selected) 18.dp else 5.dp)
-                        .background(if (i == selected) accent else Color.White.copy(alpha = 0.35f), RoundedCornerShape(50)),
+                        .background(if (i == selected) accent else com.tamixa.ui.theme.TwilightPalette.mist.copy(alpha = 0.35f), RoundedCornerShape(50)),
                 )
             }
         }

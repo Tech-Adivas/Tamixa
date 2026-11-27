@@ -160,7 +160,8 @@ private fun CoverVideoPlayer(videoUrl: String, modifier: Modifier) {
 
 /** Cover clips waiting to play, in arrival order; the first [MAX] may play. */
 internal object CoverVideoSlots {
-    const val MAX = 3
+    // Matches CoverClipBudget.MAX in commonMain (which picks the front cards first).
+    const val MAX = 4
     val queue = androidx.compose.runtime.mutableStateListOf<Any>()
 }
 

@@ -217,7 +217,7 @@ internal fun TracingLetterGrid(
                     Text(
                         section.title,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = TwilightPalette.goldBright,
+                        color = TwilightPalette.goldInk,
                         modifier = Modifier.padding(start = Gutter, end = Gutter, top = 14.dp, bottom = 4.dp).semantics { heading() },
                     )
                 }
@@ -247,7 +247,7 @@ internal fun TracingLetterGrid(
                                     maxLines = 1,
                                 )
                                 if (!available) {
-                                    Text(SchoolStrings.comingSoon(), color = TwilightPalette.goldBright.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
+                                    Text(SchoolStrings.comingSoon(), color = TwilightPalette.goldInk.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
                                 } else if (isCompleted(letter)) {
                                     Box(Modifier.size(22.dp).clip(CircleShape).background(Color(0xFF66BB6A)), contentAlignment = Alignment.Center) {
                                         Icon(Icons.Filled.Check, SchoolStrings.completed(), tint = Color.White, modifier = Modifier.size(16.dp))
@@ -311,7 +311,7 @@ internal fun TracingLessonScreen(letter: String, onCompleted: () -> Unit, onBack
                     TracingStage.Trace -> SchoolStrings.stageTraceHint()
                 },
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = if (notYet != null) Color(0xFFFFB27A) else TwilightPalette.goldBright,
+                color = if (notYet != null) Color(0xFFFFB27A) else TwilightPalette.goldInk,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp),
             )
@@ -637,7 +637,7 @@ private fun BoardTool(text: String, icon: androidx.compose.ui.graphics.vector.Im
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp),
     ) {
-        val color = if (enabled) TwilightPalette.goldBright else TwilightPalette.mist.copy(alpha = 0.4f)
+        val color = if (enabled) TwilightPalette.goldInk else TwilightPalette.mist.copy(alpha = 0.4f)
         Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(6.dp))
         Text(text, color = color, fontWeight = FontWeight.Bold, maxLines = 1)

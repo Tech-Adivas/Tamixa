@@ -33,21 +33,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.automirrored.outlined.Notes
-import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -59,6 +61,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import com.tamixa.ui.theme.GoldenColors
+import com.tamixa.ui.theme.TwilightPalette
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -69,10 +73,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.drawscope.clipPath
-import kotlin.math.PI
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.draw.drawBehind
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.strings.NotesStrings
+import com.tamixa.ui.strings.SchoolStrings
 import com.tamixa.ui.strings.TwilightStrings
 
 /**
@@ -82,27 +92,35 @@ import com.tamixa.ui.strings.TwilightStrings
 @Immutable
 data class TwilightNavActions(
     val onTamixaAi: () -> Unit = {},
-    /** Notes tab (took the place of Explore in the Twilight bar). */
-    val onNotes: () -> Unit = {},
+    /** Classes tab (school Class 1–5, graduation cap); took the place of Notes on 2026-11-24. */
+    val onClasses: () -> Unit = {},
+    /** Centre family button: the My Family hub (Family Circle and the family features); null = coming-soon note. */
+    val onFamily: (() -> Unit)? = null,
 )
 
 val LocalTwilightNavActions = staticCompositionLocalOf { TwilightNavActions() }
 
 /** Floating glass dock palette (approved "Design 01 — Floating Dock" reference). */
 private object Dock {
-    val base = Color(0xFF08243D)
-    val glass = Color(0xFF123C60)
-    val cyan = Color(0xFF42BFFF)
-    val gold = Color(0xFFFFC84A)
-    val goldHighlight = Color(0xFFFFE18B)
-    /** Neon glow around the Tamixa AI star. */
-    val neon = Color(0xFFFFE433)
-    val neonCore = Color(0xFFFFF59D)
-    val idle = Color(0xFFE7EFF8)
-    val shadow = Color(0xFF020C19)
+    // Twilight-family dock, coloured from the active palette (Marutham green or Golden bronze): dark glass, a gold
+    // hairline rim and an active pill (maroon-amber or bronze) with a gold edge.
+    val base: Color get() = TwilightPalette.navy
+    val glass: Color get() = TwilightPalette.navyMid
+    val cyan: Color get() = TwilightPalette.gold
+    val gold: Color get() = TwilightPalette.gold
+    val active: Color get() = TwilightPalette.maroon
+    val activeEnd: Color get() = TwilightPalette.amberLight
+    val goldHighlight: Color get() = TwilightPalette.goldBright
+    val idle: Color get() = TwilightPalette.mist
+    val shadow: Color = Color.Black
+    /** Text and icons on the active pill and the centre button. */
+    val onActive: Color get() = TwilightPalette.ivory
     val height = 70.dp
     val radius = 35.dp
-    val mascot = 46.dp
+    /** Centre Family button. */
+    val centre = 62.dp
+    /** Floating Context Lens button above the dock's right corner. */
+    val lensFab = 46.dp
 }
 
 private data class DockItem(
@@ -113,9 +131,9 @@ private data class DockItem(
 )
 
 /**
- * Twilight bottom bar: a floating navy glass dock with a cyan edge. Five tabs — Home, Notes, Tamixa AI (a full moon,
- * raised in the centre), Library, Profile. The Open World game is entered from the Home hero. The active tab is gold and a
- * small 3D moon rolls along the top of the dock to it. Library = the story library. Fun & Learn (the old Explore tab)
+ * Twilight bottom bar: a floating dark green glass dock with a gold edge (Marutham). Five tabs — Home, Classes, Family (a raised
+ * blue-to-aqua button), Library, Profile — plus the Context Lens as a small floating button above the right corner. The Open World game is entered from the Home hero. A blue-to-aqua
+ * pill slides to the active tab. Library = the story library. Fun & Learn (the old Explore tab)
  * is reached from Home; the bar keeps its onFunAndLearn parameter for the classic bar.
  */
 @Composable
@@ -128,35 +146,38 @@ internal fun TwilightBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val actions = LocalTwilightNavActions.current
-    // Slot 2 (the centre) is the Tamixa AI star, drawn separately; null keeps the slot indices.
+    // No library tab (2026-11-27): stories open from Home (கதைக்களம்) and the family circle (நீதிக் கதைகள்).
+    // Slot 2 is the Family button, drawn separately; null keeps the slot indices.
     val items: List<DockItem?> = listOf(
         DockItem(Icons.Outlined.Home, Icons.Filled.Home, Strings::home, onHome),
-        DockItem(Icons.AutoMirrored.Outlined.Notes, Icons.AutoMirrored.Filled.Notes, NotesStrings::tab, actions.onNotes),
+        DockItem(Icons.Outlined.School, Icons.Filled.School, SchoolStrings::title, actions.onClasses),
         null,
-        DockItem(Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook, TwilightStrings::navLibrary, onLibrary),
         DockItem(Icons.Outlined.Person, Icons.Filled.Person, Strings::profile, onProfile),
     )
     // -1 = no tab lit (Fun & Learn lost its tab to Notes; it is still reached from Home).
     val selectedIndex = when (selectedTab) {
         TamixaTab.Home -> 0
-        TamixaTab.Notes -> 1
+        // Notes is no longer in the bar (its tab became Classes); the class screens have no bar of their own.
+        TamixaTab.Notes -> -1
         TamixaTab.FunAndLearn -> -1
-        TamixaTab.Library -> 3
-        TamixaTab.Profile, TamixaTab.MyVoiceAndAvatar, TamixaTab.Settings -> 4
+        TamixaTab.Library -> -1
+        TamixaTab.Profile, TamixaTab.MyVoiceAndAvatar, TamixaTab.Settings -> 3
     }
     val reduceMotion = platformIsReduceMotionEnabled()
-    // Each screen draws its own bar, so the moon starts where the previous screen's bar left it and rolls from there.
-    val moonPos = remember { Animatable(DockMoonMemory.lastIndex?.toFloat() ?: selectedIndex.coerceAtLeast(0).toFloat()) }
+    // Each screen draws its own bar, so the pill starts where the previous screen's bar left it and rolls from there.
+    val sunPos = remember { Animatable(DockSunMemory.lastIndex?.toFloat() ?: selectedIndex.coerceAtLeast(0).toFloat()) }
     LaunchedEffect(selectedIndex, reduceMotion) {
         if (selectedIndex < 0) return@LaunchedEffect
-        DockMoonMemory.lastIndex = selectedIndex
-        if (reduceMotion) moonPos.snapTo(selectedIndex.toFloat())
-        else moonPos.animateTo(
+        DockSunMemory.lastIndex = selectedIndex
+        if (reduceMotion) sunPos.snapTo(selectedIndex.toFloat())
+        else sunPos.animateTo(
             selectedIndex.toFloat(),
             spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow),
         )
     }
-    val underline by moonPos.asState()
+    val underline by sunPos.asState()
+    // Opens My Family; without a handler (e.g. previews) the button explains the feature is coming.
+    var familySoonOpen by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(Dock.radius)
 
     BoxWithConstraints(
@@ -167,62 +188,84 @@ internal fun TwilightBottomBar(
             .height(Dock.height),
     ) {
         val slot = maxWidth / items.size
-        // Glass body: navy gradient, soft inner highlight on top, cyan rim, deep ambient shadow.
+        // Glass body: dark green gradient, faint gold highlight on top, gold rim, deep shadow.
         Box(
             Modifier
                 .fillMaxSize()
                 .shadow(18.dp, shape, ambientColor = Dock.shadow, spotColor = Dock.cyan.copy(alpha = 0.35f))
                 .clip(shape)
                 .background(Brush.verticalGradient(listOf(Dock.glass.copy(alpha = 0.96f), Dock.base.copy(alpha = 0.97f))))
-                .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.10f), 0.35f to Color.Transparent))
+                .background(Brush.verticalGradient(0f to Dock.goldHighlight.copy(alpha = 0.08f), 0.35f to Color.Transparent))
                 .border(
                     1.2.dp,
-                    Brush.verticalGradient(listOf(Dock.cyan.copy(alpha = 0.95f), Dock.cyan.copy(alpha = 0.45f), Dock.cyan.copy(alpha = 0.8f))),
+                    Brush.verticalGradient(listOf(Dock.cyan.copy(alpha = 0.6f), Dock.cyan.copy(alpha = 0.25f), Dock.cyan.copy(alpha = 0.5f))),
                     shape,
                 ),
         )
-        // The rolling moon: sits on the top edge of the dock above the active tab and rolls there when the tab changes
-        // (craters turn with the roll, a small hop over each tab it passes, then the spring's bounce). It casts a soft
-        // shadow on the dock and a pool of moonlight into it. Drawn only in the draw phase, so nothing recomposes.
-        if (selectedIndex >= 0) Canvas(Modifier.fillMaxSize()) {
+        // The rolling sun: sits on the top edge of the dock above the active tab and rolls there when the tab changes
+        // (rays turn with the roll, a small hop over each tab it passes, then the spring's bounce). It casts a soft
+        // shadow on the dock and a pool of sunlight into it. Drawn only in the draw phase, so nothing recomposes.
+        // Marutham (2026-11-25): a maroon-to-amber pill with a gold edge slides (with a soft spring) to the active tab.
+        val emerald = TwilightPalette.current === GoldenColors
+        if (selectedIndex >= 0 && emerald) Canvas(Modifier.fillMaxSize()) {
+            // Emerald Heritage: a short gold bar with a soft glow slides under the active tab.
             val slotPx = slot.toPx()
-            val r = RollingMoonRadius.toPx()
-            val cx = slotPx * (underline + 0.5f)
-            val between = underline - kotlin.math.floor(underline)
-            val hop = if (reduceMotion) 0f else kotlin.math.sin(PI.toFloat() * between) * 7.dp.toPx()
-            val cy = -r + 1.dp.toPx() - hop
-            // Moonlight pooled inside the dock under the moon.
-            val pool = Offset(cx, size.height * 0.42f)
-            drawCircle(
-                Brush.radialGradient(listOf(Moon.light.copy(alpha = 0.20f), Color.Transparent), center = pool, radius = 34.dp.toPx()),
-                radius = 34.dp.toPx(),
-                center = pool,
+            val w = 22.dp.toPx()
+            val x = slotPx * underline + (slotPx - w) / 2f
+            val y = size.height - 9.dp.toPx()
+            drawRoundRect(Dock.gold.copy(alpha = 0.35f), topLeft = Offset(x - 3.dp.toPx(), y - 2.dp.toPx()), size = Size(w + 6.dp.toPx(), 8.dp.toPx()), cornerRadius = CornerRadius(4.dp.toPx()))
+            drawRoundRect(Dock.goldHighlight, topLeft = Offset(x, y), size = Size(w, 4.dp.toPx()), cornerRadius = CornerRadius(2.dp.toPx()))
+        }
+        if (selectedIndex >= 0 && !emerald) Canvas(Modifier.fillMaxSize()) {
+            val slotPx = slot.toPx()
+            val inset = 7.dp.toPx()
+            val h = 54.dp.toPx()
+            val x = slotPx * underline + inset
+            drawRoundRect(
+                Brush.linearGradient(listOf(Dock.active, Dock.activeEnd), start = Offset(x, 0f), end = Offset(x + slotPx, h)),
+                topLeft = Offset(x, (size.height - h) / 2f),
+                size = Size(slotPx - inset * 2, h),
+                cornerRadius = CornerRadius(h / 2f, h / 2f),
             )
-            // Contact shadow on the dock's top edge (fades as the moon hops).
-            val shadowAlpha = 0.38f * (1f - hop / 10.dp.toPx())
-            drawOval(
-                Color.Black.copy(alpha = shadowAlpha),
-                topLeft = Offset(cx - r * 0.9f, 1.dp.toPx()),
-                size = Size(r * 1.8f, 4.dp.toPx()),
+            // Gold edge on the pill, as on the website's active top-bar link.
+            drawRoundRect(
+                Dock.gold.copy(alpha = 0.85f),
+                topLeft = Offset(x, (size.height - h) / 2f),
+                size = Size(slotPx - inset * 2, h),
+                cornerRadius = CornerRadius(h / 2f, h / 2f),
+                style = Stroke(1.2.dp.toPx()),
             )
-            drawMoon(Offset(cx, cy), r, warm = 0.2f, spin = cx / r * 0.16f, haloAlpha = 0.8f)
         }
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             items.forEachIndexed { index, item ->
                 if (item == null) {
-                    TamixaAiSlot(actions.onTamixaAi, reduceMotion, Modifier.width(slot).fillMaxHeight())
+                    FamilySlot(onClick = { actions.onFamily?.invoke() ?: run { familySoonOpen = true } }, Modifier.width(slot).fillMaxHeight())
                 } else {
                     DockSlot(item, selected = index == selectedIndex, Modifier.width(slot).fillMaxHeight())
                 }
             }
         }
+        // Context Lens floats just above the dock's right corner, like a help button, on every screen with the bar.
+        ContextLensFab(
+            onClick = actions.onTamixaAi,
+            reduceMotion = reduceMotion,
+            modifier = Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = -(Dock.lensFab + 12.dp)),
+        )
+    }
+    if (familySoonOpen) {
+        AlertDialog(
+            onDismissRequest = { familySoonOpen = false },
+            title = { Text(TwilightStrings.comingSoonTitle()) },
+            text = { Text(TwilightStrings.familyComingSoon()) },
+            confirmButton = { TextButton(onClick = { familySoonOpen = false }) { Text(Strings.close()) } },
+        )
     }
 }
 
 @Composable
 private fun DockSlot(item: DockItem, selected: Boolean, modifier: Modifier) {
-    val tint by animateColorAsState(if (selected) Dock.gold else Dock.idle, label = "dockTint")
-    val scale by animateFloatAsState(if (selected) 1.12f else 1f, label = "dockScale")
+    val tint by animateColorAsState(if (selected) (if (TwilightPalette.current === GoldenColors) Dock.goldHighlight else Dock.onActive) else Dock.idle, label = "dockTint")
+    val scale by animateFloatAsState(if (selected) 1.08f else 1f, label = "dockScale")
     Column(
         modifier
             .clickable(
@@ -261,17 +304,12 @@ private fun DockSlot(item: DockItem, selected: Boolean, modifier: Modifier) {
 }
 
 /**
- * Centre slot: the Tamixa AI star on its own (transparent art, no circle or frame), raised a little above the other
- * icons, with only a soft gold glow hugging the star and the label centred underneath.
+ * Centre slot: the Family button. A raised blue-to-aqua circle (the active-tab colours) with a white rim and the
+ * family-home mark in white. No label under it (TalkBack reads "Family").
  */
 @Composable
-private fun TamixaAiSlot(onClick: () -> Unit, reduceMotion: Boolean, modifier: Modifier) {
-    val pulse = rememberInfiniteTransition(label = "aiGlow").animateFloat(
-        initialValue = 0.6f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Reverse),
-        label = "aiGlowAlpha",
-    )
+private fun FamilySlot(onClick: () -> Unit, modifier: Modifier) {
+    val label = TwilightStrings.family()
     Box(
         modifier
             .clickable(
@@ -280,121 +318,116 @@ private fun TamixaAiSlot(onClick: () -> Unit, reduceMotion: Boolean, modifier: M
                 role = Role.Button,
                 onClick = onClick,
             )
-            .semantics { contentDescription = TwilightStrings.navTamixaAi() },
-        contentAlignment = Alignment.TopCenter,
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
     ) {
-        // Full moon with a small gold star; the halo breathes (read only while drawing).
-        Canvas(Modifier.offset(y = (-14).dp).size(Dock.mascot)) {
-            val g = if (reduceMotion) 0.85f else pulse.value
-            val c = Offset(size.width / 2f, size.height / 2f)
-            val r = size.minDimension * 0.46f
-            drawMoon(c, r, warm = 0.25f, spin = 0f, haloAlpha = 0.55f + 0.45f * g)
-            val sc = Offset(c.x + r * 0.95f, c.y - r * 0.9f)
-            drawCircle(
-                Brush.radialGradient(listOf(Moon.starGold.copy(alpha = 0.7f * g), Color.Transparent), center = sc, radius = 9.dp.toPx()),
-                radius = 9.dp.toPx(),
-                center = sc,
-            )
-            drawPath(starPath(sc, 5.dp.toPx(), 2.2.dp.toPx()), Moon.starGold)
+        Box(
+            Modifier
+                .offset(y = (-14).dp)
+                .size(Dock.centre)
+                .shadow(10.dp, CircleShape, spotColor = Dock.active)
+                .clip(CircleShape)
+                .background(Brush.linearGradient(listOf(Dock.active, Dock.activeEnd)))
+                .border(3.dp, Dock.gold, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Canvas(Modifier.size(34.dp)) { drawFamilyHomeMark(Dock.onActive) }
         }
-        Text(
-            TwilightStrings.navTamixaAi(),
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
-            color = Color.White,
-            maxLines = 1,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
-        )
     }
 }
-
-private val RollingMoonRadius = 13.dp
-
-/** Last tab the rolling moon rested on (shared across screens' bars, UI-only). */
-private object DockMoonMemory {
-    var lastIndex: Int? = null
-}
-
-/** Moon colours (shared by the rolling moon and the centre Tamixa AI moon). */
-private object Moon {
-    val light = Color(0xFFFFFCEC)
-    val lightWarm = Color(0xFFFFECAA)
-    val edge = Color(0xFFD6CEB6)
-    val edgeWarm = Color(0xFFE6B45A)
-    val crater = Color(0xFFBEB6A0)
-    val halo = Color(0xFFFFEEBE)
-    val starGold = Color(0xFFFFD76A)
-}
-
-/** Crater layout as fractions of the radius: x, y, crater radius. */
-private val MoonCraters = floatArrayOf(
-    -0.35f, -0.25f, 0.20f,
-    0.30f, 0.10f, 0.16f,
-    -0.05f, 0.40f, 0.13f,
-    0.20f, -0.45f, 0.10f,
-    -0.50f, 0.25f, 0.09f,
-    0.50f, -0.15f, 0.08f,
-)
 
 /**
- * A shaded moon with craters. [spin] slides the craters sideways (wrapping round), which reads as the moon turning;
- * craters squeeze towards the edge like on a sphere. [warm] 0..1 tints it towards gold.
+ * Context Lens as a small floating button above the dock's right corner: white circle, blue-to-aqua lens mark, a
+ * soft ring rippling out now and then (still with reduced motion). TalkBack reads "Context Lens".
  */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMoon(center: Offset, r: Float, warm: Float, spin: Float, haloAlpha: Float) {
-    drawCircle(
-        Brush.radialGradient(listOf(Moon.halo.copy(alpha = 0.32f * haloAlpha), Color.Transparent), center = center, radius = r * 2.6f),
-        radius = r * 2.6f,
-        center = center,
+@Composable
+private fun ContextLensFab(onClick: () -> Unit, reduceMotion: Boolean, modifier: Modifier) {
+    val ripple = rememberInfiniteTransition(label = "lensRipple").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2800, easing = LinearEasing), RepeatMode.Restart),
+        label = "lensRippleProgress",
     )
-    drawCircle(
-        Brush.radialGradient(
-            listOf(lerpColor(Moon.light, Moon.lightWarm, warm), lerpColor(Moon.edge, Moon.edgeWarm, warm)),
-            center = Offset(center.x - r * 0.35f, center.y - r * 0.35f),
-            radius = r * 1.25f,
-        ),
-        radius = r,
-        center = center,
-    )
-    val clip = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(center, r)) }
-    clipPath(clip) {
-        var i = 0
-        while (i < MoonCraters.size) {
-            val raw = MoonCraters[i] + spin
-            val px = (((raw + 1f) % 2f) + 2f) % 2f - 1f
-            val py = MoonCraters[i + 1]
-            val cr = MoonCraters[i + 2] * r
-            val squeeze = kotlin.math.sqrt((1f - px * px).coerceAtLeast(0f))
-            val w = cr * squeeze
-            if (w > 0.3f) {
-                drawOval(
-                    Moon.crater.copy(alpha = 0.55f),
-                    topLeft = Offset(center.x + px * r - w, center.y + py * r - cr),
-                    size = Size(w * 2f, cr * 2f),
-                )
+    val label = TwilightStrings.contextLens()
+    val markBrush = Brush.linearGradient(listOf(Dock.goldHighlight, Dock.gold))
+    Box(
+        modifier
+            .size(Dock.lensFab)
+            .drawBehind {
+                if (!reduceMotion) {
+                    // Ring grows out of the button and fades (read in the draw phase only).
+                    val p = ripple.value
+                    val r = size.minDimension / 2f * (1.05f + 0.35f * p)
+                    drawCircle(Dock.gold.copy(alpha = 0.55f * (1f - p)), radius = r, style = Stroke(2.dp.toPx()))
+                }
             }
-            i += 3
-        }
-        // Soft shading towards the lower right so it reads as a sphere.
-        drawCircle(
-            Brush.radialGradient(
-                0.6f to Color.Transparent, 1f to Color(0x47000020),
-                center = Offset(center.x - r * 0.3f, center.y - r * 0.3f),
-                radius = r * 1.35f,
-            ),
-            radius = r,
-            center = center,
-        )
+            .shadow(8.dp, CircleShape, spotColor = Dock.active)
+            .clip(CircleShape)
+            .background(Dock.glass)
+            .border(1.5.dp, Dock.cyan, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(26.dp)) { drawLensMark(markBrush) }
     }
 }
 
-private fun lerpColor(a: Color, b: Color, t: Float): Color = androidx.compose.ui.graphics.lerp(a, b, t.coerceIn(0f, 1f))
+/**
+ * Family-home mark on a 48-unit grid: a house outline with a heart under the roof and a family inside (two grown-ups
+ * holding a child's hands).
+ */
+private fun DrawScope.drawFamilyHomeMark(colour: Color) {
+    val u = size.minDimension / 48f
+    fun p(x: Float, y: Float) = Offset(x * u, y * u)
+    val line = Stroke(width = 3.2f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    // Roof and walls.
+    drawPath(Path().apply { moveTo(5f * u, 22f * u); lineTo(24f * u, 6f * u); lineTo(43f * u, 22f * u) }, colour, style = line)
+    drawPath(Path().apply { moveTo(10f * u, 18f * u); lineTo(10f * u, 42f * u); lineTo(38f * u, 42f * u); lineTo(38f * u, 18f * u) }, colour, style = line)
+    // Heart under the roof peak.
+    drawCircle(colour, 2.3f * u, p(22.2f, 13.8f))
+    drawCircle(colour, 2.3f * u, p(25.8f, 13.8f))
+    drawPath(Path().apply { moveTo(20f * u, 14.8f * u); lineTo(28f * u, 14.8f * u); lineTo(24f * u, 19.2f * u); close() }, colour)
+    val limb = Stroke(width = 2f * u, cap = StrokeCap.Round)
+    // Grown-up on the left.
+    drawCircle(colour, 2.7f * u, p(16.5f, 24.8f))
+    drawRoundRect(colour, topLeft = p(14f, 28.4f), size = Size(5f * u, 7.2f * u), cornerRadius = CornerRadius(2.4f * u))
+    drawLine(colour, p(15.3f, 35f), p(15.3f, 40.4f), strokeWidth = limb.width, cap = StrokeCap.Round)
+    drawLine(colour, p(17.7f, 35f), p(17.7f, 40.4f), strokeWidth = limb.width, cap = StrokeCap.Round)
+    // Grown-up on the right (dress).
+    drawCircle(colour, 2.7f * u, p(31.5f, 24.8f))
+    drawPath(Path().apply { moveTo(28.2f * u, 37f * u); lineTo(31.5f * u, 28.2f * u); lineTo(34.8f * u, 37f * u); close() }, colour, style = Fill)
+    drawPath(Path().apply { moveTo(28.2f * u, 37f * u); lineTo(31.5f * u, 28.2f * u); lineTo(34.8f * u, 37f * u); close() }, colour, style = Stroke(width = 1.6f * u, join = StrokeJoin.Round))
+    drawLine(colour, p(30.4f, 37f), p(30.4f, 40.4f), strokeWidth = limb.width, cap = StrokeCap.Round)
+    drawLine(colour, p(32.6f, 37f), p(32.6f, 40.4f), strokeWidth = limb.width, cap = StrokeCap.Round)
+    // Child in the middle.
+    drawCircle(colour, 2.1f * u, p(24f, 30.4f))
+    drawRoundRect(colour, topLeft = p(22.4f, 33f), size = Size(3.2f * u, 4.6f * u), cornerRadius = CornerRadius(1.6f * u))
+    drawLine(colour, p(23.2f, 37.4f), p(23.2f, 40.4f), strokeWidth = 1.6f * u, cap = StrokeCap.Round)
+    drawLine(colour, p(24.8f, 37.4f), p(24.8f, 40.4f), strokeWidth = 1.6f * u, cap = StrokeCap.Round)
+    // Hands joined.
+    drawLine(colour, p(19f, 31f), p(22.4f, 34.6f), strokeWidth = 1.8f * u, cap = StrokeCap.Round)
+    drawLine(colour, p(29f, 31f), p(25.6f, 34.6f), strokeWidth = 1.8f * u, cap = StrokeCap.Round)
+}
 
-private fun starPath(c: Offset, outer: Float, inner: Float): androidx.compose.ui.graphics.Path = androidx.compose.ui.graphics.Path().apply {
-    for (k in 0 until 10) {
-        val a = -PI.toFloat() / 2f + k * PI.toFloat() / 5f
-        val rad = if (k % 2 == 0) outer else inner
-        val x = c.x + kotlin.math.cos(a) * rad
-        val y = c.y + kotlin.math.sin(a) * rad
-        if (k == 0) moveTo(x, y) else lineTo(x, y)
+/** Lens mark on a 48-unit grid: four rounded corner brackets and a centre dot. */
+private fun DrawScope.drawLensMark(brush: Brush) {
+    val u = size.minDimension / 48f
+    val corner = Path().apply {
+        moveTo(4f * u, 15f * u)
+        lineTo(4f * u, 8f * u)
+        cubicTo(4f * u, 5.8f * u, 5.8f * u, 4f * u, 8f * u, 4f * u)
+        lineTo(15f * u, 4f * u)
     }
-    close()
+    val stroke = Stroke(width = 4f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    for (k in 0 until 4) {
+        rotate(90f * k, pivot = center) { drawPath(corner, brush, style = stroke) }
+    }
+    drawCircle(brush, radius = 5.5f * u, center = center)
+}
+
+
+/** Last tab the rolling sun rested on (shared across screens' bars, UI-only). */
+private object DockSunMemory {
+    var lastIndex: Int? = null
 }

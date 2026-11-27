@@ -254,7 +254,7 @@ internal fun TwilightCategoryBook(onOpen: (HomeDestination) -> Unit) {
         BookPageSpec(TwilightStrings.bookPlay(), TwilightStrings.bookPlaySub(), TwilightStrings.bookPlayAction(), Res.drawable.tw_hero_open_world, tabIcon = Icons.Filled.SportsEsports, tabColor = Color(0xFF6A3FA0)) to HomeDestination.PlayTheStory,
         BookPageSpec(TwilightStrings.bookQuiz(), TwilightStrings.bookQuizSub(), TwilightStrings.bookQuizAction(), Res.drawable.tw_featured_clever_elephant, tabIcon = Icons.Filled.Quiz, tabColor = Color(0xFF3C7A2E)) to HomeDestination.DailyChallenge,
         BookPageSpec(TwilightStrings.bookSongs(), TwilightStrings.bookSongsSub(), TwilightStrings.bookSongsAction(), Res.drawable.tw_theme_nature, tabIcon = Icons.Filled.MusicNote, tabColor = Color(0xFFB03A6B)) to HomeDestination.Rhymes,
-    )
+    ).filterNot { com.tamixa.ui.FunAndLearnFeature.hides(it.second) || com.tamixa.ui.SchoolClassesFeature.hides(it.second) }
     StoryBook(
         pages = categories.map { it.first },
         onOpen = { onOpen(categories[it].second) },
@@ -273,11 +273,12 @@ internal fun TwilightSectionHeader(
     blockColors: List<Color>? = null,
 ) {
     if (blockColors != null) {
-        // Toy-block heading: centred on its own, no icon and no "see all" link (kept clean, like the storybook title).
-        com.tamixa.ui.components.book.ToyBlockHeading(
+        // Letter-train heading: the title's toy blocks ride as train carriages behind a little engine, full width so the
+        // train can run off one side and come back from the other. No icon and no "see all" link (kept clean).
+        com.tamixa.ui.components.book.LetterTrainHeading(
             title,
             blockColors,
-            Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 20.dp, bottom = 12.dp),
+            Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
         )
         return
     }
@@ -332,19 +333,20 @@ internal fun TwilightFeaturedRow(
     apiBaseUrl: String? = null,
     onStory: (com.tamixa.domain.Story) -> Unit = {},
 ) {
-    // Real stories ride the 3D orbit (their own covers); the fixed cards only when none are loaded (e.g. offline).
+    // Real stories lie on a tilted showcase surface as Picture Book cards; the fixed cards only when none are loaded (e.g. offline).
     if (stories.isNotEmpty()) {
-        com.tamixa.ui.components.StoryOrbitCarousel(
-            items = stories,
+        com.tamixa.ui.components.ShowcasePlaneStoryRow(
+            stories = stories,
+            apiBaseUrl = apiBaseUrl,
             onOpen = onStory,
-        ) { story, isCentre, onTap -> FeaturedStoryPoster(story, apiBaseUrl, active = isCentre, onClick = onTap) }
+        )
         return
     }
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        featureCards.forEach { card ->
+        featureCards.filterNot { com.tamixa.ui.FunAndLearnFeature.hides(it.destination) }.forEach { card ->
             val shape = RoundedCornerShape(18.dp)
             // Poster card: the picture fills the whole card and the title sits on it, over a soft fade at the bottom.
             Box(
@@ -394,33 +396,6 @@ internal fun TwilightFeaturedRow(
             }
         }
     }
-}
-
-/** A library story as a poster card: its cover fills the card, the title and length sit on a soft fade at the bottom. */
-@Composable
-private fun FeaturedStoryPoster(story: com.tamixa.domain.Story, apiBaseUrl: String?, active: Boolean = true, onClick: () -> Unit) {
-    val title = (story.title ?: story.theme).substringBefore(" — ").removePrefix("[டெமோ]").trim()
-    val playStory = com.tamixa.ui.isPlayTheStoryStory(story)
-    val interactive = com.tamixa.ui.isInteractivePracticeLibraryStory(story)
-    com.tamixa.ui.components.CinematicStoryCover(
-        story = story,
-        title = title,
-        // Play the Story cards say "Play", Learn with Tamixa ones "Learn", plain (moral) stories "Listen".
-        footerIcon = when {
-            playStory -> Icons.Filled.SportsEsports
-            interactive -> Icons.Filled.School
-            else -> Icons.Filled.Headphones
-        },
-        footer = when {
-            playStory -> TwilightStrings.play()
-            interactive -> TwilightStrings.learn()
-            else -> TwilightStrings.listen()
-        },
-        cornerLabel = TwilightStrings.minutes(kotlin.math.max(1, story.readingTimeMinutes.toInt())),
-        apiBaseUrl = apiBaseUrl,
-        modifier = Modifier.pressable(onClick),
-        active = active,
-    )
 }
 
 /**

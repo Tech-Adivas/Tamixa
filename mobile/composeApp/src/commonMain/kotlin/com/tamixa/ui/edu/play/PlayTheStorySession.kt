@@ -16,7 +16,10 @@ import com.tamixa.ui.edu.isPlayTheStory
 import com.tamixa.ui.edu.parseInteractiveStoryGraph
 import com.tamixa.ui.edu.playableCharacters
 import com.tamixa.util.TamixaLog
+import com.tamixa.player.AudioPrefetcher
+import com.tamixa.player.NoAudioPrefetcher
 import kotlinx.serialization.json.JsonObject
+import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 
 /**
@@ -35,6 +38,7 @@ class PlayTheStorySession internal constructor(
     private val store: PlayProgressStore,
     /** "Play as me": the child's cartoon of [character], used instead of its pictures. */
     val myCartoon: PlayAsMeCartoon? = null,
+    private val prefetcher: AudioPrefetcher = NoAudioPrefetcher,
 ) {
     val isPlay: Boolean = graph?.isPlayTheStory == true
 
@@ -69,6 +73,35 @@ class PlayTheStorySession internal constructor(
         return if (isPlay) seg.nextSceneFor(progress.facts, g) else seg.autoNextSegmentId?.takeIf { g.segments.containsKey(it) }
     }
 
+    /**
+     * Scenes that can play after [segmentId], nearest first: its choice and branch targets and its next scene, then
+     * theirs, at most [max]. Used to download their audio while [segmentId] plays.
+     */
+    fun upcomingScenes(segmentId: String, max: Int = 3): List<String> {
+        val g = graph ?: return emptyList()
+        val found = LinkedHashSet<String>()
+        var frontier = listOf(segmentId)
+        while (frontier.isNotEmpty() && found.size < max) {
+            val next = mutableListOf<String>()
+            for (id in frontier) {
+                val seg = g.segments[id] ?: continue
+                val targets = seg.choices.map { it.nextSegmentId } + seg.branches.map { it.nextSegmentId } +
+                    listOfNotNull(seg.autoNextSegmentId)
+                for (t in targets) if (t != segmentId && g.segments.containsKey(t) && found.add(t)) next += t
+            }
+            frontier = next
+        }
+        return found.take(max)
+    }
+
+    /** Starts downloading the audio of the scenes after [segmentId]; [resolveUrl] makes a stored URL playable. */
+    fun prefetchAfter(segmentId: String, resolveUrl: (String) -> String) {
+        val g = graph ?: return
+        val urls = upcomingScenes(segmentId).mapNotNull { id -> g.segments[id]?.audioUrl?.trim()?.takeIf { it.isNotEmpty() } }
+            .map(resolveUrl)
+        if (urls.isNotEmpty()) prefetcher.prefetch(urls)
+    }
+
     /** The choices the remembered facts allow (all choices for other stories). */
     fun choicesOf(seg: InteractiveSegment?): List<InteractiveChoice>? =
         if (isPlay) seg?.availableChoices(progress.facts) else seg?.choices
@@ -85,7 +118,7 @@ class PlayTheStorySession internal constructor(
         val id = storyId ?: return
         if (!isPlay) return
         sceneHeard(seg)
-        store.update(id) { it.afterChoice(choice) }
+        store.update(id) { it.afterChoice(choice, seg?.choices.orEmpty()) }
         TamixaLog.i("PlayTheStory", "choice seg=$segmentId choice=${choice.id} sets=${choice.sets.keys}")
     }
 
@@ -217,10 +250,13 @@ fun rememberPlayTheStorySession(
 ): PlayTheStorySession {
     val store: PlayProgressStore = koinInject()
     val myCartoons: PlayAsMeStore = koinInject()
+    // Bound on Android only (ExoPlayer disk cache); other platforms skip pre-loading.
+    val koin = getKoin()
+    val prefetcher = remember(koin) { koin.getOrNull<AudioPrefetcher>() ?: NoAudioPrefetcher }
     return remember(storyId, storyGraphJson, characterGraph, characterId, asMe) {
         val full = parseInteractiveStoryGraph(storyGraphJson)
         val character = full?.playableCharacters?.let { all -> all.firstOrNull { it.id == characterId } ?: all.firstOrNull() }
         val cartoon = if (asMe && storyId != null && character != null) myCartoons.get(storyId, character.id) else null
-        PlayTheStorySession(storyId, full, characterGraph, character, store, cartoon)
+        PlayTheStorySession(storyId, full, characterGraph, character, store, cartoon, prefetcher)
     }
 }

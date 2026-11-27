@@ -17,6 +17,14 @@ object TwilightStrings {
     fun progress() = t("முன்னேற்றம்", "Progress", hi = "प्रगति", te = "పురోగతి", kn = "ಪ್ರಗತಿ", ml = "പുരോഗതി")
     fun more() = t("மேலும்", "More", hi = "और", te = "మరిన్ని", kn = "ಇನ್ನಷ್ಟು", ml = "കൂടുതൽ")
 
+    // Ocean Breeze home (2026-11-23)
+    fun hello(name: String?) = if (name.isNullOrBlank()) t("வணக்கம்!", "Hello!", hi = "नमस्ते!", te = "నమస్తే!", kn = "ನಮಸ್ಕಾರ!", ml = "നമസ്കാരം!") else t("வணக்கம், $name", "Hello, $name", hi = "नमस्ते, $name", te = "నమస్తే, $name", kn = "ನಮಸ್ಕಾರ, $name", ml = "നമസ്കാരം, $name")
+    fun heroQuestion() = t("இன்று ஒரு புதிய கதை கேட்போமா?", "Shall we hear a new story today?", hi = "आज एक नई कहानी सुनें?", te = "ఈ రోజు ఒక కొత్త కథ విందామా?", kn = "ಇಂದು ಒಂದು ಹೊಸ ಕಥೆ ಕೇಳೋಣವೇ?", ml = "ഇന്ന് ഒരു പുതിയ കഥ കേൾക്കാമോ?")
+    fun searchHint() = t("கதைகள், பாடங்கள் தேடு…", "Search stories and lessons…", hi = "कहानियाँ, पाठ खोजो…", te = "కథలు, పాఠాలు వెతుకు…", kn = "ಕಥೆಗಳು, ಪಾಠಗಳನ್ನು ಹುಡುಕು…", ml = "കഥകൾ, പാഠങ്ങൾ തിരയൂ…")
+    fun featuredStories() = t("கதைக்களம்", "Featured Stories", hi = "खास कहानियाँ", te = "ప్రత్యేక కథలు", kn = "ವಿಶೇಷ ಕಥೆಗಳು", ml = "പ്രത്യേക കഥകൾ")
+    fun generalKnowledge() = t("பொது அறிவு", "General Knowledge", hi = "सामान्य ज्ञान", te = "సాధారణ జ్ఞానం", kn = "ಸಾಮಾನ್ಯ ಜ್ಞಾನ", ml = "പൊതുവിജ്ഞാനം")
+    fun starJourney() = t("இன்றைய நட்சத்திரப் பயணம்", "Today's Star Journey", hi = "आज की तारा यात्रा", te = "ఈ రోజు నక్షత్ర ప్రయాణం", kn = "ಇಂದಿನ ನಕ್ಷತ್ರ ಪಯಣ", ml = "ഇന്നത്തെ നക്ഷത്രയാത്ര")
+
     // Sections
     fun continueJourney() = t("பயணத்தைத் தொடரு", "Continue Your Journey", hi = "अपनी यात्रा जारी रखो", te = "నీ ప్రయాణం కొనసాగించు", kn = "ನಿನ್ನ ಪ್ರಯಾಣ ಮುಂದುವರಿಸು", ml = "യാത്ര തുടരൂ")
     fun featured() = t("சிறப்புக் கற்றல் அனுபவங்கள்", "Featured Learning Experiences", hi = "खास सीखने के अनुभव", te = "ప్రత్యేక అభ్యాస అనుభవాలు", kn = "ವಿಶೇಷ ಕಲಿಕಾ ಅನುಭವಗಳು", ml = "പ്രത്യേക പഠന അനുഭവങ്ങൾ")
@@ -42,11 +50,17 @@ object TwilightStrings {
     // Bottom bar
     fun navExplore() = t("ஆராய்", "Explore", hi = "खोजो", te = "అన్వేషణ", kn = "ಅನ್ವೇಷಣೆ", ml = "കണ്ടെത്തൂ")
     fun navTamixaAi() = t("Tamixa AI", "Tamixa AI")
+    /** Bottom-bar centre button (no visible label; read by TalkBack). */
+    fun contextLens() = t("கேள்வி லென்ஸ்", "Context Lens")
+    /** Bottom-bar centre Family button (no visible label; read by TalkBack). */
+    fun family() = t("குடும்பம்", "Family")
+    fun familyComingSoon() = t("குடும்பத்துடன் சேர்ந்து கற்கும் புதிய பகுதி விரைவில் வருகிறது!", "A new space to learn together as a family is coming soon!")
 
     // Tamixa AI chooser (centre star)
     fun aiChooserTitle() = t("Tamixa AI உடன் என்ன செய்வோம்?", "What shall we do with Tamixa AI?", hi = "Tamixa AI के साथ क्या करें?", te = "Tamixa AI తో ఏం చేద్దాం?", kn = "Tamixa AI ಜೊತೆ ಏನು ಮಾಡೋಣ?", ml = "Tamixa AI-യോടൊപ്പം എന്ത് ചെയ്യാം?")
     fun aiMakeStory() = t("கதை உருவாக்கு", "Make a story", hi = "कहानी बनाओ", te = "కథ తయారు చేయి", kn = "ಕಥೆ ರಚಿಸು", ml = "കഥ ഉണ്ടാക്കൂ")
-    fun navLibrary() = t("நூலகம்", "Library", hi = "पुस्तकालय", te = "గ్రంథాలయం", kn = "ಗ್ರಂಥಾಲಯ", ml = "ലൈബ്രറി")
+    /** Bottom-bar tab: opens கதைக்களம் (the category grid வகைகள் was removed, 2026-11-27). */
+    fun navLibrary() = t("கதைக்களம்", "Story Arena", hi = "कहानी मंच", te = "కథా వేదిక", kn = "ಕಥಾ ವೇದಿಕೆ", ml = "കഥാവേദി")
 
     // Open World coming soon
     fun comingSoonTitle() = t("விரைவில் வருகிறது!", "Coming soon!", hi = "जल्द आ रहा है!", te = "త్వరలో వస్తోంది!", kn = "ಶೀಘ್ರದಲ್ಲೇ ಬರುತ್ತಿದೆ!", ml = "ഉടൻ വരുന്നു!")
@@ -98,4 +112,85 @@ object TwilightStrings {
     fun bookSongs() = t("பாடல்கள்", "Songs", hi = "गाने", te = "పాటలు", kn = "ಹಾಡುಗಳು", ml = "പാട്ടുകൾ")
     fun bookSongsSub() = t("பாடி மகிழ்வோம்!", "Let's sing and have fun!")
     fun bookSongsAction() = t("கேட்கலாம்", "Listen")
+
+    // Marutham home (2026-11-25, matching the website home)
+    fun maruthamTitleTop() = t("ஒரு உலகத்துக்குள் நுழை,", "Enter a World,")
+    fun maruthamTitleGold() = t("அனுபவித்து வாழ்", "Live the Experience")
+    fun maruthamIntro() = t(
+        "மருதத்துக்குள் நுழைந்து, அதன் மக்களைச் சந்தித்து, உண்மையான சவால்களை ஆராய்ந்து, நல்ல முடிவுகள் எடு.",
+        "Step into Marutham, meet its people, explore real challenges, and make meaningful decisions.",
+    )
+    fun maruthamSignName() = t("மருதம்", "Marutham")
+    fun maruthamSignSub() = t("எல்லா வயலுக்கும் தண்ணீர்", "Water for Every Field")
+    fun enterWorld() = t("உலகத்துக்குள் நுழை", "Enter World")
+    fun cardImmersive() = t("மூழ்கும் அனுபவம்", "Immersive Experience")
+    fun cardImmersiveText() = t("அழகான, ஊடாடும் அனுபவங்களோடு மருதத்துக்குள் நுழை.", "Step inside Marutham through rich, interactive experiences.")
+    fun cardStories() = t("கதைக்களம்", "Story Arena")
+    fun storyArenaSub() = t("கதையை எப்படி ரசிக்க வேண்டும்? தேர்ந்தெடு!", "Pick how you want to enjoy a story!")
+    fun storyArenaPlaySub() = t("படிவம் நிரப்பு, போன் செய்… கதையில் நீயே செய்து பார்!", "Fill a form, make a call… try it yourself in the story!")
+    fun cardStoriesText() = t("மருத மக்களின் குரல்கள், பார்வைகள், வாழ்க்கை அனுபவங்களைக் கேள்.", "Hear real voices, diverse viewpoints, and lived experiences from the people of Marutham.")
+    fun cardLens() = t("கேள்வி லென்ஸ்", "Context Lens")
+    fun cardLensText() = t("\"ஏன்\" என்று ஆழமாகத் தேடு: தரவு, வரலாறு, உலக அறிவு.", "Dig deeper into the \"why\": explore data, history, systems, and real-world context.")
+    fun cardFamily() = t("குடும்ப வட்டம்", "Family Circle")
+    fun cardFamilyText() = t("தலைமுறைகள் சேர்ந்து ஆராய்ந்து, பேசி, கற்போம்.", "Explore, discuss, and learn together across generations.")
+
+    // Emerald Heritage home (2026-11-25)
+    fun heritageGreeting(name: String?) = if (name.isNullOrBlank()) t("வணக்கம்!", "Vanakkam!") else t("வணக்கம், $name!", "Vanakkam, $name!")
+    fun streakDays(days: Int) = t("$days நாள்", "$days days")
+    fun todaysAdventure() = t("இன்றைய சாகசம்", "Today's Adventure")
+    fun heritageHeroFallback() = t("காவிரியின் பயணம்", "The River of Kaveri")
+    fun continueLabel() = t("தொடரு", "Continue")
+    fun percentDone(p: Int) = t("$p% முடிந்தது", "$p% done")
+    fun cardStoriesSub() = t("ஒரு கதை, பல பார்வைகள்", "One story, many eyes")
+    fun cardFamilySub() = t("குடும்பத்துடன் கதைகள்", "Stories together")
+    fun tagNew() = t("புதிது", "NEW")
+    fun tagSoon() = t("விரைவில்", "SOON")
+
+    // My Family hub (2026-11-25)
+    fun myFamily() = t("என் குடும்பம்", "My Family")
+    fun myFamilySub() = t("குடும்பத்துடன் சேர்ந்து கதைகள் உருவாக்கு, கேள், விளையாடு", "Create, listen and play stories together")
+    fun familyVoice() = t("குரல் உருவாக்கம்", "Voice Creation")
+    fun familyVoiceSub() = t("உங்கள் குரலில் கதைகள்", "Stories in your voice")
+    fun familyAvatar() = t("அவதார் உருவாக்கம்", "Avatar Creation")
+    fun familyAvatarSub() = t("உங்கள் கதாபாத்திரம்", "Your own character")
+    fun familyMoralSub() = t("நல்ல பாடம் சொல்லும் கதைகள்", "Stories with a lesson")
+    fun familyPlaySub() = t("கதையின் பாத்திரமாகு", "Become a character")
+    fun familyComingTitle() = t("விரைவில்", "Coming Soon")
+    fun familyComingSub() = t("புதிய குடும்ப அம்சம் விரைவில் வருகிறது", "A new family feature is on its way")
+
+    // ---------- Family Circle (private family graph; relationships worked out by the server) ----------
+    fun fcCreateTitle() = t("உன் குடும்ப வட்டத்தைத் தொடங்கு", "Start your Family Circle")
+    fun fcCreateHint() = t("அப்பா, அம்மா, தாத்தா, சித்தப்பா… யாரைச் சேர்த்தாலும், உறவு முறையை Tamixa தானே கண்டுபிடிக்கும்.", "Add your father, mother, grandparents, uncles… Tamixa works out how everyone is related.")
+    fun fcCircleName() = t("வட்டத்தின் பெயர் (எ.கா. ராமன் குடும்பம்)", "Circle name (e.g. Raman family)")
+    fun fcMyName() = t("உன் பெயர்", "Your name")
+    fun fcName() = t("பெயர்", "Name")
+    fun fcBirthYear() = t("பிறந்த ஆண்டு (விருப்பம்)", "Birth year (optional)")
+    fun fcBirthYearWhy() = t("பெரியப்பாவா சித்தப்பாவா என்று தெரிய பிறந்த ஆண்டு உதவும்.", "Birth years tell elder from younger (பெரியப்பா vs சித்தப்பா).")
+    fun fcMale() = t("ஆண்", "Male")
+    fun fcFemale() = t("பெண்", "Female")
+    fun fcCreate() = t("தொடங்கு", "Start")
+    fun fcAddRelative() = t("உறவினரைச் சேர்", "Add relative")
+    fun fcRelativeOf() = t("யாருக்கு?", "Relative of")
+    fun fcRelationIs() = t("இவர் அவருக்கு…", "This person is their…")
+    fun fcDeceased() = t("மறைந்தவர்", "Passed away")
+    fun fcSave() = t("சேமி", "Save")
+    fun fcCancel() = t("ரத்து", "Cancel")
+    fun fcEdit() = t("மாற்று", "Edit")
+    fun fcRemove() = t("நீக்கு", "Remove")
+    fun fcRemoveConfirm(name: String) = t("$name-ஐ வட்டத்திலிருந்து நீக்கவா?", "Remove $name from the circle?")
+    fun fcViewAs() = t("இவர் பார்வையில் பார்", "See as this person")
+    fun fcViewingAs(name: String) = t("$name பார்வையில்", "As seen by $name")
+    fun fcBackToMe() = t("என் பார்வைக்குத் திரும்பு", "Back to my view")
+    fun fcNotConnected() = t("உறவு இன்னும் இணையவில்லை", "Not connected yet")
+    fun fcMembers(count: Int) = t("$count பேர்", if (count == 1) "1 person" else "$count people")
+    fun fcLoadFailed() = t("குடும்ப வட்டத்தைத் திறக்க முடியவில்லை.", "Couldn't open the Family Circle.")
+    fun fcRetry() = t("மீண்டும் முயற்சி", "Try again")
+    fun fcSaveFailed() = t("சேமிக்க முடியவில்லை. மீண்டும் முயற்சி செய்.", "Couldn't save. Please try again.")
+    fun fcRelation(code: String) = when (code) {
+        "FATHER" -> t("அப்பா", "Father"); "MOTHER" -> t("அம்மா", "Mother")
+        "SON" -> t("மகன்", "Son"); "DAUGHTER" -> t("மகள்", "Daughter")
+        "HUSBAND" -> t("கணவர்", "Husband"); "WIFE" -> t("மனைவி", "Wife")
+        "BROTHER" -> t("சகோதரன்", "Brother"); "SISTER" -> t("சகோதரி", "Sister")
+        else -> code
+    }
 }

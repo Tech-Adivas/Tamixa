@@ -18,7 +18,11 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tamixa.composeapp.generated.resources.tamixaMaruthamBodyFont
+import com.tamixa.composeapp.generated.resources.tamixaMaruthamDisplayFont
+import com.tamixa.composeapp.generated.resources.tamixaMaruthamDisplayItalicFont
 import com.tamixa.composeapp.generated.resources.tamixaUiSansFont
+import org.jetbrains.compose.resources.FontResource
 import org.jetbrains.compose.resources.Font
 
 // ---- Tamixa Design System: Listen • Learn • Shine ----
@@ -163,12 +167,26 @@ internal fun Color.luminance(): Float =
  * [Font] is @Composable (resources); built each [TamixaTheme] recomposition (cheap at app root).
  */
 @Composable
-private fun tamixaFontFamily(): FontFamily = FontFamily(
-    Font(tamixaUiSansFont, FontWeight.Normal, FontStyle.Normal),
-    Font(tamixaUiSansFont, FontWeight.Medium, FontStyle.Normal),
-    Font(tamixaUiSansFont, FontWeight.SemiBold, FontStyle.Normal),
-    Font(tamixaUiSansFont, FontWeight.Bold, FontStyle.Normal),
-    Font(tamixaUiSansFont, FontWeight.ExtraBold, FontStyle.Normal),
+private fun tamixaFontFamily(resource: FontResource = tamixaUiSansFont): FontFamily = FontFamily(
+    Font(resource, FontWeight.Normal, FontStyle.Normal),
+    Font(resource, FontWeight.Medium, FontStyle.Normal),
+    Font(resource, FontWeight.SemiBold, FontStyle.Normal),
+    Font(resource, FontWeight.Bold, FontStyle.Normal),
+    Font(resource, FontWeight.ExtraBold, FontStyle.Normal),
+)
+
+/**
+ * Marutham heading face (Fraunces, upright + italic). Tamil glyphs are not in Fraunces or Nunito, so Tamil text
+ * falls back to the system Tamil font exactly as it did with Plus Jakarta Sans.
+ */
+@Composable
+private fun maruthamDisplayFamily(): FontFamily = FontFamily(
+    Font(tamixaMaruthamDisplayFont, FontWeight.SemiBold, FontStyle.Normal),
+    Font(tamixaMaruthamDisplayFont, FontWeight.Bold, FontStyle.Normal),
+    Font(tamixaMaruthamDisplayFont, FontWeight.ExtraBold, FontStyle.Normal),
+    Font(tamixaMaruthamDisplayItalicFont, FontWeight.SemiBold, FontStyle.Italic),
+    Font(tamixaMaruthamDisplayItalicFont, FontWeight.Bold, FontStyle.Italic),
+    Font(tamixaMaruthamDisplayItalicFont, FontWeight.ExtraBold, FontStyle.Italic),
 )
 
 // Design spec: cream text on dark, dark text on light surfaces
@@ -315,10 +333,19 @@ fun TamixaTheme(
     val colorScheme = when (themeMode) {
         TamixaThemeMode.ANCIENT -> HeritageScheme
         TamixaThemeMode.MODERN -> PastelScheme
-        TamixaThemeMode.TWILIGHT -> TwilightScheme
+        TamixaThemeMode.TWILIGHT -> MaruthamScheme
+        TamixaThemeMode.GOLDEN -> GoldenScheme
     }
-    val fontFamily = tamixaFontFamily()
-    val design = androidx.compose.runtime.remember(themeMode, darkTheme) { tamixaDesign(themeMode, darkTheme) }
+    // Twilight-family palette for the screens that read TwilightPalette directly (snapshot state: readers recompose).
+    val twilightColors = if (themeMode == TamixaThemeMode.GOLDEN) GoldenColors else MaruthamColors
+    if (TwilightPalette.current !== twilightColors) TwilightPalette.current = twilightColors
+    val isMarutham = themeMode == TamixaThemeMode.TWILIGHT || themeMode == TamixaThemeMode.GOLDEN
+    val fontFamily = if (isMarutham) tamixaFontFamily(tamixaMaruthamBodyFont) else tamixaFontFamily()
+    val maruthamDisplay = if (isMarutham) maruthamDisplayFamily() else null
+    val design = androidx.compose.runtime.remember(themeMode, darkTheme, maruthamDisplay) {
+        val base = tamixaDesign(themeMode, darkTheme)
+        if (maruthamDisplay != null) base.copy(fonts = base.fonts.copy(display = maruthamDisplay)) else base
+    }
     SystemBarAppearance(lightIcons = design.lightSystemBarIcons)
     androidx.compose.runtime.CompositionLocalProvider(LocalTamixaDesign provides design) {
         MaterialTheme(
@@ -359,35 +386,38 @@ private val HeritageScheme = lightColorScheme(
     inverseOnSurface = HeritagePalette.ivory,
 )
 
-/** Material scheme for the Twilight (Open World) theme: gold accents, ivory text on deep navy glass. */
-private val TwilightScheme = darkColorScheme(
-    primary = TwilightPalette.gold,
-    onPrimary = TwilightPalette.goldText,
-    primaryContainer = TwilightPalette.navyLight,
-    onPrimaryContainer = TwilightPalette.goldBright,
-    secondary = TwilightPalette.teal,
-    onSecondary = TwilightPalette.night,
-    secondaryContainer = TwilightPalette.navyMid,
-    onSecondaryContainer = TwilightPalette.ivory,
-    tertiary = TwilightPalette.violet,
-    onTertiary = Color.White,
-    background = TwilightPalette.navy,
-    onBackground = TwilightPalette.ivory,
-    surface = TwilightPalette.glass,
-    onSurface = TwilightPalette.ivory,
-    surfaceVariant = TwilightPalette.navyMid,
-    onSurfaceVariant = TwilightPalette.mist,
-    outline = TwilightPalette.gold.copy(alpha = 0.45f),
-    outlineVariant = TwilightPalette.mist.copy(alpha = 0.2f),
-    error = Color(0xFFF87171),
+/** Material scheme for the Twilight (Marutham) theme: gold accents, cream text on deep green glass. */
+private val MaruthamScheme by lazy { twilightScheme(MaruthamColors) }
+private val GoldenScheme by lazy { twilightScheme(GoldenColors) }
+
+private fun twilightScheme(p: TwilightColors) = darkColorScheme(
+    primary = p.ocean,
+    onPrimary = p.goldText,
+    primaryContainer = p.navyLight,
+    onPrimaryContainer = p.ivory,
+    secondary = p.teal,
+    onSecondary = p.night,
+    secondaryContainer = p.navyMid,
+    onSecondaryContainer = p.ivory,
+    tertiary = p.violet,
+    onTertiary = p.ivory,
+    background = p.navy,
+    onBackground = p.ivory,
+    surface = p.glass,
+    onSurface = p.ivory,
+    surfaceVariant = p.navyMid,
+    onSurfaceVariant = p.mist,
+    outline = p.ocean.copy(alpha = 0.35f),
+    outlineVariant = p.mist.copy(alpha = 0.2f),
+    error = Color(0xFFFF8A80),
     onError = Color(0xFF450A0A),
-    surfaceContainerLowest = TwilightPalette.night,
-    surfaceContainerLow = TwilightPalette.navy,
-    surfaceContainer = TwilightPalette.glass,
-    surfaceContainerHigh = TwilightPalette.glassStrong,
-    surfaceContainerHighest = TwilightPalette.navyLight,
-    inverseSurface = TwilightPalette.ivory,
-    inverseOnSurface = TwilightPalette.navy,
+    surfaceContainerLowest = p.night,
+    surfaceContainerLow = p.navy,
+    surfaceContainer = p.glass,
+    surfaceContainerHigh = p.glassStrong,
+    surfaceContainerHighest = p.navyLight,
+    inverseSurface = p.ivory,
+    inverseOnSurface = p.navy,
     scrim = Color.Black,
 )
 

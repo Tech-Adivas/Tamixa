@@ -82,6 +82,8 @@ fun <T> StoryOrbitCarousel(
     modifier: Modifier = Modifier,
     cardWidth: Dp = 200.dp,
     cardHeight: Dp = 280.dp,
+    /** Lay the cards out as a hand-held fan (on an arc around a point far below) instead of the 3D orbit. */
+    fan: Boolean = false,
     card: @Composable (item: T, isCentre: Boolean, onTap: () -> Unit) -> Unit,
 ) {
     if (items.isEmpty()) return
@@ -105,11 +107,13 @@ fun <T> StoryOrbitCarousel(
     val settleSpec = if (reduceMotion) tween(180) else spring<Float>(dampingRatio = 0.78f, stiffness = Spring.StiffnessLow * 1.1f)
 
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(cardHeight + 16.dp), contentAlignment = Alignment.TopCenter) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(cardHeight + if (fan) 34.dp else 16.dp), contentAlignment = Alignment.TopCenter) {
             // Side cards sit partly behind the centre card; about half of each shows (the outer edge may be clipped).
             val sideOffsetPx = with(density) { (maxWidth * SideOffsetShare).toPx() }
             val swipePx = with(density) { (maxWidth * SwipeShare).toPx() }
             val arcPx = with(density) { 4.dp.toPx() }
+            val fanRadiusPx = with(density) { (cardHeight * FanPivotBelow).toPx() }
+            val liftPx = with(density) { 12.dp.toPx() }
             // Where the drag started, so one swipe moves at most one card.
             val dragStart = remember { floatArrayOf(0f) }
             // True from the moment a drag is recognised until it has been handled: a finger lifted at the end of a
@@ -132,7 +136,7 @@ fun <T> StoryOrbitCarousel(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(cardHeight + 16.dp)
+                    .height(cardHeight + if (fan) 34.dp else 16.dp)
                     .draggable(
                         dragState,
                         Orientation.Horizontal,
@@ -162,12 +166,26 @@ fun <T> StoryOrbitCarousel(
                     val d = orbitOffset(index, position.value, count, loop)
                     // Only the centre card and its neighbours are composed (keeps images / clips to at most three).
                     // key: each card keeps its own state (tap handling, cover clip, entrance) as cards come and go.
-                    if (abs(d) < 1.75f && (!loop || abs(d) < count / 2f)) key(index) {
+                    if (abs(d) < (if (fan) FanVisible else 1.75f) && (!loop || abs(d) < count / 2f)) key(index) {
                         val isCentre = abs(d) < 0.5f
                         Box(
                             Modifier
                                 .zIndex(-abs(d))
                                 .graphicsLayer {
+                                    if (fan) {
+                                        // Hand-held fan: each card turns about a point far below the row, so cards
+                                        // spread on an arc and tilt outwards; the chosen card stands straight and lifts.
+                                        val f = fanTransform(d)
+                                        translationX = sin(f.rad) * fanRadiusPx
+                                        // Arc drop, plus the chosen card sitting liftPx higher than the rest.
+                                        translationY = (1f - cos(f.rad)) * fanRadiusPx + liftPx * (1f - f.near)
+                                        rotationZ = if (reduceMotion) 0f else f.rad * 180f / PI.toFloat()
+                                        scaleX = f.scale
+                                        scaleY = f.scale
+                                        alpha = if (loop) f.alpha * ((count / 2f - abs(d)) / 0.3f).coerceIn(0f, 1f) else f.alpha
+                                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+                                        return@graphicsLayer
+                                    }
                                     val t = orbitTransform(d, reduceMotion)
                                     translationX = t.x * sideOffsetPx
                                     translationY = t.depth * 2f * arcPx
@@ -181,7 +199,7 @@ fun <T> StoryOrbitCarousel(
                                 // Depth shade: cards further back on the orbit are a little darker.
                                 .drawWithContent {
                                     drawContent()
-                                    val shade = orbitTransform(d, reduceMotion).depth * DimDepth
+                                    val shade = if (fan) (1f - fanTransform(d).near) * 0.28f else orbitTransform(d, reduceMotion).depth * DimDepth
                                     if (shade > 0.01f) drawRoundRect(Color.Black.copy(alpha = shade), cornerRadius = CornerRadius(20.dp.toPx()))
                                 },
                         ) {
@@ -267,5 +285,24 @@ private fun orbitTransform(d: Float, reduceMotion: Boolean): OrbitTransform {
         rotationY = if (reduceMotion) 0f else -theta * TurnFactor,
         scale = 1f - ScaleDepth * depth,
         alpha = (1f - (abs(d) - 1.2f).coerceAtLeast(0f) * 1.8f).coerceIn(0f, 1f),
+    )
+}
+
+/** Fan: degrees between neighbouring cards, pivot distance below the card (in card heights), cards composed each side. */
+private const val FanStepDegrees = 11f
+private const val FanPivotBelow = 3.2f
+private const val FanVisible = 2.6f
+
+/** Where a card [d] steps from the chosen one sits in the fan: its angle round the pivot, size and light. */
+private data class FanTransform(val rad: Float, val scale: Float, val alpha: Float, val near: Float)
+
+private fun fanTransform(d: Float): FanTransform {
+    val a = abs(d)
+    val near = (1f - a).coerceIn(0f, 1f) // 1 = the chosen card
+    return FanTransform(
+        rad = d * FanStepDegrees * PI.toFloat() / 180f,
+        scale = if (a < 1f) 1f - 0.16f * a else 0.84f - 0.06f * (a - 1f),
+        alpha = ((FanVisible - a) / 0.5f).coerceIn(0f, 1f),
+        near = near,
     )
 }

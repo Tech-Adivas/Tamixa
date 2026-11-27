@@ -162,7 +162,7 @@ private fun GoldPill(text: String, icon: androidx.compose.ui.graphics.vector.Ima
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
     ) {
-        val color = if (outlined) TwilightPalette.goldBright else TwilightPalette.goldText
+        val color = if (outlined) TwilightPalette.goldInk else TwilightPalette.goldText
         if (icon != null) {
             Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
@@ -289,7 +289,7 @@ private fun LevelTile(course: MatchingCourse, number: Int, unlocked: Boolean, co
                 completed -> Box(Modifier.size(20.dp).clip(CircleShape).background(Color(0xFF66BB6A)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(14.dp))
                 }
-                soon -> Text(SchoolStrings.comingSoon(), color = TwilightPalette.goldBright.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
+                soon -> Text(SchoolStrings.comingSoon(), color = TwilightPalette.goldInk.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
                 !unlocked -> Icon(Icons.Filled.Lock, null, tint = TwilightPalette.mist.copy(alpha = 0.6f), modifier = Modifier.size(18.dp))
             }
         }
@@ -706,7 +706,7 @@ private fun PictureNode(
     val border = when {
         ringColor != null -> ringColor
         wrong -> Color(0xFFFFD36E)
-        canConnect -> TwilightPalette.goldBright
+        canConnect -> TwilightPalette.goldInk
         else -> Color.White.copy(alpha = 0.55f)
     }
     Box(

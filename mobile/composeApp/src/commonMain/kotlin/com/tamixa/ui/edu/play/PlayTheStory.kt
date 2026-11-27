@@ -53,13 +53,21 @@ fun InteractiveSegment.nextSceneFor(facts: Map<String, Boolean>, graph: Interact
     return autoNextSegmentId?.takeIf { graph.segments.containsKey(it) }
 }
 
-/** After tapping [choice]: its facts are remembered. */
-fun PlayProgress.afterChoice(choice: InteractiveChoice): PlayProgress =
-    if (choice.sets.isEmpty()) this else copy(facts = facts + choice.sets)
+/**
+ * After tapping [choice]: its facts are remembered. Facts that the other options of the same decision ([alternatives])
+ * would have set are forgotten first, so a replay where the child picks differently never keeps the earlier pick
+ * (e.g. "packed the kit" from a first listen while "left at once" was chosen this time).
+ */
+fun PlayProgress.afterChoice(choice: InteractiveChoice, alternatives: List<InteractiveChoice> = emptyList()): PlayProgress {
+    val stale = alternatives.filter { it.id != choice.id }.flatMap { it.sets.keys }.toSet() - choice.sets.keys
+    if (choice.sets.isEmpty() && stale.none { it in facts }) return this
+    return copy(facts = (facts - stale) + choice.sets)
+}
 
-/** After hearing [scene] as [characterId]: its moment and ending (if any) are recorded. */
+/** After hearing [scene] as [characterId]: its moment, ending and facts (if any) are recorded. */
 fun PlayProgress.afterScene(characterId: String?, scene: InteractiveSegment): PlayProgress {
     var p = this
+    if (scene.sets.isNotEmpty()) p = p.copy(facts = p.facts + scene.sets)
     val moment = scene.moment?.trim()?.takeIf { it.isNotEmpty() }
     if (moment != null && characterId != null) {
         p = p.copy(momentsSeen = p.momentsSeen + (moment to (p.momentsSeen[moment].orEmpty() + characterId)))

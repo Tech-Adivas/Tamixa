@@ -49,7 +49,10 @@ import com.tamixa.ui.components.TamixaTab
 import com.tamixa.ui.isFunStory
 import com.tamixa.ui.isInteractivePracticeLibraryStory
 import com.tamixa.ui.isLearnWithTamixaStory
+import com.tamixa.ui.isDecisionStory
 import com.tamixa.ui.isPlayTheStoryStory
+import com.tamixa.ui.isRashomonStory
+import com.tamixa.ui.isThiraiyattamStory
 import com.tamixa.ui.isLearnOrDigitalSafetyStory
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.components.ThemedSecondaryButton
@@ -70,8 +73,12 @@ enum class LibraryHubTab {
     Interactive,
     /** Tamixa உடன் கற்போம்: short interactive stories where Tamixa teaches one small skill. */
     LearnWithTamixa,
-    /** கதையாக மாறு: become a character and decide by tapping the picture. */
+    /** முடிவெடு: become a character and decide by tapping the picture. */
     PlayTheStory,
+    /** மாற்றி யோசி: one event told by several characters (Rashomon), no choices. */
+    Rashomon,
+    /** திரையாட்டம்: its own கதைக்களம் category. */
+    Thiraiyattam,
     Series,
 }
 
@@ -82,6 +89,8 @@ fun LibraryHubTab.toAnalyticsHubKey(): String = when (this) {
     LibraryHubTab.Interactive -> "simulator"
     LibraryHubTab.LearnWithTamixa -> "tamixa"
     LibraryHubTab.PlayTheStory -> "play_story"
+    LibraryHubTab.Rashomon -> "rashomon"
+    LibraryHubTab.Thiraiyattam -> "thiraiyattam"
     LibraryHubTab.Series -> "series"
 }
 
@@ -91,21 +100,33 @@ fun LibraryHubTab.category(): LibraryCategory = when (this) {
     LibraryHubTab.Interactive -> LibraryCategory.Play
     LibraryHubTab.LearnWithTamixa -> LibraryCategory.LearnWithTamixa
     LibraryHubTab.PlayTheStory -> LibraryCategory.PlayTheStory
+    LibraryHubTab.Rashomon -> LibraryCategory.Rashomon
+    LibraryHubTab.Thiraiyattam -> LibraryCategory.Thiraiyattam
     LibraryHubTab.Series -> LibraryCategory.Series
 }
 
 /** Story counts for the Categories tiles; series has none yet. */
-data class LibraryCategoryCounts(val moral: Int, val pov: Int, val learnWithTamixa: Int, val playTheStory: Int = 0)
+data class LibraryCategoryCounts(
+    val moral: Int,
+    val pov: Int,
+    val learnWithTamixa: Int,
+    /** முடிவெடு (decision) stories only. */
+    val playTheStory: Int = 0,
+    /** மாற்றி யோசி (Rashomon) stories. */
+    val rashomon: Int = 0,
+)
 
 fun libraryCategoryCounts(stories: List<Story>): LibraryCategoryCounts {
     val interactive = stories.filter { isInteractivePracticeLibraryStory(it) }
     val learnWithTamixa = interactive.count { isLearnWithTamixaStory(it) }
-    val playTheStory = interactive.count { isPlayTheStoryStory(it) }
+    val playTheStory = interactive.count { isDecisionStory(it) }
+    val rashomon = interactive.count { isRashomonStory(it) }
     return LibraryCategoryCounts(
         moral = stories.size - interactive.size,
-        pov = interactive.size - learnWithTamixa - playTheStory,
+        pov = interactive.size - learnWithTamixa - playTheStory - rashomon,
         learnWithTamixa = learnWithTamixa,
         playTheStory = playTheStory,
+        rashomon = rashomon,
     )
 }
 
@@ -325,7 +346,9 @@ fun LibraryScreen(
         LibraryHubTab.FunCorner -> plainStories.filter { isFunStory(it) }
         LibraryHubTab.LearnSafety -> plainStories.filter { isLearnOrDigitalSafetyStory(it) }
         LibraryHubTab.Interactive -> interactiveStories.filterNot { isLearnWithTamixaStory(it) || isPlayTheStoryStory(it) }
-        LibraryHubTab.PlayTheStory -> interactiveStories.filter { isPlayTheStoryStory(it) }
+        LibraryHubTab.PlayTheStory -> interactiveStories.filter { isDecisionStory(it) }
+        LibraryHubTab.Rashomon -> interactiveStories.filter { isRashomonStory(it) }
+        LibraryHubTab.Thiraiyattam -> interactiveStories.filter { isThiraiyattamStory(it) }
         LibraryHubTab.LearnWithTamixa -> interactiveStories.filter { isLearnWithTamixaStory(it) }
         // No story is marked as part of a series yet; the category shows its coming-soon state.
         LibraryHubTab.Series -> emptyList()
@@ -355,6 +378,8 @@ fun LibraryScreen(
             LibraryCategory.Play -> Strings.categoryPovStories()
             LibraryCategory.LearnWithTamixa -> Strings.categoryLearnWithTamixa()
             LibraryCategory.PlayTheStory -> Strings.categoryPlayTheStory()
+            LibraryCategory.Rashomon -> Strings.categoryRashomon()
+            LibraryCategory.Thiraiyattam -> Strings.categoryThiraiyattam()
             LibraryCategory.Series -> Strings.libraryCategorySeries()
         },
         // தொடர் கதைகள் loads nothing yet: show its coming-soon state, never loading placeholders or a load error.
@@ -370,6 +395,8 @@ fun LibraryScreen(
             hubTab == LibraryHubTab.Interactive -> Strings.simulatorHubEmptyHint()
             hubTab == LibraryHubTab.LearnWithTamixa -> Strings.learnWithTamixaEmptyHint()
             hubTab == LibraryHubTab.PlayTheStory -> Strings.playTheStoryEmptyHint()
+            hubTab == LibraryHubTab.Rashomon -> Strings.rashomonEmptyHint()
+            hubTab == LibraryHubTab.Thiraiyattam -> Strings.thiraiyattamEmptyHint()
             hubTab == LibraryHubTab.Series -> Strings.librarySeriesEmptyHint()
             else -> Strings.generateFirstStoryPrompt()
         },

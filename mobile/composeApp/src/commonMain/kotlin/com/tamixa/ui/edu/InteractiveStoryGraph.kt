@@ -27,6 +27,8 @@ data class InteractiveStoryGraph(
     val moments: List<StoryMoment> = emptyList(),
     /** Play the story: the endings a child can find. */
     val endings: List<StoryEnding> = emptyList(),
+    /** Play the story: [StoryStyle.RASHOMON] lists it under மாற்றி யோசி instead of the decision stories. */
+    val storyStyle: String? = null,
 )
 
 @Serializable
@@ -51,6 +53,14 @@ object StoryFormat {
     const val PLAY_THE_STORY = "play_the_story"
 }
 
+/** Kind of Play the story story (written in the graph as `storyStyle`); absent = decision story. */
+object StoryStyle {
+    /** மாற்றி யோசி: one event told by several characters, no choices; the truth opens after every version. */
+    const val RASHOMON = "rashomon"
+    /** திரையாட்டம் stories (a separate கதைக்களம் category; its kind of story is still to be defined). */
+    const val THIRAIYATTAM = "thiraiyattam"
+}
+
 private fun graphFormat(graph: JsonObject?): String? = (graph?.get("format") as? JsonPrimitive)?.contentOrNull?.trim()
 
 /** True for a "Learn with Tamixa" story, read straight from the graph JSON (the library lists need no full parse). */
@@ -60,6 +70,16 @@ fun isLearnWithTamixaGraph(graph: JsonObject?): Boolean = graphFormat(graph) == 
 fun isPlayTheStoryGraph(graph: JsonObject?): Boolean = graphFormat(graph) == StoryFormat.PLAY_THE_STORY
 
 val InteractiveStoryGraph.isPlayTheStory: Boolean get() = format?.trim() == StoryFormat.PLAY_THE_STORY
+
+/** True for a Play the story story told Rashomon-style (several versions of one event, no choices). */
+fun isRashomonGraph(graph: JsonObject?): Boolean =
+    isPlayTheStoryGraph(graph) && (graph?.get("storyStyle") as? JsonPrimitive)?.contentOrNull?.trim() == StoryStyle.RASHOMON
+
+/** True for a Play the story story listed under திரையாட்டம். */
+fun isThiraiyattamGraph(graph: JsonObject?): Boolean =
+    isPlayTheStoryGraph(graph) && (graph?.get("storyStyle") as? JsonPrimitive)?.contentOrNull?.trim() == StoryStyle.THIRAIYATTAM
+
+val InteractiveStoryGraph.isRashomon: Boolean get() = isPlayTheStory && storyStyle?.trim() == StoryStyle.RASHOMON
 
 /** Learn with Tamixa lessons start from the first scene every time they are opened, with all activities again. */
 val InteractiveStoryGraph.isLearnWithTamixa: Boolean get() = format?.trim() == StoryFormat.LEARN_WITH_TAMIXA
@@ -346,6 +366,11 @@ data class InteractiveSegment(
     /** Play the story: this scene is an ending ([StoryEnding] id). */
     val ending: String? = null,
     /**
+     * Play the story: facts remembered once this scene is heard (no tap needed). Rashomon stories use it to mark a
+     * character's version as heard, so a later scene's [branches] can open the truth only after every version.
+     */
+    val sets: Map<String, Boolean> = emptyMap(),
+    /**
      * Play the story, decision scene: the character's inner thought in their own words ("shall I go and search for
      * the rain bell?"), shown in a thought bubble with the options. Falls back to [question].
      */
@@ -399,9 +424,17 @@ data class InteractiveChoice(
 fun parseInteractiveStoryGraph(obj: JsonObject?): InteractiveStoryGraph? =
     obj?.let {
         runCatching {
-            graphJson.decodeFromJsonElement(InteractiveStoryGraph.serializer(), it)
+            graphJson.decodeFromJsonElement(InteractiveStoryGraph.serializer(), it).withoutRashomonChoices()
         }.getOrNull()
     }
+
+/**
+ * எதிர் புதிர் (Rashomon) stories never ask the child to decide: decisions belong to சொல்லியடி. Any choices left in
+ * a Rashomon graph (an authoring mistake) are dropped, so its scenes simply play on.
+ */
+internal fun InteractiveStoryGraph.withoutRashomonChoices(): InteractiveStoryGraph =
+    if (!isRashomon || segments.values.none { it.choices.isNotEmpty() }) this
+    else copy(segments = segments.mapValues { (_, s) -> if (s.choices.isEmpty()) s else s.copy(choices = emptyList()) })
 
 /**
  * One picture of a picture-book scene: shown from [at] (0..1 of the scene's narration) until the next picture, with a

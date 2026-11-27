@@ -20,4 +20,5 @@ fun androidPlatformModule(context: Context) = module {
     single<PreferencesPort> { DataStorePreferences(context) }
     single<StoryCache> { StoryCacheDataStore(context, maxStories = TamixaConstants.CACHE_MAX_STORIES) }
     single<OnboardingReminderPort> { OnboardingReminderAdapter(context) }
+    single<com.tamixa.player.AudioPrefetcher> { com.tamixa.android.player.ExoAudioPrefetcher(context) }
 }

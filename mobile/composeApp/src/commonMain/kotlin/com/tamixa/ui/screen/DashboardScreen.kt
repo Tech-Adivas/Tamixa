@@ -116,8 +116,12 @@ import org.jetbrains.compose.resources.painterResource
 enum class HomeDestination {
     Riddles, TongueTwisters, DidYouKnow, BrainTeasers, Proverbs, Thirukkural,
     Tales, Rhymes, Series, Pov, LearnWithTamixa, Activities,
-    /** Play the Story hub (the child becomes a character and decides by tapping the picture). */
+    /** முடிவெடு hub (the child becomes a character and decides by tapping the picture). */
     PlayTheStory,
+    /** மாற்றி யோசி hub (Rashomon: one event told by several characters, no choices). */
+    Rashomon,
+    /** Home கதைக்களம் object: a page with two choices, மாற்றி யோசி (Rashomon) and கதையோடு விளையாடு. */
+    StoryArena,
     /** All story kinds in one place (Tales, POV, Play the story, Series, Learn with Tamixa, Rhymes): the Stories hub. */
     StoryCategories,
     Tangram, Abacus,
@@ -126,6 +130,8 @@ enum class HomeDestination {
     GeneralKnowledge,
     /** Tamixa Open World (Godot game); a coming-soon screen until the game is in the app. */
     OpenWorld,
+    /** Home "Family Circle": the My Family hub (voice, avatar, moral stories, Play the Story). */
+    MyFamily,
     /** Home "கற்போம்" tile: school lessons by class (1–5). */
     SchoolClasses,
     /** Twilight header menu. */
@@ -242,6 +248,7 @@ fun DashboardScreen(
     moralStories: List<Story> = emptyList(),
 ) {
     val twilight = TamixaTheme.isTwilight
+    val golden = TamixaTheme.isGolden
     Box(Modifier.fillMaxSize()) {
         ThemedScreenBackground(home = true)
         Scaffold(
@@ -259,59 +266,69 @@ fun DashboardScreen(
             PullToRefreshBox(
                 isRefreshing = isRefreshing,
                 onRefresh = onRefresh,
-                modifier = Modifier.fillMaxSize().padding(padding),
+                // Emerald Heritage draws its hero under the status bar, so only the bottom (nav) padding applies there.
+                modifier = Modifier.fillMaxSize().then(
+                    if (golden) Modifier.padding(bottom = padding.calculateBottomPadding()) else Modifier.padding(padding),
+                ),
             ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 24.dp),
                 ) {
+                    if (golden) {
+                        // Emerald Heritage home (approved 2026-11-25): edge-to-edge hero with today's adventure (the last
+                        // unfinished story, else a featured one), the four feature cards, then the moral stories row.
+                        val resume = recentPlayback.firstOrNull()
+                        val heroStory = resume?.story ?: featuredStories.firstOrNull()
+                        val heroProgress = resume?.let { r ->
+                            r.progressFraction?.takeIf { it in 0f..1f }
+                                ?: if (r.story.readingTimeMinutes > 0) (r.positionSeconds / 60.0 / r.story.readingTimeMinutes).toFloat().coerceIn(0f, 1f) else 0f
+                        }
+                        item(key = "hg_hero") {
+                            HeritageHero(
+                                childName = childName,
+                                streakDays = listeningStreakDays,
+                                title = heroStory?.let { it.title?.takeIf { t -> t.isNotBlank() } ?: it.theme } ?: TwilightStrings.heritageHeroFallback(),
+                                progress = heroProgress,
+                                onSearch = onNavigateToSearch,
+                                onAvatar = onNavigateToProfile,
+                                onContinue = { heroStory?.let(onStoryClick) ?: onHomeDestination(HomeDestination.OpenWorld) },
+                            )
+                        }
+                        item(key = "hg_cards") { HeritageFeatureCards(onHomeDestination) }
+                        // Popular Stories coverflow removed from Home at the user's request (2026-11-25).
+                        // நீதிக் கதைகள் row removed from Home at the user's request (2026-11-27).
+                        return@LazyColumn
+                    }
                     if (twilight) {
-                        item(key = "tw_header") {
-                            TwilightHomeHeader(
-                                onMenu = { onHomeDestination(HomeDestination.Settings) },
+                        // Marutham home (2026-11-25, matching the website home): the arch hero with the glass top bar
+                        // and Enter World, the four feature cards, then the story rows with Marutham headings.
+                        item(key = "tw_hero") {
+                            MaruthamHomeHero(
                                 onSearch = onNavigateToSearch,
                                 onNotifications = { onHomeDestination(HomeDestination.Notifications) },
                                 onAvatar = onNavigateToProfile,
+                                onEnterWorld = { onHomeDestination(HomeDestination.OpenWorld) },
                             )
                         }
-                        // The category book replaces the old hero picture and the quick-tile row.
-                        item(key = "tw_book") { TwilightCategoryBook(onHomeDestination) }
-                        // Continue: only when the child has a story to go back to.
-                        recentPlayback.firstOrNull()?.let { latest ->
-                            item(key = "tw_continue") {
-                                TwilightSectionHeader(
-                                    TwilightStrings.continueJourney(),
-                                    Icons.Filled.SportsEsports,
-                                    onSeeAll = { onHomeDestination(HomeDestination.ListeningHistory) },
-                                    blockColors = com.tamixa.ui.components.book.ToyPalettes.Garden,
-                                )
-                                ContinueStoryCard(latest, apiBaseUrl, onClick = { onStoryClick(latest.story) })
-                            }
-                        }
+                        item(key = "tw_cards") { MaruthamFeatureCards(onHomeDestination) }
                         item(key = "tw_featured") {
-                            TwilightSectionHeader(TwilightStrings.storyArena(), Icons.Filled.WorkspacePremium, onSeeAll = { onHomeDestination(HomeDestination.PlayTheStory) }, blockColors = com.tamixa.ui.components.book.ToyPalettes.Sunset)
+                            MaruthamSectionHeader(TwilightStrings.featuredStories(), onSeeAll = { onHomeDestination(HomeDestination.PlayTheStory) })
                             TwilightFeaturedRow(onHomeDestination, featuredStories, apiBaseUrl, onStoryClick)
                         }
-                        // Learn with Tamixa stories as a fan of cards; hidden until there are some.
+                        // Learn with Tamixa stories as a comet orbit of cards; hidden until there are some.
                         if (learnStories.isNotEmpty()) {
                             item(key = "tw_learn") {
-                                TwilightSectionHeader(TwilightStrings.playTheStory(), Icons.Filled.School, onSeeAll = { onHomeDestination(HomeDestination.LearnWithTamixa) }, blockColors = com.tamixa.ui.components.book.ToyPalettes.Ocean)
-                                com.tamixa.ui.components.ArcFanStoryRow(
+                                MaruthamSectionHeader(TwilightStrings.playTheStory(), onSeeAll = { onHomeDestination(HomeDestination.LearnWithTamixa) })
+                                com.tamixa.ui.components.CometOrbitStoryRow(
                                     stories = learnStories,
                                     apiBaseUrl = apiBaseUrl,
-                                    tagLabel = TwilightStrings.playTheStory(),
                                     playLabel = TwilightStrings.play(),
                                     onOpen = onStoryClick,
                                 )
                             }
                         }
-                        // Moral stories (published plain library stories); hidden until there are some.
-                        if (moralStories.isNotEmpty()) {
-                            item(key = "tw_moral") {
-                                TwilightSectionHeader(TwilightStrings.moralStories(), Icons.Filled.AutoStories, onSeeAll = { onHomeDestination(HomeDestination.Tales) }, blockColors = com.tamixa.ui.components.book.ToyPalettes.Royal)
-                                TwilightMoralRow(moralStories, apiBaseUrl, onStoryClick)
-                            }
-                        }
+                        // நீதிக் கதைகள் row removed from Home at the user's request (2026-11-27).
                         return@LazyColumn
                     }
                     item(key = "header") {
@@ -356,9 +373,10 @@ fun DashboardScreen(
                             title = HomeStrings.exploreSection(),
                             leading = { Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = TamixaTheme.colors.link, modifier = Modifier.size(28.dp)) },
                         )
-                        TileGrid(azTiles, onHomeDestination, tileHeight = if (TamixaTheme.isAncient) 76.dp else 66.dp)
+                        TileGrid(azTiles.filterNot { com.tamixa.ui.FunAndLearnFeature.hides(it.destination) }, onHomeDestination, tileHeight = if (TamixaTheme.isAncient) 76.dp else 66.dp)
                     }
-                    item(key = "explore_categories") {
+                    // Curiosity Corner is all Fun & Learn content (riddles, proverbs, ...): hidden while the section is off.
+                    if (com.tamixa.ui.FunAndLearnFeature.ENABLED) item(key = "explore_categories") {
                         SectionHeader(
                             title = HomeStrings.curiosityCorner(),
                             leading = { Icon(Icons.Filled.Star, null, tint = TamixaTheme.colors.link, modifier = Modifier.size(28.dp)) },
@@ -395,7 +413,7 @@ fun DashboardScreen(
                             }
                         }
                     }
-                    item(key = "daily_challenge") {
+                    if (com.tamixa.ui.FunAndLearnFeature.ENABLED) item(key = "daily_challenge") {
                         DailyChallengeBar(onStart = { onHomeDestination(HomeDestination.DailyChallenge) })
                     }
                 }
@@ -687,15 +705,18 @@ private fun DiscoveryCarousel(
             onSecondary = d.onMyDiscoveries,
         )
     }
-    val slides = listOfNotNull(kuralSlide, doYouKnowSlide) + listOf(
+    val slides = listOfNotNull(
+        kuralSlide,
+        doYouKnowSlide,
         DiscoverySlide(
             HomeStrings.createStoryTitle(), HomeStrings.createStoryBody(), HomeStrings.create(),
             listOf(Color(0xFFF3EAFF), Color(0xFFDCC8FF)), onCreateStory,
         ),
-        DiscoverySlide(
+        // The riddle slide opens Fun & Learn: left out while that section is off.
+        if (com.tamixa.ui.FunAndLearnFeature.ENABLED) DiscoverySlide(
             HomeStrings.riddleSlideTitle(), HomeStrings.riddleSlideBody(), HomeStrings.play(),
             listOf(Color(0xFFFFF4DA), Color(0xFFFFDFA8)), onExplore,
-        ),
+        ) else null,
     )
     val pagerState = rememberPagerState(pageCount = { slides.size })
     Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
@@ -1026,7 +1047,12 @@ private fun ContinueStoryCard(item: RecentPlaybackItem, apiBaseUrl: String?, onC
             0f
         }
     if (TamixaTheme.isTwilight) {
-        HoloContinueCard(item, progress, apiBaseUrl, onClick)
+        OceanContinueCard(
+            title = item.story.title?.takeIf { it.isNotBlank() } ?: item.story.theme,
+            subtitle = HomeStrings.percentCompleted((progress * 100).toInt()),
+            progress = progress,
+            onClick = onClick,
+        )
         return
     }
     Row(
@@ -1126,9 +1152,9 @@ private fun HoloContinueCard(item: RecentPlaybackItem, progress: Float, apiBaseU
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.ExtraBold,
                     lineHeight = 22.sp,
-                    shadow = androidx.compose.ui.graphics.Shadow(HoloColors.Gold.copy(alpha = 0.45f), blurRadius = 14f),
+                    shadow = null,
                 ),
-                color = HoloColors.Cream,
+                color = TwilightPalette.ivory,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1136,7 +1162,7 @@ private fun HoloContinueCard(item: RecentPlaybackItem, progress: Float, apiBaseU
             Text(
                 HomeStrings.percentCompleted((progress * 100).toInt()),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = HoloColors.GoldSoft,
+                color = TwilightPalette.goldInk,
             )
             Spacer(Modifier.height(8.dp))
             Box(
@@ -1144,7 +1170,7 @@ private fun HoloContinueCard(item: RecentPlaybackItem, progress: Float, apiBaseU
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(HoloColors.Gold.copy(alpha = 0.16f)),
+                    .background(HoloColors.Gold.copy(alpha = 0.25f)),
             ) {
                 Box(
                     Modifier

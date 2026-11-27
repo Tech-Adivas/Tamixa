@@ -240,7 +240,7 @@ private fun LetterCard(lesson: SpeakingLesson, pulsing: Boolean) {
             .padding(horizontal = 36.dp, vertical = 10.dp)
             .semantics(mergeDescendants = true) { contentDescription = "Letter ${lesson.letter} ${lesson.lowercaseLetter}" },
     ) {
-        Text(lesson.letter, color = TwilightPalette.goldBright, fontSize = 84.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.SansSerif)
+        Text(lesson.letter, color = TwilightPalette.goldInk, fontSize = 84.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.SansSerif)
         Spacer(Modifier.width(18.dp))
         Text(lesson.lowercaseLetter, color = TwilightPalette.ivory, fontSize = 70.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.SansSerif)
     }
@@ -366,7 +366,7 @@ private fun StarReward() {
             Icon(
                 Icons.Filled.Star,
                 null,
-                tint = TwilightPalette.goldBright,
+                tint = TwilightPalette.goldInk,
                 modifier = Modifier
                     .offset(x = (kotlin.math.cos(angle) * r).dp, y = (kotlin.math.sin(angle) * r).dp)
                     .size(12.dp)
@@ -397,7 +397,7 @@ private fun StatusText(state: SpeakState) {
     Text(
         text,
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-        color = if (state.phase == SpeakPhase.Retry) Color(0xFFFFC2A0) else TwilightPalette.goldBright,
+        color = if (state.phase == SpeakPhase.Retry) Color(0xFFFFC2A0) else TwilightPalette.goldInk,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(horizontal = SchoolGutter).semantics { liveRegion = LiveRegionMode.Polite },
     )

@@ -57,7 +57,6 @@ import com.tamixa.ui.components.StoryCoverImage
 import com.tamixa.ui.components.StoryThumbnailPlaceholder
 import com.tamixa.ui.components.TamixaChildrenListeningIllustration
 import com.tamixa.ui.isFunStory
-import com.tamixa.ui.isInteractivePracticeLibraryStory
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.components.ThemedPrimaryButton
 import com.tamixa.ui.components.themedCard
@@ -176,32 +175,7 @@ private fun LibraryPosterCard(
                     color = c.primaryButtonText,
                 )
             }
-            if (isInteractivePracticeLibraryStory(story)) {
-                Text(
-                    text = Strings.libraryInteractivePosterBadge(),
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .zIndex(2f)
-                        .shadow(
-                            4.dp,
-                            RoundedCornerShape(10.dp),
-                            ambientColor = Color.Black.copy(alpha = 0.12f),
-                            spotColor = Color.Black.copy(alpha = 0.08f),
-                        )
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(c.chipFill)
-                        .border(1.dp, c.chipBorder, RoundedCornerShape(10.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 0.4.sp,
-                    ),
-                    color = c.chipText,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            // The "நீங்கள் தேர்வு" badge on interactive story posters was removed at the user's request (2026-11-27).
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)

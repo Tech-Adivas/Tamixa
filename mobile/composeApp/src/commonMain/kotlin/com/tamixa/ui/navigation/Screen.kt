@@ -31,8 +31,12 @@ sealed class Screen(val route: String) {
         const val HUB_SIMULATOR = "simulator"
         /** Tamixa உடன் கற்போம்: short interactive stories where Tamixa teaches one small skill. */
         const val HUB_LEARN_WITH_TAMIXA = "tamixa"
-        /** கதையாக மாறு: become a character, decide by tapping the picture. */
+        /** முடிவெடு: become a character, decide by tapping the picture. */
         const val HUB_PLAY_THE_STORY = "play_story"
+        /** மாற்றி யோசி: one event told by several characters (Rashomon), no choices. */
+        const val HUB_RASHOMON = "rashomon"
+        /** திரையாட்டம்: its own கதைக்களம் category. */
+        const val HUB_THIRAIYATTAM = "thiraiyattam"
         fun withHub(hub: String = HUB_CATEGORIES): String = "library?hub=$hub"
     }
     data object StorySelection : Screen("stories")
@@ -196,6 +200,11 @@ sealed class Screen(val route: String) {
 
     // ---------- Notes tab: typed notes + whiteboard ----------
     data object Notes : Screen("notes")
+    /** My Family hub, opened from the Home "Family Circle" object. */
+    data object MyFamily : Screen("my-family")
+    /** Home கதைக்களம்: choose மாற்றி யோசி (Rashomon stories) or கதையோடு விளையாடு. */
+    data object StoryArena : Screen("story-arena")
+    /** Family Circle: the private family graph (people, relationships worked out by the server). */
     data object NotesList : Screen("notes/write")
     /** One note; id 0 = a new note. */
     data object NoteEditor : Screen("notes/write/{id}") {

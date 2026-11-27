@@ -684,7 +684,7 @@ private fun BookPage(
 
 /** Catamaran (Tamil display face, SIL OFL 1.1), bundled as a variable font in composeResources/font. */
 @Composable
-private fun ToyFont(): FontFamily = FontFamily(
+internal fun ToyFont(): FontFamily = FontFamily(
     Font(Res.font.catamaran_variable, FontWeight.ExtraBold),
     Font(Res.font.catamaran_variable, FontWeight.Black),
 )
