@@ -5,7 +5,6 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import WorldQuizScreen from "./WorldQuizScreen";
 import { worldProgress } from "./world";
 
-const routerFuture = { v7_startTransition: true, v7_relativeSplatPath: true } as const;
 // The question cards load from a JSON file; under a full parallel test run that can take over the default 1 s.
 const LOAD = { timeout: 5000 };
 
@@ -24,7 +23,7 @@ beforeAll(() => {
 
 function renderAt(path: string) {
   return render(
-    <MemoryRouter initialEntries={[path]} future={routerFuture}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/world/:continentId" element={<WorldQuizScreen />} />
         <Route path="/world" element={<p>Globe</p>} />

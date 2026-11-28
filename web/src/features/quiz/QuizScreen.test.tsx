@@ -7,10 +7,9 @@ import QuizScreen from "./QuizScreen";
 const api = vi.hoisted(() => ({ getQuizForStory: vi.fn(), submitQuiz: vi.fn() }));
 vi.mock("./api", () => api);
 
-const routerFuture = { v7_startTransition: true, v7_relativeSplatPath: true } as const;
 const renderAt = (path: string) =>
   render(
-    <MemoryRouter future={routerFuture} initialEntries={[path]}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/quiz/:storyId/:childId" element={<QuizScreen />} />
       </Routes>

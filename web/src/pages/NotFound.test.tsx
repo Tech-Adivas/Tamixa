@@ -3,12 +3,10 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import NotFound from "./NotFound";
 
-const routerFuture = { v7_startTransition: true, v7_relativeSplatPath: true } as const;
-
 describe("NotFound", () => {
   it("names the missing address and links back to the home page and sign-in", () => {
     render(
-      <MemoryRouter future={routerFuture} initialEntries={["/no-such-page"]}>
+      <MemoryRouter initialEntries={["/no-such-page"]}>
         <NotFound />
       </MemoryRouter>,
     );

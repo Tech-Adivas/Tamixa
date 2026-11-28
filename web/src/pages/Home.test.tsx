@@ -6,11 +6,9 @@ import Home from "./Home";
 import { COLLECTIONS, CONSONANTS, ERAS, THINAI, VOWELS } from "./home/reference";
 import { HERO_CARDS } from "./home/homeContent";
 
-const routerFuture = { v7_startTransition: true, v7_relativeSplatPath: true } as const;
-
 function renderHome() {
   return render(
-    <MemoryRouter future={routerFuture}>
+    <MemoryRouter>
       <Home />
     </MemoryRouter>,
   );
