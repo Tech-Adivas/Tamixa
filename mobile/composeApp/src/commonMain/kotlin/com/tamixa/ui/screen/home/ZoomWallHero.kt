@@ -40,6 +40,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -254,6 +255,8 @@ internal fun ZoomWallHero(
     /** Height of the visible Home area (above the bottom bar); the hero fills most of it. 0 before it is measured. */
     heroHeight: Dp,
     onSearch: () -> Unit,
+    /** Profile button in the top-right corner (the bottom bar has Home · Tamixa · Stories only). */
+    onProfile: () -> Unit,
     onOpen: (HomeDestination) -> Unit,
 ) {
     val reduceMotion = platformIsReduceMotionEnabled()
@@ -431,6 +434,15 @@ internal fun ZoomWallHero(
             Text("T", style = TextStyle(color = TwilightPalette.goldBright, fontSize = 22.sp, fontWeight = FontWeight.Black))
             Text("  " + TwilightStrings.wallPresents(), style = TextStyle(color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp), modifier = Modifier.weight(1f))
             IconButton(onClick = onSearch) { Icon(Icons.Outlined.Search, contentDescription = com.tamixa.ui.strings.Strings.search(), tint = TwilightPalette.goldBright) }
+            IconButton(onClick = onProfile) {
+                Box(
+                    Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(TwilightPalette.navyMid)
+                        .border(1.5.dp, TwilightPalette.goldBright, RoundedCornerShape(50)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(androidx.compose.material.icons.Icons.Filled.Person, contentDescription = com.tamixa.ui.strings.Strings.profile(), tint = TwilightPalette.goldBright, modifier = Modifier.size(20.dp))
+                }
+            }
         }
 
         // 6) caption + open button (changes with the feature, whole words only); hidden while the wall shows

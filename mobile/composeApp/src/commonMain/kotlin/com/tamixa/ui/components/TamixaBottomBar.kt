@@ -86,8 +86,8 @@ private object BottomBarMemory {
 
 private data class NavItem(val icon: ImageVector, val label: () -> String, val onClick: () -> Unit)
 
-/** Whether screens show the bottom navigation bar. Off for now: the app is navigated from Home and the top bar. */
-const val BOTTOM_BAR_ENABLED = false
+/** Whether screens show the bottom navigation bar (back on 2026-11-28: Home · Tamixa face · Stories). */
+const val BOTTOM_BAR_ENABLED = true
 
 /**
  * Floating notched nav: a rounded bar with a curved cut-out under the selected tab, which sits in a raised
@@ -103,8 +103,7 @@ fun TamixaBottomBar(
     onProfile: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // 2026-11-27: the bottom bar (and its Context Lens button) is switched off at the user's request. Home holds
-    // கதைக்களம் and the family circle, and the profile is in the top-right corner. Set to true to bring it back.
+    // Switched off 2026-11-27 and back on 2026-11-28 with the user's new layout (see TwilightBottomBar).
     if (!BOTTOM_BAR_ENABLED) return
     if (TamixaTheme.isTwilight) {
         TwilightBottomBar(selectedTab, onHome, onLibrary, onFunAndLearn, onProfile, modifier)

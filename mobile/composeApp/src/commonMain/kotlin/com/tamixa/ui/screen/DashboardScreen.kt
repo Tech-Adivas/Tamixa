@@ -295,6 +295,7 @@ fun DashboardScreen(
                             com.tamixa.ui.screen.home.ZoomWallHero(
                                 heroHeight = with(listDensity) { listHeightPx.intValue.toDp() },
                                 onSearch = onNavigateToSearch,
+                                onProfile = onNavigateToProfile,
                                 onOpen = onHomeDestination,
                             )
                         }

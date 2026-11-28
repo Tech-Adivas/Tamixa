@@ -253,6 +253,7 @@ fun TamixaNavHost(
                 onTamixaAi = { tamixaAiChooserOpen = true },
                 onClasses = { navController.navigate(Screen.SchoolClasses.route) { launchSingleTop = true } },
                 onFamily = { navController.navigate(Screen.MyFamily.route) { launchSingleTop = true } },
+                onStoryArena = { navController.navigate(Screen.StoryArena.route) { launchSingleTop = true } },
             )
         },
     ) {
