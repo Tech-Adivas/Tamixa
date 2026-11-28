@@ -503,6 +503,18 @@ fun TamixaNavHost(
                 homeLibraryStories.filter { com.tamixa.ui.isLearnWithTamixaStory(it) }
             }
             // Home "நீதிக் கதைகள்" row: plain library stories (no interactive graph), newest first.
+            // Home எதிர் புதிர் carousel: published Rashomon stories, newest first.
+            val homeRashomonStories = remember(homeLibraryStories) {
+                homeLibraryStories.filter { com.tamixa.ui.isRashomonStory(it) }.sortedByDescending { it.id }
+            }
+            // Home சொல்லியடி carousel: published decision stories, newest first.
+            val homeDecisionStories = remember(homeLibraryStories) {
+                homeLibraryStories.filter { com.tamixa.ui.isDecisionStory(it) }.sortedByDescending { it.id }
+            }
+            // Home கதை கேளு carousel: Tamixa's storyteller stories, newest first.
+            val homeKathaiKeluStories = remember(homeLibraryStories) {
+                homeLibraryStories.filter { com.tamixa.ui.isKathaiKeluStory(it) }.sortedByDescending { it.id }
+            }
             val homeMoralStories = remember(homeLibraryStories) {
                 homeLibraryStories.filterNot { com.tamixa.ui.isInteractivePracticeLibraryStory(it) }.sortedByDescending { it.id }
             }
@@ -591,6 +603,9 @@ fun TamixaNavHost(
                 featuredStories = homeFeaturedStories,
                 learnStories = homeLearnStories,
                 moralStories = homeMoralStories,
+                rashomonStories = homeRashomonStories,
+                decisionStories = homeDecisionStories,
+                kathaiKeluStories = homeKathaiKeluStories,
                 onNewStory = { navController.navigate(Screen.StoryGeneration.route) },
                 onRefresh = {
                     storyViewModel.refreshDashboard(prefLang)
@@ -626,6 +641,7 @@ fun TamixaNavHost(
                             } else {
                                 navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_WITH_TAMIXA))
                             }
+                        HomeDestination.KathaiKelu -> navController.navigate(Screen.Library.withHub(Screen.Library.HUB_KATHAI_KELU))
                         HomeDestination.Rashomon ->
                             if (com.tamixa.ui.edu.InteractiveFeatures.PLAY_THE_STORY) {
                                 navController.navigate(Screen.Library.withHub(Screen.Library.HUB_RASHOMON))
@@ -694,6 +710,7 @@ fun TamixaNavHost(
                 Screen.Library.HUB_PLAY_THE_STORY -> com.tamixa.ui.screen.LibraryHubTab.PlayTheStory
                 Screen.Library.HUB_RASHOMON -> com.tamixa.ui.screen.LibraryHubTab.Rashomon
                 Screen.Library.HUB_THIRAIYATTAM -> com.tamixa.ui.screen.LibraryHubTab.Thiraiyattam
+                Screen.Library.HUB_KATHAI_KELU -> com.tamixa.ui.screen.LibraryHubTab.KathaiKelu
                 Screen.Library.HUB_SERIES -> com.tamixa.ui.screen.LibraryHubTab.Series
                 else -> com.tamixa.ui.screen.LibraryHubTab.Browse
             }
@@ -1886,6 +1903,10 @@ fun TamixaNavHost(
                 selectedPlaybackMode == "my_voice" && it.startsWith("cloned:", ignoreCase = true)
             }
             val ownVoiceSegmentUrls = remember(storyId, ownVoiceForSegments, prefLang) { mutableStateMapOf<String, String>() }
+            // Narrated stories that just run scene after scene (கதை கேளு, எதிர் புதிர்): every scene from here to the end
+            // goes to the player as one queue, so the narration flows on without stopping to load each scene. The
+            // player then reports which scene it is on and the screen follows it (subtitles, pictures, progress).
+            var sceneQueue by remember(story?.id) { mutableStateOf<List<String>?>(null) }
             LaunchedEffect(
                 story?.id,
                 story?.audioFileUrl,
@@ -1912,6 +1933,31 @@ fun TamixaNavHost(
                 }
                 if (effectiveInteractiveMode && interactiveStoryGraph != null) {
                     val segId = currentSegmentId ?: interactiveStoryGraph.startSegmentId
+                    val queue = if (ownVoiceForSegments != null) null else sceneQueue?.takeIf { segId in it } ?: play.straightRun(segId)
+                    if (queue != null) {
+                        val queueUrl = com.tamixa.player.AudioQueue.encode(
+                            queue.map { id ->
+                                val raw = interactiveStoryGraph.segments.getValue(id).audioUrl.trim()
+                                ApiConfig.resolveAudioUrl(apiBaseUrl, raw) ?: raw
+                            },
+                        )
+                        sceneQueue = queue
+                        // Same queue as before (the player moved on to the next scene by itself): keep playing.
+                        if (streamUrl != queueUrl) {
+                            com.tamixa.util.TamixaLog.i("InteractivePlayer", "scene queue from=$segId scenes=${queue.size}")
+                            streamUrl = queueUrl
+                            streamAvatarUrl = null
+                            streamAvatarVideoUrl = null
+                            streamAvatarStatus = null
+                            streamWordTimings = null
+                            streamDurationSeconds = null
+                            streamNarrativeScenes = null
+                            streamHostStoryClipUrl = null
+                        }
+                        streamUrlLoading = false
+                        return@LaunchedEffect
+                    }
+                    sceneQueue = null
                     val seg = interactiveStoryGraph.segments[segId]
                     if (seg == null) {
                         streamUrlLoading = false
@@ -2094,7 +2140,9 @@ fun TamixaNavHost(
                 if (!hasAvatarVideo && !reduceMotion && !hostStoryClipResolved.isNullOrBlank()) hostStoryClipResolved else null
             val hasRealAudio = !currentStreamUrl.isNullOrBlank() && !currentStreamUrl.startsWith(TamixaConstants.PLACEHOLDER_AUDIO_PREFIX)
             val ttsFallback = conversationalTtsUri ?: synthesizedUri
-            val resolvedStreamUrl = currentStreamUrl?.let { ApiConfig.resolveAudioUrl(apiBaseUrl, it) ?: it }
+            val resolvedStreamUrl = currentStreamUrl?.let {
+                if (com.tamixa.player.AudioQueue.isQueue(it)) it else ApiConfig.resolveAudioUrl(apiBaseUrl, it) ?: it
+            }
             val streamUrlFailed = hasRealAudio && failedStreamUrl != null && failedStreamUrl == resolvedStreamUrl
             val playbackUrl = when {
                 hasAvatarVideo -> streamAvatarVideoUrl
@@ -2326,9 +2374,10 @@ fun TamixaNavHost(
                                 // Activity without a doubt before it: Tamixa introduces it to the child.
                                 learning.openActivity(segId)
                                 if (sceneController.isPlaying) sceneController.playPause()
-                            } else {
+                            } else if (sceneQueue == null) {
                                 play.nextSceneOf(seg)?.let(continueToNextScene)
                             }
+                            // Scene queue: the player goes on to the next scene by itself (followed below).
                         }
                     } else if (clipEnded && !learning.activityVisible && activityPending(seg, segId)) {
                         // An activity after the last scene (e.g. a closing puzzle), before the stars.
@@ -2362,6 +2411,23 @@ fun TamixaNavHost(
                         com.tamixa.util.TamixaLog.i("InteractivePlayer", "story finished at $segId")
                         saveInteractiveProgress(segId, true)
                     }
+                }
+            }
+            // Scene queue: the player went on to the next scene by itself; the screen follows (scene heard, subtitles,
+            // pictures, saved progress), the same as when a scene ends in the one-clip-per-scene player.
+            LaunchedEffect(sceneQueue, controller.currentItemIndex) {
+                val queue = sceneQueue ?: return@LaunchedEffect
+                val index = controller.currentItemIndex
+                val now = queue.getOrNull(index) ?: return@LaunchedEffect
+                val shown = currentSegmentId ?: interactiveStoryGraph?.startSegmentId
+                if (now != shown && queue.indexOf(shown) == index - 1) continueToNextScene(now)
+            }
+            // Scene queue: the screen moved to another of its scenes (e.g. starting over): the player jumps there.
+            LaunchedEffect(sceneQueue, currentSegmentId, interactiveSegmentEpoch) {
+                val queue = sceneQueue ?: return@LaunchedEffect
+                val index = queue.indexOf(currentSegmentId ?: interactiveStoryGraph?.startSegmentId)
+                if (index >= 0 && index != sceneController.currentItemIndex && sceneController.isReady) {
+                    sceneController.playItem(index)
                 }
             }
             val playbackSubtitle = remember(story?.id, story?.theme, story?.category, story?.title, storySource) {

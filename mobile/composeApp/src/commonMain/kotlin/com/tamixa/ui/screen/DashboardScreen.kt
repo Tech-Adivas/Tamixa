@@ -1,5 +1,7 @@
 package com.tamixa.ui.screen
 
+import androidx.compose.ui.layout.onSizeChanged
+
 import com.tamixa.ui.components.HoloColors
 import com.tamixa.ui.components.HelixStoryVisual
 import androidx.compose.ui.unit.Constraints
@@ -120,6 +122,8 @@ enum class HomeDestination {
     PlayTheStory,
     /** மாற்றி யோசி hub (Rashomon: one event told by several characters, no choices). */
     Rashomon,
+    /** கதை கேளு hub (Tamixa's storyteller stories). */
+    KathaiKelu,
     /** Home கதைக்களம் object: a page with two choices, மாற்றி யோசி (Rashomon) and கதையோடு விளையாடு. */
     StoryArena,
     /** All story kinds in one place (Tales, POV, Play the story, Series, Learn with Tamixa, Rhymes): the Stories hub. */
@@ -246,6 +250,11 @@ fun DashboardScreen(
     learnStories: List<Story> = emptyList(),
     /** Home "நீதிக் கதைகள்" row: published plain (non-interactive) library stories. */
     moralStories: List<Story> = emptyList(),
+    /** Home எதிர் புதிர் carousel (Emerald home): published Rashomon stories. */
+    rashomonStories: List<Story> = emptyList(),
+    /** Home சொல்லியடி carousel (Emerald home): published decision stories. */
+    decisionStories: List<Story> = emptyList(),
+    kathaiKeluStories: List<Story> = emptyList(),
 ) {
     val twilight = TamixaTheme.isTwilight
     val golden = TamixaTheme.isGolden
@@ -271,33 +280,37 @@ fun DashboardScreen(
                     if (golden) Modifier.padding(bottom = padding.calculateBottomPadding()) else Modifier.padding(padding),
                 ),
             ) {
+                // Height of the scrolling area (above the bottom bar): the Emerald wall hero fills exactly one screen.
+                val listHeightPx = androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+                val listDensity = androidx.compose.ui.platform.LocalDensity.current
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().then(if (golden) Modifier.onSizeChanged { listHeightPx.intValue = it.height } else Modifier),
                     contentPadding = PaddingValues(bottom = 24.dp),
                 ) {
                     if (golden) {
-                        // Emerald Heritage home (approved 2026-11-25): edge-to-edge hero with today's adventure (the last
-                        // unfinished story, else a featured one), the four feature cards, then the moral stories row.
-                        val resume = recentPlayback.firstOrNull()
-                        val heroStory = resume?.story ?: featuredStories.firstOrNull()
-                        val heroProgress = resume?.let { r ->
-                            r.progressFraction?.takeIf { it in 0f..1f }
-                                ?: if (r.story.readingTimeMinutes > 0) (r.positionSeconds / 60.0 / r.story.readingTimeMinutes).toFloat().coerceIn(0f, 1f) else 0f
-                        }
-                        item(key = "hg_hero") {
-                            HeritageHero(
-                                childName = childName,
-                                streakDays = listeningStreakDays,
-                                title = heroStory?.let { it.title?.takeIf { t -> t.isNotBlank() } ?: it.theme } ?: TwilightStrings.heritageHeroFallback(),
-                                progress = heroProgress,
+                        // Emerald home = the "Zoom From Wall" hero only (gallery design 106, approved 2026-11-27): a slanted
+                        // wall of story covers with the feature posters inside; each feature zooms out of the wall into a
+                        // live card and flies back in. It replaces the earlier explorer hero + two floating objects.
+                        item(key = "hg_wall") {
+                            com.tamixa.ui.screen.home.ZoomWallHero(
+                                heroHeight = with(listDensity) { listHeightPx.intValue.toDp() },
                                 onSearch = onNavigateToSearch,
-                                onAvatar = onNavigateToProfile,
-                                onContinue = { heroStory?.let(onStoryClick) ?: onHomeDestination(HomeDestination.OpenWorld) },
+                                onOpen = onHomeDestination,
                             )
                         }
-                        item(key = "hg_cards") { HeritageFeatureCards(onHomeDestination) }
-                        // Popular Stories coverflow removed from Home at the user's request (2026-11-25).
-                        // நீதிக் கதைகள் row removed from Home at the user's request (2026-11-27).
+                        // Published stories as 3D cover carousels under the wall (2026-11-27): கதையோடு விளையாடு first, then எதிர் புதிர்.
+                        if (learnStories.isNotEmpty()) item(key = "hg_play_row") {
+                            com.tamixa.ui.screen.home.StoryCarouselRow(TwilightStrings.playTheStory(), learnStories, apiBaseUrl, onSeeAll = { onHomeDestination(HomeDestination.LearnWithTamixa) }, onOpen = onStoryClick)
+                        }
+                        if (rashomonStories.isNotEmpty()) item(key = "hg_rashomon_row") {
+                            com.tamixa.ui.screen.home.StoryCarouselRow(com.tamixa.ui.strings.Strings.categoryRashomon(), rashomonStories, apiBaseUrl, onSeeAll = { onHomeDestination(HomeDestination.Rashomon) }, onOpen = onStoryClick)
+                        }
+                        if (decisionStories.isNotEmpty()) item(key = "hg_decision_row") {
+                            com.tamixa.ui.screen.home.StoryCarouselRow(com.tamixa.ui.strings.Strings.categoryPlayTheStory(), decisionStories, apiBaseUrl, onSeeAll = { onHomeDestination(HomeDestination.PlayTheStory) }, onOpen = onStoryClick)
+                        }
+                        if (kathaiKeluStories.isNotEmpty()) item(key = "hg_kathai_kelu_row") {
+                            com.tamixa.ui.screen.home.StoryCarouselRow(com.tamixa.ui.strings.Strings.categoryKathaiKelu(), kathaiKeluStories, apiBaseUrl, onSeeAll = { onHomeDestination(HomeDestination.KathaiKelu) }, onOpen = onStoryClick)
+                        }
                         return@LazyColumn
                     }
                     if (twilight) {

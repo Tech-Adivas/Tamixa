@@ -7,6 +7,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +20,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.tamixa.player.AudioQueue
 import com.tamixa.player.StoryPlaybackController
 import com.tamixa.platform.downloadFile
 import com.tamixa.platform.shareStory
@@ -46,6 +48,8 @@ fun rememberBackgroundStreamingController(
     var isPlaying by remember { mutableStateOf(false) }
     var progress by remember { mutableFloatStateOf(0f) }
     var durationMillisState by remember(streamUrl) { mutableLongStateOf(0L) }
+    // AudioQueue URL: the clip now playing (Media3 moves to the next one by itself, with no break).
+    var currentItemIndex by remember(streamUrl) { mutableIntStateOf(0) }
     var sleepTimerJob by remember { mutableStateOf<Job?>(null) }
 
     val noOpController = object : StoryPlaybackController {
@@ -79,13 +83,15 @@ fun rememberBackgroundStreamingController(
                     controller.release()
                     return@addListener
                 }
-                val item = MediaItem.Builder()
-                    .setUri(streamUrl)
-                    .setMediaMetadata(
-                        MediaMetadata.Builder().setTitle(storyTitle).build()
-                    )
-                    .build()
-                controller.setMediaItem(item)
+                // A queue (a story's scenes) becomes one playlist: Media3 buffers the next clip ahead and plays it
+                // right after this one, so the narration never stops between scenes.
+                val items = (AudioQueue.decode(streamUrl) ?: listOf(streamUrl)).map { url ->
+                    MediaItem.Builder()
+                        .setUri(url)
+                        .setMediaMetadata(MediaMetadata.Builder().setTitle(storyTitle).build())
+                        .build()
+                }
+                controller.setMediaItems(items)
                 controller.prepare()
                 controller.play()
                 controller.addListener(object : Player.Listener {
@@ -102,10 +108,17 @@ fun rememberBackgroundStreamingController(
                     override fun onIsPlayingChanged(playing: Boolean) {
                         isPlaying = playing
                     }
+                    override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                        // Progress and duration are the new clip's from here on.
+                        currentItemIndex = controller.currentMediaItemIndex
+                        durationMillisState = 0L
+                        progress = 0f
+                    }
                     override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                         onPlaybackError?.invoke()
                     }
                 })
+                currentItemIndex = controller.currentMediaItemIndex
                 mediaController = controller
             } catch (_: Exception) {
                 onPlaybackError?.invoke()
@@ -159,6 +172,15 @@ fun rememberBackgroundStreamingController(
         override val isPlaying: Boolean get() = isPlaying
         override val progress: Float get() = progress
         override val durationMillis: Long get() = durationMillisState
+        override val currentItemIndex: Int get() = currentItemIndex
+
+        override fun playItem(index: Int) {
+            mediaController?.let { c ->
+                if (index !in 0 until c.mediaItemCount) return@let
+                c.seekTo(index, 0L)
+                c.play()
+            }
+        }
 
         override fun playPause() {
             mediaController?.let { c ->

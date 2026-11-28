@@ -28,6 +28,8 @@ internal fun NavGraphBuilder.storyArenaGraph(navController: NavController) {
             onOpenDecisions = { openHub(Screen.Library.HUB_PLAY_THE_STORY) },
             // திரையாட்டம்: its own category (coming soon until its first story).
             onOpenThiraiyattam = { openHub(Screen.Library.HUB_THIRAIYATTAM) },
+            // கதை கேளு: Tamixa's storyteller stories.
+            onOpenKathaiKelu = { openHub(Screen.Library.HUB_KATHAI_KELU) },
         )
     }
 }

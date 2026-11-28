@@ -37,6 +37,7 @@ sealed class Screen(val route: String) {
         const val HUB_RASHOMON = "rashomon"
         /** திரையாட்டம்: its own கதைக்களம் category. */
         const val HUB_THIRAIYATTAM = "thiraiyattam"
+        const val HUB_KATHAI_KELU = "kathai_kelu"
         fun withHub(hub: String = HUB_CATEGORIES): String = "library?hub=$hub"
     }
     data object StorySelection : Screen("stories")
