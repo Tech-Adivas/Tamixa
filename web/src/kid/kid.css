@@ -74,7 +74,7 @@
   --k-card-radius: 24px;
   --k-tile-radius: 20px;
   --k-border-w: 1.5px;
-  --k-display: "Fraunces", "Noto Serif Tamil", Georgia, "Times New Roman", serif;
+  --k-display: var(--site-heading-font);
 
   /* tile tints (top → bottom) */
   --k-tint-yellow: #fff4d6;
@@ -92,7 +92,7 @@
   min-height: 100dvh;
   color: var(--k-text);
   background: var(--k-screen-bg);
-  font-family: "Inter", "Noto Serif Tamil", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--site-body-font);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -150,7 +150,7 @@
   --k-card-radius: 22px;
   --k-tile-radius: 18px;
   --k-border-w: 2px;
-  --k-display: "Fraunces", "Noto Serif Tamil", Georgia, "Times New Roman", serif;
+  --k-display: var(--site-heading-font);
 }
 
 .kid-app *,
@@ -324,7 +324,7 @@
   color: var(--k-btn-text);
   font-weight: 800;
   font-size: 15px;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   text-decoration: none;
   transition: transform 0.12s ease, filter 0.12s ease;
   box-shadow: 0 6px 14px rgba(124, 58, 237, 0.25);
@@ -367,7 +367,7 @@
   background: var(--k-icon-btn);
   border: var(--k-border-w) solid var(--k-icon-btn-border);
   color: var(--k-icon-btn-icon);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   box-shadow: var(--k-card-shadow);
   flex-shrink: 0;
   text-decoration: none;
@@ -387,7 +387,7 @@
   border: 1px solid var(--k-chip-border);
   font-weight: 700;
   font-size: 13px;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   white-space: nowrap;
 }
 .k-chip--selected {
@@ -426,7 +426,7 @@
   text-decoration: none;
   background: none;
   border: 0;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   font-size: 15px;
   padding: 6px 4px;
 }
@@ -521,7 +521,7 @@
   font-weight: 800;
   font-size: 15px;
   text-decoration: none;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   text-align: left;
   transition: transform 0.12s ease;
 }
@@ -716,7 +716,7 @@
   --k-lock-badge: var(--a-surface);
   --k-lock-icon: var(--a-accent-text);
   --k-sunshine: var(--a-accent);
-  --k-display: "Nunito", "Noto Serif Tamil", "Inter", system-ui, sans-serif;
+  --k-display: var(--site-heading-font);
   --k-border-w: 1px;
 
   color-scheme: var(--a-scheme);

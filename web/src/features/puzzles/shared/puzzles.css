@@ -187,7 +187,7 @@
   background: var(--k-btn2);
   color: var(--k-btn2-text);
   font: inherit;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: transform 0.12s ease;
 }
 .pz-ctrl:active:not(:disabled) {
@@ -382,7 +382,7 @@
   border: 1px solid var(--k-card-border);
   background: var(--k-card);
   font: inherit;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: transform 0.12s ease;
 }
 .pz-tile--open {
@@ -446,7 +446,7 @@
   background: var(--pz-depth);
   color: #fff;
   font: inherit;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: transform 0.12s ease;
 }
 .pz-3d:active:not(:disabled) {
@@ -511,7 +511,7 @@
   border: 2px solid color-mix(in srgb, var(--pz-glow) 70%, white);
 }
 button.pz-hub {
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 button.pz-hub:disabled {
   cursor: not-allowed;
@@ -529,7 +529,7 @@ button.pz-hub:disabled {
   animation: pz-breathe 2.2s ease-in-out infinite alternate;
 }
 button.pz-hubcard {
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 @keyframes pz-breathe {
   to {

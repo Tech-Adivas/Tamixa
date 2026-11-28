@@ -1,6 +1,10 @@
 /* Tamixa web — storytelling & entertainment (warm night / story-time; not admin-console) */
 
 :root {
+  /* The site's two fonts (the home page's): Fraunces for headings, Nunito for text. Tamil falls back to Noto Serif Tamil. */
+  --site-heading-font: "Fraunces", "Noto Serif Tamil", Georgia, serif;
+  --site-body-font: "Nunito", "Noto Serif Tamil", system-ui, sans-serif;
+
   /* Brand palette */
   --tamixa-blue: var(--pal-button);
   --tamixa-purple: var(--pal-button-hover);
@@ -78,8 +82,8 @@
   --focus-ring-color: var(--pal-button);
 
   /* Typography — storybook display + friendly body */
-  --font-display: "Nunito", "Noto Serif Tamil", "Inter", system-ui, sans-serif;
-  --font-body: "Nunito", system-ui, sans-serif;
+  --font-display: var(--site-heading-font);
+  --font-body: var(--site-body-font);
   --font-size-base: 16px;
   --font-size-scale: 1;
   --high-contrast: 0;
@@ -361,7 +365,7 @@ body.high-contrast .btn-outline {
   min-height: 24px;
   max-width: none;
   accent-color: var(--pal-gold-text);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   flex-shrink: 0;
 }
 
@@ -382,7 +386,7 @@ body.high-contrast .btn-outline {
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   font-size: 1rem;
   font-family: var(--font-body);
   font-weight: 700;
@@ -558,7 +562,7 @@ body.high-contrast .btn-outline {
   background: var(--tamixa-surface-variant);
   color: var(--tamixa-cream);
   border-radius: var(--tamixa-radius-lg);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 0.95rem;
@@ -1329,7 +1333,7 @@ body.high-contrast .btn-outline {
   border-radius: var(--tamixa-radius-md);
   background: var(--tamixa-surface-variant);
   border: 1px solid var(--tamixa-border);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   align-items: center;
   transition: background var(--tamixa-duration-standard) var(--tamixa-ease-in-out);
 }
@@ -1359,7 +1363,7 @@ body.high-contrast .btn-outline {
   background: rgba(0, 0, 0, 0.55);
   border: none;
   padding: 0;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   animation: app-scrim-in var(--tamixa-duration-standard) var(--tamixa-ease-out-expo) forwards;
 }
 
@@ -2512,7 +2516,7 @@ body.high-contrast .btn-outline {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 0.65rem;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -2635,7 +2639,7 @@ body.high-contrast .btn-outline {
   font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 600;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: background 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
@@ -2696,7 +2700,7 @@ body.high-contrast .btn-outline {
   font-family: var(--font-body);
   font-size: 0.72rem;
   font-weight: 600;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: border-color 0.2s, background 0.2s, color 0.2s;
 }
 
@@ -3058,7 +3062,7 @@ body.high-contrast .btn-outline {
 
 /* Clickable card: whole card triggers play (audio linked to story) */
 .poster-card-clickable {
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .poster-card-clickable:hover .poster-card-cover {
@@ -3472,7 +3476,7 @@ body.high-contrast .btn-outline {
   background: rgba(0, 0, 0, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--tamixa-radius-lg);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: background 0.2s, border-color 0.2s;
 }
 
@@ -3666,7 +3670,7 @@ body.high-contrast .btn-outline {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   font-size: 0.9rem;
   line-height: 1.45;
   color: var(--tamixa-lavender);
@@ -3939,7 +3943,7 @@ body.high-contrast .btn-outline {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: var(--tamixa-radius-lg);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
 
@@ -4054,7 +4058,7 @@ body.high-contrast .btn-outline {
   width: 100%;
   text-align: left;
   border: none;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   font-size: 0.95rem;
   line-height: 1.35;
   padding: 0.85rem 1rem;
@@ -4597,7 +4601,7 @@ body.high-contrast .btn-outline {
   padding: 0.35rem 0.75rem;
   font-size: 0.78rem;
   font-weight: 600;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   color: #161618;
 }
 
@@ -4917,64 +4921,548 @@ body.high-contrast .btn-outline {
   transition: width var(--tamixa-duration-standard) var(--tamixa-ease-out-expo);
 }
 
-/* Global story audio player – fixed bar at bottom */
-.story-audio-player {
+/* ==========================================================================
+   Story player (StoryAudioPlayer): a centred "now playing" pop-up in the
+   style of a music app (big cover, seek bar, large round play button), and a
+   slim mini bar at the bottom of the page when minimized.
+   ========================================================================== */
+.sap-overlay {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  background: var(--tamixa-surface);
-  border-top: 1px solid var(--tamixa-border);
-  padding: 0.5rem 1rem 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.3);
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  transition: opacity 0.25s ease, visibility 0.25s;
 }
 
-.story-audio-player-title {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--tamixa-cream);
-  margin: 0;
-  white-space: nowrap;
+/* Minimized: hidden but kept mounted, so an avatar video keeps playing. */
+.sap-overlay--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.sap-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 8, 6, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.sap-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100%);
+  max-height: min(92vh, 900px);
   overflow: hidden;
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.28);
+  border-radius: 24px;
+  background: linear-gradient(180deg, #1f2a22 0%, #121815 55%, #0d110f 100%);
+  color: #f6f1e7;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  outline: none;
+  animation: sap-pop-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sap-overlay--hidden .sap-dialog {
+  animation: none;
+}
+
+/* The cover, blurred and faded, tints the top of the card (like a music app). */
+.sap-dialog__glow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 70%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(60px) saturate(1.4);
+  opacity: 0.45;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.sap-dialog__top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 14px 4px;
+}
+
+.sap-dialog__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 231, 0.72);
+}
+
+.sap-dialog__scroll {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Round icon buttons (minimize, close, skip). */
+.sap-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(246, 241, 231, 0.85);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.sap-icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sap-icon-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.sap-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sap-icon-btn--placeholder {
+  visibility: hidden;
+}
+
+.sap-icon-btn--skip {
+  position: relative;
+  width: 52px;
+  height: 52px;
+}
+
+.sap-icon-btn--skip svg {
+  width: 30px;
+  height: 30px;
+}
+
+.sap-skip-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 2px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.sap-icon-btn:focus-visible,
+.sap-play:focus-visible,
+.sap-mini__open:focus-visible {
+  outline: 2px solid var(--pal-gold, #e9b25a);
+  outline-offset: 2px;
+}
+
+/* Album art */
+.sap-art {
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #1b231d;
+}
+
+.sap-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sap-art--lg {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.8);
+}
+
+.sap-art--sm {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+}
+
+.sap-art__fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: rgba(var(--pal-gold-rgb), 0.9);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(var(--pal-gold-rgb), 0.35), transparent 60%),
+    linear-gradient(135deg, #2b3a2e, #121a15);
+}
+
+.sap-art--lg .sap-art__fallback svg {
+  width: 30%;
+  height: 30%;
+}
+
+.sap-art--sm .sap-art__fallback svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Avatar video / host clip in place of the cover */
+.sap-media {
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  background: #000;
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.8);
+}
+
+.sap-media--wide {
+  aspect-ratio: 16 / 9;
+}
+
+.sap-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Title */
+.sap-meta {
+  min-width: 0;
+}
+
+.sap-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.sap-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: rgba(246, 241, 231, 0.7);
+}
+
+.sap-chip {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1a1206;
+  background: var(--pal-gold, #e9b25a);
+}
+
+/* Seek bar: thin track that fills with gold; the knob shows on hover/drag (like a music app). */
+.sap-seek__track {
+  position: relative;
+  height: 16px;
+  display: flex;
+  align-items: center;
+}
+
+.sap-seek__tick {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 2px;
+  height: 8px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.55);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.sap-seek__range {
+  --sap-progress: 0%;
+  width: 100%;
+  height: 5px;
+  margin: 0;
+  border-radius: 999px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: linear-gradient(
+    90deg,
+    var(--pal-gold, #e9b25a) 0 var(--sap-progress),
+    rgba(255, 255, 255, 0.2) var(--sap-progress) 100%
+  );
+  cursor: pointer;
+}
+
+.sap-seek__range:disabled {
+  cursor: default;
+}
+
+.sap-seek__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.sap-seek__range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+}
+
+.sap-seek__track:hover .sap-seek__range::-webkit-slider-thumb,
+.sap-seek__range:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.sap-seek__track:hover .sap-seek__range::-moz-range-thumb,
+.sap-seek__range:focus-visible::-moz-range-thumb {
+  opacity: 1;
+}
+
+.sap-seek__times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(246, 241, 231, 0.65);
+}
+
+/* Main controls */
+.sap-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.sap-play {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pal-gold, #e9b25a);
+  color: #14100a;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -8px rgba(var(--pal-gold-rgb), 0.7);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.sap-play svg {
+  width: 28px;
+  height: 28px;
+}
+
+.sap-play:hover:not(:disabled) {
+  transform: scale(1.06);
+  filter: brightness(1.08);
+}
+
+.sap-play:disabled {
+  cursor: default;
+}
+
+.sap-play--sm {
+  width: 40px;
+  height: 40px;
+  box-shadow: none;
+}
+
+.sap-play--sm svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sap-spin {
+  animation: sap-spin 0.9s linear infinite;
+}
+
+.sap-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  text-align: center;
+  color: rgba(246, 241, 231, 0.65);
+}
+
+.sap-hint--cue {
+  color: var(--pal-gold-text, #ffd98a);
+}
+
+.sap-sleep {
+  display: flex;
+  justify-content: center;
+}
+
+.sap-extras {
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sap-extras .stories-playback-extras {
+  border-top: 0;
+  margin-top: 0;
+}
+
+/* Mini player (minimized) */
+.sap-mini {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(760px, calc(100% - 32px));
+  padding: 8px 10px 8px 8px;
+  overflow: hidden;
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.28);
+  border-radius: 14px;
+  background: rgba(20, 27, 22, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f6f1e7;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.8);
+  transform: translateX(-50%);
+  animation: sap-mini-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sap-mini__progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--pal-gold, #e9b25a);
+  transition: width 0.25s linear;
+}
+
+.sap-mini__open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sap-mini__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sap-mini__title,
+.sap-mini__subtitle {
+  overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.story-audio-player-subtitle {
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: var(--tamixa-gray);
-  margin: -0.15rem 0 0;
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.story-audio-player-practice-chip {
-  display: inline-block;
-  align-self: center;
-  margin: 0.45rem 0 0;
-  padding: 0.28rem 0.55rem;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+.sap-mini__title {
+  font-size: 0.9rem;
+  font-weight: 700;
   color: #fff;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  background: rgba(var(--pal-gold-rgb), 0.95);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
-.story-audio-player-extras {
-  margin-top: 0.5rem;
-  width: 100%;
-  max-width: 100%;
+.sap-mini__subtitle {
+  font-size: 0.75rem;
+  color: rgba(246, 241, 231, 0.65);
+}
+
+.sap-mini__time {
+  flex-shrink: 0;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(246, 241, 231, 0.65);
+}
+
+@media (max-width: 560px) {
+  .sap-mini__time {
+    display: none;
+  }
+
+  .sap-dialog__scroll {
+    padding: 8px 18px 20px;
+  }
+
+  .sap-art--lg {
+    width: min(100%, 300px);
+    align-self: center;
+  }
+}
+
+@keyframes sap-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sap-mini-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes sap-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sap-dialog,
+  .sap-mini,
+  .sap-spin {
+    animation: none;
+  }
 }
 
 .stories-playback-extras {
@@ -4984,6 +5472,99 @@ body.high-contrast .btn-outline {
   padding: 0.35rem 0 0;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   margin-top: 0.25rem;
+}
+
+/* Narrator choice in the player: Tamixa voice vs the parent's cloned voice, or a prompt to clone one. */
+.stories-narrator {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stories-narrator__label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 231, 0.65);
+}
+
+.stories-narrator__seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.stories-narrator__btn {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(246, 241, 231, 0.8);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.stories-narrator__btn:hover:not(:disabled) {
+  color: #fff;
+}
+
+.stories-narrator__btn--on {
+  background: var(--pal-gold, #e9b25a);
+  color: #14100a;
+}
+
+.stories-narrator__btn:disabled {
+  cursor: default;
+}
+
+.stories-narrator__btn--on:disabled {
+  opacity: 1;
+}
+
+.stories-narrator--cta {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(var(--pal-gold-rgb), 0.3);
+  border-radius: 14px;
+  background: rgba(var(--pal-gold-rgb), 0.08);
+}
+
+.stories-narrator__cta-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: rgba(246, 241, 231, 0.8);
+}
+
+.stories-narrator__cta-text strong {
+  display: block;
+  color: #fff;
+}
+
+.stories-narrator__cta-btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--pal-gold, #e9b25a);
+  color: #14100a;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.stories-narrator__cta-btn:hover {
+  filter: brightness(1.08);
 }
 
 .stories-playback-extras__row {
@@ -5166,75 +5747,6 @@ body.high-contrast .btn-outline {
   line-height: 1.5;
   margin: 0;
   padding-left: 0.5rem;
-}
-
-.story-audio-player-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.story-audio-player-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--tamixa-border);
-  background: var(--tamixa-surface-variant);
-  color: var(--tamixa-cream);
-  cursor: var(--cursor-point);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  flex-shrink: 0;
-}
-
-.story-audio-player-btn:hover {
-  background: var(--tamixa-purple);
-  color: #fff;
-  border-color: var(--tamixa-purple);
-}
-
-.story-audio-player-progress-wrap {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.story-audio-player-time {
-  font-size: 0.75rem;
-  color: var(--tamixa-gray);
-  min-width: 2.5rem;
-}
-
-.story-audio-player-progress {
-  flex: 1;
-  height: 6px;
-  -webkit-appearance: none;
-  appearance: none;
-  background: var(--tamixa-surface-variant);
-  border-radius: 3px;
-  cursor: var(--cursor-point);
-}
-
-.story-audio-player-progress::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--tamixa-purple);
-  cursor: var(--cursor-point);
-}
-
-.story-audio-player-progress::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--tamixa-purple);
-  cursor: var(--cursor-point);
-  border: none;
 }
 
 /* Reserve space at bottom when audio player bar is visible */
@@ -6106,7 +6618,7 @@ body.high-contrast .btn-outline {
   background: none;
   box-shadow: none;
   accent-color: var(--pal-gold-text);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 /* A little more room for the sign-in panel: it extends further left on wide screens. */
@@ -6158,7 +6670,7 @@ body.high-contrast .btn-outline {
 
 .auth-shell-brand-headline,
 .auth-card.auth-card--pro .auth-card-title {
-  font-family: "Nunito", "Inter", system-ui, sans-serif;
+  font-family: var(--site-heading-font);
   font-weight: 800;
   letter-spacing: -0.01em;
   color: #ffffff;
@@ -6331,45 +6843,47 @@ body.high-contrast .btn-outline {
    ------------------------------------------------------------------------ */
 :root,
 html[data-appearance="dark"] {
-  /* Deep plum for the "Get started" / "My library" button, the same in Light and Dark. */
-  --pal-plum: #5b2a4e;
-  --pal-plum-2: #7a3a68;
-  --pal-on-plum: #ffffff;
-  --pal-page: #150e14;
-  --pal-card: #1e141c;
-  --pal-card-2: #271a24;
-  --pal-ink: #f6ecf0;
-  --pal-ink-rgb: 246, 236, 240;
-  --pal-button: #e3b39d;
-  --pal-button-hover: #ecc4b1;
-  --pal-on-button: #241622;
-  --pal-gold: #c98e73;
-  --pal-gold-rgb: 201, 142, 115;
-  --pal-gold-text: #e3b39d;
-  --pal-place-1: #2a1b26;
-  --pal-place-2: #34212f;
+  /* The home page's look on every page: deep jungle green, amber gold and a maroon accent (Marutham).
+     --pal-plum is the "Get started" / "My library" button: maroon, the same in Light and Dark. */
+  --pal-plum: #8a2a14;
+  --pal-plum-2: #a8341c;
+  --pal-on-plum: #fff4dc;
+  --pal-page: #0d1a10;
+  --pal-card: #14281a;
+  --pal-card-2: #1c3a26;
+  --pal-ink: #fbf3e2;
+  --pal-ink-rgb: 251, 243, 226;
+  --pal-button: #9a2e17;
+  --pal-button-hover: #b03a1f;
+  --pal-on-button: #fff4dc;
+  --pal-gold: #e9b25a;
+  --pal-gold-rgb: 233, 178, 90;
+  --pal-gold-text: #ffd98a;
+  --pal-place-1: #1c3a26;
+  --pal-place-2: #24452c;
   --pal-shadow-rgb: 0, 0, 0;
   --pal-shadow-strength: 0.6;
-  --pal-highlight: rgba(255, 255, 255, 0.06);
-  --pal-sheen: rgba(255, 255, 255, 0.07);
-  --pal-glare: rgba(255, 255, 255, 0.11);
+  --pal-highlight: rgba(255, 217, 138, 0.12);
+  --pal-sheen: rgba(255, 244, 220, 0.07);
+  --pal-glare: rgba(255, 244, 220, 0.11);
 }
 
+/* Light: the same family by day: parchment cream, deep green ink and buttons, burnished gold. */
 html[data-appearance="light"] {
-  --pal-page: #f7f1f0;
-  --pal-card: #ffffff;
-  --pal-card-2: #fbf6f5;
-  --pal-ink: #241622;
-  --pal-ink-rgb: 36, 22, 34;
-  --pal-button: #5b2a4e;
-  --pal-button-hover: #6e3660;
-  --pal-on-button: #ffffff;
-  --pal-gold: #b7795e;
-  --pal-gold-rgb: 183, 121, 94;
-  --pal-gold-text: #8c5039;
-  --pal-place-1: #f3e6e6;
-  --pal-place-2: #ead6da;
-  --pal-shadow-rgb: 60, 24, 48;
+  --pal-page: #f6efdd;
+  --pal-card: #fffaf0;
+  --pal-card-2: #f1e6cc;
+  --pal-ink: #1d2a17;
+  --pal-ink-rgb: 29, 42, 23;
+  --pal-button: #2b4a24;
+  --pal-button-hover: #365c2d;
+  --pal-on-button: #fff8e6;
+  --pal-gold: #b8862e;
+  --pal-gold-rgb: 184, 134, 46;
+  --pal-gold-text: #7d5a12;
+  --pal-place-1: #ece3cb;
+  --pal-place-2: #e2d6b8;
+  --pal-shadow-rgb: 60, 45, 15;
   --pal-shadow-strength: 0.38;
   --pal-highlight: rgba(255, 255, 255, 0.8);
   --pal-sheen: rgba(255, 255, 255, 0.55);
@@ -6613,7 +7127,7 @@ html[data-appearance="light"] .field-input {
   background: var(--site-surface-2);
   font: inherit;
   font-weight: 600;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .app-appearance-btn:hover {
@@ -7221,20 +7735,20 @@ html[data-appearance] :is(.k-card, .story-card, .tx-card, .page-section-card, .d
   animation-delay: -7s;
 }
 
-/* "Get started" and "My library": a deep plum pill with a soft glow, in Light and Dark. */
+/* "Get started" and "My library": a maroon pill with a gold edge, like the home page's Enter World, in Light and Dark. */
 .tx-home .tx-btn--plum {
   color: var(--pal-on-plum, #fff);
-  background: var(--pal-plum-2, #7a3a68);
+  background: var(--pal-plum, #8a2a14);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 8px 22px -10px rgba(91, 42, 78, 0.75);
+    inset 0 0 0 1.5px var(--pal-gold),
+    0 8px 22px -10px rgba(122, 31, 18, 0.75);
 }
 
 .tx-home .tx-btn--plum:hover {
-  background: #8a4677;
+  background: var(--pal-plum-2, #a8341c);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 10px 28px -10px rgba(122, 58, 104, 0.9);
+    inset 0 0 0 1.5px #ffd98a,
+    0 10px 28px -10px rgba(122, 31, 18, 0.9);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -7377,30 +7891,9 @@ body:has(.kid-app, .tx-home:not(.tx-home--bar), .nf)::after {
   display: none;
 }
 
-/* ==========================================================================
-   Star cursor, on every page: the 3D gold star picture (public/cursor-star-32.png),
-   a bigger one over anything you can click (cursor-star-40.png), and the usual
-   text cursor in text boxes. The click point is the
-   star's centre. Browsers that cannot draw it fall back to the normal arrow.
-   ========================================================================== */
-:root {
-  --cursor-star: url("/cursor-star-32.png") 16 16, auto;
-  --cursor-point: url("/cursor-star-40.png") 20 20, pointer;
-}
-
-/* Light: the amethyst-violet star, which stands out on the blush page. */
-html[data-appearance="light"] {
-  --cursor-star: url("/cursor-star-light-32.png") 16 16, auto;
-  --cursor-point: url("/cursor-star-light-40.png") 20 20, pointer;
-}
-
-html,
-body {
-  cursor: var(--cursor-star);
-}
-
+/* Normal cursors: the hand over anything clickable, the text cursor in text boxes. */
 :is(a[href], button:not(:disabled), [role="button"], [role="tab"], [role="radio"], [role="link"], label[for], select, summary, input[type="checkbox"], input[type="radio"], input[type="range"], .hm-orb-disc--link) {
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"]) {
@@ -7409,128 +7902,6 @@ body {
 
 :is(button:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
-}
-
-/* Sparkle trail behind the star cursor (SparkleTrail.tsx): one see-through layer over everything that
-   clicks pass straight through. */
-.sparkle-trail {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483000;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sparkle-trail {
-    display: none;
-  }
-}
-
-/* ==========================================================================
-   Animated 3D star cursor (StarCursor.tsx). While it is active the normal
-   cursor is hidden, except the text cursor in text boxes (where the star
-   hides). The star spins in 3D while the mouse moves (resting face-on when it
-   stops), glows, grows over clickable things and squishes on click. Its centre is the click point.
-   ========================================================================== */
-html.has-star-cursor,
-html.has-star-cursor * {
-  cursor: none !important;
-}
-
-html.has-star-cursor :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"]) {
-  cursor: text !important;
-}
-
-.star-cursor {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 2147483001;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  will-change: transform;
-}
-
-.star-cursor.is-on {
-  opacity: 1;
-}
-
-.star-cursor.is-on.is-text {
-  opacity: 0;
-}
-
-/* Centred on the pointer; grows over clickable things, squishes on click. */
-.star-cursor-tilt {
-  position: absolute;
-  left: -16px;
-  top: -16px;
-  width: 32px;
-  height: 32px;
-  perspective: 120px;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.star-cursor.is-link .star-cursor-tilt {
-  transform: scale(1.35);
-}
-
-.star-cursor.is-down .star-cursor-tilt {
-  transform: scale(0.78);
-  transition-duration: 0.08s;
-}
-
-.star-cursor.is-link.is-down .star-cursor-tilt {
-  transform: scale(1.05);
-}
-
-.star-cursor-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  user-select: none;
-  /* A soft shadow under the star, so it stands out on light pages too. */
-  filter: drop-shadow(0 3px 3px rgba(36, 22, 34, 0.38)) drop-shadow(0 1px 1px rgba(36, 22, 34, 0.3));
-}
-
-/* Light: a soft lilac glow round the violet star instead of the warm gold one. */
-html[data-appearance="light"] .star-cursor-spin {
-  animation-name: star-cursor-glow-light;
-}
-
-@keyframes star-cursor-glow-light {
-  from {
-    filter: drop-shadow(0 0 2px rgba(132, 85, 200, 0.4));
-  }
-  to {
-    filter: drop-shadow(0 0 8px rgba(191, 162, 238, 0.9));
-  }
-}
-
-/* The spin is set by StarCursor.tsx (only while the mouse moves); here the resting tilt and the pulsing glow. */
-.star-cursor-spin {
-  width: 100%;
-  height: 100%;
-  transform: rotateX(14deg);
-  transform-style: preserve-3d;
-  animation: star-cursor-glow 1.6s ease-in-out infinite alternate;
-}
-
-.star-cursor.is-link .star-cursor-spin {
-  animation-duration: 0.8s;
-}
-
-@keyframes star-cursor-glow {
-  from {
-    filter: drop-shadow(0 0 2px rgba(242, 195, 107, 0.55)) drop-shadow(0 2px 2px rgba(36, 22, 34, 0.45));
-  }
-  to {
-    filter: drop-shadow(0 0 9px rgba(255, 220, 140, 0.95)) drop-shadow(0 2px 2px rgba(36, 22, 34, 0.45));
-  }
 }
 
 /* ==========================================================================
@@ -7602,7 +7973,7 @@ html[data-appearance]
   background: color-mix(in srgb, var(--pal-card) 70%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
@@ -8196,16 +8567,43 @@ html[data-appearance] .kid-app[data-appearance]:has(.parent-page, .sf-page) .k-b
   background: #dc3545;
 }
 
-/* The draft home page (Marutham): an amber-gold star with a warm golden glow, in Light and Dark. */
-html[data-appearance] .star-cursor--amber .star-cursor-spin {
-  animation-name: star-cursor-glow-amber;
+/* One pair of fonts on every page (the home page's): Nunito for text, Fraunces for headings. */
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--site-body-font);
 }
 
-@keyframes star-cursor-glow-amber {
-  from {
-    filter: drop-shadow(0 0 3px rgba(233, 178, 90, 0.6));
-  }
-  to {
-    filter: drop-shadow(0 0 10px rgba(255, 217, 138, 0.95));
-  }
+:is(h1, h2, h3) {
+  font-family: var(--site-heading-font);
+}
+
+/* ==========================================================================
+   The top bar on every page, like the home page's: a pill with a thin gold
+   edge, and the current page a maroon pill with a gold edge.
+   ========================================================================== */
+html[data-appearance] .tx-home .tx-nav-wrap .tx-nav:not(#_):not(#_) {
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--pal-gold-rgb), 0.55),
+    0 10px 30px -18px rgba(var(--pal-shadow-rgb), 0.8);
+}
+
+html[data-appearance] .tx-home .tx-nav-pill:not(#_) {
+  background: var(--pal-plum);
+  box-shadow: inset 0 0 0 1.5px var(--pal-gold), 0 0 18px -6px rgba(var(--pal-gold-rgb), 0.6);
+}
+
+html[data-appearance] .tx-home .tx-nav-link.is-active:not(#_),
+html[data-appearance] .tx-home .tx-nav-link--app.is-active svg:not(#_) {
+  color: var(--pal-on-plum);
+}
+
+/* Glass boxes get the home page's gold edge. */
+html[data-appearance]
+  :is(.k-card, .rh-card, .hm-psection, .pz-hubcard, .page-section-card, .story-card, .hh-card, .hh-arena-card, .hh-collection, .settings-page .page-section):not(#_):not(#_) {
+  border-color: rgba(var(--pal-gold-rgb), 0.45);
 }

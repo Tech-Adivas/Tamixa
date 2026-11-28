@@ -41,7 +41,7 @@
   color: var(--k-text);
   font-weight: 800;
   font-size: 15px;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   padding: 8px 10px;
 }
 .d-tab[aria-selected="true"] {
@@ -73,7 +73,7 @@ button.d-panel {
   width: 100%;
   font: inherit;
   text-align: left;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: transform 0.12s ease;
 }
 button.d-panel:active {
@@ -294,7 +294,7 @@ button.d-panel:active {
   font-size: 19px;
   font-weight: 800;
   text-shadow: 0 2px 3px color-mix(in srgb, var(--depth) 80%, transparent);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -393,7 +393,7 @@ button.d-panel:active {
   border: 1px solid var(--k-panel-border);
   border-radius: 16px;
   padding: 12px 14px;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   overflow-wrap: anywhere;
 }
 .d-option--selected {

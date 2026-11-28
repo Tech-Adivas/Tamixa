@@ -154,7 +154,7 @@ function voiceLabelForOption(v: VoiceOption): string {
   if (p === "default") return "Default";
   if (p.toLowerCase() === "calm") return v.isPremium ? "Calm (plan)" : "Calm";
   if (p.toLowerCase() === "family") return "My voice (this story)";
-  if (p.toLowerCase().startsWith("cloned:")) return `My voice (${p})`;
+  if (p.toLowerCase().startsWith("cloned:")) return "My cloned voice";
   return p;
 }
 
@@ -1507,24 +1507,27 @@ export default function Stories() {
       return;
     }
     if (playingStoryId != null) {
+      // Pause / resume in place (the player stays open); Close stops playback (handleClosePlayer).
+      const media = playingAvatarVideoUrl ? videoRef.current : audioRef.current;
+      if (!media) return;
+      if (media.paused) {
+        media.play().catch((e) => {
+          const isInterrupted =
+            (e instanceof DOMException && e.name === "AbortError") ||
+            (e instanceof Error && /interrupted|pause/i.test(e.message));
+          if (!isInterrupted) setError("Playback failed");
+        });
+        return;
+      }
       const p = playingStoryRef.current;
-      if (p && playingAvatarVideoUrl && videoRef.current) {
+      if (p) {
         savePlaybackPosition({
           storyId: p.id,
           storySource: p.source,
-          positionSeconds: Math.floor(videoRef.current.currentTime),
+          positionSeconds: Math.floor(media.currentTime),
         }).catch(() => {});
       }
-      if (p && !playingAvatarVideoUrl && audioRef.current) {
-        savePlaybackPosition({
-          storyId: p.id,
-          storySource: p.source,
-          positionSeconds: Math.floor(audioRef.current.currentTime),
-        }).catch(() => {});
-      }
-      audioRef.current?.pause();
-      videoRef.current?.pause();
-      clearPlaybackAfterEnd();
+      media.pause();
       return;
     }
     const p = playingStoryRef.current;
@@ -1561,6 +1564,42 @@ export default function Stories() {
     clearPlaybackAfterEnd,
     beginBrowserTtsPlayback,
   ]);
+
+  /** Close button on the player: save where we were, stop playback and hide the player. */
+  const handleClosePlayer = useCallback(() => {
+    const p = playingStoryRef.current;
+    const media = playingAvatarVideoUrl ? videoRef.current : audioRef.current;
+    if (p && media && !playbackUsesBrowserTts && media.currentTime > 0) {
+      savePlaybackPosition({
+        storyId: p.id,
+        storySource: p.source,
+        positionSeconds: Math.floor(media.currentTime),
+      }).catch(() => {});
+    }
+    playIntentRef.current = null;
+    audioRef.current?.pause();
+    videoRef.current?.pause();
+    setLoadingStreamId(null);
+    clearPlaybackAfterEnd();
+  }, [playingAvatarVideoUrl, playbackUsesBrowserTts, clearPlaybackAfterEnd]);
+
+  // Whether the active audio/video is paused (the player stays open while paused).
+  const [mediaPaused, setMediaPaused] = useState(false);
+  useEffect(() => {
+    setMediaPaused(false);
+    const media = playingAvatarVideoUrl ? videoRef.current : audioRef.current;
+    if (!media || playingStoryId == null) return;
+    const onPause = () => setMediaPaused(true);
+    const onPlay = () => setMediaPaused(false);
+    media.addEventListener("pause", onPause);
+    media.addEventListener("play", onPlay);
+    media.addEventListener("playing", onPlay);
+    return () => {
+      media.removeEventListener("pause", onPause);
+      media.removeEventListener("play", onPlay);
+      media.removeEventListener("playing", onPlay);
+    };
+  }, [playingStoryId, playingAvatarVideoUrl]);
 
   const handleSeek = useCallback((seconds: number) => {
     if (playbackUsesBrowserTts) return;
@@ -1743,6 +1782,16 @@ export default function Stories() {
 
   const playbackCtx = playbackContextRef.current;
   const activePlaybackStoryId = playingStoryId ?? loadingStreamId;
+  // The story's cover, shown as the player's "album art".
+  const playingCoverUrl = useMemo(() => {
+    if (activePlaybackStoryId == null) return null;
+    const source = playbackCtx?.storySourceUi ?? playingStoryRef.current?.source;
+    const fromLib = library.find((s) => s.id === activePlaybackStoryId);
+    const fromMine = mine.find((s) => s.id === activePlaybackStoryId);
+    const story = source === "mine" ? fromMine ?? fromLib : fromLib ?? fromMine;
+    const raw = story && "coverImageUrl" in story ? (story.coverImageUrl as string | null | undefined) : null;
+    return resolveCoverUrl(raw);
+  }, [activePlaybackStoryId, playbackCtx?.storySourceUi, library, mine]);
   const showPlaybackExtras =
     interactivePlayback == null &&
     activePlaybackStoryId != null &&
@@ -1752,9 +1801,62 @@ export default function Stories() {
     playbackVoiceProfile.toLowerCase().startsWith("cloned:") ||
     playbackVoiceProfile.toLowerCase() === "family";
   const hasFamilyVoiceOption = playbackVoices.some((v) => v.voiceProfile.toLowerCase() === "family");
+  const clonedVoiceOptions = playbackVoices.filter((v) => v.voiceProfile.toLowerCase().startsWith("cloned:"));
+  const usingClonedVoice = playbackVoiceProfile.toLowerCase().startsWith("cloned:");
+
+  /** Switch the narrator for the playing story, save it as this story's preference and reload the stream. */
+  const applyPlaybackVoice = async (next: string, preferredMode?: PlaybackMode) => {
+    const c = playbackContextRef.current;
+    if (!c) return;
+    const nextMode = sanitizePlaybackMode(preferredMode ?? playbackMode, next);
+    setPlaybackVoiceProfile(next);
+    if (nextMode !== playbackMode) setPlaybackMode(nextMode);
+    try {
+      const pref = getPrefSourceForStory(c.storyId, c.storySourceUi);
+      await setVoicePreference(c.storyId, pref, next, nextMode);
+      await reloadStreamForPreferenceChange(c.storyId, c.storySourceUi, next, nextMode, c.titleOverride);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not switch voice");
+    }
+  };
 
   const playbackExtrasEl = showPlaybackExtras ? (
     <div className="stories-playback-extras">
+      {/* Narrator: Tamixa voice or the parent's cloned voice (or a prompt to clone one). */}
+      {clonedVoiceOptions.length > 0 ? (
+        <div className="stories-narrator" role="group" aria-label="Narrator">
+          <span className="stories-narrator__label">Narrator</span>
+          <div className="stories-narrator__seg">
+            <button
+              type="button"
+              className={`stories-narrator__btn${!usingClonedVoice ? " stories-narrator__btn--on" : ""}`}
+              aria-pressed={!usingClonedVoice}
+              disabled={loadingStreamId != null}
+              onClick={() => void applyPlaybackVoice("default", "default")}
+            >
+              Tamixa voice
+            </button>
+            <button
+              type="button"
+              className={`stories-narrator__btn${usingClonedVoice ? " stories-narrator__btn--on" : ""}`}
+              aria-pressed={usingClonedVoice}
+              disabled={loadingStreamId != null || usingClonedVoice}
+              onClick={() => void applyPlaybackVoice(clonedVoiceOptions[0].voiceProfile, "my_voice")}
+            >
+              My cloned voice
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="stories-narrator stories-narrator--cta">
+          <p className="stories-narrator__cta-text">
+            <strong>Read this story in your own voice.</strong> Record 5–10 seconds once and every story can use it.
+          </p>
+          <Link to="/voice" className="stories-narrator__cta-btn">
+            Clone your voice
+          </Link>
+        </div>
+      )}
       <div className="stories-playback-extras__row">
         <label className="stories-playback-extras__label" htmlFor="playback-voice-select">
           Voice for this story
@@ -1764,17 +1866,7 @@ export default function Stories() {
           className="stories-playback-extras__select"
           value={playbackVoiceProfile}
           disabled={loadingStreamId != null}
-          onChange={async (e) => {
-            const next = e.target.value;
-            const c = playbackContextRef.current;
-            if (!c) return;
-            const nextMode = sanitizePlaybackMode(playbackMode, next);
-            setPlaybackVoiceProfile(next);
-            if (nextMode !== playbackMode) setPlaybackMode(nextMode);
-            const pref = getPrefSourceForStory(c.storyId, c.storySourceUi);
-            await setVoicePreference(c.storyId, pref, next, nextMode);
-            await reloadStreamForPreferenceChange(c.storyId, c.storySourceUi, next, nextMode, c.titleOverride);
-          }}
+          onChange={(e) => void applyPlaybackVoice(e.target.value)}
         >
           {playbackVoices.map((v) => (
             <option key={v.voiceProfile} value={v.voiceProfile}>
@@ -1957,14 +2049,17 @@ export default function Stories() {
             isLearnStory(parentPanelStory.theme ?? "", parentPanelStory.category ?? null)
         )}
         practiceStoryChip={interactivePlayback != null}
-        isPlaying={playingStoryId != null}
+        isPlaying={playingStoryId != null && !mediaPaused}
         isLoading={loadingStreamId != null}
         title={playingTitle ?? (loadingStreamId != null ? "Loading…" : null)}
         subtitle={playingSubtitle}
+        coverUrl={playingCoverUrl}
+        storyKey={activePlaybackStoryId}
         extras={playbackExtrasEl}
         currentTime={audioCurrentTime}
         duration={audioDuration}
         onPlayPause={handleAudioPlayPause}
+        onClose={handleClosePlayer}
         onTimeUpdate={setAudioCurrentTime}
         onDurationChange={setAudioDuration}
         onSeek={handleSeek}

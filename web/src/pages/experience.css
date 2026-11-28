@@ -27,7 +27,7 @@
   box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.8), 0 0 16px -6px rgba(233, 178, 90, 0.7);
   transform: translate(-50%, -50%);
   pointer-events: auto;
-  cursor: var(--cursor-point, pointer);
+  cursor: pointer;
 }
 
 .xp-spot svg {
@@ -79,7 +79,7 @@
   text-align: left;
   box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.85);
   pointer-events: auto;
-  cursor: var(--cursor-point, pointer);
+  cursor: pointer;
 }
 
 .xp-lens-icon {
@@ -132,7 +132,7 @@
   border-radius: 50%;
   background: #24452c center / cover no-repeat;
   box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.8), 0 0 18px -6px rgba(233, 178, 90, 0.7);
-  cursor: var(--cursor-point, pointer);
+  cursor: pointer;
 }
 
 .xp-map-n {
@@ -174,7 +174,7 @@
   border-radius: 50%;
   color: var(--dh-ink);
   background: rgba(14, 28, 18, 0.88);
-  cursor: var(--cursor-point, pointer);
+  cursor: pointer;
 }
 
 /* ---------------------------------------------------------------- hero text */
@@ -229,7 +229,7 @@
   background: transparent center / 100% 100% no-repeat;
   font: inherit;
   filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.55));
-  cursor: var(--cursor-point, pointer);
+  cursor: pointer;
   transition: transform 0.25s ease;
 }
 
@@ -399,7 +399,7 @@
   border-radius: 50%;
   color: var(--dh-gold-2);
   background: rgba(14, 28, 18, 0.88);
-  cursor: var(--cursor-point, pointer);
+  cursor: pointer;
 }
 
 .xp-concept-track {
@@ -479,7 +479,7 @@
   font: inherit;
   font-weight: 800;
   text-decoration: none;
-  cursor: var(--cursor-point, pointer);
+  cursor: pointer;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -564,12 +564,6 @@
   .xp-concept-track span {
     transition: none;
   }
-}
-
-/* The still star cursor in amber here too (as on the home page). */
-.xp {
-  --cursor-star: url("/cursor-star-amber-32.png") 16 16, auto;
-  --cursor-point: url("/cursor-star-amber-40.png") 20 20, pointer;
 }
 
 /* ---- fixes ---- */

@@ -49,11 +49,10 @@ describe("Home page", () => {
   it("opens on the featured banner with a page heading and the main navigation", () => {
     renderHome();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Tamil stories, rhymes and games/);
-    const nav = screen.getByRole("navigation", { name: "Main" });
-    for (const [label, anchor] of [["Home", "#top"]]) {
-      expect(within(nav).getByRole("link", { name: label })).toHaveAttribute("href", anchor);
-    }
-    expect(screen.getAllByRole("link", { name: "Sign In" })[0]).toHaveAttribute("href", "/login");
+    // The site's one top bar (the home page's design).
+    const nav = screen.getByRole("navigation", { name: "Site" });
+    expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+    expect(within(nav).getByRole("link", { name: "Sign In" })).toHaveAttribute("href", "/login");
   });
 
   it("shows the app's artwork in the curved card row, still when motion is reduced", () => {

@@ -1,0 +1,246 @@
+/* The "Play the Story" player pop-up (PlayStoryPlayer) and the story cards of சொல்லியடி. Builds on rashomon.css
+   (the pop-up frame, the player, the gold start button). */
+.rs-popup.ps-popup {
+  height: min(760px, calc(100vh - 32px));
+  max-width: 920px;
+}
+
+.ps-head {
+  flex: none;
+  padding: 22px 80px 14px 28px;
+  border-bottom: 1px solid var(--dh-gold-line);
+}
+
+.ps-kicker {
+  margin: 0;
+  color: var(--dh-gold-2);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.ps-title {
+  margin: 4px 0 0;
+  color: var(--dh-cream);
+  font-family: var(--dh-serif);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+.ps-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 16px 28px 22px;
+}
+
+.ps-scene {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ps-step {
+  margin: 0;
+  color: var(--dh-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ps-scene-title {
+  margin: 2px 0 10px;
+  color: var(--dh-gold-2);
+  font-family: var(--dh-serif);
+  font-size: 1.3rem;
+}
+
+.ps-text {
+  flex: 1;
+  min-height: 0;
+  padding: 14px 18px;
+  overflow-y: auto;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 14px;
+  line-height: 1.8;
+  background: rgba(58, 29, 14, 0.4);
+}
+
+.ps-text p {
+  margin: 0 0 10px;
+}
+
+.ps-text p:last-child {
+  margin-bottom: 0;
+}
+
+.ps-controls {
+  flex: none;
+  display: grid;
+  gap: 8px;
+}
+
+.ps-controls .rs-player {
+  padding: 4px 0 0;
+}
+
+.ps-next {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 999px;
+  color: var(--dh-cream);
+  font: inherit;
+  font-weight: 700;
+  background: rgba(10, 22, 12, 0.5);
+  cursor: pointer;
+}
+
+/* The decision: the question and the choices, like the app's choice cards. */
+.ps-decision {
+  flex: none;
+  padding: 16px;
+  border: 1px solid var(--dh-gold);
+  border-radius: 16px;
+  background: rgba(233, 178, 90, 0.1);
+  animation: ps-rise 0.35s ease-out;
+}
+
+@keyframes ps-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.ps-question {
+  margin: 0 0 12px;
+  color: var(--dh-cream);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.ps-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.ps-choice {
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 2px solid var(--dh-gold-line);
+  border-radius: 14px;
+  color: var(--dh-cream);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: left;
+  background: rgba(16, 34, 22, 0.9);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.ps-choice:hover {
+  border-color: var(--dh-gold);
+  transform: translateY(-2px);
+}
+
+/* The ending card. */
+.ps-ending {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+
+.ps-ending-icon {
+  color: var(--dh-gold);
+}
+
+.ps-ending-kicker {
+  margin: 0;
+  color: var(--dh-soft);
+  font-weight: 700;
+}
+
+.ps-ending-title {
+  margin: 0;
+  color: var(--dh-cream);
+  font-family: var(--dh-serif);
+  font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+}
+
+.ps-ending-count {
+  margin: 0;
+  color: var(--dh-gold-2);
+}
+
+.ps-ending-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.ps-secondary {
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 999px;
+  color: var(--dh-cream);
+  font: inherit;
+  font-weight: 700;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ps-next:focus-visible,
+.ps-choice:focus-visible,
+.ps-secondary:focus-visible {
+  outline: 3px solid var(--dh-gold-2);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .ps-head {
+    padding: 18px 64px 12px 18px;
+  }
+
+  .ps-body {
+    padding: 12px 16px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-decision {
+    animation: none;
+  }
+
+  .ps-choice {
+    transition: none;
+  }
+}
+
+/* A story card without its own picture: the section's cut-out artwork on the Kadhaikalam teal. */
+.rs-card-art.ps-card-art--section {
+  background-color: #14524c;
+  background-size: contain;
+  background-position: center 70%;
+  background-repeat: no-repeat;
+  background-origin: content-box;
+  padding: 10px;
+}

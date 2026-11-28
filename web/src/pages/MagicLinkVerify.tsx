@@ -39,7 +39,7 @@ export default function MagicLinkVerify() {
       .then((user) => {
         setUser(user);
         setStatus("success");
-        navigate("/home");
+        navigate("/");
       })
       .catch((err) => {
         const msg = err instanceof Error ? err.message : "Invalid or expired link. Please try again.";

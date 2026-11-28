@@ -117,39 +117,16 @@ export function useTheme(): { mode: ThemeMode; isAncient: boolean; assets: Theme
   return { mode: m, isAncient: m === "ancient", assets: m === "ancient" ? ANCIENT : MODERN };
 }
 
-/* ---------------- Light / Dark appearance (the website home page's look) ---------------- */
+/* ---------------- Appearance (the website home page's look) ---------------- */
 
-export type Appearance = "dark" | "light";
-const APPEARANCE_KEY = "tamixa_kid_appearance";
-let appearance: Appearance = readStored<string>(APPEARANCE_KEY, "dark") === "light" ? "light" : "dark";
-const appearanceListeners = new Set<() => void>();
+/** The site has one look, the dark green one; there is no light/dark switch (removed at the user's request). */
+export type Appearance = "dark";
+const APPEARANCE: Appearance = "dark";
 
-/** Parent pages, the splash and public pages read the choice from `<html data-appearance>` (index.css). */
-function markDocumentAppearance(value: Appearance): void {
-  if (typeof document !== "undefined") document.documentElement.dataset.appearance = value;
-}
-markDocumentAppearance(appearance);
+/** Parent pages, the splash and public pages read it from `<html data-appearance>` (index.css). */
+if (typeof document !== "undefined") document.documentElement.dataset.appearance = APPEARANCE;
 
-export function getAppearance(): Appearance {
-  return appearance;
-}
-
-export function setAppearance(next: Appearance): void {
-  if (next === appearance) return;
-  appearance = next;
-  writeStored(APPEARANCE_KEY, next);
-  markDocumentAppearance(next);
-  appearanceListeners.forEach((l) => l());
-}
-
-/** Light or dark colours for every page (CSS: `.kid-app[data-appearance]` in `kid.css`, `html[data-appearance]` in `index.css`). */
+/** The site's colours for every page (CSS: `.kid-app[data-appearance]` in `kid.css`, `html[data-appearance]` in `index.css`). */
 export function useAppearance(): Appearance {
-  return useSyncExternalStore(
-    (l) => {
-      appearanceListeners.add(l);
-      return () => appearanceListeners.delete(l);
-    },
-    getAppearance,
-    getAppearance,
-  );
+  return APPEARANCE;
 }

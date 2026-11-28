@@ -1,0 +1,454 @@
+/* Family Circle page (FamilyCircle.tsx). Builds on the home page's styles (maruthamHome.css: .dh tokens,
+   the top bar, the flourish, the note); only what is new here. Green, amber gold and warm cream, glows and
+   gold gradients as in the mockup (allowed on the Marutham pages). */
+
+/* ---------------------------------------------------------------- the scene */
+.fc-stage {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: min(960px, 104vh);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fc-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+/* Darker on the left (heading), the right (feature list) and the bottom (Golden Times); clear in the middle. */
+.fc-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(10, 22, 12, 0.88) 0%, rgba(10, 22, 12, 0.5) 30%, rgba(10, 22, 12, 0.05) 50%, rgba(10, 22, 12, 0.45) 72%, rgba(10, 22, 12, 0.82) 100%),
+    linear-gradient(180deg, rgba(10, 22, 12, 0.25) 0%, transparent 20%, transparent 55%, rgba(13, 26, 16, 0.92) 88%, var(--dh-bg) 100%);
+}
+
+/* The grandmother's memories: glowing glass picture cards floating above the family. */
+.fc-memory {
+  position: absolute;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid rgba(255, 228, 160, 0.9);
+  border-radius: 14px;
+  box-shadow: 0 0 26px -2px rgba(255, 210, 120, 0.85), 0 14px 30px -14px rgba(0, 0, 0, 0.7);
+}
+
+.fc-memory img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------------------------------------------------------------- top: heading and features */
+.fc-main {
+  position: relative;
+  z-index: 2;
+}
+
+.fc-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: 24px;
+  align-items: start;
+  min-height: min(560px, 62vh);
+  padding-top: clamp(16px, 3vh, 36px);
+}
+
+.fc-hero {
+  max-width: 470px;
+}
+
+.fc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 7px 16px;
+  border: 1.5px solid var(--dh-gold);
+  border-radius: 999px;
+  color: var(--dh-ink);
+  background: rgba(14, 28, 18, 0.78);
+  font-weight: 700;
+}
+
+.fc-badge svg {
+  color: var(--dh-gold-2);
+}
+
+.fc-title {
+  display: grid;
+  margin: 0;
+  font-family: var(--dh-serif);
+  font-size: clamp(2.3rem, 4.2vw, 3.9rem);
+  font-weight: 700;
+  line-height: 1.04;
+}
+
+.fc-title-1 {
+  color: #fff8ea;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.55);
+}
+
+.fc-title-2 {
+  font-style: italic;
+  background: linear-gradient(180deg, #ffe7a8 0%, #f2b54f 55%, #c98424 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.5));
+}
+
+.fc-lead {
+  max-width: 380px;
+  margin: 0;
+  color: var(--dh-ink);
+  font-size: clamp(1.02rem, 1.35vw, 1.22rem);
+  line-height: 1.5;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+
+/* Four ways to take part: dark glass rows with a gold icon ring. */
+.fc-features {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fc-feature {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 16px 12px 12px;
+  border: 1.5px solid var(--dh-gold-line);
+  border-radius: 18px;
+  color: var(--dh-ink);
+  background: rgba(14, 28, 18, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.fc-feature:hover {
+  transform: translateX(-4px);
+  border-color: var(--dh-gold);
+  box-shadow: 0 0 22px -8px rgba(233, 178, 90, 0.8);
+}
+
+.fc-feature-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1.5px solid var(--dh-gold);
+  border-radius: 50%;
+  color: var(--dh-gold-2);
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 16px -6px rgba(233, 178, 90, 0.8);
+}
+
+.fc-feature-title {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--dh-serif);
+  font-size: 1.22rem;
+  font-weight: 600;
+}
+
+.fc-feature-text {
+  color: var(--dh-soft);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+/* ---------------------------------------------------------------- Golden Times */
+.fc-golden {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  margin-top: 18px;
+  padding: 18px 20px;
+  border: 1.5px solid var(--dh-gold-line);
+  border-radius: 24px;
+  background: rgba(16, 34, 20, 0.92);
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 217, 138, 0.15);
+}
+
+.fc-golden-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 20px;
+  border-right: 1px solid var(--dh-gold-line);
+}
+
+.fc-golden-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+  color: #3a2410;
+  background: linear-gradient(180deg, #ffd98a, #e9b25a);
+  box-shadow: 0 0 18px -6px rgba(233, 178, 90, 0.8);
+}
+
+.fc-golden-title {
+  margin: 0;
+  color: var(--dh-gold-2);
+  font-family: var(--dh-serif);
+  font-size: clamp(1.6rem, 2.3vw, 2.1rem);
+  font-style: italic;
+  font-weight: 700;
+}
+
+.fc-golden-sub {
+  margin: 4px 0 0;
+  color: var(--dh-soft);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.fc-golden-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fc-golden-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  padding: 0;
+  border: 1.5px solid var(--dh-gold-line);
+  border-radius: 14px;
+  background: #14281a;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.fc-golden-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.fc-golden-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--dh-gold);
+  box-shadow: 0 0 22px -8px rgba(233, 178, 90, 0.8);
+}
+
+.fc-golden-card:hover img {
+  transform: scale(1.06);
+}
+
+.fc-golden-label {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 10px 8px;
+  color: #fff8ea;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78));
+  font-size: clamp(0.82rem, 1vw, 0.98rem);
+  font-weight: 700;
+  text-align: left;
+}
+
+.fc-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--dh-gold-2);
+  border-radius: 50%;
+  color: var(--dh-gold-2);
+}
+
+/* ---------------------------------------------------------------- closing bar (cream) */
+.fc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 22px;
+  margin-top: 16px;
+  padding: 14px 22px;
+  border: 2px solid var(--dh-gold);
+  border-radius: 22px;
+  color: #3a2410;
+  background: linear-gradient(180deg, #fff6df, #f3dfb6);
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9);
+}
+
+.fc-bar-text {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fc-bar-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  color: #ffe7a8;
+  background: #2b4a24;
+}
+
+.fc-bar-title {
+  margin: 0;
+  font-family: var(--dh-serif);
+  font-size: clamp(1.2rem, 1.7vw, 1.55rem);
+  font-style: italic;
+  font-weight: 700;
+}
+
+.fc-bar-sub {
+  margin: 2px 0 0;
+  color: rgba(58, 36, 16, 0.78);
+  font-size: 0.95rem;
+}
+
+.fc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.fc-preview,
+.fc-guardian,
+.fc-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.fc-preview {
+  border: 1.5px solid #c9a45c;
+  color: #3a2410;
+  background: #fffaf0;
+}
+
+.fc-preview em {
+  font-weight: 500;
+}
+
+.fc-guardian {
+  border: 0;
+  color: #fff4dc;
+  background: linear-gradient(180deg, #a8341c, #6a170b);
+  font-family: var(--dh-serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  box-shadow: 0 10px 22px -10px rgba(122, 31, 18, 0.8);
+}
+
+.fc-signin {
+  border: 1.5px solid #3a2410;
+  color: #3a2410;
+  background: transparent;
+}
+
+.fc-preview:hover,
+.fc-guardian:hover,
+.fc-signin:hover {
+  transform: translateY(-2px);
+}
+
+/* ---------------------------------------------------------------- smaller screens */
+@media (max-width: 1200px) {
+  .fc-golden {
+    grid-template-columns: 1fr;
+  }
+  .fc-golden-head {
+    padding: 0 0 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--dh-gold-line);
+  }
+  .fc-golden-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .fc-top {
+    grid-template-columns: 1fr;
+  }
+  .fc-memory {
+    display: none;
+  }
+  .fc-hero {
+    max-width: none;
+    padding-bottom: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .fc-golden-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fc-actions,
+  .fc-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-feature,
+  .fc-golden-card,
+  .fc-golden-card img,
+  .fc-preview,
+  .fc-guardian,
+  .fc-signin {
+    transition: none;
+  }
+  .fc-feature:hover,
+  .fc-golden-card:hover,
+  .fc-golden-card:hover img,
+  .fc-preview:hover,
+  .fc-guardian:hover,
+  .fc-signin:hover {
+    transform: none;
+  }
+}

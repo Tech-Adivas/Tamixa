@@ -97,7 +97,7 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   overflow: hidden;
 }
 .hm-avatar-btn img {
@@ -328,7 +328,7 @@
   border-radius: 28px;
   border: 2px solid #fff;
   box-shadow: 0 8px 20px rgba(109, 91, 208, 0.22);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .hm-dcard--ancient {
   height: 214px;
@@ -492,7 +492,7 @@
   color: #fff;
   font-size: 14px;
   font-weight: 700;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .hm-dbtn--gold {
   background: #fbbf24;
@@ -510,7 +510,7 @@
   border: 1.5px solid #fff;
   background: rgba(255, 255, 255, 0.9);
   font-size: 20px;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .hm-dcard--ancient .hm-dbtn-round {
   background: var(--k-panel);
@@ -529,7 +529,7 @@
   background: var(--k-icon-btn);
   color: var(--k-icon-btn-icon);
   box-shadow: var(--k-card-shadow);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .hm-carousel-arrow:disabled {
   opacity: 0;
@@ -562,7 +562,7 @@
   padding: 0;
   border: 0;
   background: none;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   display: grid;
   place-items: center;
 }
@@ -608,7 +608,7 @@
   border: 1.5px solid #fff;
   box-shadow: 0 4px 10px rgba(109, 91, 208, 0.18);
   color: var(--k-text);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   text-align: left;
   transition: transform 0.12s ease;
 }
@@ -662,7 +662,7 @@
   color: var(--k-text);
   font: inherit;
   text-align: left;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .hm-cover {
   flex-shrink: 0;
@@ -742,7 +742,7 @@
   border: 1.5px solid #fff;
   box-shadow: 0 4px 10px rgba(109, 91, 208, 0.18);
   color: var(--k-text);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   text-align: left;
 }
 .kid-app[data-kid-theme="ancient"] .hm-game {
@@ -791,7 +791,7 @@
   color: #fff;
   font: inherit;
   text-align: left;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .kid-app[data-kid-theme="ancient"] .hm-challenge {
   background: #0c8015;
@@ -883,7 +883,7 @@
   color: #1e1b4b;
   font: inherit;
   text-align: center;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: transform 0.12s ease;
 }
 .hm-cat:active,
@@ -945,7 +945,7 @@
   border-radius: 26px;
   color: var(--k-text);
   font: inherit;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: transform 0.12s ease;
 }
 .hm-hcat--wide {
@@ -1095,7 +1095,7 @@
   color: var(--k-violet);
   font-size: 15px;
   font-weight: 700;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .kid-app[data-kid-theme="ancient"] .hm-pedit {
   color: var(--k-text-highlight);
@@ -1177,7 +1177,7 @@
   font-size: 16px;
   font-weight: 600;
   text-align: left;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .hm-prow + .hm-prow {
   border-top: 1px solid var(--k-divider);
@@ -1239,7 +1239,7 @@
   font: inherit;
   font-size: 15px;
   font-weight: 700;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .hm-lang--on {
   background: var(--k-chip-sel);
@@ -1265,7 +1265,7 @@
   color: var(--k-text);
   font: inherit;
   text-align: left;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .hm-theme--on {
   outline-color: var(--hm-accent);
@@ -1372,7 +1372,7 @@
   color: inherit;
   font: inherit;
   text-align: left;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .hm-story-text {
   flex: 1;
@@ -1406,7 +1406,7 @@
   display: grid;
   place-items: center;
   color: #e11d48;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .hm-rowbtn svg {
   fill: currentColor;
@@ -1712,7 +1712,7 @@
   color: var(--a-text);
   font: inherit;
   text-align: center;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .kid-app .hm-kin-card:focus-visible {

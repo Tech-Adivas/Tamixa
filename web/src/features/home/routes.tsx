@@ -3,7 +3,6 @@ import type { KidRoute } from "../../kid/routes";
 import { KidPaths } from "../../kid/paths";
 import { Page, Skeleton } from "../../kid/ui";
 
-const HomeScreen = lazy(() => import("../heritage/HeritageHome"));
 const CategoriesScreen = lazy(() => import("./CategoriesScreen"));
 const ProfileScreen = lazy(() => import("./ProfileScreen"));
 const SearchScreen = lazy(() => import("./SearchScreen"));
@@ -29,9 +28,8 @@ const route = (path: string, Screen: LazyExoticComponent<ComponentType>): KidRou
   ),
 });
 
-/** Routes of the "home" feature: the Home / Categories / Profile tabs and the small hub screens they open. */
+/** Routes of the "home" feature: Categories, Profile and the small hub screens they open (Home is the public home page). */
 export const routes: KidRoute[] = [
-  route(KidPaths.home, HomeScreen),
   route(KidPaths.categories, CategoriesScreen),
   route(KidPaths.profile, ProfileScreen),
   route(KidPaths.search, SearchScreen),

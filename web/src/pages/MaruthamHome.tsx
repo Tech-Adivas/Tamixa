@@ -11,6 +11,7 @@
  */
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { useNavigate } from "react-router-dom";
 import {
   BookOpen,
   ChevronRight,
@@ -19,7 +20,6 @@ import {
   Layers,
   Play,
   Scale,
-  Search,
   Sprout,
   Users,
   type LucideIcon,
@@ -35,17 +35,16 @@ const ASSETS = {
   cards: {
     immersive: "/marutham/card-immersive.webp", // paddy fields by the stream (your artwork)
     stories: "/marutham/card-stories.webp", // the village house veranda (your artwork)
-    lens: "/marutham/card-lens.webp", // the water steps and canal (your artwork)
     family: "/marutham/card-family.webp", // the banyan tree and stone platform (your artwork)
   },
 };
 
 
-const CARDS: { id: keyof typeof ASSETS.cards; title: string; text: string; Icon: LucideIcon; tone: "green" | "amber" }[] = [
+/** `to`: the page a card opens (the others are "coming soon"). */
+const CARDS: { id: keyof typeof ASSETS.cards; title: string; text: string; Icon: LucideIcon; tone: "green" | "amber"; to?: string }[] = [
   { id: "immersive", title: "Immersive Experience", text: "Step inside Marutham through rich, interactive experiences.", Icon: Glasses, tone: "green" },
-  { id: "stories", title: "Stories & Perspectives", text: "Hear real voices, diverse viewpoints, and lived experiences from the people of Marutham.", Icon: BookOpen, tone: "amber" },
-  { id: "lens", title: "Context Lens", text: "Dig deeper into the “why” — explore data, history, systems, and real-world context.", Icon: Search, tone: "green" },
-  { id: "family", title: "Family Circle", text: "Explore, discuss, and learn together across generations.", Icon: Users, tone: "amber" },
+  { id: "stories", to: "/kadhaikalam", title: "Kadhaikalam", text: "The story ground: hear one story from many sides, play with stories and tell your own.", Icon: BookOpen, tone: "amber" },
+  { id: "family", to: "/categories", title: "Family Circle", text: "Explore, discuss, and learn together across generations.", Icon: Users, tone: "green" },
 ];
 
 const JOURNEY: { a: string; b: string; Icon: LucideIcon }[] = [
@@ -58,7 +57,7 @@ const JOURNEY: { a: string; b: string; Icon: LucideIcon }[] = [
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** The video for the arch's opening: free Pixabay clip 367457 (see public/marutham/arch-video-SOURCE.txt). */
+/** The video for the arch's opening: the Marutham teaser clip, no sound (see public/marutham/arch-video-SOURCE.txt). */
 const ARCH_VIDEO = {
   webm: "/marutham/arch-video.webm",
   mp4: "/marutham/arch-video.mp4",
@@ -94,6 +93,7 @@ export default function MaruthamHome({
   archVideo?: boolean;
 }) {
   const reduced = useReducedMotion();
+  const navigate = useNavigate();
   const [note, setNote] = useState<string | null>(null);
 
   // The placeholder note fades after a moment.
@@ -121,8 +121,8 @@ export default function MaruthamHome({
           arch at every screen size). */}
       <div className="dh-stage">
         <div className="dh-stage-box">
-          {/* A farmer ploughing the paddy with two oxen, behind the picture: it shows through the arch's see-through
-              opening, so the stone frames it exactly (still under reduced motion). */}
+          {/* The Marutham teaser, behind the picture: it shows through the arch's see-through opening, so the stone
+              frames it exactly (still under reduced motion). */}
           {archVideo ? (
             <div className="dh-arch-video" aria-hidden>
               {reduced ? (
@@ -173,7 +173,7 @@ export default function MaruthamHome({
         </div>
       </div>
 
-      <MaruthamNav active="Home" right="account" onSoon={soon} />
+      <MaruthamNav onSoon={soon} />
 
       <main id="main" className="dh-main">
         <section className="dh-hero" aria-labelledby="dh-title">
@@ -198,7 +198,7 @@ export default function MaruthamHome({
               key={c.id}
               type="button"
               className={`dh-card dh-card--${c.tone}`}
-              onClick={soon(c.title)}
+              onClick={c.to ? () => navigate(c.to as string) : soon(c.title)}
               {...(reduced ? {} : { initial: { opacity: 0, y: 30 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.1 }, transition: { duration: 0.7, delay: i * 0.1, ease: EASE } })}
             >
               <span className="dh-card-art" style={{ backgroundImage: `url(${ASSETS.cards[c.id]})` }} aria-hidden />

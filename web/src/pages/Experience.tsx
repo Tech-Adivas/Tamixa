@@ -122,7 +122,7 @@ export default function Experience() {
         </div>
       </div>
 
-      <MaruthamNav active="Experience" right="signin" onSoon={soon} />
+      <MaruthamNav onSoon={soon} />
 
       <main id="main" className="dh-main xp-main">
         <section className="xp-hero" aria-labelledby="xp-title">

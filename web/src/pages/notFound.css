@@ -7,7 +7,7 @@
   place-items: center;
   padding: 24px 16px;
   color: var(--site-text);
-  font-family: "Nunito", "Noto Serif Tamil", "Inter", system-ui, sans-serif;
+  font-family: var(--site-body-font);
   background: var(--site-bg) var(--site-backdrop) center / cover no-repeat;
 }
 
@@ -111,7 +111,7 @@
   background: none;
   font: inherit;
   font-weight: 700;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .nf :focus-visible {

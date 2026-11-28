@@ -1,5 +1,12 @@
 import { useState, lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useParams,
+} from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 
 /** The website home page (the Marutham "Enter a World" page) is open to everyone. */
@@ -24,12 +31,20 @@ import NotFound from "./pages/NotFound";
 // The public home page ("Enter a World", Marutham). The previous home page stays at /old-home.
 const MaruthamHome = lazy(() => import("./pages/MaruthamHome"));
 const Experience = lazy(() => import("./pages/Experience"));
+const FamilyCircle = lazy(() => import("./pages/FamilyCircle"));
+// Loaded with the app (not on demand), so no "Setting the stage…" screen flashes before its film opening.
+import About from "./pages/About";
+const RashomonStories = lazy(() => import("./pages/rashomon/RashomonStories"));
+const Kadhaikalam = lazy(() => import("./pages/kadhaikalam/Kadhaikalam"));
+const Solliyadi = lazy(() => import("./pages/kadhaikalam/Solliyadi"));
+const KadhaiyoduVilaiyadu = lazy(
+  () => import("./pages/kadhaikalam/KadhaiyoduVilaiyadu"),
+);
+const Ethirneechal = lazy(() => import("./pages/kadhaikalam/Ethirneechal"));
 import { SiteNav } from "./components/SiteNav";
 import { BackButton } from "./components/BackButton";
 import { GlassReveal } from "./components/GlassReveal";
 import { CursorDots } from "./components/CursorDots";
-import { SparkleTrail } from "./components/SparkleTrail";
-import { StarCursor } from "./components/StarCursor";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Stories = lazy(() => import("./pages/Stories"));
@@ -37,10 +52,20 @@ const Subscription = lazy(() => import("./pages/Subscription"));
 const Voice = lazy(() => import("./pages/Voice"));
 const Avatar = lazy(() => import("./pages/Avatar"));
 const Settings = lazy(() => import("./pages/Settings"));
-const LifeReadinessDashboard = lazy(() => import("./pages/LifeReadinessDashboard"));
+const LifeReadinessDashboard = lazy(
+  () => import("./pages/LifeReadinessDashboard"),
+);
 import { ROUTES } from "./lib/appRoutes";
 import { KidShell } from "./kid/KidShell";
 import { KidPaths } from "./kid/paths";
+import {
+  ETHIR_PUTHIR_PATH,
+  ETHIRNEECHAL_PATH,
+  KADHAIYODU_VILAIYADU_PATH,
+  SOLLIYADI_PATH,
+  KADHAIKALAM_PATH,
+  ethirPuthirStoryPath,
+} from "./pages/rashomon/paths";
 import { kidRoutes } from "./kid/allRoutes";
 import "./index.css";
 
@@ -48,10 +73,13 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const location = useLocation();
   if (loading) return <AppLoading />;
-  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  if (!user)
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   // Parent pages open inside the kids' app layout, so the same menu (Home, Categories, Fun & Learn, Profile)
   // is on every page, as in the mobile app. Stories sits under Home; the rest are listed under Profile.
-  const activeTab = location.pathname.startsWith(KidPaths.parent.stories) ? KidPaths.home : KidPaths.profile;
+  const activeTab = location.pathname.startsWith(KidPaths.parent.stories)
+    ? KidPaths.home
+    : KidPaths.profile;
   return (
     <KidShell activeTab={activeTab}>
       <div className="app-shell-main parent-page">
@@ -63,13 +91,21 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 /** Kid experience (app UI): login required, rendered in the themed KidShell instead of the parent sidebar layout. */
-function KidRoute({ children, fullScreen }: { children: React.ReactNode; fullScreen?: boolean }) {
+function KidRoute({
+  children,
+  fullScreen,
+}: {
+  children: React.ReactNode;
+  fullScreen?: boolean;
+}) {
   const { user, loading } = useAuth();
   const location = useLocation();
   if (loading) return <AppLoading />;
-  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  if (!user)
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   // First visit on this browser: the language choice and welcome tour come first (as on the mobile app's first launch).
-  if (!welcomeDone.get() && location.pathname !== KidPaths.welcome) return <Navigate to={KidPaths.welcome} replace />;
+  if (!welcomeDone.get() && location.pathname !== KidPaths.welcome)
+    return <Navigate to={KidPaths.welcome} replace />;
   return (
     <KidShell fullScreen={fullScreen}>
       <Suspense fallback={<AppLoading />}>{children}</Suspense>
@@ -78,7 +114,15 @@ function KidRoute({ children, fullScreen }: { children: React.ReactNode; fullScr
 }
 
 /** Public pages other than the home page: the home page's top bar above the page. */
-function WithSiteNav({ children, overlay, back }: { children: React.ReactNode; overlay?: boolean; back?: boolean }) {
+function WithSiteNav({
+  children,
+  overlay,
+  back,
+}: {
+  children: React.ReactNode;
+  overlay?: boolean;
+  back?: boolean;
+}) {
   return (
     <>
       <SiteNav overlay={overlay} />
@@ -99,6 +143,12 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+/** /rashomon/<story> → the story's page in Ethir Puthir. */
+function OldStoryRedirect() {
+  const { storyId = "" } = useParams();
+  return <Navigate to={ethirPuthirStoryPath(storyId)} replace />;
+}
+
 function AppRoutes() {
   return (
     <Routes>
@@ -111,6 +161,65 @@ function AppRoutes() {
           </Suspense>
         }
       />
+      <Route
+        path="/family-circle"
+        element={
+          <Suspense fallback={<AppLoading />}>
+            <FamilyCircle />
+          </Suspense>
+        }
+      />
+      <Route path="/about" element={<About />} />
+      {/* Kadhaikalam and its Ethir Puthir section (the one-event-many-eyes stories). */}
+      <Route
+        path={KADHAIKALAM_PATH}
+        element={
+          <Suspense fallback={<AppLoading />}>
+            <Kadhaikalam />
+          </Suspense>
+        }
+      />
+      <Route
+        path={KADHAIYODU_VILAIYADU_PATH}
+        element={
+          <Suspense fallback={<AppLoading />}>
+            <KadhaiyoduVilaiyadu />
+          </Suspense>
+        }
+      />
+      <Route
+        path={ETHIRNEECHAL_PATH}
+        element={
+          <Suspense fallback={<AppLoading />}>
+            <Ethirneechal />
+          </Suspense>
+        }
+      />
+      <Route
+        path={SOLLIYADI_PATH}
+        element={
+          <Suspense fallback={<AppLoading />}>
+            <Solliyadi />
+          </Suspense>
+        }
+      />
+      {[ETHIR_PUTHIR_PATH, `${ETHIR_PUTHIR_PATH}/:storyId`].map((path) => (
+        <Route
+          key={path}
+          path={path}
+          element={
+            <Suspense fallback={<AppLoading />}>
+              <RashomonStories />
+            </Suspense>
+          }
+        />
+      ))}
+      {/* The stories' earlier addresses. */}
+      <Route
+        path="/rashomon"
+        element={<Navigate to={ETHIR_PUTHIR_PATH} replace />}
+      />
+      <Route path="/rashomon/:storyId" element={<OldStoryRedirect />} />
       {/* The previous home page, kept at its own address. */}
       <Route path="/old-home" element={<Home />} />
       <Route
@@ -137,8 +246,14 @@ function AppRoutes() {
           </WithSiteNav>
         }
       />
+      {/* The old library home address now opens the home page. */}
+      <Route path="/home" element={<Navigate to="/" replace />} />
       {kidRoutes.map((r) => (
-        <Route key={r.path} path={r.path} element={<KidRoute fullScreen={r.fullScreen}>{r.element}</KidRoute>} />
+        <Route
+          key={r.path}
+          path={r.path}
+          element={<KidRoute fullScreen={r.fullScreen}>{r.element}</KidRoute>}
+        />
       ))}
       <Route
         path="/login"
@@ -242,12 +357,12 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
         <AuthProvider>
           <GlassReveal />
           <CursorDots />
-          <SparkleTrail />
-          <StarCursor />
           <AppRoutes />
         </AuthProvider>
       </BrowserRouter>

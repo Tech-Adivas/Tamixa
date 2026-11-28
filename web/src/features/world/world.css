@@ -105,7 +105,7 @@
   background: var(--k-chip, transparent);
   font: inherit;
   font-weight: 700;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .wg-chip[aria-pressed="true"] {
@@ -209,7 +209,7 @@
   border-radius: 50%;
   color: #2a1f14;
   background: rgba(42, 31, 20, 0.08);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .wq-speak[aria-pressed="true"] {

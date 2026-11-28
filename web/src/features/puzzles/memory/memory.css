@@ -58,7 +58,7 @@
   padding: 0;
   border: 0;
   background: none;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   perspective: 600px;
   -webkit-tap-highlight-color: transparent;
 }

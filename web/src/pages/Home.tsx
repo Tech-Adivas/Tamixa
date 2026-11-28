@@ -3,7 +3,7 @@ import { MotionConfig } from "motion/react";
 import { BrowseBar } from "./home/BrowseBar";
 import { FeaturedHero } from "./home/FeaturedHero";
 import { HomeFooter, JoinBand } from "./home/HomeFooter";
-import { HomeNav } from "./home/HomeNav";
+import { SiteNav } from "../components/SiteNav";
 import { NewSection } from "./home/NewSection";
 import { MotionPrefsProvider, useMotionPrefs } from "./home/MotionPrefsProvider";
 import { useAppearance } from "../kid/theme";
@@ -31,7 +31,8 @@ function HomeShell() {
         <a href="#main" className="tx-skip">
           Skip to content
         </a>
-        <HomeNav />
+        {/* The site's one top bar (the home page's design). */}
+        <SiteNav />
         <main id="main">
           <FeaturedHero />
           <BrowseBar />

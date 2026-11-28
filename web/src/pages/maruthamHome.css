@@ -13,8 +13,8 @@
   --dh-ink: #fbf3e2;
   --dh-soft: rgba(251, 243, 226, 0.82);
   --dh-maroon: #7a1f12;
-  --dh-serif: "Fraunces", "Noto Serif Tamil", Georgia, serif;
-  --dh-sans: "Nunito", "Inter", system-ui, sans-serif;
+  --dh-serif: var(--site-heading-font);
+  --dh-sans: var(--site-body-font);
   --dh-gutter: clamp(16px, 2.4vw, 40px);
 
   position: relative;
@@ -112,7 +112,7 @@
   font: inherit;
   font-size: 1.05rem;
   font-weight: 600;
-  cursor: var(--cursor-point, pointer);
+  cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -144,7 +144,7 @@
   border-radius: 50%;
   color: var(--dh-ink);
   background: transparent;
-  cursor: var(--cursor-point, pointer);
+  cursor: pointer;
 }
 
 .dh-icon:hover {
@@ -321,7 +321,7 @@
   font-size: clamp(1.2rem, 1.7vw, 1.6rem);
   font-weight: 600;
   box-shadow: 0 10px 24px -8px rgba(122, 31, 18, 0.8), 0 0 24px -6px rgba(233, 178, 90, 0.7);
-  cursor: var(--cursor-point, pointer);
+  cursor: pointer;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -333,7 +333,7 @@
 /* ---------------------------------------------------------------- cards */
 .dh-cards {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   margin-top: 48px;
 }
@@ -352,7 +352,7 @@
   color: var(--dh-ink);
   text-align: left;
   font: inherit;
-  cursor: var(--cursor-point, pointer);
+  cursor: pointer;
   box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 217, 138, 0.15);
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
@@ -487,7 +487,7 @@
   background: transparent;
   font: inherit;
   text-align: left;
-  cursor: var(--cursor-point, pointer);
+  cursor: pointer;
 }
 
 .dh-step-icon {
@@ -950,13 +950,6 @@
   padding: 6.6% 0 2%;
 }
 
-/* The still star cursor (touch / reduced motion) in amber here too. */
-.dh {
-  --cursor-star: url("/cursor-star-amber-32.png") 16 16, auto;
-  --cursor-point: url("/cursor-star-amber-40.png") 20 20, pointer;
-  cursor: var(--cursor-star);
-}
-
 /* The new arch picture: its opening is centred a little further left. */
 .dh-sign-spot:not(#_):not(#_) {
   left: 63.8%;
@@ -1057,4 +1050,66 @@
 .dh-arch-video > video,
 .dh-arch-video > img {
   filter: sepia(0.18) saturate(1.05) brightness(0.97);
+}
+
+/* Three cards: on two-column screens the last one takes the full row. */
+@media (max-width: 1200px) and (min-width: 641px) {
+  .dh-cards > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   The bar on every other page (SiteNav): only the bar, not the page's
+   backdrop or height. Same look in Light and Dark.
+   ========================================================================== */
+.dh.dh--bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+  isolation: auto;
+}
+
+.dh.dh--bar .dh-nav-wrap {
+  position: static;
+}
+
+.dh.dh--bar.dh--overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+
+.dh-link.is-active .dh-link-icon svg {
+  color: var(--dh-gold-2);
+}
+
+/* Full-height sign-in pages under the floating bar: keep their content clear of it. */
+.dh--overlay + .auth-shell > .auth-shell-brand,
+.dh--overlay + .auth-shell > .auth-shell-panel,
+.dh--overlay + .auth-shell--minimal > .auth-shell-panel {
+  padding-top: max(96px, 7vh);
+}
+
+/* The bar keeps its dark green on light pages too (a see-through green turns grey over cream). */
+html[data-appearance="light"] .dh .dh-nav {
+  background: rgba(16, 32, 20, 0.95);
+}
+
+/* Small phones: tighten the top bar so the logo and Sign In always fit. */
+@media (max-width: 480px) {
+  .dh-nav {
+    gap: 10px;
+    padding: 6px 6px 6px 14px;
+  }
+  .dh-logo span {
+    font-size: 1.15rem;
+  }
+  .dh-signin {
+    gap: 6px;
+    padding: 0 12px;
+  }
 }

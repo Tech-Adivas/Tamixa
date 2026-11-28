@@ -30,7 +30,7 @@
   text-align: left;
   color: inherit;
   font: inherit;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   overflow: hidden;
   border-radius: var(--k-tile-radius);
   transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -367,7 +367,7 @@
   color: var(--k-link);
   display: grid;
   place-items: center;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .kid-app[data-kid-theme="ancient"] .ka-scene-pause {
   color: #0c8015;
@@ -415,7 +415,7 @@
   font: inherit;
   font-size: 13px;
   font-weight: 700;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 .ka-control svg {
   color: var(--k-link);
@@ -578,7 +578,7 @@
   border-radius: 999px;
   border: 0;
   background: var(--k-progress-track);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   flex-shrink: 0;
   transition: background 0.2s ease;
 }

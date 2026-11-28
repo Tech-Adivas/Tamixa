@@ -20,8 +20,8 @@
   --glass-bg: rgba(var(--pal-ink-rgb), 0.05);
   --glass-blur: blur(22px) saturate(1.35);
   --glass-edge: inset 0 1px 0 rgba(var(--pal-ink-rgb), 0.08), inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.09);
-  --font-display: "Nunito", "Inter", system-ui, sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--site-heading-font);
+  --font-sans: var(--site-body-font);
   --font-ta: "Noto Serif Tamil", "Nirmala UI", "Latha", serif;
   /* Content spans the screen with even side margins; only very large monitors are capped. */
   --max: 2400px;
@@ -120,7 +120,7 @@
   font-size: 1rem;
   text-decoration: none;
   white-space: nowrap;
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.18s var(--ease);
 }
 
@@ -174,7 +174,7 @@
   color: var(--ink);
   background: rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transition: background 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
 }
 
@@ -431,7 +431,7 @@
   border-radius: 18px;
   background: #000;
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18), 0 24px 50px -24px rgba(0, 0, 0, 0.9);
-  cursor: var(--cursor-point);
+  cursor: pointer;
   transform-origin: 50% 100%;
   will-change: transform;
   /* Each card paints and stacks on its own, so a moving picture can never show through a card in front of it. */
@@ -461,7 +461,7 @@
   color: #fff;
   background: rgba(10, 10, 11, 0.6);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .tx-note {
@@ -703,7 +703,7 @@
   border-radius: 50%;
   color: #2a1f14;
   background: rgba(42, 31, 20, 0.08);
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .tx-story-close:hover {
@@ -879,7 +879,7 @@
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .tx-curve-toggle:hover {
@@ -1361,7 +1361,7 @@
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 @media (prefers-reduced-motion: reduce) {

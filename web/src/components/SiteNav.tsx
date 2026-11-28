@@ -1,17 +1,30 @@
 /**
- * The home page's top bar for every other page (public pages and the signed-in app), so the whole
- * site shares one header. It carries the home page's look and follows the shared Light/Dark choice.
+ * The home page's top bar (MaruthamNav) for every other page (sign-in screens, Privacy, Terms, the old home
+ * page, 404 and the app pages), so the whole site shares one bar. Placeholder buttons (search,
+ * notifications) show a short "coming soon" note.
  */
-import { HomeNav, type AppNavLink } from "../pages/home/HomeNav";
-import { useAppearance } from "../kid/theme";
-import "../pages/home/home.css";
+import { useEffect, useState } from "react";
+import { MaruthamNav } from "../pages/MaruthamNav";
+import "../pages/maruthamHome.css";
 
 /** `overlay` floats the bar over a full-height page (sign-in screens) instead of pushing it down. */
-export function SiteNav({ overlay = false, appLinks }: { overlay?: boolean; appLinks?: AppNavLink[] }) {
-  const appearance = useAppearance();
+export function SiteNav({ overlay = false }: { overlay?: boolean }) {
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!note) return;
+    const t = window.setTimeout(() => setNote(null), 2600);
+    return () => window.clearTimeout(t);
+  }, [note]);
+  const soon = (what: string) => () => setNote(`${what} is coming soon.`);
+
   return (
-    <div className={`tx-home tx-home--bar${overlay ? " tx-home--overlay" : ""}`} data-appearance={appearance}>
-      <HomeNav onHome={false} appLinks={appLinks} />
+    <div className={`dh dh--bar${overlay ? " dh--overlay" : ""}`}>
+      <MaruthamNav label="Site" onSoon={soon} />
+      {note ? (
+        <p className="dh-note" role="status">
+          {note}
+        </p>
+      ) : null}
     </div>
   );
 }

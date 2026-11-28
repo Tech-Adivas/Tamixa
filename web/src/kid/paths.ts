@@ -3,7 +3,8 @@
  * through these, never by importing another feature's components.
  */
 export const KidPaths = {
-  home: "/home",
+  /** "Home" is the public home page (the signed-in library home was removed). */
+  home: "/",
   categories: "/categories",
   funAndLearn: "/fun",
   dailyItem: (id: number | string) => `/fun/item/${id}`,

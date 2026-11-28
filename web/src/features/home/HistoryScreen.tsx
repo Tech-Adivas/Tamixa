@@ -66,7 +66,7 @@ export default function HistoryScreen() {
                   openLabel={S.play()}
                   onOpen={open}
                   trailing={
-                    <button type="button" className="hm-playbubble hm-playbubble--small" style={{ border: 0, cursor: "var(--cursor-point)" }} aria-label={`${S.play()}: ${title}`} onClick={open}>
+                    <button type="button" className="hm-playbubble hm-playbubble--small" style={{ border: 0, cursor: "pointer" }} aria-label={`${S.play()}: ${title}`} onClick={open}>
                       <Icons.Play size={22} />
                     </button>
                   }

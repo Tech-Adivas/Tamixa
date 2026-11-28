@@ -1,43 +1,55 @@
 /**
- * Top bar shared by the Marutham pages (home page at /, Experience at /experience): logo, tagline, the
- * five links and, on the right, either search / notifications / avatar ("account") or a Sign In button.
- * Home and Experience are real pages; the other links are placeholders that call `onSoon`.
+ * The site's one top bar (the home page's design), the same on every page: logo, tagline, the links
+ * (Home, Experience, Kadhaikalam, Family Circle, About Us) and, on the right, search, notifications and Sign In (the avatar, opening Profile, once signed in).
+ * The current link is worked out from the address. Search and notifications are placeholders
+ * that call `onSoon`.
  */
 import { Bell, Search, User } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { useOptionalAuth } from "../contexts/AuthContext";
 
-export type MaruthamSection = "Home" | "Experience" | "Stories" | "Investigate" | "Family Circle";
+type NavLinkItem = { label: string; to?: string };
 
-const LINKS: { label: MaruthamSection; to?: string }[] = [
+const LINKS: NavLinkItem[] = [
   { label: "Home", to: "/" },
   { label: "Experience", to: "/experience" },
-  { label: "Stories" },
-  { label: "Investigate" },
-  { label: "Family Circle" },
+  { label: "Kadhaikalam", to: "/kadhaikalam" },
+  { label: "Family Circle", to: "/family-circle" },
+  { label: "About Us", to: "/about" },
 ];
 
-export function MaruthamNav({ active, right, onSoon }: { active: MaruthamSection; right: "account" | "signin"; onSoon: (what: string) => () => void }) {
+const noop = () => () => {};
+
+function isCurrent(to: string | undefined, pathname: string) {
+  if (!to) return false;
+  return to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`);
+}
+
+export function MaruthamNav({ onSoon = noop, label = "Main" }: { onSoon?: (what: string) => () => void; label?: string }) {
+  const signedIn = Boolean(useOptionalAuth()?.user);
+  const { pathname } = useLocation();
+
   return (
     <header className="dh-nav-wrap">
-      <nav className="dh-nav" aria-label="Main">
+      <nav className="dh-nav" aria-label={label}>
         <Link to="/" className="dh-logo" aria-label="Tamixa home">
           <img src="/tamixa-app-icon.png" alt="" width={34} height={34} />
           <span>TAMIXA</span>
         </Link>
         <span className="dh-tagline">Connecting Knowledge, Experiences, and Generations</span>
         <ul className="dh-links">
-          {LINKS.map(({ label, to }) => {
-            const current = label === active;
+          {LINKS.map(({ label: text, to }) => {
+            const current = isCurrent(to, pathname);
             const cls = `dh-link${current ? " is-active" : ""}`;
             return (
-              <li key={label}>
+              <li key={text}>
                 {to ? (
                   <Link to={to} className={cls} aria-current={current ? "page" : undefined}>
-                    {label}
+                    {text}
                   </Link>
                 ) : (
-                  <button type="button" className={cls} onClick={onSoon(label)}>
-                    {label}
+                  <button type="button" className={cls} onClick={onSoon(text)}>
+                    {text}
                   </button>
                 )}
               </li>
@@ -45,19 +57,17 @@ export function MaruthamNav({ active, right, onSoon }: { active: MaruthamSection
           })}
         </ul>
         <div className="dh-tools">
-          {right === "account" ? (
-            <>
-              <button type="button" className="dh-icon" aria-label="Search" onClick={onSoon("Search")}>
-                <Search size={20} aria-hidden />
-              </button>
-              <button type="button" className="dh-icon dh-bell" aria-label="Notifications" onClick={onSoon("Notifications")}>
-                <Bell size={20} aria-hidden />
-                <span className="dh-dot" aria-hidden />
-              </button>
-              <Link to="/login" className="dh-avatar" aria-label="Sign in">
-                <img src="/app/img/home_avatar_default.png" alt="" />
-              </Link>
-            </>
+          <button type="button" className="dh-icon" aria-label="Search" onClick={onSoon("Search")}>
+            <Search size={20} aria-hidden />
+          </button>
+          <button type="button" className="dh-icon dh-bell" aria-label="Notifications" onClick={onSoon("Notifications")}>
+            <Bell size={20} aria-hidden />
+            <span className="dh-dot" aria-hidden />
+          </button>
+          {signedIn ? (
+            <Link to="/profile" className="dh-avatar" aria-label="Profile">
+              <img src="/app/img/home_avatar_default.png" alt="" />
+            </Link>
           ) : (
             <Link to="/login" className="dh-signin">
               <User size={18} aria-hidden /> Sign In

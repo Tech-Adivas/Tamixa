@@ -52,7 +52,7 @@ export default function MyDiscoveriesScreen() {
             const title = resolve(d.title, lang);
             return (
               <li key={history.discoveryId} style={{ minWidth: 0 }}>
-                <button type="button" className="k-card dyk-card" style={{ font: "inherit", textAlign: "left", cursor: "var(--cursor-point)" }} onClick={() => navigate(KidPaths.doYouKnow(d.id))}>
+                <button type="button" className="k-card dyk-card" style={{ font: "inherit", textAlign: "left", cursor: "pointer" }} onClick={() => navigate(KidPaths.doYouKnow(d.id))}>
                   <span className="dyk-card-art" aria-hidden>
                     {d.illustration.emoji}
                   </span>

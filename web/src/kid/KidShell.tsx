@@ -1,11 +1,11 @@
 /**
- * Kid-experience shell: themed sky / heritage background, the site's top bar carrying the app's tabs
- * (bottom bar on phones), toast host.
+ * Kid-experience shell: themed sky / heritage background, the site's one top bar (the same on every page),
+ * the app's tabs in a bottom bar on phones, toast host.
  * Tabs: Home, Fun & Learn, Profile (Categories opens from the Family circle on the library home).
  */
 import { SiteNav } from "../components/SiteNav";
 import { useEffect, type ReactNode } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import "./kid.css";
 import { Common, useLanguage } from "./i18n";
 import { useAppearance, useTheme } from "./theme";
@@ -48,14 +48,6 @@ function NavItems({ activeTab }: { activeTab?: string }) {
 export function KidShell({ children, fullScreen = false, activeTab }: { children: ReactNode; fullScreen?: boolean; activeTab?: string }) {
   const lang = useLanguage(); // re-render everything on language change
   const { mode } = useTheme();
-  const { pathname } = useLocation();
-  // Same tabs as the phone bottom bar; a tab is current on its own page and the pages under it.
-  const appLinks = tabs.map(({ to, label, Icon }) => ({
-    to,
-    label: label(),
-    icon: <Icon />,
-    active: activeTab ? activeTab === to : to === KidPaths.home ? pathname === to : pathname === to || pathname.startsWith(`${to}/`),
-  }));
   const appearance = useAppearance();
 
   useEffect(() => {
@@ -78,8 +70,8 @@ export function KidShell({ children, fullScreen = false, activeTab }: { children
       </a>
       <div className="k-shell">
         <main id="kid-main" className={`k-main ${fullScreen ? "k-main--full" : ""}`}>
-          {/* The home page's top bar with the app's tabs, above every page except full-screen games and players. */}
-          {!fullScreen ? <SiteNav appLinks={appLinks} /> : null}
+          {/* The site's top bar, above every page except full-screen games and players. */}
+          {!fullScreen ? <SiteNav /> : null}
           {children}
         </main>
       </div>

@@ -29,7 +29,7 @@ beforeAll(() => {
 
 function renderPage() {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/experience"]}>
       <Experience />
     </MemoryRouter>,
   );

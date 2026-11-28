@@ -57,7 +57,7 @@
   border: 1.5px solid rgba(0, 0, 0, 0.15);
   border-radius: 999px;
   font-weight: 600;
-  cursor: var(--cursor-point);
+  cursor: pointer;
 }
 
 .qz-option input {
