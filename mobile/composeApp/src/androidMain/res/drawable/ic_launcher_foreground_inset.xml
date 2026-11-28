@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tamixa T+star icon; negative inset zooms foreground for responsive, prominent icon -->
+<!-- Red-hood Tamixa mascot (2026-11-28). A positive inset keeps the whole mascot, hood tip included, inside the
+     adaptive-icon safe zone so round and squircle launcher masks never cut it. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/ic_launcher_foreground"
-    android:insetLeft="-12%"
-    android:insetTop="-12%"
-    android:insetRight="-12%"
-    android:insetBottom="-12%" />
+    android:insetLeft="19%"
+    android:insetTop="19%"
+    android:insetRight="19%"
+    android:insetBottom="19%" />

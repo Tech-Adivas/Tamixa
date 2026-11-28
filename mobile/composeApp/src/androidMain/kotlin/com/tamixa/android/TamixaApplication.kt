@@ -56,9 +56,10 @@ class TamixaApplication : Application() {
                 viewModelModule()
             )
         }
-        // Coil: use Ktor for network image loading (HD covers)
-        val httpClient = GlobalContext.get().get<HttpClient>()
+        // Coil: use Ktor for network image loading (HD covers). The factory runs on the first image request,
+        // so the HTTP client is not built during app start-up (faster launch / intro).
         SingletonImageLoader.setSafe {
+            val httpClient = GlobalContext.get().get<HttpClient>()
             ImageLoader.Builder(it)
                 .components {
                     add(KtorNetworkFetcherFactory(httpClient))
