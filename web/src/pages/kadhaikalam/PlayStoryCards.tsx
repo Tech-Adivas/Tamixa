@@ -1,7 +1,7 @@
 /**
  * Kadhaikalam stories as cards (the same cards as Ethir Puthir's), for use inside a `ul.rs-list`. A card opens
  * the story in PlayStoryPlayer (Learn with Tamixa stories: LearnStoryPlayer); closing it puts focus back on the card. A story without its own picture shows the
- * section's Kadhaikalam artwork. In எதிர் புதிர் (kind "rashomon") the cards are posters: just the title over the picture.
+ * section's Kadhaikalam artwork. In எதிர் புதிர், கதையோடு விளையாடு and கதை கேளு (kinds "rashomon", "learn", "kathai-kelu") the cards are posters: just the title over the picture.
  */
 import { useCallback, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -25,13 +25,14 @@ export function PlayStoryCards({
   section: string;
   /** The section's artwork, for stories without a picture. */
   art: string;
-  kind: "rashomon" | "decision" | "learn";
+  kind: "rashomon" | "decision" | "learn" | "kathai-kelu";
   /** When the cards start rising in (seconds). */
   delay?: number;
 }) {
   const reduced = useReducedMotion();
-  // எதிர் புதிர் cards look like a film's cover: the picture with only the title written over it.
-  const poster = kind === "rashomon";
+  // எதிர் புதிர் and கதையோடு விளையாடு cards look like a film's cover: the picture with only the title written over it.
+  const poster =
+    kind === "rashomon" || kind === "learn" || kind === "kathai-kelu";
   const [open, setOpen] = useState<PlayStory | null>(null);
   const lastCard = useRef<HTMLButtonElement | null>(null);
   const close = useCallback(() => {

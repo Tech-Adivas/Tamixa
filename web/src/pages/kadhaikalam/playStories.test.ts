@@ -6,6 +6,7 @@ import {
   availableChoices,
   endingOf,
   isDecision,
+  isKathaiKelu,
   isLearn,
   isRashomon,
   nextSceneFor,
@@ -114,22 +115,50 @@ describe("the stories backup", () => {
     graph: parsePlayGraph(s.graph)!,
   }));
 
-  it("has all 12 stories, sorted into Kadhaikalam sections as on Android: 4 in each of the three", () => {
-    expect(stories).toHaveLength(12);
+  it("has all 30 stories, sorted into Kadhaikalam sections as on Android", () => {
+    expect(stories).toHaveLength(30);
     expect(stories.every((s) => s.graph)).toBe(true);
     expect(stories.filter(isRashomon).map((s) => s.title)).toEqual([
       "காணாமல் போன பணம்",
       "சத்திய மாணிக்கம்",
       "பட்டம் அறுந்த நாள்",
       "கண்ணாமூச்சி",
+      "மறைஞ்ச பரிசு",
+      "விழுந்த தடி",
+      "ஒரே ஒரு லட்டு",
+      "லிஃப்ட்டுல ஒரு பூனைக்குட்டி",
+    ]);
+    expect(stories.filter(isKathaiKelu).map((s) => s.title)).toEqual([
+      "பேசும் வானொலி",
+      "பேசும் பென்சில் பெட்டி",
+      "கனவுப் படகு",
+      "பறக்கும் வீடு",
+      "தேனீ ராணியின் கடிதம்",
+      "தலைகீழ் நாள்",
+      "நிழல் ஓடிப்போன நாள்",
+      "மேகக் குதிரை",
+      "நீலநதிக்குக் கீழ ஒரு நகரம்",
     ]);
     expect(stories.filter(isDecision).map((s) => s.title)).toEqual([
       "புயல் இரவு",
       "ஒரு நாள் கடைக்காரன்",
       "ரயில்ல தொலைஞ்சவன்",
       "ஆஸ்பத்திரி வரிசை",
+      "காயம் பட்ட நாய்க்குட்டி",
+      "பொருட்காட்சியில ஒரு அழுகுற குழந்தை",
+      "கிணத்துல ஒரு ஆட்டுக்குட்டி",
+      "கோபம் வந்த நாள்",
+      "மாமாவோட ஹெல்மெட்",
     ]);
     expect(stories.filter(isLearn).map((s) => s.id)).toEqual([75, 79, 80, 81]);
+  });
+
+  it("never puts a கதை கேளு story in சொல்லியடி, and tells each one straight through (no choices)", () => {
+    for (const s of stories.filter(isKathaiKelu)) {
+      expect(isDecision(s), s.title).toBe(false);
+      for (const seg of Object.values(s.graph.segments))
+        expect(seg.choices ?? [], s.title).toHaveLength(0);
+    }
   });
 
   it("gives every Learn with Tamixa task a known kind, a praise and (where set) a hint that exist", () => {

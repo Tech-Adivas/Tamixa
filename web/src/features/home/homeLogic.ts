@@ -3,6 +3,7 @@
  * Mirrors mobile DashboardScreen / TamixaNavHost (`onHomeDestination`) / LibraryCategoriesScreen behaviour.
  */
 import { KidPaths } from "../../kid/paths";
+import { isHiddenPath } from "../../kid/hidden";
 import type { GameLevelResult } from "../../kid/rewards";
 
 /** Everything a Home tile or button can open (mobile `HomeDestination`, plus the Create Story slide). */
@@ -43,7 +44,8 @@ export const StoryLinks = {
 
 /** Same mapping as mobile TamixaNavHost `onHomeDestination`, onto web paths. */
 export function resolveHomeDestination(destination: HomeDestination, kuralItemId: number | null): DestinationTarget {
-  const path = (to: string): DestinationTarget => ({ kind: "path", to });
+  // A hidden section (kid/hidden.ts) is "coming soon" instead of a page that is not there.
+  const path = (to: string): DestinationTarget => (isHiddenPath(to) ? { kind: "comingSoon" } : { kind: "path", to });
   switch (destination) {
     // Live in Fun & Learn → Today (Daily Discovery).
     case "riddles":
@@ -72,9 +74,8 @@ export function resolveHomeDestination(destination: HomeDestination, kuralItemId
       return path(KidPaths.tangram);
     case "abacus":
       return path(KidPaths.abacus);
+    // No content/screen exists yet (or it was removed from the site): say so instead of doing nothing.
     case "listeningHistory":
-      return path(KidPaths.history);
-    // No content/screen exists yet: say so instead of doing nothing.
     case "didYouKnow":
     case "series":
     case "pov":
@@ -242,7 +243,7 @@ export function resolveCategory(category: StoryCategory, counts: CategoryCounts 
     case "tales":
       return { kind: "path", to: StoryLinks.tales };
     case "rhymes":
-      return { kind: "path", to: KidPaths.rhymes };
+      return isHiddenPath(KidPaths.rhymes) ? { kind: "comingSoon" } : { kind: "path", to: KidPaths.rhymes };
     case "learnWithTamixa":
       return counts && counts.learn === 0 ? { kind: "comingSoon" } : { kind: "path", to: StoryLinks.learn };
     default:

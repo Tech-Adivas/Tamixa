@@ -2,12 +2,11 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 /**
- * Background of the sign-in pages' brand panel: the home page's jungle picture and feature-card
+ * Background of the sign-in pages' brand panel: the home page's feature-card
  * pictures slide past one after another (right to left, every few seconds). Decorative only.
  * With reduced motion the first picture stays still.
  */
 export const AUTH_SLIDES = [
-  { src: "/home-art/hero-backdrop.webp", position: "center top" },
   { src: "/home-art/voice-recording.webp", position: "center 40%" },
   { src: "/home-art/stories.webp", position: "center 40%" },
   { src: "/home-art/tamixa-game.webp", position: "center 45%" },

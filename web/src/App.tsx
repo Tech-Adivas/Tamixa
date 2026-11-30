@@ -26,7 +26,6 @@ import Register from "./pages/Register";
 import MagicLinkVerify from "./pages/MagicLinkVerify";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
-import { welcomeDone } from "./features/welcome/state";
 import NotFound from "./pages/NotFound";
 // The public home page ("Enter a World", Marutham). The previous home page stays at /old-home.
 const MaruthamHome = lazy(() => import("./pages/MaruthamHome"));
@@ -37,6 +36,7 @@ import About from "./pages/About";
 const RashomonStories = lazy(() => import("./pages/rashomon/RashomonStories"));
 const Kadhaikalam = lazy(() => import("./pages/kadhaikalam/Kadhaikalam"));
 const Solliyadi = lazy(() => import("./pages/kadhaikalam/Solliyadi"));
+const KathaiKelu = lazy(() => import("./pages/kadhaikalam/KathaiKelu"));
 const KadhaiyoduVilaiyadu = lazy(
   () => import("./pages/kadhaikalam/KadhaiyoduVilaiyadu"),
 );
@@ -63,6 +63,7 @@ import {
   ETHIRNEECHAL_PATH,
   KADHAIYODU_VILAIYADU_PATH,
   SOLLIYADI_PATH,
+  KATHAI_KELU_PATH,
   KADHAIKALAM_PATH,
   ethirPuthirStoryPath,
 } from "./pages/rashomon/paths";
@@ -103,9 +104,6 @@ function KidRoute({
   if (loading) return <AppLoading />;
   if (!user)
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
-  // First visit on this browser: the language choice and welcome tour come first (as on the mobile app's first launch).
-  if (!welcomeDone.get() && location.pathname !== KidPaths.welcome)
-    return <Navigate to={KidPaths.welcome} replace />;
   return (
     <KidShell fullScreen={fullScreen}>
       <Suspense fallback={<AppLoading />}>{children}</Suspense>
@@ -200,6 +198,14 @@ function AppRoutes() {
         element={
           <Suspense fallback={<AppLoading />}>
             <Solliyadi />
+          </Suspense>
+        }
+      />
+      <Route
+        path={KATHAI_KELU_PATH}
+        element={
+          <Suspense fallback={<AppLoading />}>
+            <KathaiKelu />
           </Suspense>
         }
       />

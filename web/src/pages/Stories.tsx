@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Link, useSearchParams, useLocation, useNavigate } from "react-router-dom";
 import { KidPaths } from "../kid/paths";
+import { isHiddenPath } from "../kid/hidden";
 import StoryAudioPlayer from "../components/StoryAudioPlayer";
 import TamixaSimulatorPlayer from "../components/TamixaSimulatorPlayer";
 import MissionCardOverlay from "../components/MissionCardOverlay";
@@ -2691,7 +2692,7 @@ export default function Stories() {
                     >
                       ✨
                     </button>
-                    {s.childId != null && s.childId > 0 ? (
+                    {s.childId != null && s.childId > 0 && !isHiddenPath("/quiz") ? (
                       <button
                         type="button"
                         className="btn btn-sm btn-outline"

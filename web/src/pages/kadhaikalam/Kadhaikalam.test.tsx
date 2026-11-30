@@ -33,7 +33,7 @@ function renderPage() {
 }
 
 describe("Kadhaikalam", () => {
-  it("shows the Tamil title and the four sections, with Kadhaikalam current in the top bar", () => {
+  it("shows the Tamil title and the five sections, with Kadhaikalam current in the top bar", () => {
     renderPage();
     expect(
       screen.getByRole("heading", { level: 1, name: "கதைக்களம்" }),
@@ -48,6 +48,10 @@ describe("Kadhaikalam", () => {
     expect(
       sections.getByRole("link", { name: /கதையோடு விளையாடு/ }),
     ).toHaveAttribute("href", "/kadhaikalam/kadhaiyodu-vilaiyadu");
+    expect(sections.getByRole("link", { name: /கதை கேளு/ })).toHaveAttribute(
+      "href",
+      "/kadhaikalam/kathai-kelu",
+    );
     expect(sections.getByRole("link", { name: /சொல்லியடி/ })).toHaveAttribute(
       "href",
       "/kadhaikalam/solliyadi",

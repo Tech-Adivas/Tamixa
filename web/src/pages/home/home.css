@@ -50,7 +50,7 @@
   right: 0;
   z-index: -1;
   height: min(1180px, 112vh);
-  background: var(--navy-0) url("/home-art/hero-backdrop.webp") center top / cover no-repeat;
+  background: var(--navy-0);
   pointer-events: none;
 }
 
@@ -1411,7 +1411,7 @@
 }
 
 .tx-home[data-appearance="light"]::before {
-  background-image: url("/home-art/hero-backdrop-light.webp");
+  background-image: none;
 }
 
 .tx-home[data-appearance="light"] :focus-visible {

@@ -33,7 +33,7 @@ function renderPage() {
     <MemoryRouter>
       <Routes>
         <Route path="/" element={<MaruthamHome />} />
-        <Route path="/categories" element={<p>Categories page</p>} />
+        <Route path="/family-circle" element={<p>Family Circle page</p>} />
         <Route path="/kadhaikalam" element={<p>Kadhaikalam page</p>} />
       </Routes>
     </MemoryRouter>,
@@ -92,11 +92,11 @@ describe("Home page (Marutham)", () => {
     expect(screen.getByText("Kadhaikalam page")).toBeInTheDocument();
   });
 
-  it("opens the library (Categories) from Family Circle", async () => {
+  it("opens the Family Circle page from its card", async () => {
     renderPage();
     await userEvent.click(
       screen.getByRole("button", { name: /Family Circle/ }),
     );
-    expect(screen.getByText("Categories page")).toBeInTheDocument();
+    expect(screen.getByText("Family Circle page")).toBeInTheDocument();
   });
 });

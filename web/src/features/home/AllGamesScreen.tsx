@@ -6,6 +6,7 @@
 import { useNavigate } from "react-router-dom";
 import { getLevelResults, TamixaGames } from "../../kid/rewards";
 import { KidPaths } from "../../kid/paths";
+import { isHiddenPath } from "../../kid/hidden";
 import { img } from "../../kid/theme";
 import { Page, PrimaryButton, ProgressBar, ScreenHeader, Skeleton } from "../../kid/ui";
 import { progressFraction, summarizeLevels } from "./homeLogic";
@@ -33,7 +34,7 @@ const GAMES: GameCard[] = [
   { game: TamixaGames.MEMORY_MATCH, path: KidPaths.memoryMatch, title: GameStrings.memoryTitle, subtitle: GameStrings.memorySubtitle, description: GameStrings.memoryDescription, levels: 20, art: { emoji: "🃏" }, tint: "#E0FBF8", accent: "#075E78" },
   { game: TamixaGames.TANGRAM, path: KidPaths.tangram, title: GameStrings.tangramTitle, subtitle: GameStrings.tangramSubtitle, description: GameStrings.tangramDescription, levels: 60, art: { src: img("game_tangram.png") }, tint: "#FFEEE3", accent: "#A62D46" },
   { game: TamixaGames.WORD_DETECTIVE, path: KidPaths.wordDetective, title: GameStrings.wordDetectiveTitle, subtitle: GameStrings.wordDetectiveSubtitle, description: GameStrings.wordDetectiveDescription, levels: 240, art: { emoji: "🔍" }, tint: "#EEF0FF", accent: "#312E81" },
-];
+].filter((g) => !isHiddenPath(g.path)); // hidden sections (kid/hidden.ts) are left out
 
 type Progress = Record<string, { completed: number; stars: number }>;
 

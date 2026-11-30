@@ -755,6 +755,25 @@
   max-width: 760px;
 }
 
+/* A story with one narrator (no characters): the picture fills the screen, the title and summary at its foot. */
+.rs-select--solo .rs-select-head {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-height: min(56vh, 520px);
+  padding-bottom: 26px;
+  background-position: center 30%;
+}
+
+.rs-select--solo .rs-select-head::before {
+  background: linear-gradient(
+    0deg,
+    rgba(13, 26, 16, 0.95) 0%,
+    rgba(13, 26, 16, 0.7) 38%,
+    rgba(13, 26, 16, 0) 75%
+  );
+}
+
 /* The chosen character's line and the start button. */
 .rs-select-foot {
   display: flex;

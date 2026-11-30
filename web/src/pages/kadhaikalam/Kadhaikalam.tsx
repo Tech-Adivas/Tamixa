@@ -1,25 +1,28 @@
 /**
- * Kadhaikalam (கதைக்களம், /kadhaikalam): the story ground, like the app's screen. Four sections (two by two), each a
- * picture standing on a glowing gold ring with its Tamil name below:
+ * Kadhaikalam (கதைக்களம், /kadhaikalam): the story ground. Five sections (one row on wide screens, three then two
+ * across on smaller ones), each a painted poster card like the story covers, its Tamil name on it in a storybook hand, coloured
+ * from its picture, with a short line below:
  * - எதிர் புதிர் (Ethir Puthir): one event, many eyes — the Rashomon stories (/kadhaikalam/ethir-puthir);
+ * - கதை கேளு (Kathai Kelu): imaginative tales told scene after scene (/kadhaikalam/kathai-kelu);
  * - சொல்லியடி (Solliyadi): the decision stories, you choose what happens (/kadhaikalam/solliyadi);
  * - கதையோடு விளையாடு (Kadhaiyodu Vilaiyadu): hands-on stories, a task after each scene (/kadhaikalam/kadhaiyodu-vilaiyadu);
  * - எதிர்நீச்சல் (Ethirneechal): true stories of inspiring people who swam against the current (/kadhaikalam/ethirneechal).
- * Uses the home page's look (maruthamHome.css) and top bar. Pictures: public/kadhaikalam (cut-outs).
+ * Uses the home page's look (maruthamHome.css) and top bar. Pictures: public/kadhaikalam/posters/<id>.webp
+ * (portrait 2:3, no text on them).
  */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { MaruthamNav } from "../MaruthamNav";
-import { EthirPuthirArt } from "./EthirPuthirArt";
-import { KadhaiyoduArt, SolliyadiArt } from "./SectionArts";
 import {
   ETHIR_PUTHIR_PATH,
   ETHIRNEECHAL_PATH,
   KADHAIYODU_VILAIYADU_PATH,
+  KATHAI_KELU_PATH,
   SOLLIYADI_PATH,
 } from "../rashomon/paths";
 import "../maruthamHome.css";
+import "../rashomon/rashomon.css";
 import "./kadhaikalam.css";
 
 type Section = {
@@ -35,28 +38,35 @@ const SECTIONS: Section[] = [
     id: "ethir-puthir",
     name: "எதிர் புதிர்",
     hint: "One story, many sides",
-    image: "/kadhaikalam/ethir-puthir.webp",
+    image: "/kadhaikalam/posters/ethir-puthir.webp",
     to: ETHIR_PUTHIR_PATH,
+  },
+  {
+    id: "kathai-kelu",
+    name: "கதை கேளு",
+    hint: "Sit back and listen",
+    image: "/kadhaikalam/posters/kathai-kelu.webp",
+    to: KATHAI_KELU_PATH,
   },
   {
     id: "kadhaiyodu-vilaiyadu",
     name: "கதையோடு விளையாடு",
     hint: "Learn by doing",
-    image: "/kadhaikalam/kadhaiyodu-vilaiyadu.webp",
+    image: "/kadhaikalam/posters/kadhaiyodu-vilaiyadu.webp",
     to: KADHAIYODU_VILAIYADU_PATH,
   },
   {
     id: "solliyadi",
     name: "சொல்லியடி",
     hint: "You decide the story",
-    image: "/kadhaikalam/solliyadi.webp",
+    image: "/kadhaikalam/posters/solliyadi.webp",
     to: SOLLIYADI_PATH,
   },
   {
     id: "ethirneechal",
     name: "எதிர்நீச்சல்",
     hint: "Lives that swam against the tide",
-    image: "/kadhaikalam/ethirneechal.webp",
+    image: "/kadhaikalam/posters/ethirneechal.webp",
     to: ETHIRNEECHAL_PATH,
   },
 ];
@@ -106,22 +116,21 @@ export default function Kadhaikalam() {
           {SECTIONS.map((s, i) => {
             const body = (
               <>
-                <span className="kk-stage" aria-hidden>
-                  {s.id === "ethir-puthir" ? (
-                    <EthirPuthirArt />
-                  ) : s.id === "kadhaiyodu-vilaiyadu" ? (
-                    <KadhaiyoduArt />
-                  ) : s.id === "solliyadi" ? (
-                    <SolliyadiArt />
-                  ) : (
-                    <img className="kk-art" src={s.image} alt="" />
-                  )}
-                  <span className="kk-ring" />
+                <span
+                  className="rs-card-art"
+                  style={{ backgroundImage: `url(${s.image})` }}
+                  aria-hidden
+                />
+                {/* The name and a short line, coloured from the picture (kadhaikalam.css .kk-card-title--<id>). */}
+                <span className="rs-card-text kk-card-text">
+                  <span
+                    className={`kk-card-title kk-card-title--${s.id}`}
+                    lang="ta"
+                  >
+                    {s.name}
+                  </span>
+                  <span className="kk-tagline">{s.hint}</span>
                 </span>
-                <span className="kk-name" lang="ta">
-                  {s.name}
-                </span>
-                <span className="kk-hint">{s.hint}</span>
               </>
             );
             return (
@@ -141,13 +150,13 @@ export default function Kadhaikalam() {
                     })}
               >
                 {s.to ? (
-                  <Link to={s.to} className="kk-section">
+                  <Link to={s.to} className="rs-card rs-card--poster kk-card">
                     {body}
                   </Link>
                 ) : (
                   <button
                     type="button"
-                    className="kk-section is-soon"
+                    className="rs-card rs-card--poster kk-card is-soon"
                     onClick={soon(s.name)}
                   >
                     {body}

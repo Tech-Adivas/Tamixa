@@ -96,8 +96,18 @@ export function StoryPopup({
   const closeRef = useRef<HTMLButtonElement>(null);
   const [step, setStep] = useState<"intro" | "cast" | "telling">("intro");
   const playing = step === "telling";
-  // A story told by one narrator (no characters, e.g. Ethirneechal) goes from the opening straight to the telling.
+  // A story told by one narrator (no characters, e.g. Ethirneechal): the intro screen shows only its title and
+  // summary over the picture, then "Play the story" (no character list).
   const hasCast = story.characters.length > 0;
+  // The opening's montage: the story's scene pictures, then its cover.
+  const introPictures = useMemo(
+    () =>
+      [
+        ...(story.timeline?.full?.scenes ?? []).map((sc) => sc.image),
+        story.image,
+      ].filter((f): f is string => Boolean(f)),
+    [story],
+  );
 
   // Escape closes; the page behind stays still; focus starts on the close button.
   useEffect(() => {
@@ -141,26 +151,31 @@ export function StoryPopup({
         </button>
         {step === "intro" ? (
           <TamixaIntro
-            story={story}
-            onDone={() => setStep(hasCast ? "cast" : "telling")}
+            title={story.title}
+            lang={story.lang}
+            pictures={introPictures}
+            onDone={() => setStep("cast")}
           />
         ) : playing ? (
           <StoryTelling
             story={story}
             image={image}
             autoPlay
-            onBack={hasCast ? () => setStep("cast") : undefined}
+            onBack={() => setStep("cast")}
+            backLabel={hasCast ? "The characters" : "Back"}
           />
         ) : (
-          <div className="rs-select">
+          <div className={`rs-select${hasCast ? "" : " rs-select--solo"}`}>
             <header
               className="rs-select-head"
               style={{ backgroundImage: `url(${image})` }}
             >
               <div className="rs-select-head-text">
-                <p className="rs-popup-kicker">
-                  <Users size={16} aria-hidden /> The characters in this story
-                </p>
+                {hasCast ? (
+                  <p className="rs-popup-kicker">
+                    <Users size={16} aria-hidden /> The characters in this story
+                  </p>
+                ) : null}
                 <h2
                   id="rs-popup-title"
                   className="rs-popup-title"
@@ -173,12 +188,14 @@ export function StoryPopup({
                 </p>
               </div>
             </header>
-            <CastList story={story} />
+            {hasCast ? <CastList story={story} /> : null}
             <div className="rs-select-foot">
-              <p className="rs-select-intro">
-                Each of them tells the story their own way. Listen to all of
-                them, then decide what really happened.
-              </p>
+              {hasCast ? (
+                <p className="rs-select-intro">
+                  Each of them tells the story their own way. Listen to all of
+                  them, then decide what really happened.
+                </p>
+              ) : null}
               <button
                 type="button"
                 className="rs-start"
@@ -210,11 +227,20 @@ const BEAT = { frame: 120, word: 700, logo: 2000, guide: 2450 };
  * characters by itself, or with "Skip". The story's title is there for screen readers only. Under reduced
  * motion: the finished logo and the guide, still.
  */
-function TamixaIntro({
-  story,
+export function TamixaIntro({
+  title,
+  lang,
+  pictures,
+  titleId = "rs-popup-title",
   onDone,
 }: {
-  story: RashomonStory;
+  /** The story's title (for screen readers). */
+  title: string;
+  lang?: string;
+  /** The story's pictures for the montage (up to ten are used). */
+  pictures: string[];
+  /** The id of the hidden title, which names the dialog. */
+  titleId?: string;
   onDone: () => void;
 }) {
   const reduced = useReducedMotion();
@@ -223,14 +249,13 @@ function TamixaIntro({
     done.current = onDone;
   }, [onDone]);
 
-  // The montage: the story's pictures (its scenes, then its cover), up to ten.
-  const frames = useMemo(() => {
-    const all = [
-      ...(story.timeline?.full?.scenes ?? []).map((sc) => sc.image),
-      story.image,
-    ].filter((f): f is string => Boolean(f));
-    return [...new Set(all)].slice(0, 10);
-  }, [story]);
+  // The montage: the story's pictures, up to ten.
+  const frames = useMemo(
+    () => [...new Set(pictures.filter(Boolean))].slice(0, 10),
+    // A new array with the same pictures is the same montage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pictures.join("|")],
+  );
   const [elapsed, setElapsed] = useState(reduced ? BEAT.guide : 0);
 
   // The opening's sound (timed to its beats: the timpani build-up, the fanfare as the logo lands, the final
@@ -282,8 +307,8 @@ function TamixaIntro({
     <div
       className={`rs-intro rs-mv${logo ? " is-logo" : ""}${showWord ? " has-word" : ""}`}
     >
-      <h2 id="rs-popup-title" className="visually-hidden" lang={story.lang}>
-        {story.title}
+      <h2 id={titleId} className="visually-hidden" lang={lang}>
+        {title}
       </h2>
       {!logo && frame ? (
         <div className="rs-mv-montage" aria-hidden>
@@ -338,7 +363,7 @@ function current<T extends { start: number }>(
  * motion), with the title on top. Over the bottom of the picture, on a see-through shade: the words being
  * spoken as a one-line subtitle, the position line, and the controls in the centre. With `showText` (the
  * story's page), below the picture, the whole story's words (opening, each side under its heading, ending) under "Read the story",
- * the paragraph being read highlighted and kept in view. `onBack` adds a "← The characters" button (in the pop-up).
+ * the paragraph being read highlighted and kept in view. `onBack` adds a "← The characters" button (in the pop-up; `backLabel` changes its words).
  */
 export function StoryTelling({
   story,
@@ -346,12 +371,15 @@ export function StoryTelling({
   autoPlay = false,
   showText = false,
   onBack,
+  backLabel = "The characters",
 }: {
   story: RashomonStory;
   image: string;
   autoPlay?: boolean;
   showText?: boolean;
   onBack?: () => void;
+  /** The back button's words. */
+  backLabel?: string;
 }) {
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -416,7 +444,7 @@ export function StoryTelling({
         <div className="rs-stage-top">
           {onBack ? (
             <button type="button" className="rs-popup-back" onClick={onBack}>
-              <ArrowLeft size={18} aria-hidden /> The characters
+              <ArrowLeft size={18} aria-hidden /> {backLabel}
             </button>
           ) : null}
           <h2

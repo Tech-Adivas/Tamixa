@@ -724,7 +724,7 @@
 
 .kid-app[data-appearance="dark"] {
   --a-scheme: dark;
-  --a-backdrop: url("/home-art/hero-backdrop.webp");
+  --a-backdrop: none; /* the jungle picture was removed: plain colour */
 
   --k-tint-yellow: rgba(var(--pal-gold-rgb), 0.12);
   --k-tint-pink: rgba(240, 140, 196, 0.12);

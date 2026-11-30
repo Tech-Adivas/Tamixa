@@ -1,0 +1,133 @@
+/* Tamixa splash (TamixaSplash.tsx): the logo fades in and settles → TAMIXA → tagline, ~3.2s, in the site's dark
+   green and gold. */
+.tx-splash {
+  --tx-bg: #0b140e;
+  --tx-gold: #e9b25a;
+  --tx-gold-2: #ffd98a;
+  --tx-cream: #fff4dc;
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  overflow: hidden;
+  background: var(--tx-bg);
+  animation: tx-splash-out 0.35s ease-in 2.85s forwards;
+}
+
+/* A soft dark-green glow behind the logo. */
+.tx-splash__glow {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(40, 92, 58, 0.55) 0%,
+    rgba(18, 38, 26, 0.35) 30%,
+    transparent 60%
+  );
+  opacity: 0;
+  animation: tx-splash-fade 1.2s ease-out forwards;
+  pointer-events: none;
+}
+
+/* The logo: fades in and settles from slightly large. */
+.tx-splash__logo {
+  width: clamp(130px, 20vmin, 170px);
+  height: auto;
+  opacity: 0;
+  transform: scale(1.08);
+  animation: tx-splash-logo 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+}
+
+/* TAMIXA comes into focus letter by letter, then the tagline. */
+.tx-splash__name {
+  display: flex;
+  gap: 0.04em;
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(2rem, 5.5vmin, 3.2rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--tx-cream);
+  text-shadow: 0 0 24px rgba(233, 178, 90, 0.35);
+}
+
+.tx-splash__name span {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(10px);
+  transform: scale(1.3);
+  animation: tx-splash-focus 0.5s ease-out calc(0.7s + var(--i) * 0.08s)
+    forwards;
+}
+
+.tx-splash__tagline {
+  margin: 0;
+  font-size: clamp(0.72rem, 1.6vmin, 0.9rem);
+  font-weight: 600;
+  letter-spacing: 0.6em;
+  text-transform: uppercase;
+  color: var(--tx-gold-2);
+  opacity: 0;
+  animation: tx-splash-tagline 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1.25s forwards;
+}
+
+.tx-splash__tagline span {
+  color: var(--tx-gold);
+}
+
+@keyframes tx-splash-logo {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes tx-splash-focus {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
+
+@keyframes tx-splash-tagline {
+  to {
+    opacity: 1;
+    letter-spacing: 0.32em;
+  }
+}
+
+@keyframes tx-splash-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tx-splash-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: the logo, name and tagline shown still. */
+@media (prefers-reduced-motion: reduce) {
+  .tx-splash,
+  .tx-splash__glow,
+  .tx-splash__logo,
+  .tx-splash__name span,
+  .tx-splash__tagline {
+    animation: none !important;
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .tx-splash__tagline {
+    letter-spacing: 0.32em;
+  }
+}

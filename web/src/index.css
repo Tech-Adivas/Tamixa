@@ -5754,309 +5754,6 @@ body.high-contrast .btn-outline {
   padding-bottom: 5rem;
 }
 
-/* ---- Tamixa splash: one hero, depth, soft motion ---- */
-.tamixa-splash {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.tamixa-splash__bg {
-  position: absolute;
-  inset: 0;
-  background: #4a2c9e;
-  animation: tamixa-bg-shift 10s ease-in-out infinite alternate;
-}
-
-.tamixa-splash__glow {
-  position: absolute;
-  inset: 0;
-  background: transparent;
-  pointer-events: none;
-  animation: tamixa-glow-pulse 3.5s ease-in-out infinite;
-}
-
-@keyframes tamixa-bg-shift {
-  0% { opacity: 1; filter: hue-rotate(0deg) brightness(1); }
-  100% { opacity: 1; filter: hue-rotate(6deg) brightness(1.04); }
-}
-
-@keyframes tamixa-glow-pulse {
-  0%, 100% { opacity: 0.9; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.08); }
-}
-
-/* Floating particles — soft drift for depth */
-.tamixa-splash__particle {
-  position: absolute;
-  border-radius: 50%;
-  background: transparent;
-  pointer-events: none;
-  z-index: 1;
-  animation: tamixa-particle-float 12s ease-in-out infinite;
-}
-.tamixa-splash__particle--1 { width: 6px; height: 6px;  top: 12%; left: 18%; animation-delay: 0s; animation-duration: 14s; }
-.tamixa-splash__particle--2 { width: 8px; height: 8px;  top: 22%; right: 15%; animation-delay: -2s; animation-duration: 16s; }
-.tamixa-splash__particle--3 { width: 5px; height: 5px;  bottom: 30%; left: 8%;  animation-delay: -4s; animation-duration: 13s; }
-.tamixa-splash__particle--4 { width: 7px; height: 7px;  bottom: 18%; right: 12%; animation-delay: -1s; animation-duration: 15s; }
-.tamixa-splash__particle--5 { width: 4px; height: 4px;  top: 45%; left: 5%;  animation-delay: -6s; animation-duration: 11s; }
-.tamixa-splash__particle--6 { width: 6px; height: 6px;  top: 55%; right: 8%;  animation-delay: -3s; animation-duration: 17s; }
-.tamixa-splash__particle--7 { width: 5px; height: 5px;  bottom: 45%; left: 25%; animation-delay: -5s; animation-duration: 12s; }
-.tamixa-splash__particle--8 { width: 7px; height: 7px;  top: 35%; right: 22%; animation-delay: -7s; animation-duration: 14s; }
-
-@keyframes tamixa-particle-float {
-  0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 0.5; }
-  20% { transform: translate(10px, -14px) scale(1.15) rotate(5deg); opacity: 0.85; }
-  40% { transform: translate(-6px, -6px) scale(0.9) rotate(-3deg); opacity: 0.6; }
-  60% { transform: translate(12px, 8px) scale(1.08) rotate(4deg); opacity: 0.9; }
-  80% { transform: translate(-4px, 10px) scale(0.98) rotate(-2deg); opacity: 0.55; }
-}
-
-/* Hero: logo only — big entrance then gentle float + pulse */
-.tamixa-splash__hero {
-  position: relative;
-  z-index: 3;
-  opacity: 0;
-  transform: scale(0.6) translateY(16px);
-  animation:
-    tamixa-hero-enter 0.7s cubic-bezier(0.22, 0.96, 0.38, 1.05) 0.2s forwards,
-    tamixa-hero-idle 2.6s ease-in-out 0.95s infinite;
-}
-
-.tamixa-splash__hero::after {
-  content: "";
-  position: absolute;
-  inset: -30%;
-  background: transparent;
-  pointer-events: none;
-  animation: tamixa-hero-glow 3s ease-in-out 1s infinite;
-}
-
-@keyframes tamixa-hero-glow {
-  0%, 100% { opacity: 0.8; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-@keyframes tamixa-hero-enter {
-  0% {
-    opacity: 0;
-    transform: scale(0.35) translateY(40px) rotate(-10deg);
-  }
-  35% {
-    opacity: 1;
-    transform: scale(1.15) translateY(-14px) rotate(4deg);
-  }
-  55% {
-    transform: scale(0.94) translateY(5px) rotate(-2deg);
-  }
-  75% {
-    transform: scale(1.02) translateY(-2px) rotate(0.5deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0) rotate(0deg);
-  }
-}
-
-@keyframes tamixa-hero-idle {
-  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
-  50% { transform: translateY(-8px) scale(1.04) rotate(1.5deg); }
-}
-
-.tamixa-splash__logo-img {
-  display: block;
-  width: min(260px, 42vw);
-  height: min(260px, 42vw);
-  max-height: 50vh;
-  max-width: 50vh;
-  object-fit: contain;
-  filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.3)) drop-shadow(0 0 24px rgba(255, 255, 255, 0.08));
-  animation: tamixa-logo-pulse 2.6s ease-in-out 1s infinite;
-}
-
-@keyframes tamixa-logo-pulse {
-  0%, 100% { filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.3)) drop-shadow(0 0 24px rgba(255, 255, 255, 0.08)); transform: scale(1); }
-  50% { filter: drop-shadow(0 14px 40px rgba(0, 0, 0, 0.25)) drop-shadow(0 0 40px rgba(255, 255, 255, 0.15)); transform: scale(1.03); }
-}
-
-/* Expanding ring when hero lands */
-.tamixa-splash__ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 120px;
-  height: 120px;
-  margin: -60px 0 0 -60px;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  border-radius: 50%;
-  z-index: 2;
-  opacity: 0;
-  transform: scale(0.5);
-  animation: tamixa-ring-expand 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.85s forwards;
-  pointer-events: none;
-}
-
-@keyframes tamixa-ring-expand {
-  0% { opacity: 0.8; transform: scale(0.5); }
-  40% { opacity: 0.4; transform: scale(1.4); }
-  100% { opacity: 0; transform: scale(2.2); }
-}
-
-/* Sparkles: each pops in with scale + rotate, then twinkles */
-.tamixa-splash__sparkle {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #fff;
-  opacity: 0;
-  transform: scale(0) rotate(0deg);
-  animation: tamixa-sparkle-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
-    tamixa-sparkle-twinkle 2s ease-in-out 1.4s infinite;
-  z-index: 2;
-}
-
-.tamixa-splash__sparkle--1 {
-  top: calc(50% - 75px);
-  left: calc(50% - 58px);
-  animation-delay: 0.82s, 1.4s;
-}
-.tamixa-splash__sparkle--2 {
-  top: calc(50% - 72px);
-  left: calc(50% + 48px);
-  animation-delay: 0.94s, 1.5s;
-}
-.tamixa-splash__sparkle--3 {
-  top: calc(50% + 52px);
-  left: calc(50% - 52px);
-  animation-delay: 1.06s, 1.6s;
-}
-.tamixa-splash__sparkle--4 {
-  top: calc(50% + 48px);
-  left: calc(50% + 50px);
-  animation-delay: 1.18s, 1.7s;
-}
-.tamixa-splash__sparkle--5 {
-  top: calc(50% - 90px);
-  left: calc(50% - 20px);
-  animation-delay: 0.9s, 1.45s;
-}
-.tamixa-splash__sparkle--6 {
-  top: calc(50% + 70px);
-  left: calc(50% + 10px);
-  animation-delay: 1.12s, 1.65s;
-}
-.tamixa-splash__sparkle--7 {
-  width: 12px; height: 12px;
-  top: calc(50% - 95px);
-  left: calc(50% + 35px);
-  animation-delay: 0.88s, 1.5s;
-  animation-name: tamixa-sparkle-pop, tamixa-sparkle-twinkle-big;
-}
-.tamixa-splash__sparkle--8 {
-  width: 8px; height: 8px;
-  top: calc(50% + 65px);
-  left: calc(50% - 65px);
-  animation-delay: 1.2s, 1.72s;
-}
-
-@keyframes tamixa-sparkle-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0) rotate(0deg);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.35) rotate(200deg);
-  }
-  75% {
-    transform: scale(0.92) rotate(320deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(360deg);
-  }
-}
-
-@keyframes tamixa-sparkle-twinkle {
-  0%, 100% { opacity: 0.75; transform: scale(1) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1.15) rotate(10deg); }
-}
-
-@keyframes tamixa-sparkle-twinkle-big {
-  0%, 100% { opacity: 0.7; transform: scale(1) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1.2) rotate(15deg); }
-}
-
-.tamixa-splash__tagline {
-  position: absolute;
-  left: 50%;
-  bottom: 78px;
-  margin: 0;
-  font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.88);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-  transform: translateX(-50%);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.1em;
-}
-
-.tamixa-splash__tagline-word {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(14px);
-  animation: tamixa-tagline-word-in 0.55s cubic-bezier(0.2, 1, 0.3, 1) forwards;
-}
-.tamixa-splash__tagline-word:hover {
-  text-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
-}
-.tamixa-splash__tagline {
-  animation: tamixa-tagline-glow 2.5s ease-in-out 2.4s infinite;
-}
-@keyframes tamixa-tagline-glow {
-  0%, 100% { opacity: 1; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
-  50% { opacity: 1; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25), 0 0 20px rgba(255, 255, 255, 0.15); }
-}
-
-.tamixa-splash__tagline-word:nth-child(1) { animation-delay: 1.72s; }
-.tamixa-splash__tagline-word:nth-child(3) { animation-delay: 1.92s; }
-.tamixa-splash__tagline-word:nth-child(5) { animation-delay: 2.12s; }
-
-.tamixa-splash__tagline-dot {
-  opacity: 0;
-  animation: tamixa-tagline-dot-in 0.3s ease-out forwards;
-}
-
-.tamixa-splash__tagline-dot:nth-child(2) { animation-delay: 1.85s; }
-.tamixa-splash__tagline-dot:nth-child(4) { animation-delay: 2.05s; }
-
-@keyframes tamixa-tagline-word-in {
-  0% {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes tamixa-tagline-dot-in {
-  0% { opacity: 0; }
-  100% { opacity: 0.9; }
-}
-
 /* Respect user preference for reduced motion — P0 enhancement */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -6088,16 +5785,6 @@ body.high-contrast .btn-outline {
 
 .low-end-device .heavy-shadow {
   box-shadow: var(--tamixa-shadow) !important;
-}
-
-.low-end-device .tamixa-splash__particle {
-  display: none !important;
-}
-
-.reduced-motion .tamixa-splash__hero,
-.reduced-motion .tamixa-splash__sparkle,
-.reduced-motion .tamixa-splash__ring {
-  animation: none !important;
 }
 
 /* P0 Enhancement: Performance optimized animations */
@@ -6651,7 +6338,7 @@ body.high-contrast .btn-outline {
 }
 
 .auth-shell-brand {
-  background: var(--pal-page) url("/home-art/hero-backdrop.webp") center top / cover no-repeat;
+  background: var(--pal-page);
   border-color: rgba(255, 255, 255, 0.08);
 }
 
@@ -6899,7 +6586,7 @@ html[data-appearance="light"] {
    ------------------------------------------------------------------------ */
 :root {
   --site-bg: var(--pal-page);
-  --site-backdrop: url("/home-art/hero-backdrop.webp");
+  --site-backdrop: none; /* the jungle picture was removed: plain colour */
   --site-surface: color-mix(in srgb, var(--pal-card) 82%, transparent);
   --site-surface-2: rgba(var(--pal-ink-rgb), 0.05);
   --site-text: var(--pal-ink);
@@ -6932,7 +6619,7 @@ html[data-appearance="light"] {
 
 html[data-appearance="light"] {
   /* Colours come from the palette above; Light only swaps the picture and adds soft shadows. */
-  --site-backdrop: url("/home-art/hero-backdrop-light.webp");
+  --site-backdrop: none;
   --site-surface: var(--pal-card);
   --site-nav: color-mix(in srgb, var(--pal-card) 94%, transparent);
   --tamixa-shadow: 0 12px 30px -22px rgba(var(--pal-shadow-rgb), 0.35);
@@ -7137,20 +6824,6 @@ html[data-appearance="light"] .field-input {
 .app-shell-topbar {
   background: var(--site-nav);
   border-color: var(--site-line);
-}
-
-/* Splash: the home page's jungle picture under a dark wash (light wash in Light). */
-.tamixa-splash__bg {
-  background: var(--site-bg) url("/home-art/hero-backdrop.webp") center / cover no-repeat;
-  animation: none;
-}
-
-html[data-appearance="light"] .tamixa-splash__bg {
-  background: var(--site-bg) url("/home-art/hero-backdrop-light.webp") center / cover no-repeat;
-}
-
-html[data-appearance="light"] .tamixa-splash__tagline {
-  color: rgba(var(--pal-ink-rgb), 0.78);
 }
 
 
@@ -7425,7 +7098,7 @@ html[data-appearance="light"] .auth-shell-panel {
 }
 
 html[data-appearance="light"] .auth-shell-brand {
-  background: var(--site-bg) url("/home-art/hero-backdrop-light.webp") center top / cover no-repeat;
+  background: var(--site-bg);
   border-color: var(--site-line);
 }
 
@@ -7915,14 +7588,6 @@ body:has(.kid-app, .tx-home:not(.tx-home--bar), .nf)::after {
 
 html[data-appearance="light"] .auth-brand-slides-shade {
   background: rgba(247, 241, 240, 0.78);
-}
-
-.tamixa-splash__bg {
-  background: rgba(10, 10, 11, 0.6);
-}
-
-html[data-appearance="light"] .tamixa-splash__bg {
-  background: rgba(247, 241, 240, 0.55);
 }
 
 .dash-poster-row .dash-poster-card .poster-card-cover::after,

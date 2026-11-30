@@ -76,6 +76,13 @@ describe("Ethirneechal", () => {
     expect(
       screen.getByRole("dialog", { name: told.title }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Skip" }));
+    // Then the intro screen: the title and summary, no character list, and "Play the story".
+    const dialog = screen.getByRole("dialog", { name: told.title });
+    expect(dialog).toHaveTextContent(told.summary ?? told.about);
+    expect(dialog).not.toHaveTextContent("The characters in this story");
+    expect(
+      screen.getByRole("button", { name: /Play the story/ }),
+    ).toBeInTheDocument();
   });
 });

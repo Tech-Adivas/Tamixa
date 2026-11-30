@@ -39,15 +39,30 @@
   letter-spacing: 0.04em;
 }
 
-/* Four sections, two by two; one column on phones. */
+/* Five sections in one row across the page on wide screens; three, then two across on smaller ones; one column on phones. */
 .kk-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 420px));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   justify-content: center;
-  gap: clamp(24px, 4vw, 64px) clamp(24px, 6vw, 110px);
-  margin: clamp(28px, 5vh, 52px) 0 0;
-  padding: 0;
+  gap: clamp(24px, 4vw, 64px) clamp(16px, 2.4vw, 40px);
+  width: min(100%, 1600px);
+  margin: clamp(28px, 5vh, 52px) auto 0;
+  padding: 0 clamp(12px, 2vw, 32px);
   list-style: none;
+}
+
+/* Five in a row is too tight below 1400px: three, then two. */
+@media (max-width: 1400px) {
+  .kk-grid {
+    grid-template-columns: repeat(3, minmax(0, 360px));
+  }
+}
+
+@media (max-width: 1100px) {
+  .kk-grid {
+    grid-template-columns: repeat(2, minmax(0, 460px));
+    gap: clamp(24px, 4vw, 64px) clamp(24px, 6vw, 110px);
+  }
 }
 
 .kk-section {
@@ -143,6 +158,109 @@
 .kk-hint {
   color: var(--dh-soft);
   font-size: 0.92rem;
+}
+
+/* A section as a poster card (rashomon.css .rs-card--poster), its line below it. */
+.kk-item {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 12px;
+}
+
+.kk-card {
+  max-width: 360px;
+  /* The title is sized to the card's own width (cqi), so it fits five across as well as one. */
+  container-type: inline-size;
+}
+
+/* The name on the picture: one storybook hand for all five (Arima, as on the Nila card), each filled with
+   colours from its own painting and glowing softly, like light in the picture; the line below in italic. */
+.kk-card-text {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.kk-card-title {
+  display: inline-block;
+  padding: 0.1em 0.06em;
+  color: transparent;
+  font-family: "Arima", var(--dh-serif);
+  font-size: clamp(1.3rem, 12cqi, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.kk-tagline {
+  color: rgba(255, 240, 210, 0.86);
+  font-family: "Fraunces", var(--dh-serif);
+  font-size: 0.98rem;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+/* Dusk in a village lane: cream to amber and roof-tile terracotta. */
+.kk-card-title--ethir-puthir {
+  background-image: linear-gradient(
+    180deg,
+    #fff3d6 0%,
+    #f6c06a 55%,
+    #d9733a 100%
+  );
+  filter: drop-shadow(0 0 10px rgba(246, 170, 90, 0.5))
+    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+}
+
+/* Lamplight on the veranda: cream to warm lamp gold. */
+.kk-card-title--kadhaiyodu-vilaiyadu {
+  background-image: linear-gradient(
+    180deg,
+    #fffae6 0%,
+    #ffd97f 55%,
+    #e6a03c 100%
+  );
+  filter: drop-shadow(0 0 10px rgba(255, 210, 120, 0.55))
+    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+}
+
+/* A sunset fork in the path: cream to sunset coral. */
+.kk-card-title--solliyadi {
+  background-image: linear-gradient(
+    180deg,
+    #fff2de 0%,
+    #ffb685 55%,
+    #ec6c4c 100%
+  );
+  filter: drop-shadow(0 0 10px rgba(255, 140, 100, 0.5))
+    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+}
+
+/* Sunrise over the waves: sunlight gold into sea-foam aqua. */
+.kk-card-title--ethirneechal {
+  background-image: linear-gradient(
+    180deg,
+    #fffbe6 0%,
+    #ffe08c 45%,
+    #86d8d2 100%
+  );
+  filter: drop-shadow(0 0 10px rgba(130, 220, 210, 0.5))
+    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+}
+
+/* கதை கேளு: moonlight on the cloud horse — cream to gold to a soft night blue. */
+.kk-card-title--kathai-kelu {
+  background-image: linear-gradient(
+    180deg,
+    #fffdf2 0%,
+    #ffe7a8 50%,
+    #a9c8ff 100%
+  );
+  filter: drop-shadow(0 0 10px rgba(169, 200, 255, 0.5))
+    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
 }
 
 .kk-section.is-soon .kk-hint {

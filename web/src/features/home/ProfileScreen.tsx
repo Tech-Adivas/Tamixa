@@ -15,11 +15,10 @@ import { KidPaths } from "../../kid/paths";
 import { useTheme } from "../../kid/theme";
 import { Modal, Page, PrimaryButton, ScreenHeader, Skeleton } from "../../kid/ui";
 import { Icons } from "../../kid/icons";
-import { fetchFirstChildId, updateProfileNames } from "./api";
-import { CrownIcon, FlameIcon, GlobeIcon, LogoutIcon, MicIcon, ProfileMenuRow, ProfileSection } from "./common";
+import { updateProfileNames } from "./api";
+import { CrownIcon, GlobeIcon, LogoutIcon, MicIcon, ProfileMenuRow, ProfileSection } from "./common";
 import { displayNameOrFallback } from "./homeLogic";
 import { S } from "./strings";
-import { useAsync } from "./useAsync";
 import "./home.css";
 
 
@@ -29,8 +28,6 @@ export default function ProfileScreen() {
   const { assets } = useTheme();
   const lang = useLanguage();
   const [confirmLogout, setConfirmLogout] = useState(false);
-  // Mobile shows Learning & progress only when a child is linked; the web uses the family's first child.
-  const child = useAsync(fetchFirstChildId, "first-child");
   const go = (to: string) => () => navigate(to);
 
   return (
@@ -50,17 +47,8 @@ export default function ProfileScreen() {
 
         <div className="pf-main">
 
-        {child.data != null && child.data > 0 ? (
-          <ProfileSection title={S.profileLearningProgressSection()} icon={<Icons.Book />}>
-            <ProfileMenuRow icon={<FlameIcon />} label={S.readingStreakTitle()} onClick={go(KidPaths.streak)} />
-          </ProfileSection>
-        ) : null}
-
         <ProfileSection title={S.quickActions()} icon={<Icons.Sparkle />}>
           <ProfileMenuRow icon={<MicIcon />} art={assets.actionVoice} label={S.tabMyVoiceAndAvatar()} onClick={go(KidPaths.parent.voice)} />
-          <ProfileMenuRow icon={<Icons.Heart />} art={assets.actionFavorites} label={S.favorites()} onClick={go(KidPaths.favorites)} />
-          <ProfileMenuRow icon={<Icons.Clock />} art={assets.actionHistory} label={S.listeningHistory()} onClick={go(KidPaths.history)} />
-          <ProfileMenuRow icon={<Icons.Trophy />} label={S.achievements()} onClick={go(KidPaths.achievements)} />
         </ProfileSection>
 
         <ProfileSection title={S.language()} icon={<GlobeIcon />}>

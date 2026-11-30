@@ -3,13 +3,15 @@
  * ui/edu/play/PlayTheStory.kt and docs/specs/play-the-story.md):
  * - a library story whose interactive graph has format "play_the_story";
  * - storyStyle "rashomon" → எதிர் புதிர் (one event told by several people, no choices);
- * - no style (not "rashomon" / "thiraiyattam") → சொல்லியடி (decision stories: the listener chooses);
+ * - storyStyle "kathai_kelu" → கதை கேளு (one continuous tale, scene after scene, no choices);
+ * - no style (not "rashomon" / "kathai_kelu" / "thiraiyattam") → சொல்லியடி (decision stories: the listener chooses);
  * - format "learn_with_tamixa" → கதையோடு விளையாடு (hands-on stories: after a scene, Tamixa hands over a task —
  *   fill a form, find a place on a map, sort things … — see LearnStoryPlayer and LearnActivity).
  *
  * Where they come from: the live library API (GET /stories/library) when the visitor is signed in and the backend
  * answers; otherwise the backup built into the site (public/kadhaikalam/play-stories-backup.json, made from
- * backups/tamixa-stories-2026-11-27.json and backups/kadhaiyodu-vilaiyadu-2026-11-27.json), so the pages always
+ * backups/tamixa-stories-2026-11-27.json, backups/kadhaiyodu-vilaiyadu-2026-11-27.json and the team's
+ * shared-stories/tamixa-published-stories.json of 2026-11-30), so the pages always
  * have stories.
  *
  * The rules are pure functions (as in the app), shared by the player and the tests. Facts are remembered while
@@ -27,6 +29,7 @@ export const PLAY_FORMAT = "play_the_story";
 export const LEARN_FORMAT = "learn_with_tamixa";
 export const STYLE_RASHOMON = "rashomon";
 export const STYLE_THIRAIYATTAM = "thiraiyattam";
+export const STYLE_KATHAI_KELU = "kathai_kelu";
 
 export type PlayChoice = {
   id: string;
@@ -155,10 +158,18 @@ export const isLearn = (s: PlayStory) =>
 /** எதிர் புதிர்: one event told by several people (no choices). */
 export const isRashomon = (s: PlayStory) =>
   isPlay(s) && s.graph.storyStyle?.trim() === STYLE_RASHOMON;
+/** கதை கேளு: one continuous tale told scene after scene (no choices). */
+export const isKathaiKelu = (s: PlayStory) =>
+  isPlay(s) && s.graph.storyStyle?.trim() === STYLE_KATHAI_KELU;
 /** சொல்லியடி: the listener decides what happens. */
 export const isDecision = (s: PlayStory) => {
   const style = s.graph.storyStyle?.trim();
-  return isPlay(s) && style !== STYLE_RASHOMON && style !== STYLE_THIRAIYATTAM;
+  return (
+    isPlay(s) &&
+    style !== STYLE_RASHOMON &&
+    style !== STYLE_KATHAI_KELU &&
+    style !== STYLE_THIRAIYATTAM
+  );
 };
 
 const matches = (want: Facts | undefined, facts: Facts) =>
@@ -310,7 +321,7 @@ export async function loadPlayStories(): Promise<{
     const live = [...byId.values()];
     if (live.length) {
       // A section with no live stories still shows the backup's.
-      const sections = [isRashomon, isDecision, isLearn];
+      const sections = [isRashomon, isKathaiKelu, isDecision, isLearn];
       const missing = sections.filter((inSection) => !live.some(inSection));
       if (missing.length) {
         const backup = await fromBackup().catch(() => []);

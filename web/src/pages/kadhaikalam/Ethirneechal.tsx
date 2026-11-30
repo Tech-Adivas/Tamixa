@@ -170,7 +170,7 @@ function asToldStory(s: EthirneechalStory): RashomonStory {
     id: s.id,
     lang: "ta",
     title: s.title,
-    summary: s.about,
+    summary: s.summary ?? s.about,
     image: ethirneechalPicture(s.id),
     audio: s.audio,
     opening: s.text,

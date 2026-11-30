@@ -2,6 +2,7 @@
  * The player for a Learn with Tamixa story (கதையோடு விளையாடு), following the Android app, laid out like the
  * எதிர் புதிர் player: the picture across the whole box, the words as a one-line subtitle and a see-through player
  * over its foot; the task opens in a panel under the picture.
+ * 0. The Tamixa opening (TamixaIntro, as in எதிர் புதிர்) with the story's pictures; it moves on by itself, or with "Skip";
  * 1. a scene is narrated, its pictures changing as it goes;
  * 2. Tamixa's doubt and the narrator's answer, when the scene has them;
  * 3. Tamixa hands over the scene's task (LearnActivity); a wrong try plays her hint and the task stays open;
@@ -13,7 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronRight, RotateCcw, Sparkles, X } from "lucide-react";
 import { resolveCoverUrl } from "../../lib/api";
-import { Player } from "../rashomon/StoryPopup";
+import { Player, TamixaIntro } from "../rashomon/StoryPopup";
 import { subtitleLines, useLineChars } from "../rashomon/storyText";
 import { LearnActivity } from "./LearnActivity";
 import { segmentAudio, type PlaySegment, type PlayStory } from "./playStories";
@@ -54,6 +55,7 @@ export function LearnStoryPlayer({
   const [retryLine, setRetryLine] = useState<string | null>(null);
   const [missedThisTask, setMissedThisTask] = useState(false);
   const [firstTry, setFirstTry] = useState(0);
+  const [introDone, setIntroDone] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const hintAudio = useRef<HTMLAudioElement | null>(null);
 
@@ -65,6 +67,19 @@ export function LearnStoryPlayer({
       : steps[step];
   const line = lineId ? segs[lineId] : undefined;
   const task = mode === "task" ? segs[steps[step]]?.activity : undefined;
+  // The opening's montage: the story's scene pictures, then its cover.
+  const introPictures = useMemo(
+    () =>
+      [
+        ...Object.values(segs).flatMap((s) =>
+          (s.pictures ?? []).map((p) => p.imageUrl),
+        ),
+        story.cover,
+      ]
+        .map((u) => resolveCoverUrl(u || null))
+        .filter((u): u is string => Boolean(u)),
+    [segs, story.cover],
+  );
   const totalTasks = useMemo(
     () => Object.values(segs).filter((s) => s.activity).length,
     [segs],
@@ -199,7 +214,11 @@ export function LearnStoryPlayer({
   return createPortal(
     <div className="dh rs-popup-backdrop" onClick={onClose}>
       <div
-        className="rs-popup ps-popup lp-popup rs-popup--telling"
+        className={
+          introDone
+            ? "rs-popup ps-popup lp-popup rs-popup--telling"
+            : "rs-popup"
+        }
         role="dialog"
         aria-modal="true"
         aria-labelledby="lp-title"
@@ -214,7 +233,15 @@ export function LearnStoryPlayer({
         >
           <X size={22} aria-hidden />
         </button>
-        {mode === "end" ? (
+        {!introDone ? (
+          <TamixaIntro
+            title={story.title}
+            lang={story.lang}
+            pictures={introPictures}
+            titleId="lp-title"
+            onDone={() => setIntroDone(true)}
+          />
+        ) : mode === "end" ? (
           <>
             <header className="ps-head">
               <p className="ps-kicker" lang="ta">

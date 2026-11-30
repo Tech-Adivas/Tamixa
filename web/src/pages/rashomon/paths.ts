@@ -7,6 +7,8 @@ export const KADHAIKALAM_PATH = "/kadhaikalam";
 export const ETHIR_PUTHIR_PATH = `${KADHAIKALAM_PATH}/ethir-puthir`;
 export const SOLLIYADI_PATH = `${KADHAIKALAM_PATH}/solliyadi`;
 export const KADHAIYODU_VILAIYADU_PATH = `${KADHAIKALAM_PATH}/kadhaiyodu-vilaiyadu`;
+/** Kathai Kelu (கதை கேளு): imaginative tales, told scene after scene. */
+export const KATHAI_KELU_PATH = `${KADHAIKALAM_PATH}/kathai-kelu`;
 /** Ethirneechal (எதிர்நீச்சல்): true stories of inspiring people who swam against the current. */
 export const ETHIRNEECHAL_PATH = `${KADHAIKALAM_PATH}/ethirneechal`;
 

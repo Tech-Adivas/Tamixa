@@ -11,6 +11,7 @@ import { Common, useLanguage } from "./i18n";
 import { useAppearance, useTheme } from "./theme";
 import { refreshRewardSummary } from "./rewards";
 import { KidPaths } from "./paths";
+import { isHiddenPath } from "./hidden";
 import { ToastHost } from "./ui";
 import { Icons } from "./icons";
 
@@ -18,7 +19,7 @@ const tabs = [
   { to: KidPaths.home, label: Common.home, Icon: Icons.Home },
   { to: KidPaths.funAndLearn, label: Common.funAndLearn, Icon: Icons.Sparkle },
   { to: KidPaths.profile, label: Common.profile, Icon: Icons.Person },
-];
+].filter((t) => !isHiddenPath(t.to));
 
 function NavItems({ activeTab }: { activeTab?: string }) {
   return (

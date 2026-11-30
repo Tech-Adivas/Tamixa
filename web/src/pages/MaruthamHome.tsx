@@ -44,7 +44,7 @@ const ASSETS = {
 const CARDS: { id: keyof typeof ASSETS.cards; title: string; text: string; Icon: LucideIcon; tone: "green" | "amber"; to?: string }[] = [
   { id: "immersive", title: "Immersive Experience", text: "Step inside Marutham through rich, interactive experiences.", Icon: Glasses, tone: "green" },
   { id: "stories", to: "/kadhaikalam", title: "Kadhaikalam", text: "The story ground: hear one story from many sides, play with stories and tell your own.", Icon: BookOpen, tone: "amber" },
-  { id: "family", to: "/categories", title: "Family Circle", text: "Explore, discuss, and learn together across generations.", Icon: Users, tone: "green" },
+  { id: "family", to: "/family-circle", title: "Family Circle", text: "Explore, discuss, and learn together across generations.", Icon: Users, tone: "green" },
 ];
 
 const JOURNEY: { a: string; b: string; Icon: LucideIcon }[] = [

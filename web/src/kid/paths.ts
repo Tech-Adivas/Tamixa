@@ -5,15 +5,9 @@
 export const KidPaths = {
   /** "Home" is the public home page (the signed-in library home was removed). */
   home: "/",
-  categories: "/categories",
   funAndLearn: "/fun",
   dailyItem: (id: number | string) => `/fun/item/${id}`,
   profile: "/profile",
-  search: "/search",
-  favorites: "/favorites",
-  history: "/history",
-  achievements: "/achievements",
-  streak: "/streak",
   allGames: "/games",
 
   doYouKnow: (id: string) => `/do-you-know/${encodeURIComponent(id)}`,
@@ -31,7 +25,6 @@ export const KidPaths = {
   rhymes: "/rhymes",
   rhymeCatcher: "/rhyme-catcher",
   crisisHelp: "/crisis-help",
-  welcome: "/welcome",
   world: "/world",
   worldContinent: (id: string) => `/world/${encodeURIComponent(id)}`,
   quiz: (storyId: number, childId: number) => `/quiz/${storyId}/${childId}`,

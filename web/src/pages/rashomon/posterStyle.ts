@@ -20,6 +20,11 @@ const CHOSEN: Record<string, PosterStyle> = {
   "90": "epic", // சத்திய மாணிக்கம் — the legend of a magic gem
   "91": "playful", // பட்டம் அறுந்த நாள் — a village kite contest
   "96": "mystery", // கண்ணாமூச்சி — hide-and-seek one evening
+  // கதையோடு விளையாடு (Learn with Tamixa) stories, also shown as posters.
+  "75": "playful", // தாத்தாவுடன் வங்கிக்கு — a day at the bank with Thatha
+  "79": "mystery", // நூலகத்தில் ஒரு சாகசம் — hunting for a book in the library
+  "80": "epic", // விதையிலிருந்து உணவு வரை — a rice grain's long journey
+  "81": "playful", // குட்டி நகரத்தின் பெரிய சாகசம் — a fun day in a little town
 };
 
 export function posterStyle(id: string | number, title: string): PosterStyle {
