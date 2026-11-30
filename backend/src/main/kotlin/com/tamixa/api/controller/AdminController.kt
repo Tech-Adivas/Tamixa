@@ -2263,8 +2263,8 @@ class AdminController(
         }
         val bucket = appProperties.storage.effectiveS3Bucket
         return try {
-            val response = client.getObject(GetObjectRequest.builder().bucket(bucket).key(key).build())
-            val bytes = response.readAllBytes()
+            // use {}: the connection goes back to the pool even if the read fails halfway.
+            val bytes = client.getObject(GetObjectRequest.builder().bucket(bucket).key(key).build()).use { it.readAllBytes() }
             ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("audio/mpeg"))
                 .header(HttpHeaders.CONTENT_LENGTH, bytes.size.toString())
@@ -2722,8 +2722,8 @@ class AdminController(
         }
         val bucket = appProperties.storage.effectiveS3Bucket
         return try {
-            val response = client.getObject(GetObjectRequest.builder().bucket(bucket).key(key).build())
-            val bytes = response.readAllBytes()
+            // use {}: the connection goes back to the pool even if the read fails halfway.
+            val bytes = client.getObject(GetObjectRequest.builder().bucket(bucket).key(key).build()).use { it.readAllBytes() }
             ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("audio/mpeg"))
                 .header(HttpHeaders.CONTENT_LENGTH, bytes.size.toString())

@@ -55,6 +55,8 @@ dependencies {
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.12.5")
 
     implementation("software.amazon.awssdk:s3:2.25.0")
+    // Explicit HTTP client so S3Config can set the pool size and timeouts (same SDK version as s3).
+    implementation("software.amazon.awssdk:apache-client:2.25.0")
 
     /** Decode MP3 length for narration duration + truncation_warning (per-segment and single-blob TTS). */
     implementation("com.mpatric:mp3agic:0.9.1")
