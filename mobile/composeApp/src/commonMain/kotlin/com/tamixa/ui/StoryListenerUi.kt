@@ -64,7 +64,11 @@ fun isPlayTheStoryStory(story: Story): Boolean =
 
 /** முடிவெடு: the child becomes a character and decides by tapping the scene picture. */
 fun isDecisionStory(story: Story): Boolean =
-    isPlayTheStoryStory(story) && !isRashomonStory(story) && !isThiraiyattamStory(story)
+    isPlayTheStoryStory(story) && !isRashomonStory(story) && !isThiraiyattamStory(story) && !isKathaiKeluStory(story)
+
+/** கதை கேளு: Tamixa's storyteller stories (marked storyStyle "kathai_kelu"), its own கதைக்களம் category. */
+fun isKathaiKeluStory(story: Story): Boolean =
+    isInteractivePracticeLibraryStory(story) && com.tamixa.ui.edu.isKathaiKeluGraph(story.interactiveGraph)
 
 /** திரையாட்டம்: its own கதைக்களம் category (stories marked storyStyle "thiraiyattam"). */
 fun isThiraiyattamStory(story: Story): Boolean =

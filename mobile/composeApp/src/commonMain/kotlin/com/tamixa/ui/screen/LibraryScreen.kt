@@ -53,6 +53,7 @@ import com.tamixa.ui.isDecisionStory
 import com.tamixa.ui.isPlayTheStoryStory
 import com.tamixa.ui.isRashomonStory
 import com.tamixa.ui.isThiraiyattamStory
+import com.tamixa.ui.isKathaiKeluStory
 import com.tamixa.ui.isLearnOrDigitalSafetyStory
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.components.ThemedSecondaryButton
@@ -79,6 +80,8 @@ enum class LibraryHubTab {
     Rashomon,
     /** திரையாட்டம்: its own கதைக்களம் category. */
     Thiraiyattam,
+    /** கதை கேளு: Tamixa's storyteller stories. */
+    KathaiKelu,
     Series,
 }
 
@@ -91,6 +94,7 @@ fun LibraryHubTab.toAnalyticsHubKey(): String = when (this) {
     LibraryHubTab.PlayTheStory -> "play_story"
     LibraryHubTab.Rashomon -> "rashomon"
     LibraryHubTab.Thiraiyattam -> "thiraiyattam"
+    LibraryHubTab.KathaiKelu -> "kathai_kelu"
     LibraryHubTab.Series -> "series"
 }
 
@@ -102,6 +106,7 @@ fun LibraryHubTab.category(): LibraryCategory = when (this) {
     LibraryHubTab.PlayTheStory -> LibraryCategory.PlayTheStory
     LibraryHubTab.Rashomon -> LibraryCategory.Rashomon
     LibraryHubTab.Thiraiyattam -> LibraryCategory.Thiraiyattam
+    LibraryHubTab.KathaiKelu -> LibraryCategory.KathaiKelu
     LibraryHubTab.Series -> LibraryCategory.Series
 }
 
@@ -349,6 +354,7 @@ fun LibraryScreen(
         LibraryHubTab.PlayTheStory -> interactiveStories.filter { isDecisionStory(it) }
         LibraryHubTab.Rashomon -> interactiveStories.filter { isRashomonStory(it) }
         LibraryHubTab.Thiraiyattam -> interactiveStories.filter { isThiraiyattamStory(it) }
+        LibraryHubTab.KathaiKelu -> interactiveStories.filter { isKathaiKeluStory(it) }
         LibraryHubTab.LearnWithTamixa -> interactiveStories.filter { isLearnWithTamixaStory(it) }
         // No story is marked as part of a series yet; the category shows its coming-soon state.
         LibraryHubTab.Series -> emptyList()
@@ -380,6 +386,7 @@ fun LibraryScreen(
             LibraryCategory.PlayTheStory -> Strings.categoryPlayTheStory()
             LibraryCategory.Rashomon -> Strings.categoryRashomon()
             LibraryCategory.Thiraiyattam -> Strings.categoryThiraiyattam()
+            LibraryCategory.KathaiKelu -> Strings.categoryKathaiKelu()
             LibraryCategory.Series -> Strings.libraryCategorySeries()
         },
         // தொடர் கதைகள் loads nothing yet: show its coming-soon state, never loading placeholders or a load error.
@@ -397,6 +404,7 @@ fun LibraryScreen(
             hubTab == LibraryHubTab.PlayTheStory -> Strings.playTheStoryEmptyHint()
             hubTab == LibraryHubTab.Rashomon -> Strings.rashomonEmptyHint()
             hubTab == LibraryHubTab.Thiraiyattam -> Strings.thiraiyattamEmptyHint()
+            hubTab == LibraryHubTab.KathaiKelu -> Strings.kathaiKeluEmptyHint()
             hubTab == LibraryHubTab.Series -> Strings.librarySeriesEmptyHint()
             else -> Strings.generateFirstStoryPrompt()
         },

@@ -210,6 +210,44 @@ class PlayTheStoryTest {
     }
 
     @Test
+    fun aNarratedStoryPlaysAsOneQueueOnlyWhenItRunsStraightThrough() {
+        val told = parseInteractiveStoryGraph(json("""
+            { "format": "play_the_story", "storyStyle": "kathai_kelu", "characters": [], "startSegmentId": "s01",
+              "segments": {
+                "s01": { "audioUrl": "/a/1.mp3", "text": "One.", "nextSegmentId": "s02" },
+                "s02": { "audioUrl": "/a/2.mp3", "text": "Two.", "nextSegmentId": "s03" },
+                "s03": { "audioUrl": "/a/3.mp3", "text": "Three.", "ending": "truth" } } }
+        """.trimIndent()))!!
+        fun session(g: InteractiveStoryGraph, gapless: Boolean = true) =
+            com.tamixa.ui.edu.play.PlayTheStorySession(1L, g, g, null, PlayProgressStore(), gaplessQueue = gapless)
+        assertEquals(listOf("s01", "s02", "s03"), session(told).straightRun("s01"))
+        // Resuming mid-story queues the rest; the last scene alone needs no queue.
+        assertEquals(listOf("s02", "s03"), session(told).straightRun("s02"))
+        assertNull(session(told).straightRun("s03"))
+        // A platform without a gapless player keeps one clip per scene.
+        assertNull(session(told, gapless = false).straightRun("s01"))
+        // A scene still without audio, or a story with decisions or branches, is never queued.
+        val missing = parseInteractiveStoryGraph(json("""
+            { "format": "play_the_story", "characters": [], "startSegmentId": "s01",
+              "segments": { "s01": { "audioUrl": "/a/1.mp3", "text": "One.", "nextSegmentId": "s02" },
+                            "s02": { "audioUrl": "", "text": "Two.", "ending": "truth" } } }
+        """.trimIndent()))!!
+        assertNull(session(missing).straightRun("s01"))
+        assertNull(session(graph).straightRun("raja_1"))
+        assertNull(session(graph).straightRun("priya_1"))
+    }
+
+    @Test
+    fun aQueueUrlCarriesItsClipsAndIsNeverAnOrdinaryUrl() {
+        val urls = listOf("http://h/audio/1.mp3?v=a", "http://h/audio/2.mp3?v=b")
+        val q = com.tamixa.player.AudioQueue.encode(urls)
+        assertTrue(com.tamixa.player.AudioQueue.isQueue(q))
+        assertEquals(urls, com.tamixa.player.AudioQueue.decode(q))
+        assertFalse(com.tamixa.player.AudioQueue.isQueue(urls[0]))
+        assertNull(com.tamixa.player.AudioQueue.decode(urls[0]))
+    }
+
+    @Test
     fun rashomonStoriesNeverAskForADecision() {
         // A Rashomon graph that wrongly carries a choice: it is dropped, decisions belong to the decision stories.
         val withChoice = json(rashomon.replace("\"text\": \"A's side.\"",

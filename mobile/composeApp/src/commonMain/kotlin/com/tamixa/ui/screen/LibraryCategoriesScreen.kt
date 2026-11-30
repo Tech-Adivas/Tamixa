@@ -67,7 +67,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /** Category screens inside the library (used by [LibraryScreen]). */
-enum class LibraryCategory { Stories, Play, LearnWithTamixa, PlayTheStory, Rashomon, Thiraiyattam, Series }
+enum class LibraryCategory { Stories, Play, LearnWithTamixa, PlayTheStory, Rashomon, Thiraiyattam, KathaiKelu, Series }
 
 /** The story categories shown in the Categories tab grid (2 columns), in display order. Games live in Fun & Learn. */
 enum class StoryCategory { Moral, Pov, Series, LearnWithTamixa, Rhymes }

@@ -540,13 +540,15 @@ val MaruthamColors = TwilightColors(
 )
 
 /** Golden slot = "Emerald Heritage" (approved 2026-11-25): emerald teal surfaces, metallic gold accents and warm cream text. */
+// The greens are the original Emerald greens mixed with 20% black (user's pick, 2026-11-28), so the covers and gold
+// stand out more: night 001A1A, navy 003B3B, navyMid 005454, navyLight 0B6A66, glass 002827, glassStrong 003535 before.
 val GoldenColors = TwilightColors(
-    night = Color(0xFF001A1A),
-    navy = Color(0xFF003B3B),
-    navyMid = Color(0xFF005454),
-    navyLight = Color(0xFF0B6A66),
-    glass = Color(0xFF002827),
-    glassStrong = Color(0xFF003535),
+    night = Color(0xFF001515),
+    navy = Color(0xFF002F2F),
+    navyMid = Color(0xFF004343),
+    navyLight = Color(0xFF095552),
+    glass = Color(0xFF00201F),
+    glassStrong = Color(0xFF002A2A),
     gold = Color(0xFFD4A34B),
     goldBright = Color(0xFFFFF1B8),
     goldDeep = Color(0xFF956329),

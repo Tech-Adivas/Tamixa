@@ -359,6 +359,8 @@ actual fun AvatarVideoSurface(
 }
 
 actual fun playSplashRevealSound() {
+    // The brand intro video has its own soundtrack; skip the chime while it plays.
+    if (com.tamixa.android.component.BrandIntroState.playing) return
     try {
         val ctx = getApplicationContext()
         val toneGenerator = android.media.ToneGenerator(

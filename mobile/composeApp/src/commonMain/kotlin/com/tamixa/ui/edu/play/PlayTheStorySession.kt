@@ -13,10 +13,12 @@ import com.tamixa.ui.edu.InteractiveStoryGraph
 import com.tamixa.ui.edu.StoryCharacter
 import com.tamixa.ui.edu.autoNextSegmentId
 import com.tamixa.ui.edu.isPlayTheStory
+import com.tamixa.ui.edu.learningQuestionCount
 import com.tamixa.ui.edu.parseInteractiveStoryGraph
 import com.tamixa.ui.edu.playableCharacters
 import com.tamixa.util.TamixaLog
 import com.tamixa.player.AudioPrefetcher
+import com.tamixa.player.GaplessQueuePlayback
 import com.tamixa.player.NoAudioPrefetcher
 import kotlinx.serialization.json.JsonObject
 import org.koin.compose.getKoin
@@ -39,6 +41,8 @@ class PlayTheStorySession internal constructor(
     /** "Play as me": the child's cartoon of [character], used instead of its pictures. */
     val myCartoon: PlayAsMeCartoon? = null,
     private val prefetcher: AudioPrefetcher = NoAudioPrefetcher,
+    /** The platform player can play several scenes as one gapless queue (see [straightRun]). */
+    val gaplessQueue: Boolean = false,
 ) {
     val isPlay: Boolean = graph?.isPlayTheStory == true
 
@@ -92,6 +96,29 @@ class PlayTheStorySession internal constructor(
             frontier = next
         }
         return found.take(max)
+    }
+
+    /**
+     * The scenes from [segmentId] to the story's end when they simply play one after another (a narrated story: no
+     * choices, branches, pop-ups, activities or learning questions, and every scene has its audio), so the player can
+     * take them as one queue and the narration flows on without a break. Null when the story is not like that, the
+     * platform can't, or there is only one scene.
+     */
+    fun straightRun(segmentId: String): List<String>? {
+        val g = graph ?: return null
+        if (!gaplessQueue || g.learningQuestionCount > 0) return null
+        val run = mutableListOf<String>()
+        var id: String? = segmentId
+        while (id != null) {
+            if (id in run) return null
+            val seg = g.segments[id] ?: return null
+            val plain = seg.choices.isEmpty() && seg.branches.isEmpty() && seg.doubtSegmentId == null &&
+                seg.activitySegmentId == null && seg.activity == null && seg.learnSegmentId == null && seg.audioUrl.isNotBlank()
+            if (!plain) return null
+            run += id
+            id = seg.autoNextSegmentId?.takeIf { g.segments.containsKey(it) }
+        }
+        return run.takeIf { it.size > 1 }
     }
 
     /** Starts downloading the audio of the scenes after [segmentId]; [resolveUrl] makes a stored URL playable. */
@@ -253,10 +280,11 @@ fun rememberPlayTheStorySession(
     // Bound on Android only (ExoPlayer disk cache); other platforms skip pre-loading.
     val koin = getKoin()
     val prefetcher = remember(koin) { koin.getOrNull<AudioPrefetcher>() ?: NoAudioPrefetcher }
+    val gaplessQueue = remember(koin) { koin.getOrNull<GaplessQueuePlayback>() != null }
     return remember(storyId, storyGraphJson, characterGraph, characterId, asMe) {
         val full = parseInteractiveStoryGraph(storyGraphJson)
         val character = full?.playableCharacters?.let { all -> all.firstOrNull { it.id == characterId } ?: all.firstOrNull() }
         val cartoon = if (asMe && storyId != null && character != null) myCartoons.get(storyId, character.id) else null
-        PlayTheStorySession(storyId, full, characterGraph, character, store, cartoon, prefetcher)
+        PlayTheStorySession(storyId, full, characterGraph, character, store, cartoon, prefetcher, gaplessQueue)
     }
 }

@@ -37,10 +37,20 @@ sealed class Screen(val route: String) {
         const val HUB_RASHOMON = "rashomon"
         /** திரையாட்டம்: its own கதைக்களம் category. */
         const val HUB_THIRAIYATTAM = "thiraiyattam"
+        const val HUB_KATHAI_KELU = "kathai_kelu"
         fun withHub(hub: String = HUB_CATEGORIES): String = "library?hub=$hub"
     }
     data object StorySelection : Screen("stories")
     data object StoryGeneration : Screen("stories/generate")
+    /** Make your own story (title, character, kind), opened from the Tamixa face (2026-11-30). */
+    data object CreateStory : Screen("stories/create")
+    /** Tamixa studio hub from the Tamixa face: voices, avatars, make a story, stories you made (2026-11-30). */
+    data object CreatorHub : Screen("studio")
+    /** Stories tab: every story as a Pinterest-style poster wall (2026-11-30). */
+    data object StoriesExplore : Screen("stories/explore")
+    data object StudioVoices : Screen("studio/voices")
+    data object StudioAvatars : Screen("studio/avatars")
+    data object StudioStories : Screen("studio/stories")
     data object AudioPlayer : Screen("audio/{storyId}") {
         /**
          * [character]: point-of-view stories — the character id the child chose on [StoryIntro]. [asMe]: "Play the

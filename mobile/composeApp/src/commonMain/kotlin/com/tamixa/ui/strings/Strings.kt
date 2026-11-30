@@ -3340,6 +3340,18 @@ object Strings {
         else -> "Screen Play stories are coming here soon."
     }
 
+    // ── கதை கேளு (Tamixa's storyteller stories, a கதைக்களம் category) ──
+
+    fun categoryKathaiKelu(): String = when (languageCode) {
+        "ta" -> "கதை கேளு"
+        else -> "Story Time"
+    }
+
+    fun kathaiKeluEmptyHint(): String = when (languageCode) {
+        "ta" -> "Tamixa-வோட கதைகள் விரைவில் இங்கே வரும்."
+        else -> "Tamixa's storyteller stories are coming here soon."
+    }
+
     fun categoryRashomon(): String = when (languageCode) {
         "ta" -> "எதிர் புதிர்"
         else -> "Think Differently"

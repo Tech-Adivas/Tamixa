@@ -21,4 +21,6 @@ fun androidPlatformModule(context: Context) = module {
     single<StoryCache> { StoryCacheDataStore(context, maxStories = TamixaConstants.CACHE_MAX_STORIES) }
     single<OnboardingReminderPort> { OnboardingReminderAdapter(context) }
     single<com.tamixa.player.AudioPrefetcher> { com.tamixa.android.player.ExoAudioPrefetcher(context) }
+    // BackgroundStreamingController plays AudioQueue URLs as one Media3 playlist (no break between scenes).
+    single<com.tamixa.player.GaplessQueuePlayback> { object : com.tamixa.player.GaplessQueuePlayback {} }
 }

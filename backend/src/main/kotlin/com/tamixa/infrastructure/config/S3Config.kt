@@ -9,6 +9,10 @@ import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider
 import software.amazon.awssdk.regions.Region
 import software.amazon.awssdk.services.s3.S3Client
+import software.amazon.awssdk.services.s3.S3ClientBuilder
+import software.amazon.awssdk.http.apache.ApacheHttpClient
+import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration
+import java.time.Duration
 import software.amazon.awssdk.services.s3.S3Configuration
 import software.amazon.awssdk.services.s3.presigner.S3Presigner
 import java.io.File
@@ -85,6 +89,7 @@ class S3Config {
             // S3-compatible server (MinIO): path-style addressing, endpoint-only credentials.
             val builder = S3Client.builder()
                 .region(region)
+                .withSafeHttpLimits()
                 .endpointOverride(endpoint)
                 .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build())
             endpointCredentials(appProperties)?.let { builder.credentialsProvider(it) }
@@ -93,7 +98,7 @@ class S3Config {
             return builder.build()
         }
         val (accessKey, secretKey) = resolveAwsCredentials(env)
-        val builder = S3Client.builder().region(region)
+        val builder = S3Client.builder().region(region).withSafeHttpLimits()
         if (!accessKey.isNullOrBlank() && !secretKey.isNullOrBlank()) {
             builder.credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(accessKey, secretKey)))
             log.info("S3 client configured: bucket={} region={} (explicit credentials)", appProperties.storage.s3Bucket, region)
@@ -123,3 +128,28 @@ class S3Config {
         return builder.build()
     }
 }
+
+/**
+ * Connection pool and time limits for the S3 client, so one stuck or abandoned download can never hang every other
+ * S3 call (2026-11-28: leaked connections filled the default pool of 50 and covers, audio and recordings all timed out).
+ */
+internal object S3HttpLimits {
+    const val MAX_CONNECTIONS = 100
+    val CONNECT_TIMEOUT: Duration = Duration.ofSeconds(10)
+    /** Wait at most this long for a free pooled connection, then fail fast instead of hanging. */
+    val ACQUIRE_TIMEOUT: Duration = Duration.ofSeconds(5)
+    /** A read that stalls this long is dropped. */
+    val SOCKET_TIMEOUT: Duration = Duration.ofSeconds(30)
+    /** Upper bound for a whole call, retries included (covers and narration audio are a few MB at most). */
+    val API_CALL_TIMEOUT: Duration = Duration.ofSeconds(120)
+}
+
+internal fun S3ClientBuilder.withSafeHttpLimits(): S3ClientBuilder = this
+    .httpClientBuilder(
+        ApacheHttpClient.builder()
+            .maxConnections(S3HttpLimits.MAX_CONNECTIONS)
+            .connectionTimeout(S3HttpLimits.CONNECT_TIMEOUT)
+            .connectionAcquisitionTimeout(S3HttpLimits.ACQUIRE_TIMEOUT)
+            .socketTimeout(S3HttpLimits.SOCKET_TIMEOUT),
+    )
+    .overrideConfiguration(ClientOverrideConfiguration.builder().apiCallTimeout(S3HttpLimits.API_CALL_TIMEOUT).build())

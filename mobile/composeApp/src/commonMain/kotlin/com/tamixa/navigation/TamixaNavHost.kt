@@ -253,6 +253,9 @@ fun TamixaNavHost(
                 onTamixaAi = { tamixaAiChooserOpen = true },
                 onClasses = { navController.navigate(Screen.SchoolClasses.route) { launchSingleTop = true } },
                 onFamily = { navController.navigate(Screen.MyFamily.route) { launchSingleTop = true } },
+                onStoryArena = { navController.navigate(Screen.StoryArena.route) { launchSingleTop = true } },
+                onSaved = { navController.navigate(Screen.Favorites.route) { launchSingleTop = true } },
+                onCreateStory = { navController.navigate(Screen.CreatorHub.route) { launchSingleTop = true } },
             )
         },
     ) {
@@ -503,6 +506,18 @@ fun TamixaNavHost(
                 homeLibraryStories.filter { com.tamixa.ui.isLearnWithTamixaStory(it) }
             }
             // Home "நீதிக் கதைகள்" row: plain library stories (no interactive graph), newest first.
+            // Home எதிர் புதிர் carousel: published Rashomon stories, newest first.
+            val homeRashomonStories = remember(homeLibraryStories) {
+                homeLibraryStories.filter { com.tamixa.ui.isRashomonStory(it) }.sortedByDescending { it.id }
+            }
+            // Home சொல்லியடி carousel: published decision stories, newest first.
+            val homeDecisionStories = remember(homeLibraryStories) {
+                homeLibraryStories.filter { com.tamixa.ui.isDecisionStory(it) }.sortedByDescending { it.id }
+            }
+            // Home கதை கேளு carousel: Tamixa's storyteller stories, newest first.
+            val homeKathaiKeluStories = remember(homeLibraryStories) {
+                homeLibraryStories.filter { com.tamixa.ui.isKathaiKeluStory(it) }.sortedByDescending { it.id }
+            }
             val homeMoralStories = remember(homeLibraryStories) {
                 homeLibraryStories.filterNot { com.tamixa.ui.isInteractivePracticeLibraryStory(it) }.sortedByDescending { it.id }
             }
@@ -591,6 +606,9 @@ fun TamixaNavHost(
                 featuredStories = homeFeaturedStories,
                 learnStories = homeLearnStories,
                 moralStories = homeMoralStories,
+                rashomonStories = homeRashomonStories,
+                decisionStories = homeDecisionStories,
+                kathaiKeluStories = homeKathaiKeluStories,
                 onNewStory = { navController.navigate(Screen.StoryGeneration.route) },
                 onRefresh = {
                     storyViewModel.refreshDashboard(prefLang)
@@ -626,6 +644,7 @@ fun TamixaNavHost(
                             } else {
                                 navController.navigate(Screen.Library.withHub(Screen.Library.HUB_LEARN_WITH_TAMIXA))
                             }
+                        HomeDestination.KathaiKelu -> navController.navigate(Screen.Library.withHub(Screen.Library.HUB_KATHAI_KELU))
                         HomeDestination.Rashomon ->
                             if (com.tamixa.ui.edu.InteractiveFeatures.PLAY_THE_STORY) {
                                 navController.navigate(Screen.Library.withHub(Screen.Library.HUB_RASHOMON))
@@ -694,6 +713,7 @@ fun TamixaNavHost(
                 Screen.Library.HUB_PLAY_THE_STORY -> com.tamixa.ui.screen.LibraryHubTab.PlayTheStory
                 Screen.Library.HUB_RASHOMON -> com.tamixa.ui.screen.LibraryHubTab.Rashomon
                 Screen.Library.HUB_THIRAIYATTAM -> com.tamixa.ui.screen.LibraryHubTab.Thiraiyattam
+                Screen.Library.HUB_KATHAI_KELU -> com.tamixa.ui.screen.LibraryHubTab.KathaiKelu
                 Screen.Library.HUB_SERIES -> com.tamixa.ui.screen.LibraryHubTab.Series
                 else -> com.tamixa.ui.screen.LibraryHubTab.Browse
             }
@@ -711,10 +731,11 @@ fun TamixaNavHost(
                 if (!navController.popBackStack()) navController.navigate(Screen.StoryArena.route)
             }
             if (hubArg == Screen.Library.HUB_CATEGORIES) {
-                // வகைகள் (the category grid) was removed at the user's request (2026-11-27): every story now lives in
-                // கதைக்களம், so the bottom-bar tab and any "library" link open that page instead.
+                // வகைகள் (the category grid) was removed at the user's request (2026-11-27). Since 2026-11-30 the
+                // bottom-bar Stories tab and any "library" link open the poster wall of every story (கதைக்களம் stays
+                // reachable from the Home wall).
                 LaunchedEffect(Unit) {
-                    navController.navigate(Screen.StoryArena.route) { popUpTo(Screen.Library.route) { inclusive = true } }
+                    navController.navigate(Screen.StoriesExplore.route) { popUpTo(Screen.Library.route) { inclusive = true } }
                 }
                 return@composable
             }
@@ -1324,11 +1345,13 @@ fun TamixaNavHost(
             LaunchedEffect(Unit) { appAnalytics.trackScreenView("favorites") }
             FavoritesScreen(
                 storyViewModel = storyViewModel,
-                onBack = { navController.popBackStack() },
+                onBack = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } },
                 onStoryClick = { story -> navController.openStory(story) },
                 languageCode = prefLang,
                 apiBaseUrl = apiBaseUrl,
-                onFavoriteRemoved = { id, source -> appAnalytics.trackFavoriteRemove(id, source) }
+                onFavoriteRemoved = { id, source -> appAnalytics.trackFavoriteRemove(id, source) },
+                onNavigateToLibrary = { navController.navigate(Screen.Library.withHub()) },
+                onNavigateToProfile = { navController.navigate(Screen.Profile.route) { launchSingleTop = true } },
             )
         }
         composable(
@@ -1587,6 +1610,141 @@ fun TamixaNavHost(
                 onBack = { navController.popBackStack() },
                 listLayout = StorySelectionListLayout.LibraryPosterGrid,
                 apiBaseUrl = apiBaseUrl,
+            )
+        }
+        composable(Screen.StoriesExplore.route) {
+            val exploreApiBaseUrl: String = koinInject(named("apiBaseUrl"))
+            val exploreStories by storyViewModel.allAgesLibraryStories.collectAsState()
+            val exploreLoading by storyViewModel.libraryLoading.collectAsState()
+            val exploreLang = settingsState.languageCode.ifEmpty { TamixaConstants.DEFAULT_LANGUAGE }
+            LaunchedEffect(exploreLang) { if (exploreStories.isEmpty()) storyViewModel.loadLibraryScreen(exploreLang) }
+            com.tamixa.ui.screen.StoriesExploreScreen(
+                stories = exploreStories,
+                loading = exploreLoading,
+                apiBaseUrl = exploreApiBaseUrl,
+                onOpen = { story -> navController.openStory(story) },
+                onSearch = { navController.navigate(Screen.Search.route) },
+                onNavigateToHome = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } },
+                onNavigateToProfile = { navController.navigate(Screen.Profile.route) { launchSingleTop = true } },
+            )
+        }
+        // Tamixa studio from the Tamixa face (2026-11-30): voices, avatars, make a story, stories you made.
+        composable(Screen.CreatorHub.route) {
+            var voiceCount by remember { mutableStateOf(0) }
+            var avatarCount by remember { mutableStateOf(0) }
+            val myStories by storyViewModel.myStories.collectAsState()
+            LaunchedEffect(Unit) {
+                storyViewModel.loadMyStories()
+                voiceCount = com.tamixa.platform.listLocalVoiceRecordings().size
+                avatarCount = com.tamixa.platform.listLocalAvatarImages().size
+            }
+            com.tamixa.ui.screen.creator.CreatorHubScreen(
+                voiceCount = voiceCount,
+                avatarCount = avatarCount,
+                storyCount = myStories.size,
+                onVoices = { navController.navigate(Screen.StudioVoices.route) },
+                onAvatars = { navController.navigate(Screen.StudioAvatars.route) },
+                onCreateStory = { navController.navigate(Screen.CreateStory.route) },
+                onMyStories = { navController.navigate(Screen.StudioStories.route) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Screen.StudioVoices.route) {
+            val studioMediaSync: com.tamixa.repository.LocalMediaSyncRepository = koinInject()
+            LaunchedEffect(Unit) { voiceViewModel.loadVoiceConsent() }
+            val hasVoiceConsent by voiceViewModel.hasVoiceConsent.collectAsState()
+            val withConsent = com.tamixa.ui.components.rememberVoiceConsentGate(hasVoiceConsent) { voiceViewModel.giveVoiceConsent() }
+            com.tamixa.ui.screen.creator.MyVoicesScreen(
+                canRecord = subscription?.isActive == true || com.tamixa.platform.isLocalVoiceRecordingTestEnabled(),
+                withConsent = withConsent,
+                onUpgrade = { navController.navigate(Screen.Subscription.route) },
+                onSync = {
+                    if (studioMediaSync.syncPending().voiceLimitReached) {
+                        appMessageNotifier.show(Strings.voiceLimitReachedKeepOnPhone())
+                    }
+                    voiceViewModel.loadProfiles()
+                },
+                onDelete = { recording ->
+                    when (studioMediaSync.deleteVoiceRecording(recording)) {
+                        com.tamixa.repository.RecordingDeleteOutcome.DELETED_EVERYWHERE,
+                        com.tamixa.repository.RecordingDeleteOutcome.CLOUD_DELETE_PENDING -> appMessageNotifier.show(Strings.recordingDeleted())
+                        com.tamixa.repository.RecordingDeleteOutcome.IN_USE -> appMessageNotifier.show(Strings.voiceInUseCannotDelete())
+                        else -> appMessageNotifier.showError()
+                    }
+                    voiceViewModel.loadProfiles()
+                },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Screen.StudioAvatars.route) {
+            val studioMediaSync: com.tamixa.repository.LocalMediaSyncRepository = koinInject()
+            com.tamixa.ui.screen.creator.MyAvatarsScreen(
+                canAdd = subscription?.isActive == true || com.tamixa.platform.isLocalVoiceRecordingTestEnabled(),
+                onUpgrade = { navController.navigate(Screen.Subscription.route) },
+                onSync = {
+                    studioMediaSync.syncPending()
+                    avatarViewModel.loadAvatar()
+                },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Screen.StudioStories.route) {
+            val studioApiBaseUrl: String = koinInject(named("apiBaseUrl"))
+            val myStories by storyViewModel.myStories.collectAsState()
+            LaunchedEffect(Unit) { storyViewModel.loadMyStories() }
+            com.tamixa.ui.screen.creator.MyCreatedStoriesScreen(
+                stories = myStories,
+                apiBaseUrl = studioApiBaseUrl,
+                onOpen = { s -> navController.navigate(Screen.AudioPlayer.withId(s.id, TamixaConstants.STORY_SOURCE_GENERATED)) },
+                onCreateNew = { navController.navigate(Screen.CreateStory.route) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Screen.CreateStory.route) {
+            // Make your own story from the Tamixa face (2026-11-30): the existing generator, then straight into the
+            // player; with "your voice, your avatar" the story's voice preference is set to the parent's cloned voice
+            // (and avatar mode when an avatar is uploaded) before the player opens.
+            val createStoryApi: StoryApi = koinInject()
+            val generateState by storyViewModel.generateState.collectAsState()
+            var wantsMyVoice by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                storyViewModel.clearGenerateState()
+                voiceViewModel.loadProfiles()
+                avatarViewModel.loadAvatar()
+            }
+            val myVoiceId = (profilesState as? UiState.Success)?.data?.firstOrNull()?.id
+            val hasAvatar = !avatarUrl.isNullOrBlank()
+            LaunchedEffect(generateState) {
+                val made = (generateState as? UiState.Success<*>)?.data as? com.tamixa.domain.Story ?: return@LaunchedEffect
+                storyViewModel.clearGenerateState()
+                storyViewModel.loadMyStories()
+                subscriptionViewModel.loadSubscription()
+                if (wantsMyVoice && myVoiceId != null) {
+                    runCatching {
+                        createStoryApi.setVoicePreference(
+                            made.id, TamixaConstants.STORY_SOURCE_GENERATED, "cloned:$myVoiceId",
+                            if (hasAvatar) "avatar" else "my_voice",
+                        )
+                    }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                        .onFailure { TamixaLog.w("CreateStory", "Could not set own voice for the new story", it) }
+                }
+                TamixaLog.i("CreateStory", "story made id=${made.id} ownVoice=${wantsMyVoice && myVoiceId != null}")
+                navController.navigate(Screen.AudioPlayer.withId(made.id, TamixaConstants.STORY_SOURCE_GENERATED)) {
+                    popUpTo(Screen.CreateStory.route) { inclusive = true }
+                }
+            }
+            com.tamixa.ui.screen.CreateStoryScreen(
+                generateState = generateState,
+                hasMyVoice = myVoiceId != null,
+                hasAvatar = hasAvatar,
+                onCreate = { choice ->
+                    wantsMyVoice = choice.useMyVoice
+                    storyViewModel.generateStory(choice.request)
+                },
+                onSetUpVoice = { navController.navigate(Screen.StudioVoices.route) },
+                onUpgradeRequired = { navController.navigate(Screen.Subscription.route) },
+                onClearError = { storyViewModel.clearGenerateState() },
+                onBack = { navController.popBackStack() },
             )
         }
         composable(Screen.StoryGeneration.route) {
@@ -1886,6 +2044,10 @@ fun TamixaNavHost(
                 selectedPlaybackMode == "my_voice" && it.startsWith("cloned:", ignoreCase = true)
             }
             val ownVoiceSegmentUrls = remember(storyId, ownVoiceForSegments, prefLang) { mutableStateMapOf<String, String>() }
+            // Narrated stories that just run scene after scene (கதை கேளு, எதிர் புதிர்): every scene from here to the end
+            // goes to the player as one queue, so the narration flows on without stopping to load each scene. The
+            // player then reports which scene it is on and the screen follows it (subtitles, pictures, progress).
+            var sceneQueue by remember(story?.id) { mutableStateOf<List<String>?>(null) }
             LaunchedEffect(
                 story?.id,
                 story?.audioFileUrl,
@@ -1912,6 +2074,31 @@ fun TamixaNavHost(
                 }
                 if (effectiveInteractiveMode && interactiveStoryGraph != null) {
                     val segId = currentSegmentId ?: interactiveStoryGraph.startSegmentId
+                    val queue = if (ownVoiceForSegments != null) null else sceneQueue?.takeIf { segId in it } ?: play.straightRun(segId)
+                    if (queue != null) {
+                        val queueUrl = com.tamixa.player.AudioQueue.encode(
+                            queue.map { id ->
+                                val raw = interactiveStoryGraph.segments.getValue(id).audioUrl.trim()
+                                ApiConfig.resolveAudioUrl(apiBaseUrl, raw) ?: raw
+                            },
+                        )
+                        sceneQueue = queue
+                        // Same queue as before (the player moved on to the next scene by itself): keep playing.
+                        if (streamUrl != queueUrl) {
+                            com.tamixa.util.TamixaLog.i("InteractivePlayer", "scene queue from=$segId scenes=${queue.size}")
+                            streamUrl = queueUrl
+                            streamAvatarUrl = null
+                            streamAvatarVideoUrl = null
+                            streamAvatarStatus = null
+                            streamWordTimings = null
+                            streamDurationSeconds = null
+                            streamNarrativeScenes = null
+                            streamHostStoryClipUrl = null
+                        }
+                        streamUrlLoading = false
+                        return@LaunchedEffect
+                    }
+                    sceneQueue = null
                     val seg = interactiveStoryGraph.segments[segId]
                     if (seg == null) {
                         streamUrlLoading = false
@@ -2094,7 +2281,9 @@ fun TamixaNavHost(
                 if (!hasAvatarVideo && !reduceMotion && !hostStoryClipResolved.isNullOrBlank()) hostStoryClipResolved else null
             val hasRealAudio = !currentStreamUrl.isNullOrBlank() && !currentStreamUrl.startsWith(TamixaConstants.PLACEHOLDER_AUDIO_PREFIX)
             val ttsFallback = conversationalTtsUri ?: synthesizedUri
-            val resolvedStreamUrl = currentStreamUrl?.let { ApiConfig.resolveAudioUrl(apiBaseUrl, it) ?: it }
+            val resolvedStreamUrl = currentStreamUrl?.let {
+                if (com.tamixa.player.AudioQueue.isQueue(it)) it else ApiConfig.resolveAudioUrl(apiBaseUrl, it) ?: it
+            }
             val streamUrlFailed = hasRealAudio && failedStreamUrl != null && failedStreamUrl == resolvedStreamUrl
             val playbackUrl = when {
                 hasAvatarVideo -> streamAvatarVideoUrl
@@ -2326,9 +2515,10 @@ fun TamixaNavHost(
                                 // Activity without a doubt before it: Tamixa introduces it to the child.
                                 learning.openActivity(segId)
                                 if (sceneController.isPlaying) sceneController.playPause()
-                            } else {
+                            } else if (sceneQueue == null) {
                                 play.nextSceneOf(seg)?.let(continueToNextScene)
                             }
+                            // Scene queue: the player goes on to the next scene by itself (followed below).
                         }
                     } else if (clipEnded && !learning.activityVisible && activityPending(seg, segId)) {
                         // An activity after the last scene (e.g. a closing puzzle), before the stars.
@@ -2362,6 +2552,23 @@ fun TamixaNavHost(
                         com.tamixa.util.TamixaLog.i("InteractivePlayer", "story finished at $segId")
                         saveInteractiveProgress(segId, true)
                     }
+                }
+            }
+            // Scene queue: the player went on to the next scene by itself; the screen follows (scene heard, subtitles,
+            // pictures, saved progress), the same as when a scene ends in the one-clip-per-scene player.
+            LaunchedEffect(sceneQueue, controller.currentItemIndex) {
+                val queue = sceneQueue ?: return@LaunchedEffect
+                val index = controller.currentItemIndex
+                val now = queue.getOrNull(index) ?: return@LaunchedEffect
+                val shown = currentSegmentId ?: interactiveStoryGraph?.startSegmentId
+                if (now != shown && queue.indexOf(shown) == index - 1) continueToNextScene(now)
+            }
+            // Scene queue: the screen moved to another of its scenes (e.g. starting over): the player jumps there.
+            LaunchedEffect(sceneQueue, currentSegmentId, interactiveSegmentEpoch) {
+                val queue = sceneQueue ?: return@LaunchedEffect
+                val index = queue.indexOf(currentSegmentId ?: interactiveStoryGraph?.startSegmentId)
+                if (index >= 0 && index != sceneController.currentItemIndex && sceneController.isReady) {
+                    sceneController.playItem(index)
                 }
             }
             val playbackSubtitle = remember(story?.id, story?.theme, story?.category, story?.title, storySource) {

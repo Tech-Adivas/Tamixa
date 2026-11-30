@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -32,6 +33,7 @@ import com.tamixa.composeapp.generated.resources.heritage_obj_decide
 import com.tamixa.composeapp.generated.resources.heritage_obj_ludo
 import com.tamixa.composeapp.generated.resources.heritage_obj_rashomon
 import com.tamixa.composeapp.generated.resources.heritage_obj_thiraiyattam
+import com.tamixa.composeapp.generated.resources.heritage_obj_kathai_kelu
 import com.tamixa.ui.components.ThemedScreenBackground
 import com.tamixa.ui.screen.HeritageFeature
 import com.tamixa.ui.screen.HeritageFloatObject
@@ -83,6 +85,17 @@ private val thiraiyattamOption = HeritageFeature(
     destination = HomeDestination.StoryArena,
 )
 
+private val kathaiKeluOption = HeritageFeature(
+    title = Strings::categoryKathaiKelu,
+    subtitle = null,
+    tag = null,
+    // A girl listening beside a glowing vintage radio, story figures and golden notes floating out of it:
+    // Tamixa's storyteller stories.
+    art = Res.drawable.heritage_obj_kathai_kelu,
+    artWidth = 150.dp,
+    destination = HomeDestination.StoryArena,
+)
+
 /**
  * கதைக்களம் (opened from the Home object of the same name): a heading and four floating objects in the Home style, two
  * per row — எதிர் புதிர் (Rashomon stories: one event, many views, no decisions), கதையோடு விளையாடு (hands-on stories:
@@ -95,6 +108,7 @@ fun StoryArenaScreen(
     onOpenPlayTheStory: () -> Unit,
     onOpenDecisions: () -> Unit,
     onOpenThiraiyattam: () -> Unit,
+    onOpenKathaiKelu: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         ThemedScreenBackground()
@@ -136,6 +150,15 @@ fun StoryArenaScreen(
             ) {
                 HeritageFloatObject(decisionOption, index = 2, modifier = Modifier.weight(1f), onClick = onOpenDecisions)
                 HeritageFloatObject(thiraiyattamOption, index = 3, modifier = Modifier.weight(1f), onClick = onOpenThiraiyattam)
+            }
+            // The fifth object (கதை கேளு, Tamixa's storyteller stories) sits centred on its own row, same width.
+            Row(
+                Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Spacer(Modifier.weight(0.5f))
+                HeritageFloatObject(kathaiKeluOption, index = 4, modifier = Modifier.weight(1f), onClick = onOpenKathaiKelu)
+                Spacer(Modifier.weight(0.5f))
             }
         }
     }

@@ -59,6 +59,8 @@ object StoryStyle {
     const val RASHOMON = "rashomon"
     /** திரையாட்டம் stories (a separate கதைக்களம் category; its kind of story is still to be defined). */
     const val THIRAIYATTAM = "thiraiyattam"
+    /** கதை கேளு: Tamixa's storyteller stories, told straight through after the sung opening chant. */
+    const val KATHAI_KELU = "kathai_kelu"
 }
 
 private fun graphFormat(graph: JsonObject?): String? = (graph?.get("format") as? JsonPrimitive)?.contentOrNull?.trim()
@@ -78,6 +80,10 @@ fun isRashomonGraph(graph: JsonObject?): Boolean =
 /** True for a Play the story story listed under திரையாட்டம். */
 fun isThiraiyattamGraph(graph: JsonObject?): Boolean =
     isPlayTheStoryGraph(graph) && (graph?.get("storyStyle") as? JsonPrimitive)?.contentOrNull?.trim() == StoryStyle.THIRAIYATTAM
+
+/** True for a Play the story story listed under கதை கேளு (storyteller stories). */
+fun isKathaiKeluGraph(graph: JsonObject?): Boolean =
+    isPlayTheStoryGraph(graph) && (graph?.get("storyStyle") as? JsonPrimitive)?.contentOrNull?.trim() == StoryStyle.KATHAI_KELU
 
 val InteractiveStoryGraph.isRashomon: Boolean get() = isPlayTheStory && storyStyle?.trim() == StoryStyle.RASHOMON
 
