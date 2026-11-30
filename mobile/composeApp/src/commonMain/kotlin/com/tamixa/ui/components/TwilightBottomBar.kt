@@ -33,8 +33,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
@@ -104,8 +106,12 @@ data class TwilightNavActions(
     val onClasses: () -> Unit = {},
     /** Centre family button: the My Family hub (Family Circle and the family features); null = coming-soon note. */
     val onFamily: (() -> Unit)? = null,
-    /** Centre Tamixa face (2026-11-28): opens கதைக்களம் (Story Arena). */
+    /** கதைக்களம் (Story Arena); the centre face opened it until 2026-11-30. */
     val onStoryArena: () -> Unit = {},
+    /** Saved tab (2026-11-29): favourites and stories to continue. */
+    val onSaved: () -> Unit = {},
+    /** Centre Tamixa face (2026-11-30): make your own story. */
+    val onCreateStory: () -> Unit = {},
 )
 
 val LocalTwilightNavActions = staticCompositionLocalOf { TwilightNavActions() }
@@ -127,8 +133,8 @@ private object Dock {
     val onActive: Color get() = TwilightPalette.ivory
     val height = 70.dp
     val radius = 35.dp
-    /** Centre Tamixa face button. */
-    val centre = 64.dp
+    /** Centre Tamixa face (the cut-out head, no circle). */
+    val centre = 68.dp
     /** Floating Context Lens button above the dock's right corner. */
     val lensFab = 46.dp
 }
@@ -141,10 +147,10 @@ private data class DockItem(
 )
 
 /**
- * Twilight / Emerald bottom bar (2026-11-28, the user's layout): a floating dark glass dock with a gold edge and three
- * slots: Home, the Tamixa character's face in the centre (raised, gold ring, opens கதைக்களம்), and Stories (the story
- * categories). Profile stays in Home's top-right corner. The active tab gets a gold bar (Emerald) or a maroon-amber pill
- * (Marutham). The bar keeps its onFunAndLearn / onProfile parameters for the classic bar and the shared call sites.
+ * Twilight / Emerald bottom bar: a floating dark glass dock with a gold edge and five slots (2026-11-29, the user's
+ * layout): Home, Saved (favourites and stories to continue), the Tamixa character's face in the centre (raised, opens
+ * கதைக்களம்), Stories (the story categories) and Profile. The active tab gets a gold bar (Emerald) or a maroon-amber
+ * pill (Marutham). The bar keeps its onFunAndLearn parameter for the classic bar and the shared call sites.
  */
 @Composable
 internal fun TwilightBottomBar(
@@ -156,17 +162,21 @@ internal fun TwilightBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val actions = LocalTwilightNavActions.current
-    // Home · Tamixa face · Stories. Slot 1 is the face button, drawn separately; null keeps the slot indices.
+    // Home · Saved · Tamixa face · Stories · Profile. Slot 2 is the face button, drawn separately; null keeps the slot indices.
     val items: List<DockItem?> = listOf(
         DockItem(Icons.Outlined.Home, Icons.Filled.Home, Strings::home, onHome),
+        DockItem(Icons.Outlined.FavoriteBorder, Icons.Filled.Favorite, TwilightStrings::saved, actions.onSaved),
         null,
         DockItem(Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook, Strings::stories, onLibrary),
+        DockItem(Icons.Outlined.Person, Icons.Filled.Person, Strings::profile, onProfile),
     )
-    // -1 = no tab lit (profile, settings, notes and the other screens that draw the bar).
+    // -1 = no tab lit (notes and the other screens that draw the bar).
     val selectedIndex = when (selectedTab) {
         TamixaTab.Home -> 0
-        TamixaTab.Library -> 2
-        TamixaTab.Notes, TamixaTab.FunAndLearn, TamixaTab.Profile, TamixaTab.MyVoiceAndAvatar, TamixaTab.Settings -> -1
+        TamixaTab.Saved -> 1
+        TamixaTab.Library -> 3
+        TamixaTab.Profile, TamixaTab.MyVoiceAndAvatar, TamixaTab.Settings -> 4
+        TamixaTab.Notes, TamixaTab.FunAndLearn -> -1
     }
     val reduceMotion = platformIsReduceMotionEnabled()
     // Each screen draws its own bar, so the pill starts where the previous screen's bar left it and rolls from there.
@@ -242,7 +252,7 @@ internal fun TwilightBottomBar(
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             items.forEachIndexed { index, item ->
                 if (item == null) {
-                    TamixaFaceSlot(onClick = actions.onStoryArena, reduceMotion = reduceMotion, Modifier.width(slot).fillMaxHeight())
+                    TamixaFaceSlot(onClick = actions.onCreateStory, reduceMotion = reduceMotion, Modifier.width(slot).fillMaxHeight())
                 } else {
                     DockSlot(item, selected = index == selectedIndex, Modifier.width(slot).fillMaxHeight())
                 }
@@ -253,12 +263,13 @@ internal fun TwilightBottomBar(
 }
 
 /**
- * Centre slot: the Tamixa character's face (the red-hood character from the launch intro) in a raised circle with a
- * gold ring, gently bobbing (still with reduced motion). Tapping opens கதைக்களம்; TalkBack reads its name.
+ * Centre slot: just the Tamixa character's face, looking straight at the child (the red-hood character from the launch
+ * intro, cut out on a transparent background; no circle or ring, at the user's request on 2026-11-28), peeking up out of
+ * the dock and gently bobbing (still with reduced motion). Tapping opens கதைக்களம்; TalkBack reads its name.
  */
 @Composable
 private fun TamixaFaceSlot(onClick: () -> Unit, reduceMotion: Boolean, modifier: Modifier) {
-    val label = TwilightStrings.wallArenaTitle()
+    val label = TwilightStrings.createTitle()
     val bob = rememberInfiniteTransition(label = "faceBob").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -276,24 +287,16 @@ private fun TamixaFaceSlot(onClick: () -> Unit, reduceMotion: Boolean, modifier:
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier
-                .offset(y = (-16).dp)
+        // Just the face (cut out on a transparent background, looking at the child): no circle, no ring.
+        Image(
+            painterResource(Res.drawable.tamixa_face),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .offset(y = (-14).dp)
                 .graphicsLayer { if (!reduceMotion) translationY = -3.dp.toPx() * bob.value }
-                .size(Dock.centre)
-                .shadow(12.dp, CircleShape, spotColor = Dock.gold)
-                .clip(CircleShape)
-                .background(Dock.glass)
-                .border(3.dp, Brush.linearGradient(listOf(Dock.goldHighlight, Dock.gold)), CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(
-                painterResource(Res.drawable.tamixa_face),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+                .size(Dock.centre),
+        )
     }
 }
 

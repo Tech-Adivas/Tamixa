@@ -254,6 +254,8 @@ fun TamixaNavHost(
                 onClasses = { navController.navigate(Screen.SchoolClasses.route) { launchSingleTop = true } },
                 onFamily = { navController.navigate(Screen.MyFamily.route) { launchSingleTop = true } },
                 onStoryArena = { navController.navigate(Screen.StoryArena.route) { launchSingleTop = true } },
+                onSaved = { navController.navigate(Screen.Favorites.route) { launchSingleTop = true } },
+                onCreateStory = { navController.navigate(Screen.CreatorHub.route) { launchSingleTop = true } },
             )
         },
     ) {
@@ -729,10 +731,11 @@ fun TamixaNavHost(
                 if (!navController.popBackStack()) navController.navigate(Screen.StoryArena.route)
             }
             if (hubArg == Screen.Library.HUB_CATEGORIES) {
-                // வகைகள் (the category grid) was removed at the user's request (2026-11-27): every story now lives in
-                // கதைக்களம், so the bottom-bar tab and any "library" link open that page instead.
+                // வகைகள் (the category grid) was removed at the user's request (2026-11-27). Since 2026-11-30 the
+                // bottom-bar Stories tab and any "library" link open the poster wall of every story (கதைக்களம் stays
+                // reachable from the Home wall).
                 LaunchedEffect(Unit) {
-                    navController.navigate(Screen.StoryArena.route) { popUpTo(Screen.Library.route) { inclusive = true } }
+                    navController.navigate(Screen.StoriesExplore.route) { popUpTo(Screen.Library.route) { inclusive = true } }
                 }
                 return@composable
             }
@@ -1342,11 +1345,13 @@ fun TamixaNavHost(
             LaunchedEffect(Unit) { appAnalytics.trackScreenView("favorites") }
             FavoritesScreen(
                 storyViewModel = storyViewModel,
-                onBack = { navController.popBackStack() },
+                onBack = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } },
                 onStoryClick = { story -> navController.openStory(story) },
                 languageCode = prefLang,
                 apiBaseUrl = apiBaseUrl,
-                onFavoriteRemoved = { id, source -> appAnalytics.trackFavoriteRemove(id, source) }
+                onFavoriteRemoved = { id, source -> appAnalytics.trackFavoriteRemove(id, source) },
+                onNavigateToLibrary = { navController.navigate(Screen.Library.withHub()) },
+                onNavigateToProfile = { navController.navigate(Screen.Profile.route) { launchSingleTop = true } },
             )
         }
         composable(
@@ -1605,6 +1610,141 @@ fun TamixaNavHost(
                 onBack = { navController.popBackStack() },
                 listLayout = StorySelectionListLayout.LibraryPosterGrid,
                 apiBaseUrl = apiBaseUrl,
+            )
+        }
+        composable(Screen.StoriesExplore.route) {
+            val exploreApiBaseUrl: String = koinInject(named("apiBaseUrl"))
+            val exploreStories by storyViewModel.allAgesLibraryStories.collectAsState()
+            val exploreLoading by storyViewModel.libraryLoading.collectAsState()
+            val exploreLang = settingsState.languageCode.ifEmpty { TamixaConstants.DEFAULT_LANGUAGE }
+            LaunchedEffect(exploreLang) { if (exploreStories.isEmpty()) storyViewModel.loadLibraryScreen(exploreLang) }
+            com.tamixa.ui.screen.StoriesExploreScreen(
+                stories = exploreStories,
+                loading = exploreLoading,
+                apiBaseUrl = exploreApiBaseUrl,
+                onOpen = { story -> navController.openStory(story) },
+                onSearch = { navController.navigate(Screen.Search.route) },
+                onNavigateToHome = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } },
+                onNavigateToProfile = { navController.navigate(Screen.Profile.route) { launchSingleTop = true } },
+            )
+        }
+        // Tamixa studio from the Tamixa face (2026-11-30): voices, avatars, make a story, stories you made.
+        composable(Screen.CreatorHub.route) {
+            var voiceCount by remember { mutableStateOf(0) }
+            var avatarCount by remember { mutableStateOf(0) }
+            val myStories by storyViewModel.myStories.collectAsState()
+            LaunchedEffect(Unit) {
+                storyViewModel.loadMyStories()
+                voiceCount = com.tamixa.platform.listLocalVoiceRecordings().size
+                avatarCount = com.tamixa.platform.listLocalAvatarImages().size
+            }
+            com.tamixa.ui.screen.creator.CreatorHubScreen(
+                voiceCount = voiceCount,
+                avatarCount = avatarCount,
+                storyCount = myStories.size,
+                onVoices = { navController.navigate(Screen.StudioVoices.route) },
+                onAvatars = { navController.navigate(Screen.StudioAvatars.route) },
+                onCreateStory = { navController.navigate(Screen.CreateStory.route) },
+                onMyStories = { navController.navigate(Screen.StudioStories.route) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Screen.StudioVoices.route) {
+            val studioMediaSync: com.tamixa.repository.LocalMediaSyncRepository = koinInject()
+            LaunchedEffect(Unit) { voiceViewModel.loadVoiceConsent() }
+            val hasVoiceConsent by voiceViewModel.hasVoiceConsent.collectAsState()
+            val withConsent = com.tamixa.ui.components.rememberVoiceConsentGate(hasVoiceConsent) { voiceViewModel.giveVoiceConsent() }
+            com.tamixa.ui.screen.creator.MyVoicesScreen(
+                canRecord = subscription?.isActive == true || com.tamixa.platform.isLocalVoiceRecordingTestEnabled(),
+                withConsent = withConsent,
+                onUpgrade = { navController.navigate(Screen.Subscription.route) },
+                onSync = {
+                    if (studioMediaSync.syncPending().voiceLimitReached) {
+                        appMessageNotifier.show(Strings.voiceLimitReachedKeepOnPhone())
+                    }
+                    voiceViewModel.loadProfiles()
+                },
+                onDelete = { recording ->
+                    when (studioMediaSync.deleteVoiceRecording(recording)) {
+                        com.tamixa.repository.RecordingDeleteOutcome.DELETED_EVERYWHERE,
+                        com.tamixa.repository.RecordingDeleteOutcome.CLOUD_DELETE_PENDING -> appMessageNotifier.show(Strings.recordingDeleted())
+                        com.tamixa.repository.RecordingDeleteOutcome.IN_USE -> appMessageNotifier.show(Strings.voiceInUseCannotDelete())
+                        else -> appMessageNotifier.showError()
+                    }
+                    voiceViewModel.loadProfiles()
+                },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Screen.StudioAvatars.route) {
+            val studioMediaSync: com.tamixa.repository.LocalMediaSyncRepository = koinInject()
+            com.tamixa.ui.screen.creator.MyAvatarsScreen(
+                canAdd = subscription?.isActive == true || com.tamixa.platform.isLocalVoiceRecordingTestEnabled(),
+                onUpgrade = { navController.navigate(Screen.Subscription.route) },
+                onSync = {
+                    studioMediaSync.syncPending()
+                    avatarViewModel.loadAvatar()
+                },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Screen.StudioStories.route) {
+            val studioApiBaseUrl: String = koinInject(named("apiBaseUrl"))
+            val myStories by storyViewModel.myStories.collectAsState()
+            LaunchedEffect(Unit) { storyViewModel.loadMyStories() }
+            com.tamixa.ui.screen.creator.MyCreatedStoriesScreen(
+                stories = myStories,
+                apiBaseUrl = studioApiBaseUrl,
+                onOpen = { s -> navController.navigate(Screen.AudioPlayer.withId(s.id, TamixaConstants.STORY_SOURCE_GENERATED)) },
+                onCreateNew = { navController.navigate(Screen.CreateStory.route) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Screen.CreateStory.route) {
+            // Make your own story from the Tamixa face (2026-11-30): the existing generator, then straight into the
+            // player; with "your voice, your avatar" the story's voice preference is set to the parent's cloned voice
+            // (and avatar mode when an avatar is uploaded) before the player opens.
+            val createStoryApi: StoryApi = koinInject()
+            val generateState by storyViewModel.generateState.collectAsState()
+            var wantsMyVoice by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                storyViewModel.clearGenerateState()
+                voiceViewModel.loadProfiles()
+                avatarViewModel.loadAvatar()
+            }
+            val myVoiceId = (profilesState as? UiState.Success)?.data?.firstOrNull()?.id
+            val hasAvatar = !avatarUrl.isNullOrBlank()
+            LaunchedEffect(generateState) {
+                val made = (generateState as? UiState.Success<*>)?.data as? com.tamixa.domain.Story ?: return@LaunchedEffect
+                storyViewModel.clearGenerateState()
+                storyViewModel.loadMyStories()
+                subscriptionViewModel.loadSubscription()
+                if (wantsMyVoice && myVoiceId != null) {
+                    runCatching {
+                        createStoryApi.setVoicePreference(
+                            made.id, TamixaConstants.STORY_SOURCE_GENERATED, "cloned:$myVoiceId",
+                            if (hasAvatar) "avatar" else "my_voice",
+                        )
+                    }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                        .onFailure { TamixaLog.w("CreateStory", "Could not set own voice for the new story", it) }
+                }
+                TamixaLog.i("CreateStory", "story made id=${made.id} ownVoice=${wantsMyVoice && myVoiceId != null}")
+                navController.navigate(Screen.AudioPlayer.withId(made.id, TamixaConstants.STORY_SOURCE_GENERATED)) {
+                    popUpTo(Screen.CreateStory.route) { inclusive = true }
+                }
+            }
+            com.tamixa.ui.screen.CreateStoryScreen(
+                generateState = generateState,
+                hasMyVoice = myVoiceId != null,
+                hasAvatar = hasAvatar,
+                onCreate = { choice ->
+                    wantsMyVoice = choice.useMyVoice
+                    storyViewModel.generateStory(choice.request)
+                },
+                onSetUpVoice = { navController.navigate(Screen.StudioVoices.route) },
+                onUpgradeRequired = { navController.navigate(Screen.Subscription.route) },
+                onClearError = { storyViewModel.clearGenerateState() },
+                onBack = { navController.popBackStack() },
             )
         }
         composable(Screen.StoryGeneration.route) {

@@ -295,22 +295,47 @@ fun DashboardScreen(
                             com.tamixa.ui.screen.home.ZoomWallHero(
                                 heroHeight = with(listDensity) { listHeightPx.intValue.toDp() },
                                 onSearch = onNavigateToSearch,
-                                onProfile = onNavigateToProfile,
                                 onOpen = onHomeDestination,
                             )
                         }
+                        // Card Stack promo strip under the wall (2026-11-30): one 16:9 card per kind of story, sliding one by one.
+                        val promoSlides = buildList {
+                            rashomonStories.firstOrNull()?.let { s ->
+                                add(com.tamixa.ui.screen.home.PromoSlide(com.tamixa.ui.strings.Strings.categoryRashomon(), TwilightStrings.promoRashomonTitle(), TwilightStrings.promoRashomonLine(), androidx.compose.ui.graphics.Color(0xFFFF8FB1), s, com.tamixa.ui.screen.home.PromoBanners.rashomon) { onHomeDestination(HomeDestination.Rashomon) })
+                            }
+                            kathaiKeluStories.firstOrNull()?.let { s ->
+                                add(com.tamixa.ui.screen.home.PromoSlide(com.tamixa.ui.strings.Strings.categoryKathaiKelu(), TwilightStrings.promoKathaiKeluTitle(), TwilightStrings.promoKathaiKeluLine(), androidx.compose.ui.graphics.Color(0xFFFFE08A), s, com.tamixa.ui.screen.home.PromoBanners.kathaiKelu) { onHomeDestination(HomeDestination.KathaiKelu) })
+                            }
+                            decisionStories.firstOrNull()?.let { s ->
+                                add(com.tamixa.ui.screen.home.PromoSlide(com.tamixa.ui.strings.Strings.categoryPlayTheStory(), TwilightStrings.promoDecisionTitle(), TwilightStrings.promoDecisionLine(), androidx.compose.ui.graphics.Color(0xFF5FE3C8), s, com.tamixa.ui.screen.home.PromoBanners.decision) { onHomeDestination(HomeDestination.PlayTheStory) })
+                            }
+                            (rashomonStories + kathaiKeluStories + decisionStories + learnStories).maxByOrNull { it.createdAt }?.let { s ->
+                                add(com.tamixa.ui.screen.home.PromoSlide(TwilightStrings.promoNewTag(), s.title?.takeIf { it.isNotBlank() } ?: s.theme, TwilightStrings.promoNewLine(), androidx.compose.ui.graphics.Color(0xFFFFB35C), s, com.tamixa.ui.screen.home.PromoBanners.forNewStory(s.id)) { onStoryClick(s) })
+                            }
+                        }
+                        if (promoSlides.isNotEmpty()) item(key = "hg_promo") {
+                            com.tamixa.ui.screen.home.PromoCardStack(promoSlides, apiBaseUrl)
+                        }
                         // Published stories as 3D cover carousels under the wall (2026-11-27): கதையோடு விளையாடு first, then எதிர் புதிர்.
                         if (learnStories.isNotEmpty()) item(key = "hg_play_row") {
-                            com.tamixa.ui.screen.home.StoryCarouselRow(TwilightStrings.playTheStory(), learnStories, apiBaseUrl, onSeeAll = { onHomeDestination(HomeDestination.LearnWithTamixa) }, onOpen = onStoryClick)
+                            com.tamixa.ui.screen.home.StoryCarouselRow(TwilightStrings.playTheStory(), learnStories, apiBaseUrl, onSeeAll = { onHomeDestination(HomeDestination.LearnWithTamixa) }, onOpen = onStoryClick, style = com.tamixa.ui.screen.home.CarouselStyle.PosterRow)
                         }
                         if (rashomonStories.isNotEmpty()) item(key = "hg_rashomon_row") {
-                            com.tamixa.ui.screen.home.StoryCarouselRow(com.tamixa.ui.strings.Strings.categoryRashomon(), rashomonStories, apiBaseUrl, onSeeAll = { onHomeDestination(HomeDestination.Rashomon) }, onOpen = onStoryClick)
+                            com.tamixa.ui.screen.home.StoryCarouselRow(com.tamixa.ui.strings.Strings.categoryRashomon(), rashomonStories, apiBaseUrl, onSeeAll = { onHomeDestination(HomeDestination.Rashomon) }, onOpen = onStoryClick, style = com.tamixa.ui.screen.home.CarouselStyle.PosterRow)
                         }
                         if (decisionStories.isNotEmpty()) item(key = "hg_decision_row") {
-                            com.tamixa.ui.screen.home.StoryCarouselRow(com.tamixa.ui.strings.Strings.categoryPlayTheStory(), decisionStories, apiBaseUrl, onSeeAll = { onHomeDestination(HomeDestination.PlayTheStory) }, onOpen = onStoryClick)
+                            com.tamixa.ui.screen.home.StoryCarouselRow(
+                                com.tamixa.ui.strings.Strings.categoryPlayTheStory(), decisionStories, apiBaseUrl,
+                                onSeeAll = { onHomeDestination(HomeDestination.PlayTheStory) }, onOpen = onStoryClick,
+                                style = com.tamixa.ui.screen.home.CarouselStyle.PosterRow,
+                            )
                         }
                         if (kathaiKeluStories.isNotEmpty()) item(key = "hg_kathai_kelu_row") {
-                            com.tamixa.ui.screen.home.StoryCarouselRow(com.tamixa.ui.strings.Strings.categoryKathaiKelu(), kathaiKeluStories, apiBaseUrl, onSeeAll = { onHomeDestination(HomeDestination.KathaiKelu) }, onOpen = onStoryClick)
+                            com.tamixa.ui.screen.home.StoryCarouselRow(
+                                com.tamixa.ui.strings.Strings.categoryKathaiKelu(), kathaiKeluStories, apiBaseUrl,
+                                onSeeAll = { onHomeDestination(HomeDestination.KathaiKelu) }, onOpen = onStoryClick,
+                                style = com.tamixa.ui.screen.home.CarouselStyle.PosterRow,
+                            )
                         }
                         return@LazyColumn
                     }

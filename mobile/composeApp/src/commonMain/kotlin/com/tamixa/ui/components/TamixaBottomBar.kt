@@ -62,6 +62,8 @@ enum class TamixaTab {
     Settings,
     /** Notes (Twilight bar only; the classic bar has no Notes tab and shows Home). */
     Notes,
+    /** Saved: favourites and stories to continue (Twilight bar only; the classic bar has no Saved tab and shows Home). */
+    Saved,
 }
 
 /** Bar geometry (approved reference: curved notch that slides to the selected tab). */
@@ -131,7 +133,7 @@ fun TamixaBottomBar(
         TamixaTab.Library -> 0
         TamixaTab.FunAndLearn -> if (showFunAndLearn) 1 else 0
         TamixaTab.Profile, TamixaTab.MyVoiceAndAvatar, TamixaTab.Settings -> profileIndex
-        TamixaTab.Notes -> 0
+        TamixaTab.Notes, TamixaTab.Saved -> 0
     }
     val position = remember { Animatable(BottomBarMemory.lastIndex.toFloat()) }
     LaunchedEffect(selectedIndex) {
