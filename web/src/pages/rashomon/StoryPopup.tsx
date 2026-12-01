@@ -22,6 +22,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { transitionFor, useStageTransition } from "./stageTransition";
 import type { RashomonCharacter, RashomonStory } from "./storyData";
 import { paragraphs, subtitleLines, useLineChars } from "./storyText";
 
@@ -389,6 +390,11 @@ export function StoryTelling({
     ? timeline.scenes
     : [{ start: 0, image }];
   const scene = current(scenes, time) ?? scenes[0];
+  // How the picture changes (stageTransition.ts): the story's one transition, from the next side each time.
+  const { classFor: pictureClass } = useStageTransition(
+    scene.image,
+    transitionFor(story.id),
+  );
   const cue = timeline ? current(timeline.cues, time) : undefined;
   const stageRef = useRef<HTMLDivElement>(null);
   const lineChars = useLineChars(stageRef);
@@ -438,7 +444,7 @@ export function StoryTelling({
             src={sc.image}
             alt=""
             aria-hidden
-            className={sc === scene ? "is-on" : undefined}
+            className={pictureClass(sc.image)}
           />
         ))}
         <div className="rs-stage-top">
@@ -518,9 +524,12 @@ export function Player({
   onTime,
   onEnded,
   onDuration,
+  onFailed,
 }: {
   src?: string;
   autoPlay?: boolean;
+  /** Called when the recording cannot be played. */
+  onFailed?: () => void;
   onPlayingChange?: (playing: boolean) => void;
   /** Called as the recording plays or is moved (seconds). */
   onTime?: (seconds: number) => void;
@@ -580,7 +589,19 @@ export function Player({
         onLoadedMetadata={(e) => {
           setDuration(e.currentTarget.duration);
           onDuration?.(e.currentTarget.duration);
-          if (autoPlay) e.currentTarget.play().catch(() => {});
+          if (autoPlay) {
+            const a = e.currentTarget;
+            // If the browser blocks starting on its own, start at the next tap or key press anywhere.
+            a.play().catch(() => {
+              const start = () => {
+                window.removeEventListener("pointerdown", start, true);
+                window.removeEventListener("keydown", start, true);
+                if (a.isConnected && a.paused) a.play().catch(() => {});
+              };
+              window.addEventListener("pointerdown", start, true);
+              window.addEventListener("keydown", start, true);
+            });
+          }
         }}
         onTimeUpdate={(e) => {
           setTime(e.currentTarget.currentTime);
@@ -592,7 +613,10 @@ export function Player({
           setPlaying(false);
           onEnded?.();
         }}
-        onError={() => setFailed(true)}
+        onError={() => {
+          setFailed(true);
+          onFailed?.();
+        }}
       />
       <input
         type="range"

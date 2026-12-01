@@ -1427,3 +1427,155 @@
     transform: none;
   }
 }
+
+/* How a story's picture changes on the stage, in every story player (stageTransition.ts). Each story keeps one
+   transition all the way through —
+   a soft sweep (st-sweep), a magic circle (st-circle) or a fade out & in (st-fade) — and each change comes from the
+   next side in turn: left, right, top, bottom (st-from-*). The picture before stays underneath (and, for the fade,
+   fades away towards that side first). The slow drift goes on throughout. */
+.rs-stage img.st-before,
+.rs-stage img.st-in {
+  transition: none;
+  animation-duration: 1.4s, 24s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1), ease-in-out;
+  animation-delay: 0s, 0s;
+  animation-iteration-count: 1, infinite;
+  animation-direction: normal, alternate;
+  animation-fill-mode: both, none;
+  /* The change always finishes, even while the story is paused (the drift waits for it to play). */
+  animation-play-state: running, paused;
+}
+
+.rs-stage.is-playing img.st-before,
+.rs-stage.is-playing img.st-in {
+  animation-play-state: running, running;
+}
+
+.rs-stage img.st-before {
+  z-index: 0;
+  /* No change of its own (only the fade has one); "none" keeps the drift in its place in the lists above. */
+  animation-name: none, rs-drift;
+}
+
+.rs-stage img.st-in {
+  z-index: 1;
+  opacity: 1;
+}
+
+/* The side a change comes from: the gradient's direction, the mask's size and travel, and the circle's centre. */
+.rs-stage img.st-from-left {
+  --st-angle: 90deg;
+  --st-size: 300% 100%;
+  --st-from: 100% 0%;
+  --st-to: 0% 0%;
+  --st-at: 0% 50%;
+}
+
+.rs-stage img.st-from-right {
+  --st-angle: 270deg;
+  --st-size: 300% 100%;
+  --st-from: 0% 0%;
+  --st-to: 100% 0%;
+  --st-at: 100% 50%;
+}
+
+.rs-stage img.st-from-top {
+  --st-angle: 180deg;
+  --st-size: 100% 300%;
+  --st-from: 0% 100%;
+  --st-to: 0% 0%;
+  --st-at: 50% 0%;
+}
+
+.rs-stage img.st-from-bottom {
+  --st-angle: 0deg;
+  --st-size: 100% 300%;
+  --st-from: 0% 0%;
+  --st-to: 0% 100%;
+  --st-at: 50% 100%;
+}
+
+/* Soft sweep: the new picture sweeps in from the side with a feathered edge. */
+.rs-stage img.st-in.st-sweep,
+.rs-stage img.st-in.st-fade {
+  -webkit-mask-image: linear-gradient(
+    var(--st-angle),
+    #000 40%,
+    transparent 60%
+  );
+  mask-image: linear-gradient(var(--st-angle), #000 40%, transparent 60%);
+  -webkit-mask-size: var(--st-size);
+  mask-size: var(--st-size);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation-name: st-mask, rs-drift;
+}
+
+/* Magic circle: the new picture opens in a circle from the side. */
+.rs-stage img.st-in.st-circle {
+  animation-name: st-circle, rs-drift;
+}
+
+/* Fade out & in: the picture before fades away towards the side (into the dark stage), then the new one fades in
+   from it, with a wide soft edge. */
+.rs-stage img.st-before.st-fade {
+  -webkit-mask-image: linear-gradient(
+    var(--st-angle),
+    transparent 30%,
+    #000 70%
+  );
+  mask-image: linear-gradient(var(--st-angle), transparent 30%, #000 70%);
+  -webkit-mask-size: var(--st-size);
+  mask-size: var(--st-size);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation-name: st-mask, rs-drift;
+  animation-duration: 0.9s, 24s;
+  animation-timing-function: ease-in, ease-in-out;
+}
+
+.rs-stage img.st-in.st-fade {
+  -webkit-mask-image: linear-gradient(
+    var(--st-angle),
+    #000 30%,
+    transparent 70%
+  );
+  mask-image: linear-gradient(var(--st-angle), #000 30%, transparent 70%);
+  animation-duration: 1s, 24s;
+  animation-delay: 0.7s, 0s;
+  animation-timing-function: ease-out, ease-in-out;
+}
+
+@keyframes st-mask {
+  from {
+    -webkit-mask-position: var(--st-from);
+    mask-position: var(--st-from);
+  }
+  to {
+    -webkit-mask-position: var(--st-to);
+    mask-position: var(--st-to);
+  }
+}
+
+@keyframes st-circle {
+  from {
+    clip-path: circle(0% at var(--st-at));
+  }
+  to {
+    clip-path: circle(135% at var(--st-at));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-stage img.st-before,
+  .rs-stage img.st-in {
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    clip-path: none;
+  }
+
+  .rs-stage img.st-before {
+    opacity: 0;
+  }
+}

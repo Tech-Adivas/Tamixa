@@ -6,18 +6,23 @@
  * 1. a scene is narrated, its pictures changing as it goes;
  * 2. Tamixa's doubt and the narrator's answer, when the scene has them;
  * 3. Tamixa hands over the scene's task (LearnActivity); a wrong try plays her hint and the task stays open;
- * 4. done: her praise, then the next scene;
+ * 4. done: confetti and a star (Celebration) with her praise, then the next scene;
  * at the end, the story's reward message ({count} of {total} tasks right the first time) and "Play again".
- * "Next" skips the rest of a recording. Closes with the close button, Escape or a click outside.
+ * It plays on by itself from line to line (no "Next") and stops only for a task. Closes with the close button,
+ * Escape or a click outside.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronRight, RotateCcw, Sparkles, X } from "lucide-react";
+import { RotateCcw, Sparkles, X } from "lucide-react";
 import { resolveCoverUrl } from "../../lib/api";
 import { Player, TamixaIntro } from "../rashomon/StoryPopup";
 import { subtitleLines, useLineChars } from "../rashomon/storyText";
 import { LearnActivity } from "./LearnActivity";
 import { segmentAudio, type PlaySegment, type PlayStory } from "./playStories";
+import { SpokenLine } from "./SpokenLine";
+import { transitionFor, useStageTransition } from "../rashomon/stageTransition";
+import { StoryLight } from "./StoryLight";
+import { ConfettiBurst, StarAward } from "./Celebration";
 import "../rashomon/rashomon.css";
 import "./playStory.css";
 import "./learnStory.css";
@@ -56,6 +61,9 @@ export function LearnStoryPlayer({
   const [missedThisTask, setMissedThisTask] = useState(false);
   const [firstTry, setFirstTry] = useState(0);
   const [introDone, setIntroDone] = useState(false);
+  // The celebration for a solved task (a new number replays the confetti), and whether its star was earned.
+  const [celebration, setCelebration] = useState(0);
+  const [starEarned, setStarEarned] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const hintAudio = useRef<HTMLAudioElement | null>(null);
 
@@ -138,9 +146,26 @@ export function LearnStoryPlayer({
     setDuration(0);
   }, [mode, step, steps, segs, nextScene]);
 
+  // The story moves on by itself (there is no "Next"): a line with no recording, or one that cannot be played, shows
+  // its words for a reading time and then moves on, so the story never gets stuck.
+  const [failedRun, setFailedRun] = useState<number | null>(null);
+  const silent =
+    introDone &&
+    !task &&
+    mode !== "end" &&
+    (!segmentAudio(line) || failedRun === run);
+  useEffect(() => {
+    if (!silent) return;
+    const words = (line?.text ?? "").split(/\s+/).filter(Boolean).length;
+    const t = window.setTimeout(lineOver, Math.max(3000, words * 450));
+    return () => window.clearTimeout(t);
+  }, [silent, run, line, lineOver]);
+
   const taskDone = () => {
     hintAudio.current?.pause();
     if (!missedThisTask) setFirstTry((n) => n + 1);
+    setStarEarned(!missedThisTask);
+    setCelebration((n) => n + 1);
     const praise = segs[steps[step]]?.activity?.doneSegmentId;
     if (praise && segs[praise]) {
       setMode("praise");
@@ -211,6 +236,13 @@ export function LearnStoryPlayer({
     .replace("{count}", String(firstTry))
     .replace("{total}", String(totalTasks));
 
+  // How the picture changes (stageTransition.ts): the story's one transition, from the next side each time; the
+  // picture before stays underneath meanwhile.
+  const { classFor: pictureClass, before: pictureBefore } = useStageTransition(
+    picture,
+    transitionFor(story.id),
+  );
+
   return createPortal(
     <div className="dh rs-popup-backdrop" onClick={onClose}>
       <div
@@ -280,14 +312,30 @@ export function LearnStoryPlayer({
               ref={stageRef}
               className={`rs-stage is-playing${task ? " lp-stage--task" : ""}`}
             >
+              {pictureBefore ? (
+                <img
+                  key={pictureBefore}
+                  src={pictureBefore}
+                  alt=""
+                  aria-hidden
+                  className={pictureClass(pictureBefore)}
+                />
+              ) : null}
               {picture ? (
                 <img
                   key={picture}
                   src={picture}
                   alt=""
                   aria-hidden
-                  className="is-on"
+                  className={pictureClass(picture)}
                 />
+              ) : null}
+              <StoryLight />
+              {mode === "praise" && celebration > 0 ? (
+                <>
+                  <ConfettiBurst key={`confetti-${celebration}`} />
+                  <StarAward key={`star-${celebration}`} earned={starEarned} />
+                </>
               ) : null}
               <div className="rs-stage-top">
                 <p className="ps-kicker" lang="ta">
@@ -307,34 +355,30 @@ export function LearnStoryPlayer({
                   </p>
                 ) : null}
               </div>
-              {!task ? (
-                <button
-                  type="button"
-                  className="ps-next lp-next"
-                  onClick={lineOver}
-                >
-                  {mode === "praise" ? "Continue" : "Next"}{" "}
-                  <ChevronRight size={18} aria-hidden />
-                </button>
-              ) : null}
               <div className="rs-stage-bottom">
-                {subtitle ? (
-                  <p
-                    key={`line-${subtitle.start}`}
-                    className="rs-subtitle"
-                    lang={story.lang}
-                  >
-                    {subtitle.text}
+                {silent ? (
+                  <p className="lp-silent-line" lang={story.lang}>
+                    {line?.text}
                   </p>
+                ) : subtitle ? (
+                  <SpokenLine
+                    line={subtitle}
+                    time={time}
+                    lang={story.lang}
+                    lineKey={`line-${run}-${subtitle.start}`}
+                  />
                 ) : null}
-                <Player
-                  key={`player-${run}`}
-                  src={segmentAudio(line) ?? undefined}
-                  autoPlay
-                  onEnded={lineOver}
-                  onTime={setTime}
-                  onDuration={setDuration}
-                />
+                {silent ? null : (
+                  <Player
+                    key={`player-${run}`}
+                    src={segmentAudio(line) ?? undefined}
+                    autoPlay
+                    onEnded={lineOver}
+                    onTime={setTime}
+                    onDuration={setDuration}
+                    onFailed={() => setFailedRun(run)}
+                  />
+                )}
               </div>
             </div>
             {task ? (

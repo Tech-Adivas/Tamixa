@@ -52,6 +52,15 @@
   color: var(--dh-gold);
 }
 
+/* A scene's title in a story written in scenes. */
+.en-reader-scene {
+  margin: 22px 0 6px;
+  color: var(--dh-gold-2);
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
 .en-reader-para {
   margin: 0 0 14px;
   color: var(--dh-ink);

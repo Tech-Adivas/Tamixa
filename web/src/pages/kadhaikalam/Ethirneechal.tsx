@@ -180,6 +180,11 @@ function asToldStory(s: EthirneechalStory): RashomonStory {
   };
 }
 
+/** A scene's title in a story written in scenes: a short line on its own that does not end a sentence. */
+function isSceneTitle(p: string) {
+  return p.length <= 40 && !/[.!?…"”']$/.test(p.trim());
+}
+
 /** The pop-up: the picture beside the story (above it on a phone), then the lesson and a question. */
 function StoryReader({
   story,
@@ -248,11 +253,17 @@ function StoryReader({
             <br />
             {story.about}
           </p>
-          {paragraphs(story.text).map((p, i) => (
-            <p key={i} className="en-reader-para">
-              {p}
-            </p>
-          ))}
+          {paragraphs(story.text).map((p, i) =>
+            isSceneTitle(p) ? (
+              <h3 key={i} className="en-reader-scene">
+                {p}
+              </h3>
+            ) : (
+              <p key={i} className="en-reader-para">
+                {p}
+              </p>
+            ),
+          )}
           <aside className="en-reader-box">
             <h3>
               <Lightbulb size={18} aria-hidden /> நாம் கற்றுக்கொள்வது

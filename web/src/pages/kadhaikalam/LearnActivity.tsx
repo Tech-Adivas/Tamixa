@@ -155,9 +155,10 @@ function ChoiceTask({ activity, lang, onDone, onWrong }: Props) {
         <p className="la-note">Find all {right.length} right ones.</p>
       ) : null}
       <div className="la-options">
-        {options.map((o) => (
+        {options.map((o, i) => (
           <button
             key={o.id}
+            style={{ "--i": i } as React.CSSProperties}
             type="button"
             className={`la-option${picked.includes(o.id) ? " is-right" : ""}${shake === o.id ? " is-wrong" : ""}`}
             onClick={() => tap(o)}
