@@ -53,6 +53,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,14 +90,9 @@ import androidx.compose.ui.draw.drawBehind
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.strings.SchoolStrings
 import com.tamixa.ui.strings.TwilightStrings
-import androidx.compose.foundation.Image
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import com.tamixa.composeapp.generated.resources.Res
-import com.tamixa.composeapp.generated.resources.tamixa_face
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * Twilight-only tabs that the shared [TamixaBottomBar] parameters don't cover. Provided once by the nav host, so the
@@ -110,7 +109,7 @@ data class TwilightNavActions(
     val onStoryArena: () -> Unit = {},
     /** Saved tab (2026-11-29): favourites and stories to continue. */
     val onSaved: () -> Unit = {},
-    /** Centre Tamixa face (2026-11-30): make your own story. */
+    /** Centre Tamixa face: the poster wall of every story, in random order (2026-12-01; was the studio on 2026-11-30). */
     val onCreateStory: () -> Unit = {},
 )
 
@@ -133,8 +132,8 @@ private object Dock {
     val onActive: Color get() = TwilightPalette.ivory
     val height = 70.dp
     val radius = 35.dp
-    /** Centre Tamixa face (the cut-out head, no circle). */
-    val centre = 68.dp
+    /** Width of the centre Tamixa head (the logo's leaf-shaped hood; a little wider than its slot). */
+    val centre = 70.dp
     /** Floating Context Lens button above the dock's right corner. */
     val lensFab = 46.dp
 }
@@ -176,7 +175,7 @@ internal fun TwilightBottomBar(
         TamixaTab.Saved -> 1
         TamixaTab.Library -> 3
         TamixaTab.Profile, TamixaTab.MyVoiceAndAvatar, TamixaTab.Settings -> 4
-        TamixaTab.Notes, TamixaTab.FunAndLearn -> -1
+        TamixaTab.Notes, TamixaTab.FunAndLearn, TamixaTab.Explore -> -1
     }
     val reduceMotion = platformIsReduceMotionEnabled()
     // Each screen draws its own bar, so the pill starts where the previous screen's bar left it and rolls from there.
@@ -263,42 +262,50 @@ internal fun TwilightBottomBar(
 }
 
 /**
- * Centre slot: just the Tamixa character's face, looking straight at the child (the red-hood character from the launch
- * intro, cut out on a transparent background; no circle or ring, at the user's request on 2026-11-28), peeking up out of
- * the dock and gently bobbing (still with reduced motion). Tapping opens கதைக்களம்; TalkBack reads its name.
+ * Centre slot: the Tamixa character's head as in the brand logo (2026-12-01), sitting up out of the dock and doing the
+ * "Giggle" loop the user picked (still with reduced motion). A tap makes her hop and turn once, then opens the story
+ * poster wall; TalkBack reads its name.
  */
 @Composable
 private fun TamixaFaceSlot(onClick: () -> Unit, reduceMotion: Boolean, modifier: Modifier) {
-    val label = TwilightStrings.createTitle()
-    val bob = rememberInfiniteTransition(label = "faceBob").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1600), RepeatMode.Reverse),
-        label = "faceBobProgress",
-    )
+    val label = TwilightStrings.exploreFaceLabel()
+    val spin = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
     Box(
         modifier
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 role = Role.Button,
-                onClick = onClick,
+                onClick = {
+                    if (reduceMotion) {
+                        onClick()
+                    } else if (!spin.isRunning) {
+                        scope.launch {
+                            spin.snapTo(0f)
+                            // Open the wall at the top of the hop, so the spin is seen but the tap still feels quick.
+                            launch { delay(TAP_OPEN_DELAY_MS); onClick() }
+                            spin.animateTo(1f, tween(TAP_SPIN_MS))
+                            spin.snapTo(0f)
+                        }
+                    }
+                },
             )
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        // Just the face (cut out on a transparent background, looking at the child): no circle, no ring.
-        Image(
-            painterResource(Res.drawable.tamixa_face),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
+        TamixaHeadMascot(
             modifier = Modifier
-                .offset(y = (-14).dp)
-                .graphicsLayer { if (!reduceMotion) translationY = -3.dp.toPx() * bob.value }
-                .size(Dock.centre),
+                .offset(y = (-22).dp)
+                .requiredSize(Dock.centre, Dock.centre / TAMIXA_HEAD_ASPECT),
+            animate = !reduceMotion,
+            spin = spin.asState(),
         )
     }
 }
+
+private const val TAP_SPIN_MS = 900
+private const val TAP_OPEN_DELAY_MS = 320L
 
 @Composable
 private fun DockSlot(item: DockItem, selected: Boolean, modifier: Modifier) {

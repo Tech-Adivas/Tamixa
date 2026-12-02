@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,7 +49,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tamixa.domain.Story
 import com.tamixa.domain.StoryStatus
-import com.tamixa.repository.RecentPlaybackHydrated
 import com.tamixa.ui.components.StoryCoverImage
 import com.tamixa.ui.components.TamixaBottomBar
 import com.tamixa.ui.components.TamixaChildrenListeningIllustration
@@ -94,21 +92,17 @@ fun FavoritesScreen(
     val favorites by storyViewModel.favorites.collectAsState()
     val favoritesLoading by storyViewModel.favoritesLoading.collectAsState()
     val favoritesError by storyViewModel.favoritesError.collectAsState()
-    val recent by storyViewModel.recentPlaybackWithStories.collectAsState()
-    val recentLoading by storyViewModel.recentPlaybackLoading.collectAsState()
+    // Saved shows the liked (hearted) stories only (user, 2026-12-01: no "continue listening" row, no subtitle).
     LaunchedEffect(languageCode) {
         storyViewModel.loadFavorites(languageCode)
-        storyViewModel.loadRecentPlayback(TamixaConstants.RECENT_PLAYBACK_LIMIT, languageCode)
     }
-    // Finished stories don't belong under "continue".
-    val toContinue = recent.filter { progressOf(it) < 0.97f }
 
     Box(Modifier.fillMaxSize()) {
         ThemedScreenBackground()
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                ThemedPageHeader(title = TwilightStrings.saved(), subtitle = TwilightStrings.savedSubtitle())
+                ThemedPageHeader(title = TwilightStrings.saved())
             },
             bottomBar = {
                 TamixaBottomBar(
@@ -120,12 +114,12 @@ fun FavoritesScreen(
                 )
             },
         ) { padding ->
-            val loading = (favoritesLoading || recentLoading) && favorites.isEmpty() && toContinue.isEmpty()
+            val loading = favoritesLoading && favorites.isEmpty()
             when {
                 loading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = SavedColors.accent)
                 }
-                favoritesError != null && favorites.isEmpty() && toContinue.isEmpty() -> Column(
+                favoritesError != null && favorites.isEmpty() -> Column(
                     Modifier.fillMaxSize().padding(padding).padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
@@ -136,36 +130,13 @@ fun FavoritesScreen(
                         Text(Strings.retry(), color = SavedColors.accent)
                     }
                 }
-                favorites.isEmpty() && toContinue.isEmpty() -> SavedEmptyState(Modifier.padding(padding))
+                favorites.isEmpty() -> SavedEmptyState(Modifier.padding(padding))
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize().padding(padding),
                     contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    if (toContinue.isNotEmpty()) {
-                        item(key = "continue_title") { SectionTitle(TwilightStrings.savedContinueTitle()) }
-                        item(key = "continue_row") {
-                            LazyRow(
-                                contentPadding = PaddingValues(horizontal = 16.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                items(toContinue, key = { "c_${it.dto.storySource}_${it.story.id}" }) { row ->
-                                    ContinueCard(row, apiBaseUrl, onClick = { onStoryClick(row.story) })
-                                }
-                            }
-                        }
-                    }
                     item(key = "fav_title") { SectionTitle(TwilightStrings.savedFavouritesTitle()) }
-                    if (favorites.isEmpty()) {
-                        item(key = "fav_none") {
-                            Text(
-                                TwilightStrings.savedNoFavourites(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = SavedColors.soft,
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                            )
-                        }
-                    }
                     // Two covers per row.
                     items(favorites.chunked(2), key = { pair -> "f_" + pair.joinToString("_") { it.id.toString() } }) { pair ->
                         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -190,15 +161,6 @@ fun FavoritesScreen(
     }
 }
 
-/** Listened share of the story: the server's figure when it has one, else estimated from the reading time. */
-private fun progressOf(row: RecentPlaybackHydrated): Float =
-    row.progressFraction?.takeIf { it in 0f..1f }
-        ?: if (row.story.readingTimeMinutes > 0) {
-            (row.dto.positionSeconds / 60.0 / row.story.readingTimeMinutes).toFloat().coerceIn(0f, 1f)
-        } else {
-            0f
-        }
-
 private fun titleOf(story: Story): String = story.title?.takeIf { it.isNotBlank() } ?: story.theme
 
 @Composable
@@ -213,60 +175,6 @@ private fun SectionTitle(text: String) {
 }
 
 /** A half-heard story: cover with a corner play badge and a gold progress bar; tapping resumes it. */
-@Composable
-private fun ContinueCard(row: RecentPlaybackHydrated, apiBaseUrl: String?, onClick: () -> Unit) {
-    val progress = progressOf(row)
-    val title = titleOf(row.story)
-    val shape = RoundedCornerShape(14.dp)
-    Column(
-        Modifier
-            .width(ContinueCoverWidth)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "$title, ${TwilightStrings.savedPercentDone((progress * 100).toInt())}" },
-    ) {
-        Box(
-            Modifier
-                .width(ContinueCoverWidth)
-                .height(ContinueCoverHeight)
-                .clip(shape)
-                .border(1.dp, SavedColors.accent.copy(alpha = 0.6f), shape),
-        ) {
-            StoryCoverImage(row.story, Modifier.fillMaxSize(), apiBaseUrl = apiBaseUrl, clipPriority = null)
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.7f))),
-            )
-            com.tamixa.ui.screen.home.CornerPlayBadge(Modifier.align(Alignment.TopEnd).padding(8.dp))
-            // Progress bar along the bottom edge.
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 10.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(SavedColors.track),
-            ) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceAtLeast(0.04f)).background(SavedColors.accent))
-            }
-        }
-        Text(
-            title,
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = SavedColors.text,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-        Text(
-            TwilightStrings.savedPercentDone((progress * 100).toInt()),
-            style = MaterialTheme.typography.labelSmall,
-            color = SavedColors.soft,
-        )
-    }
-}
-
 /** A hearted story: portrait cover, title below, and a heart button that removes it. */
 @Composable
 private fun FavouriteCard(story: Story, apiBaseUrl: String?, onClick: () -> Unit, onRemove: () -> Unit, modifier: Modifier) {

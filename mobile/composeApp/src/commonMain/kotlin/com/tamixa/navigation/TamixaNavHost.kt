@@ -255,7 +255,7 @@ fun TamixaNavHost(
                 onFamily = { navController.navigate(Screen.MyFamily.route) { launchSingleTop = true } },
                 onStoryArena = { navController.navigate(Screen.StoryArena.route) { launchSingleTop = true } },
                 onSaved = { navController.navigate(Screen.Favorites.route) { launchSingleTop = true } },
-                onCreateStory = { navController.navigate(Screen.CreatorHub.route) { launchSingleTop = true } },
+                onCreateStory = { navController.navigate(Screen.StoriesExplore.route) { launchSingleTop = true } },
             )
         },
     ) {
@@ -623,8 +623,6 @@ fun TamixaNavHost(
                         HomeDestination.DailyChallenge,
                         -> openFunAndLearn()
                         HomeDestination.Activities -> navController.navigate(Screen.ActivitiesHome.route)
-                        // Home storybook "General Knowledge" page: the World globe quiz.
-                        HomeDestination.GeneralKnowledge -> navController.navigate(Screen.WorldGlobe.route) { launchSingleTop = true }
                         // Today's Thirukkural directly when it is loaded (same as the banner's Read), else Fun & Learn.
                         HomeDestination.Thirukkural ->
                             homeKural?.let { navController.navigate(Screen.DailyItem.withId(it.itemId)) } ?: openFunAndLearn()
@@ -731,11 +729,11 @@ fun TamixaNavHost(
                 if (!navController.popBackStack()) navController.navigate(Screen.StoryArena.route)
             }
             if (hubArg == Screen.Library.HUB_CATEGORIES) {
-                // வகைகள் (the category grid) was removed at the user's request (2026-11-27). Since 2026-11-30 the
-                // bottom-bar Stories tab and any "library" link open the poster wall of every story (கதைக்களம் stays
-                // reachable from the Home wall).
+                // வகைகள் (the category grid) was removed at the user's request (2026-11-27). Since 2026-12-01 the
+                // bottom-bar Stories tab and any "library" link open the Tamixa studio (your voice, your avatar, make a
+                // story, stories you made); the poster wall of every story opens from the Tamixa face.
                 LaunchedEffect(Unit) {
-                    navController.navigate(Screen.StoriesExplore.route) { popUpTo(Screen.Library.route) { inclusive = true } }
+                    navController.navigate(Screen.CreatorHub.route) { popUpTo(Screen.Library.route) { inclusive = true } }
                 }
                 return@composable
             }
@@ -931,7 +929,6 @@ fun TamixaNavHost(
         }
         activitiesGraph(navController)
         discoveryGraph(navController)
-        worldGraph(navController)
         notesGraph(navController)
         familyGraph(navController)
         storyArenaGraph(navController)
@@ -1624,6 +1621,7 @@ fun TamixaNavHost(
                 apiBaseUrl = exploreApiBaseUrl,
                 onOpen = { story -> navController.openStory(story) },
                 onSearch = { navController.navigate(Screen.Search.route) },
+                onNavigateToStories = { navController.navigate(Screen.CreatorHub.route) { launchSingleTop = true } },
                 onNavigateToHome = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } },
                 onNavigateToProfile = { navController.navigate(Screen.Profile.route) { launchSingleTop = true } },
             )
@@ -1647,6 +1645,16 @@ fun TamixaNavHost(
                 onCreateStory = { navController.navigate(Screen.CreateStory.route) },
                 onMyStories = { navController.navigate(Screen.StudioStories.route) },
                 onBack = { navController.popBackStack() },
+                // The bar's Stories tab opens this studio since 2026-12-01.
+                bottomBar = {
+                    com.tamixa.ui.components.TamixaBottomBar(
+                        selectedTab = com.tamixa.ui.components.TamixaTab.Library,
+                        onHome = { navController.navigate(Screen.Dashboard.route) { popUpTo(Screen.Dashboard.route) { inclusive = true } } },
+                        onLibrary = {},
+                        onFunAndLearn = {},
+                        onProfile = { navController.navigate(Screen.Profile.route) { launchSingleTop = true } },
+                    )
+                },
             )
         }
         composable(Screen.StudioVoices.route) {

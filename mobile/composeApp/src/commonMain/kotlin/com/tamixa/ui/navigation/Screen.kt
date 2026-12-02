@@ -201,12 +201,6 @@ sealed class Screen(val route: String) {
     }
     data object MyDiscoveries : Screen("my-discoveries")
 
-    // ---------- General Knowledge → World (globe + continent quiz) ----------
-    data object WorldGlobe : Screen("gk/world")
-    /** One continent's quiz; [continent] is a [com.tamixa.world.Continent.id]. */
-    data object WorldQuiz : Screen("gk/world/{continent}") {
-        fun with(continent: String) = "gk/world/$continent"
-    }
 
     // ---------- Notes tab: typed notes + whiteboard ----------
     data object Notes : Screen("notes")

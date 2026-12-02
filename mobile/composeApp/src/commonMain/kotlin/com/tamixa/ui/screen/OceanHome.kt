@@ -70,7 +70,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tamixa.composeapp.generated.resources.Res
-import com.tamixa.composeapp.generated.resources.tw_ico_gk
 import com.tamixa.composeapp.generated.resources.tw_ico_learn
 import com.tamixa.composeapp.generated.resources.tw_ico_play
 import com.tamixa.composeapp.generated.resources.tw_ico_story
@@ -276,7 +275,6 @@ private val OceanCategories = listOf(
     OceanCategory(TwilightStrings::moralStories, Res.drawable.tw_ico_story, Color(0xFF0091EA), HomeDestination.Tales),
     OceanCategory(TwilightStrings::play, Res.drawable.tw_ico_play, Color(0xFF00B5A6), HomeDestination.PlayTheStory),
     OceanCategory(TwilightStrings::learn, Res.drawable.tw_ico_learn, Color(0xFFFF7A59), HomeDestination.SchoolClasses),
-    OceanCategory(TwilightStrings::generalKnowledge, Res.drawable.tw_ico_gk, Color(0xFFF5A524), HomeDestination.GeneralKnowledge),
 ).filterNot { com.tamixa.ui.SchoolClassesFeature.hides(it.destination) }
 
 /** Soft, slightly uneven blob outline for the category tiles (each tile gets its own wobble). */

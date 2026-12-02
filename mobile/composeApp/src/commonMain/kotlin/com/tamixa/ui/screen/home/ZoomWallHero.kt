@@ -83,7 +83,6 @@ import com.tamixa.composeapp.generated.resources.heritage_obj_family
 import com.tamixa.composeapp.generated.resources.heritage_obj_puppets
 import com.tamixa.composeapp.generated.resources.heritage_obj_rashomon
 import com.tamixa.composeapp.generated.resources.onboarding_voice_hero
-import com.tamixa.composeapp.generated.resources.tw_ico_gk
 import com.tamixa.composeapp.generated.resources.tw_ico_learn
 import com.tamixa.composeapp.generated.resources.wall_poster_01_elephant
 import com.tamixa.composeapp.generated.resources.wall_poster_02_peacock
@@ -126,7 +125,7 @@ import com.tamixa.ui.screen.home.ZoomWallLayout as L
  * frame. With reduced motion the wall stands still and the first feature's scene simply shows.
  */
 
-internal enum class WallScene { Avatar, Voice, Family, Rashomon, Arena, Learn, World, Songs }
+internal enum class WallScene { Avatar, Voice, Family, Rashomon, Arena, Learn, Songs }
 
 internal class WallFeature(
     val art: DrawableResource,
@@ -148,7 +147,6 @@ internal val wallFeatures = listOf(
     WallFeature(Res.drawable.heritage_obj_rashomon, false, Color(0xFF7A1F4A), TwilightStrings::wallRashomonTag, TwilightStrings::wallRashomonTitle, TwilightStrings::wallRashomonLine, HomeDestination.Rashomon, WallScene.Rashomon),
     WallFeature(Res.drawable.heritage_obj_puppets, false, Color(0xFF0F7A5C), TwilightStrings::wallArenaTitle, TwilightStrings::wallArenaTitle, TwilightStrings::wallArenaLine, HomeDestination.StoryArena, WallScene.Arena),
     WallFeature(Res.drawable.tw_ico_learn, false, Color(0xFFB23A48), TwilightStrings::wallLearnTitle, TwilightStrings::wallLearnTitle, TwilightStrings::wallLearnLine, HomeDestination.SchoolClasses, WallScene.Learn),
-    WallFeature(Res.drawable.tw_ico_gk, false, Color(0xFF2C6FB8), TwilightStrings::wallWorldTitle, TwilightStrings::wallWorldTitle, TwilightStrings::wallWorldLine, HomeDestination.GeneralKnowledge, WallScene.World),
     WallFeature(Res.drawable.az_rhymes, false, Color(0xFFC2410C), TwilightStrings::wallSongsTitle, TwilightStrings::wallSongsTitle, TwilightStrings::wallSongsLine, HomeDestination.Rhymes, WallScene.Songs),
 )
 
@@ -470,7 +468,6 @@ private fun FeatureScene(f: WallFeature, clock: State<Float>, sceneHeight: Dp, m
                 WallScene.Rashomon -> RashomonScene(clock, f.art, f.color)
                 WallScene.Arena -> ArenaScene(clock, f.art, f.color)
                 WallScene.Learn -> LearnScene(clock, f.art, f.color)
-                WallScene.World -> WorldScene(clock, f.art, f.color)
                 WallScene.Songs -> SongsScene(clock, f.art, f.color)
             }
         }

@@ -85,6 +85,10 @@ fun isThiraiyattamGraph(graph: JsonObject?): Boolean =
 fun isKathaiKeluGraph(graph: JsonObject?): Boolean =
     isPlayTheStoryGraph(graph) && (graph?.get("storyStyle") as? JsonPrimitive)?.contentOrNull?.trim() == StoryStyle.KATHAI_KELU
 
+/** The story's genre key set in Admin (e.g. "magic"), or null; used for கதை கேளு stories (2026-12-01). */
+fun storyGenreOf(graph: JsonObject?): String? =
+    (graph?.get("genre") as? JsonPrimitive)?.contentOrNull?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+
 val InteractiveStoryGraph.isRashomon: Boolean get() = isPlayTheStory && storyStyle?.trim() == StoryStyle.RASHOMON
 
 /** Learn with Tamixa lessons start from the first scene every time they are opened, with all activities again. */

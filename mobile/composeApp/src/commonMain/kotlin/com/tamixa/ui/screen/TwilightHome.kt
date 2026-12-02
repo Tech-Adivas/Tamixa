@@ -249,7 +249,6 @@ internal fun GoldButton(text: String, icon: ImageVector, onClick: () -> Unit, mo
 internal fun TwilightCategoryBook(onOpen: (HomeDestination) -> Unit) {
     val categories = listOf(
         BookPageSpec(TwilightStrings.bookEducation(), TwilightStrings.bookEducationSub(), TwilightStrings.bookEducationAction(), Res.drawable.tw_featured_magic_book, tabIcon = Icons.Filled.School, tabColor = Color(0xFF2E5AA8)) to HomeDestination.SchoolClasses,
-        BookPageSpec(TwilightStrings.bookKnowledge(), TwilightStrings.bookKnowledgeSub(), TwilightStrings.bookKnowledgeAction(), Res.drawable.tw_featured_solar_system, tabIcon = Icons.Filled.Public, tabColor = Color(0xFF1F7A6D)) to HomeDestination.GeneralKnowledge,
         BookPageSpec(TwilightStrings.bookStories(), TwilightStrings.bookStoriesSub(), TwilightStrings.bookStoriesAction(), Res.drawable.tw_theme_folktales, tabIcon = Icons.Filled.AutoStories, tabColor = Color(0xFFB8641E)) to HomeDestination.StoryCategories,
         BookPageSpec(TwilightStrings.bookPlay(), TwilightStrings.bookPlaySub(), TwilightStrings.bookPlayAction(), Res.drawable.tw_hero_open_world, tabIcon = Icons.Filled.SportsEsports, tabColor = Color(0xFF6A3FA0)) to HomeDestination.PlayTheStory,
         BookPageSpec(TwilightStrings.bookQuiz(), TwilightStrings.bookQuizSub(), TwilightStrings.bookQuizAction(), Res.drawable.tw_featured_clever_elephant, tabIcon = Icons.Filled.Quiz, tabColor = Color(0xFF3C7A2E)) to HomeDestination.DailyChallenge,

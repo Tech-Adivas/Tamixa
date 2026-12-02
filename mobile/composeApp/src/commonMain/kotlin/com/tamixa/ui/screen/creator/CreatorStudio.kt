@@ -93,12 +93,18 @@ private const val TAG = "CreatorStudio"
 // ---------------------------------------------------------------- shared look
 
 @Composable
-private fun StudioScaffold(title: String, subtitle: String?, onBack: () -> Unit, content: @Composable () -> Unit) {
+private fun StudioScaffold(
+    title: String,
+    subtitle: String?,
+    onBack: () -> Unit,
+    bottomBar: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(TwilightPalette.navy, TwilightPalette.night)))) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp).padding(bottom = 28.dp),
+                .padding(horizontal = 18.dp).padding(bottom = if (bottomBar != null) 110.dp else 28.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)) {
                 IconButton(onClick = onBack) {
@@ -118,6 +124,7 @@ private fun StudioScaffold(title: String, subtitle: String?, onBack: () -> Unit,
             Spacer(Modifier.height(10.dp))
             content()
         }
+        if (bottomBar != null) Box(Modifier.align(Alignment.BottomCenter)) { bottomBar() }
     }
 }
 
@@ -174,8 +181,9 @@ fun CreatorHubScreen(
     onCreateStory: () -> Unit,
     onMyStories: () -> Unit,
     onBack: () -> Unit,
+    bottomBar: (@Composable () -> Unit)? = null,
 ) {
-    StudioScaffold(TwilightStrings.studioTitle(), null, onBack) {
+    StudioScaffold(TwilightStrings.studioTitle(), null, onBack, bottomBar) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Image(painterResource(Res.drawable.tamixa_face), contentDescription = null, modifier = Modifier.size(84.dp))
             Text(

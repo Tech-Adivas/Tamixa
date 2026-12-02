@@ -22,7 +22,6 @@ object TwilightStrings {
     fun heroQuestion() = t("இன்று ஒரு புதிய கதை கேட்போமா?", "Shall we hear a new story today?", hi = "आज एक नई कहानी सुनें?", te = "ఈ రోజు ఒక కొత్త కథ విందామా?", kn = "ಇಂದು ಒಂದು ಹೊಸ ಕಥೆ ಕೇಳೋಣವೇ?", ml = "ഇന്ന് ഒരു പുതിയ കഥ കേൾക്കാമോ?")
     fun searchHint() = t("கதைகள், பாடங்கள் தேடு…", "Search stories and lessons…", hi = "कहानियाँ, पाठ खोजो…", te = "కథలు, పాఠాలు వెతుకు…", kn = "ಕಥೆಗಳು, ಪಾಠಗಳನ್ನು ಹುಡುಕು…", ml = "കഥകൾ, പാഠങ്ങൾ തിരയൂ…")
     fun featuredStories() = t("கதைக்களம்", "Featured Stories", hi = "खास कहानियाँ", te = "ప్రత్యేక కథలు", kn = "ವಿಶೇಷ ಕಥೆಗಳು", ml = "പ്രത്യേക കഥകൾ")
-    fun generalKnowledge() = t("பொது அறிவு", "General Knowledge", hi = "सामान्य ज्ञान", te = "సాధారణ జ్ఞానం", kn = "ಸಾಮಾನ್ಯ ಜ್ಞಾನ", ml = "പൊതുവിജ്ഞാനം")
     fun starJourney() = t("இன்றைய நட்சத்திரப் பயணம்", "Today's Star Journey", hi = "आज की तारा यात्रा", te = "ఈ రోజు నక్షత్ర ప్రయాణం", kn = "ಇಂದಿನ ನಕ್ಷತ್ರ ಪಯಣ", ml = "ഇന്നത്തെ നക്ഷത്രയാത്ര")
 
     // Sections
@@ -97,9 +96,6 @@ object TwilightStrings {
     fun bookEducation() = t("கல்வி", "Learning", hi = "शिक्षा", te = "విద్య", kn = "ಶಿಕ್ಷಣ", ml = "പഠനം")
     fun bookEducationSub() = t("விளையாடிக் கற்போம்!", "Let's learn by playing!")
     fun bookEducationAction() = t("கற்போம்", "Learn", hi = "सीखो", te = "నేర్చుకో", kn = "ಕಲಿ", ml = "പഠിക്കൂ")
-    fun bookKnowledge() = t("பொது அறிவு", "General Knowledge", hi = "सामान्य ज्ञान", te = "సాధారణ జ్ఞానం", kn = "ಸಾಮಾನ್ಯ ಜ್ಞಾನ", ml = "പൊതുവിജ്ഞാനം")
-    fun bookKnowledgeSub() = t("உலகத்தை அறிந்து கொள்வோம்!", "Let's get to know the world!")
-    fun bookKnowledgeAction() = t("ஆராயலாம்", "Explore")
     fun bookStories() = t("கதைகள்", "Stories", hi = "कहानियाँ", te = "కథలు", kn = "ಕಥೆಗಳು", ml = "കഥകൾ")
     fun bookStoriesSub() = t("கதைகளின் உலகில் பயணிப்போம்!", "Let's travel into the world of stories!")
     fun bookStoriesAction() = t("கதைகள் கேட்கலாம்", "Listen to stories")
@@ -129,8 +125,6 @@ object TwilightStrings {
     fun storyArenaSub() = t("கதையை எப்படி ரசிக்க வேண்டும்? தேர்ந்தெடு!", "Pick how you want to enjoy a story!")
     fun storyArenaPlaySub() = t("படிவம் நிரப்பு, போன் செய்… கதையில் நீயே செய்து பார்!", "Fill a form, make a call… try it yourself in the story!")
     fun cardStoriesText() = t("மருத மக்களின் குரல்கள், பார்வைகள், வாழ்க்கை அனுபவங்களைக் கேள்.", "Hear real voices, diverse viewpoints, and lived experiences from the people of Marutham.")
-    fun cardLens() = t("கேள்வி லென்ஸ்", "Context Lens")
-    fun cardLensText() = t("\"ஏன்\" என்று ஆழமாகத் தேடு: தரவு, வரலாறு, உலக அறிவு.", "Dig deeper into the \"why\": explore data, history, systems, and real-world context.")
     fun cardFamily() = t("குடும்ப வட்டம்", "Family Circle")
     fun cardFamilyText() = t("தலைமுறைகள் சேர்ந்து ஆராய்ந்து, பேசி, கற்போம்.", "Explore, discuss, and learn together across generations.")
 
@@ -163,13 +157,9 @@ object TwilightStrings {
     fun wallRashomonLine() = t("ஒரே கதை, மூன்று கண்கள்", "One story, three points of view")
     // Saved tab (2026-11-29): favourites and stories to continue.
     fun saved() = t("சேமிப்பு", "Saved", hi = "सहेजे", te = "సేవ్", kn = "ಉಳಿಸಿದವು", ml = "സേവ്")
-    fun savedSubtitle() = t("நீங்க விரும்பின கதைகள், பாதியில நின்ன கதைகள்", "Stories you love and stories to finish")
-    fun savedContinueTitle() = t("தொடர்ந்து கேளுங்க", "Continue listening")
-    fun savedFavouritesTitle() = t("பிடித்த கதைகள்", "Favourite stories")
-    fun savedEmptyTitle() = t("இன்னும் எதுவும் சேமிக்கல", "Nothing saved yet")
-    fun savedEmptyHint() = t("கதையில ♥ தட்டினா இங்க வரும். பாதியில நிறுத்தின கதைகளும் இங்கயே இருக்கும்.", "Tap ♥ on a story to keep it here. Stories you stop halfway wait here too.")
-    fun savedNoFavourites() = t("கதையில ♥ தட்டி இங்க சேர்க்கலாம்.", "Tap ♥ on a story to add it here.")
-    fun savedPercentDone(percent: Int) = t("$percent% கேட்டாச்சு", "$percent% done")
+    fun savedFavouritesTitle() = t("பிடிச்ச கதைகள்", "Liked stories")
+    fun savedEmptyTitle() = t("இன்னும் பிடிச்ச கதை இல்ல", "No liked stories yet")
+    fun savedEmptyHint() = t("கதையில ♥ தட்டினா, அது இங்க வந்துடும்.", "Tap ♥ on a story and it will appear here.")
 
     // Home promo strip (Card Stack, 2026-11-30)
     fun promoTitle() = t("உங்களுக்காக", "For you")
@@ -185,10 +175,19 @@ object TwilightStrings {
 
     // Stories tab poster wall (2026-11-30)
     fun exploreAll() = t("எல்லாம்", "All")
+    fun exploreFaceLabel() = t("எல்லாக் கதைகளும்", "All stories")
     fun exploreSearchHint() = t("கதையைத் தேடுங்க…", "Search stories…")
     fun exploreMinutes(m: Int) = t("$m நிமி", "$m min")
     fun exploreLearnTag() = t("கற்போம்", "Learn")
     fun exploreOtherTag() = t("கதை", "Story")
+
+    // கதை கேளு genres (short: they sit in a small tag on the story poster).
+    fun genreMagic() = t("மந்திரம்", "Magic")
+    fun genreAdventure() = t("சாகசம்", "Adventure")
+    fun genreMystery() = t("மர்மம்", "Mystery")
+    fun genreNature() = t("இயற்கை", "Nature")
+    fun genreFunny() = t("சிரிப்பு", "Funny")
+    fun genreScience() = t("அறிவியல்", "Science")
     fun exploreEmpty() = t("இங்க இன்னும் கதை இல்ல.", "No stories here yet.")
 
     // Tamixa studio (Tamixa face, 2026-11-30)
@@ -265,8 +264,6 @@ object TwilightStrings {
     fun wallArenaLine() = t("4 விதமான கதை அனுபவங்கள்", "4 kinds of story adventures")
     fun wallLearnTitle() = t("கற்போம்", "Let's learn")
     fun wallLearnLine() = t("அ முதல் A–Z வரை", "From அ to A–Z")
-    fun wallWorldTitle() = t("உலக அறிவு", "World knowledge")
-    fun wallWorldLine() = t("பூமியைச் சுற்றிப் பார்", "Spin the globe and explore")
     fun wallSongsTitle() = t("பாடல்கள்", "Songs")
     fun wallSongsLine() = t("பாடி ஆடி மகிழ்", "Sing and dance along")
     fun wallVoiceListening() = t("பேசுங்கள்… குரலைக் கேட்கிறது", "Speak… listening to your voice")

@@ -287,13 +287,6 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         context.dataStore.edit { prefs -> prefs[DISCOVERY_DATA_KEY] = value }
     }
 
-    override suspend fun getWorldQuizProgress(): String =
-        context.dataStore.data.first()[WORLD_QUIZ_PROGRESS_KEY].orEmpty()
-
-    override suspend fun setWorldQuizProgress(value: String) {
-        context.dataStore.edit { prefs -> prefs[WORLD_QUIZ_PROGRESS_KEY] = value }
-    }
-
     override suspend fun getNotesData(): String =
         context.dataStore.data.first()[NOTES_DATA_KEY].orEmpty()
 
@@ -303,7 +296,6 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
 
     companion object {
         private val NOTES_DATA_KEY = stringPreferencesKey("notes_data")
-        private val WORLD_QUIZ_PROGRESS_KEY = stringPreferencesKey("world_quiz_progress")
         private val DISCOVERY_DATA_KEY = stringPreferencesKey("do_you_know_data")
         private val ACTIVITIES_DATA_KEY = stringPreferencesKey("activities_data")
         private val ABACUS_PROGRESS_KEY = stringPreferencesKey("abacus_progress")

@@ -64,6 +64,8 @@ enum class TamixaTab {
     Notes,
     /** Saved: favourites and stories to continue (Twilight bar only; the classic bar has no Saved tab and shows Home). */
     Saved,
+    /** Poster wall of every story, opened from the Tamixa face (2026-12-01); no side tab is highlighted. */
+    Explore,
 }
 
 /** Bar geometry (approved reference: curved notch that slides to the selected tab). */
@@ -133,7 +135,7 @@ fun TamixaBottomBar(
         TamixaTab.Library -> 0
         TamixaTab.FunAndLearn -> if (showFunAndLearn) 1 else 0
         TamixaTab.Profile, TamixaTab.MyVoiceAndAvatar, TamixaTab.Settings -> profileIndex
-        TamixaTab.Notes, TamixaTab.Saved -> 0
+        TamixaTab.Notes, TamixaTab.Saved, TamixaTab.Explore -> 0
     }
     val position = remember { Animatable(BottomBarMemory.lastIndex.toFloat()) }
     LaunchedEffect(selectedIndex) {

@@ -65,7 +65,6 @@ import androidx.compose.ui.unit.sp
 import com.tamixa.composeapp.generated.resources.Res
 import com.tamixa.composeapp.generated.resources.marutham_card_family
 import com.tamixa.composeapp.generated.resources.marutham_card_immersive
-import com.tamixa.composeapp.generated.resources.marutham_card_lens
 import com.tamixa.composeapp.generated.resources.marutham_card_stories
 import com.tamixa.composeapp.generated.resources.marutham_scene
 import com.tamixa.composeapp.generated.resources.marutham_scroll
@@ -296,7 +295,6 @@ private data class MaruthamCard(
 private val maruthamCards = listOf(
     MaruthamCard(TwilightStrings::cardImmersive, TwilightStrings::cardImmersiveText, Icons.Outlined.Visibility, Res.drawable.marutham_card_immersive, amber = false, HomeDestination.OpenWorld),
     MaruthamCard(TwilightStrings::cardStories, TwilightStrings::cardStoriesText, Icons.AutoMirrored.Outlined.MenuBook, Res.drawable.marutham_card_stories, amber = true, HomeDestination.StoryCategories),
-    MaruthamCard(TwilightStrings::cardLens, TwilightStrings::cardLensText, Icons.Outlined.Search, Res.drawable.marutham_card_lens, amber = false, HomeDestination.GeneralKnowledge),
     MaruthamCard(TwilightStrings::cardFamily, TwilightStrings::cardFamilyText, Icons.Outlined.Groups, Res.drawable.marutham_card_family, amber = true, null),
 )
 

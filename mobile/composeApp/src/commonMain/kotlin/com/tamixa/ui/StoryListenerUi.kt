@@ -70,6 +70,28 @@ fun isDecisionStory(story: Story): Boolean =
 fun isKathaiKeluStory(story: Story): Boolean =
     isInteractivePracticeLibraryStory(story) && com.tamixa.ui.edu.isKathaiKeluGraph(story.interactiveGraph)
 
+/**
+ * Genres of கதை கேளு stories (2026-12-01), stored as "genre" in the story graph by Admin. The key is what Admin
+ * saves; [accent] colours the small tag on the story poster.
+ */
+enum class KathaiKeluGenre(val key: String, val label: () -> String, val accent: androidx.compose.ui.graphics.Color) {
+    Magic("magic", { com.tamixa.ui.strings.TwilightStrings.genreMagic() }, androidx.compose.ui.graphics.Color(0xFFD8B4FE)),
+    Adventure("adventure", { com.tamixa.ui.strings.TwilightStrings.genreAdventure() }, androidx.compose.ui.graphics.Color(0xFFFF9E7A)),
+    Mystery("mystery", { com.tamixa.ui.strings.TwilightStrings.genreMystery() }, androidx.compose.ui.graphics.Color(0xFF8FD3FF)),
+    Nature("nature", { com.tamixa.ui.strings.TwilightStrings.genreNature() }, androidx.compose.ui.graphics.Color(0xFF9BE38A)),
+    Funny("funny", { com.tamixa.ui.strings.TwilightStrings.genreFunny() }, androidx.compose.ui.graphics.Color(0xFFFFE08A)),
+    Science("science", { com.tamixa.ui.strings.TwilightStrings.genreScience() }, androidx.compose.ui.graphics.Color(0xFF7FE0E0)),
+    ;
+
+    companion object {
+        fun of(key: String?): KathaiKeluGenre? = entries.firstOrNull { it.key == key }
+    }
+}
+
+/** The genre of a கதை கேளு story, or null when it has none (or is another kind of story). */
+fun kathaiKeluGenreOf(story: Story): KathaiKeluGenre? =
+    if (isKathaiKeluStory(story)) KathaiKeluGenre.of(com.tamixa.ui.edu.storyGenreOf(story.interactiveGraph)) else null
+
 /** திரையாட்டம்: its own கதைக்களம் category (stories marked storyStyle "thiraiyattam"). */
 fun isThiraiyattamStory(story: Story): Boolean =
     isInteractivePracticeLibraryStory(story) && com.tamixa.ui.edu.isThiraiyattamGraph(story.interactiveGraph)

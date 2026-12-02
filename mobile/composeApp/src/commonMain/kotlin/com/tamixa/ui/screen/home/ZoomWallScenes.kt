@@ -420,38 +420,6 @@ internal fun LearnScene(clock: State<Float>, art: DrawableResource, color: Color
     }
 }
 
-/** உலக அறிவு: the globe floats and turns while a little plane circles it and map pins pop up one after another. */
-@Composable
-internal fun WorldScene(clock: State<Float>, art: DrawableResource, color: Color, modifier: Modifier = Modifier) {
-    val obj = painterResource(art)
-    Canvas(modifier.fillMaxSize()) {
-        val t = clock.value
-        val sx = size.width / 320f
-        objectStage(t, color, sx)
-        val c = Offset(size.width / 2f, size.height * 0.45f + sin(t * 1.7f) * 7f * sx)
-        val orbit = Rect(Offset(c.x - 135f * sx, c.y - 38f * sx), Size(270f * sx, 76f * sx))
-        drawOval(Color(0xFF5FF6E0).copy(alpha = 0.55f), orbit.topLeft, orbit.size, style = Stroke(2f * sx, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f * sx, 6f * sx), -t * 30f * sx)))
-        val a = t * 1.3f
-        val plane = Offset(c.x + cos(a) * 135f * sx, c.y + sin(a) * 38f * sx)
-        val behind = sin(a) < 0f
-        if (behind) drawCircle(GoldPale, 5f * sx, plane)
-        rotate(sin(t * 0.5f) * 8f, pivot = c) { image(obj, Rect(c, 105f * sx)) }
-        val pins = listOf(Offset(-40f, -30f), Offset(30f, -50f), Offset(45f, 20f), Offset(-20f, 40f))
-        pins.forEachIndexed { k, o ->
-            val q = (t / 3.2f + k * 0.25f) % 1f
-            val s = smooth(0f, 0.12f, q) * (1f - smooth(0.8f, 1f, q))
-            if (s > 0.01f) {
-                val p = c + Offset(o.x * sx, o.y * sx - 10f * sx * s)
-                drawLine(Color(0xFFE2475E), p, p + Offset(0f, 12f * sx * s), 3f * sx * s, cap = StrokeCap.Round)
-                drawCircle(Color(0xFFE2475E), 7f * sx * s, p)
-                drawCircle(Color.White, 2.5f * sx * s, p)
-            }
-        }
-        if (!behind) drawCircle(Brush.radialGradient(listOf(Color.White, Gold, Color.Transparent), center = plane, radius = 12f * sx), 12f * sx, plane)
-        twinkles(t, 8, sx)
-    }
-}
-
 /** பாடல்கள்: notes float up, an equaliser dances and the rhyme's words light up one by one like karaoke. */
 @Composable
 internal fun SongsScene(clock: State<Float>, art: DrawableResource, color: Color, modifier: Modifier = Modifier) {

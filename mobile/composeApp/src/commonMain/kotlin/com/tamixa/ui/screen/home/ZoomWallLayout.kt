@@ -6,7 +6,7 @@ import kotlin.math.sin
 /**
  * Pure layout and timing maths for the "Zoom From Wall" Emerald home hero (gallery design 106, approved 2026-11-27).
  *
- * The hero shows a slanted wall of story covers that keeps scrolling. Eight feature posters live inside the wall. On a
+ * The hero shows a slanted wall of story covers that keeps scrolling. Seven feature posters live inside the wall. On a
  * feature's turn its poster zooms out of the wall into the big card; when the next feature comes, the card flies back
  * and lands exactly in one of its own (still moving) posters. Everything here is in dp and seconds so the composable
  * can convert once and the maths stays unit-testable.
@@ -20,7 +20,7 @@ internal object ZoomWallLayout {
     const val GAP = 8f
     const val ROW_PITCH = 128f
     const val SLANT_DEG = -10f
-    const val FEATURE_COUNT = 8
+    const val FEATURE_COUNT = 7
 
     /** How long each feature stays in front, and the two flight lengths (seconds). */
     const val HOLD_SECONDS = 3.6f
@@ -36,7 +36,7 @@ internal object ZoomWallLayout {
     fun rowPeriod(row: Int): Float = 46f + row * 7f
 
     fun isFeatureSlot(index: Int): Boolean = index % ITEMS_PER_ROW % 3 == 1
-    /** Feature slots are numbered across the wall (3 per row), so all eight features get posters in every copy. */
+    /** Feature slots are numbered across the wall (3 per row), so every feature gets posters in every copy. */
     fun featureAt(row: Int, index: Int): Int = (row * 3 + (index % ITEMS_PER_ROW) / 3) % FEATURE_COUNT
     fun storyAt(row: Int, index: Int): Int = row * 5 + index % ITEMS_PER_ROW
 

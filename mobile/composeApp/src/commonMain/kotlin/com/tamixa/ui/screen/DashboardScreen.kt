@@ -130,8 +130,6 @@ enum class HomeDestination {
     StoryCategories,
     Tangram, Abacus,
     DailyDiscovery, DailyChallenge, Notifications, ListeningHistory, AllCategories, AllGames,
-    /** Home storybook "General Knowledge" page: GK → World (spin the globe, quiz per continent). */
-    GeneralKnowledge,
     /** Tamixa Open World (Godot game); a coming-soon screen until the game is in the app. */
     OpenWorld,
     /** Home "Family Circle": the My Family hub (voice, avatar, moral stories, Play the Story). */

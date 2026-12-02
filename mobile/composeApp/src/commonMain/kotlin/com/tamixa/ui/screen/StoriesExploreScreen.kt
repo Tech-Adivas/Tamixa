@@ -71,8 +71,8 @@ import com.tamixa.ui.theme.TwilightPalette
 import kotlin.math.roundToInt
 
 /*
- * Stories tab as a "poster wall" (Pinterest-style gallery design B, picked 2026-11-30): every published story in two
- * staggered columns, newest first. Longer stories get taller cards (6 min → shortest, 16 min → tallest), the title and
+ * "Poster wall" of every published story (Pinterest-style gallery design B, picked 2026-11-30), opened from the Tamixa
+ * face since 2026-12-01: two staggered columns in random order. Longer stories get taller cards (6 min → shortest, 16 min → tallest), the title and
  * a coloured kind tag sit on the cover, the length in the corner. Chips filter by kind; cards rise in as they appear.
  */
 
@@ -121,17 +121,20 @@ fun StoriesExploreScreen(
     apiBaseUrl: String?,
     onOpen: (Story) -> Unit,
     onSearch: () -> Unit,
+    onNavigateToStories: () -> Unit,
     onNavigateToHome: () -> Unit,
     onNavigateToProfile: () -> Unit,
 ) {
     var filterIndex by rememberSaveable { mutableStateOf(0) }
     val newestFirst = remember(stories) { stories.sortedByDescending { it.id } }
+    // Random order each time the wall opens (user, 2026-12-01); the புதுசு chip still shows the newest.
+    val shuffled = remember(stories) { stories.shuffled() }
     val filter = FILTERS[filterIndex]
     val shown = remember(newestFirst, filterIndex) {
         when {
             filter.newest -> newestFirst.take(NEWEST_COUNT)
-            filter.kind != null -> newestFirst.filter { kindOf(it) == filter.kind }
-            else -> newestFirst
+            filter.kind != null -> shuffled.filter { kindOf(it) == filter.kind }
+            else -> shuffled
         }
     }
 
@@ -173,9 +176,9 @@ fun StoriesExploreScreen(
             },
             bottomBar = {
                 TamixaBottomBar(
-                    selectedTab = TamixaTab.Library,
+                    selectedTab = TamixaTab.Explore,
                     onHome = onNavigateToHome,
-                    onLibrary = {},
+                    onLibrary = onNavigateToStories,
                     onFunAndLearn = {},
                     onProfile = onNavigateToProfile,
                 )
@@ -228,6 +231,10 @@ private fun ExploreChip(label: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 private fun PosterCard(story: Story, apiBaseUrl: String?, index: Int, onClick: () -> Unit) {
     val kind = kindOf(story)
+    // கதை கேளு posters show their genre (மந்திரம், சாகசம், …) instead of "கதை கேளு" when Admin has set one.
+    val genre = com.tamixa.ui.kathaiKeluGenreOf(story)
+    val tagLabel = genre?.label?.invoke() ?: kind.label()
+    val tagColour = genre?.accent ?: kind.accent
     val title = story.title?.takeIf { it.isNotBlank() } ?: story.theme
     val minutes = story.readingTimeMinutes.roundToInt().coerceAtLeast(1)
     val shape = RoundedCornerShape(16.dp)
@@ -266,11 +273,11 @@ private fun PosterCard(story: Story, apiBaseUrl: String?, index: Int, onClick: (
         )
         Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 10.dp, vertical = 9.dp)) {
             Text(
-                kind.label(),
-                style = TextStyle(color = kind.accent, fontSize = 9.5.sp, fontWeight = FontWeight.Bold),
+                tagLabel,
+                style = TextStyle(color = tagColour, fontSize = 9.5.sp, fontWeight = FontWeight.Bold),
                 modifier = Modifier.clip(RoundedCornerShape(50))
-                    .background(kind.accent.copy(alpha = 0.14f))
-                    .border(1.dp, kind.accent.copy(alpha = 0.55f), RoundedCornerShape(50))
+                    .background(tagColour.copy(alpha = 0.14f))
+                    .border(1.dp, tagColour.copy(alpha = 0.55f), RoundedCornerShape(50))
                     .padding(horizontal = 8.dp, vertical = 2.dp),
             )
             Spacer(Modifier.height(4.dp))
