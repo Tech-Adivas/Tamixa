@@ -2909,7 +2909,9 @@ Before responding: confirm no prohibited content; confirm language and grammar; 
                 }
             }
             if (effectiveStatus == com.tamixa.domain.LibraryStoryStatus.PUBLISHED) {
-                StoryLibraryValidation.validateMinWordCount(content).getOrElse { throw it }
+                // Interactive stories keep only a short summary in content; their story text is in the graph's scenes.
+                val storyText = StoryLibraryValidation.interactiveSceneText(interactiveGraphJson ?: existing.interactiveGraphJson) ?: content
+                StoryLibraryValidation.validateMinWordCount(storyText).getOrElse { throw it }
                 StoryLibraryValidation.validateScriptForLanguage(content, requestedLang).getOrElse { throw it }
             } else {
                 val draftWordCount = content.split(Regex("\\s+")).count { it.isNotBlank() }

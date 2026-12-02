@@ -170,7 +170,8 @@ class GeminiLlmClient(
             val (raw, _) = geminiApiClient.generateContent(
                 systemInstruction = moderationSystemPrompt,
                 userText = "Classify this text:\n\n$sample",
-                maxOutputTokens = 256,
+                // Room for the model's thinking tokens too; at 256 the JSON came back cut off and every check failed.
+                maxOutputTokens = 1024,
                 temperature = 0.0,
                 responseMimeType = "application/json",
             )

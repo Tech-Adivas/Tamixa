@@ -10,6 +10,23 @@ import org.junit.jupiter.api.assertThrows
 class StoryLibraryValidationInteractiveGraphTest {
 
     @Test
+    fun `interactiveSceneText joins scene texts so a short summary still passes the word minimum`() {
+        val words = (1..30).joinToString(" ") { "w$it" }
+        val graph = """{"startSegmentId":"a","segments":{"a":{"text":"$words"},"b":{"text":"$words"},"c":{"text":""}}}"""
+        val text = StoryLibraryValidation.interactiveSceneText(graph)
+        assertTrue(StoryLibraryValidation.validateMinWordCount(text!!).isSuccess)
+        assertTrue(StoryLibraryValidation.validateMinWordCount("a short summary").isFailure)
+    }
+
+    @Test
+    fun `interactiveSceneText is null without scene text or for unreadable graphs`() {
+        assertNull(StoryLibraryValidation.interactiveSceneText(null))
+        assertNull(StoryLibraryValidation.interactiveSceneText("{"))
+        assertNull(StoryLibraryValidation.interactiveSceneText("""{"segments":{"a":{"text":" "}}}"""))
+        assertNull(StoryLibraryValidation.interactiveSceneText("""{"segments":[]}"""))
+    }
+
+    @Test
     fun `normalizeInteractiveGraphJson accepts minimal valid object`() {
         val raw = """{"startSegmentId":"a","segments":{}}"""
         assertEquals(raw, StoryLibraryValidation.normalizeInteractiveGraphJson(raw))

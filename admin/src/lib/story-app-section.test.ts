@@ -1,4 +1,4 @@
-import { APP_SECTIONS, APP_SECTION_LABELS, appSectionOf } from "./story-app-section";
+import { APP_SECTIONS, APP_SECTION_LABELS, LIBRARY_CATEGORY_TABS, SECTIONS_BY_GROUP, appSectionOf, storyGroupOf } from "./story-app-section";
 
 const scenes = { s01: { text: "…", choices: [] } };
 
@@ -17,6 +17,18 @@ describe("appSectionOf", () => {
       "thiraiyattam",
     );
     expect(appSectionOf({ format: "play_the_story", segments: scenes })).toBe("solliyadi");
+    expect(appSectionOf({ format: "play_the_story", storyStyle: "kathai_kelu", segments: scenes })).toBe("kathai_kelu");
+  });
+
+  it("puts every section in exactly one group", () => {
+    for (const s of APP_SECTIONS) {
+      const inNarrated = SECTIONS_BY_GROUP.narrated.includes(s);
+      const inDecision = SECTIONS_BY_GROUP.decision.includes(s);
+      expect(inNarrated !== inDecision).toBe(true);
+    }
+    expect(storyGroupOf("kathai_kelu")).toBe("narrated");
+    expect(storyGroupOf("ethir_puthir")).toBe("narrated");
+    expect(storyGroupOf("solliyadi")).toBe("decision");
   });
 
   it("reads Learn with Tamixa and point-of-view stories", () => {
@@ -32,5 +44,11 @@ describe("appSectionOf", () => {
 
   it("has a label for every section", () => {
     for (const s of APP_SECTIONS) expect(APP_SECTION_LABELS[s].ta).toBeTruthy();
+  });
+
+  it("lists every section in exactly one library tab", () => {
+    for (const s of APP_SECTIONS) {
+      expect(LIBRARY_CATEGORY_TABS.filter((t) => (t.sections as readonly string[]).includes(s))).toHaveLength(1);
+    }
   });
 });

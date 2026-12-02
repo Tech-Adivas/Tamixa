@@ -82,6 +82,17 @@ function warnIfApiEnvMismatch(): void {
 }
 
 /** API base URL for client requests. Use for cover images, streams, etc. */
+/** One AI-suggested activity (see StoryActivitySuggestService on the backend). */
+export interface SuggestedActivity {
+  afterSceneId: string;
+  type: "choice" | "counting" | "memory_game";
+  title: string;
+  intro: string;
+  success: string;
+  retry: string;
+  config: Record<string, unknown>;
+}
+
 export const getApiBaseUrl = (): string => {
   // Browser: use same-origin so request hits our proxy (app/api/[...path]/route.ts)
   // which forwards Authorization header. Direct backend URL via rewrites does NOT.
@@ -221,7 +232,27 @@ function consumeLogoutFlag(): boolean {
   return had === "1";
 }
 
+/**
+ * Best effort: tell the backend to revoke this session (access token and refresh token) before the local tokens are
+ * cleared, so a copied refresh token stops working after logout. Never blocks or fails the logout itself.
+ */
+function revokeSessionOnServer(): void {
+  if (typeof window === "undefined") return;
+  const access = getStoredToken()?.trim();
+  const refresh = getStoredRefreshToken()?.trim();
+  if (!access) return;
+  fetch("/api/v1/auth/logout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${access}` },
+    body: JSON.stringify(refresh ? { refreshToken: refresh } : {}),
+    keepalive: true,
+  }).catch(() => {
+    /* offline or backend down: local logout still happens */
+  });
+}
+
 export const authStorage = {
+  revokeSessionOnServer,
   getToken: getStoredToken,
   getRefreshToken: getStoredRefreshToken,
   setTokens: setStoredTokens,
@@ -1519,6 +1550,29 @@ const admin = {
       throw new Error(err?.message ?? "Clear failed");
     }
     return res.json() as Promise<Record<string, unknown>>;
+  },
+
+  /**
+   * Publish a story whose scenes are already narrated (Add a story page). No pipeline runs: the backend checks every
+   * scene has audio, sets the list audio to the first scene, marks it PUBLISHED and completes its own-language row.
+   */
+  publishNarratedStory: async (id: number): Promise<{ message: string; audioFileUrl: string; scenes: number }> => {
+    const res = await fetchWithAuth(`/api/v1/admin/stories/${id}/publish-narrated`, { method: "POST" });
+    const body = (await res.json().catch(() => ({}))) as { message?: string; audioFileUrl?: string; scenes?: number };
+    if (!res.ok) throw new Error(body?.message ?? "Publish failed");
+    return { message: body.message ?? "Published", audioFileUrl: body.audioFileUrl ?? "", scenes: body.scenes ?? 0 };
+  },
+
+  /** AI suggestions for simple activities after the story's scenes (choice, counting, memory). Nothing is saved. */
+  suggestStoryActivities: async (
+    id: number,
+    /** sceneId: make exactly one activity for that scene from the instruction (the "+ Add activity" prompt box). */
+    data: { instruction?: string; count?: number; age?: number; sceneId?: string },
+  ): Promise<{ activities: SuggestedActivity[] }> => {
+    const res = await fetchWithAuth(`/api/v1/admin/stories/${id}/activities/suggest`, { method: "POST", body: JSON.stringify(data) });
+    const body = (await res.json().catch(() => ({}))) as { activities?: SuggestedActivity[]; message?: string };
+    if (!res.ok) throw new Error(body?.message ?? "Suggestions failed");
+    return { activities: body.activities ?? [] };
   },
 
   approveLibraryStoryNarration: async (id: number) => {

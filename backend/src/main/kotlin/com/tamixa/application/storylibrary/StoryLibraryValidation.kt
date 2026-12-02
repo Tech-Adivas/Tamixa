@@ -98,6 +98,22 @@ object StoryLibraryValidation {
     private val MALAYALAM_PATTERN = Regex("""[\u0D00-\u0D7F]+""")
 
     /**
+     * The story text of an interactive story: its scenes' texts joined, or null when [graphJson] has no scene text
+     * or cannot be read (then callers validate the plain content). Interactive stories keep only a short summary in
+     * content, so the minimum word count is checked against this text instead.
+     */
+    fun interactiveSceneText(graphJson: String?): String? {
+        if (graphJson.isNullOrBlank()) return null
+        val segments = runCatching { jsonMapper.readTree(graphJson).path("segments") }.getOrNull() ?: return null
+        if (!segments.isObject) return null
+        return segments.elements().asSequence()
+            .map { it.path("text").asText("").trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString(" ")
+            .takeIf { it.isNotBlank() }
+    }
+
+    /**
      * Validates that content has minimum word count.
      */
     fun validateMinWordCount(content: String): Result<Unit> {

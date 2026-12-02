@@ -7,7 +7,14 @@ import Image from "next/image";
 import { api, getApiBaseUrl } from "@/lib/api";
 import type { LibraryStorySummary, PagedResponse, PipelineStatusResponse, StoryWithIssues } from "@/types/api";
 import { STORY_CATEGORIES } from "@/types/api";
-import { APP_SECTIONS, APP_SECTION_LABELS, appSectionOf, type AppSection } from "@/lib/story-app-section";
+import {
+  APP_SECTIONS,
+  APP_SECTION_LABELS,
+  LIBRARY_CATEGORY_TABS,
+  appSectionOf,
+  type AppSection,
+  type LibraryCategoryKey,
+} from "@/lib/story-app-section";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -60,14 +67,15 @@ const PAGE_SIZE = 20;
 const MAX_SERVER_PAGE_SIZE = 100;
 
 /**
- * Stories in one app section (எதிர் புதிர், சொல்லியடி, …), as a single page. The section lives in each story's graph,
+ * Stories in the given app sections (one section, or a whole group like the narrated stories), as a single page. The section lives in each story's graph,
  * not in a server-side filter, so this reads every page of the list (with the same status filters) and keeps the
  * matching rows. Fine for the library's size today; a server-side filter would be the next step if it grows a lot.
  */
-async function loadSection(
-  section: AppSection,
+async function loadSections(
+  sections: readonly AppSection[],
   status: string | undefined,
   narrationApproved: boolean | undefined,
+  hideDrafts = false,
 ): Promise<PagedResponse<LibraryStorySummary>> {
   const first = await api.admin.getLibraryStories(0, MAX_SERVER_PAGE_SIZE, status, narrationApproved);
   const rest = await Promise.all(
@@ -77,7 +85,8 @@ async function loadSection(
   );
   const content = [first, ...rest]
     .flatMap((r) => r.content)
-    .filter((row) => appSectionOf(row.interactiveGraph) === section);
+    .filter((row) => sections.includes(appSectionOf(row.interactiveGraph)))
+    .filter((row) => !hideDrafts || row.status !== "DRAFT");
   return { ...first, content, page: 0, size: content.length, totalElements: content.length, totalPages: 1, first: true, last: true };
 }
 /** Languages for View story tabs. Translated content is stored in backend (story_translations) and returned by GET /stories/:id?language=... */
@@ -124,6 +133,10 @@ export default function LibraryStoriesPage() {
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [approvedFilter, setApprovedFilter] = useState<"all" | "approved" | "not_approved">("all");
+  // Narrated and decision stories are listed apart (user, 2026-12-01); the section filter narrows within the group.
+  // One tab per app category (கதை கேளு, எதிர் புதிர், சொல்லியடி, கதையோடு விளையாடு, மற்றவை), plus Drafts and All.
+  // Category tabs leave drafts out; every DRAFT story is in the Drafts tab (2026-12-01).
+  const [groupFilter, setGroupFilter] = useState<LibraryCategoryKey | "drafts" | "all">("kathai_kelu");
   const [sectionFilter, setSectionFilter] = useState<AppSection | "all">("all");
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [bulkAction, setBulkAction] = useState<"submitForReview" | "category" | "delete" | null>(
@@ -180,10 +193,16 @@ export default function LibraryStoriesPage() {
         : approvedFilter === "not_approved"
           ? false
           : undefined;
-    const status = statusFilter === "ALL" ? undefined : statusFilter;
-    (sectionFilter === "all"
+    const isDraftsTab = groupFilter === "drafts";
+    const status = isDraftsTab ? "DRAFT" : statusFilter === "ALL" ? undefined : statusFilter;
+    const category = LIBRARY_CATEGORY_TABS.find((t) => t.key === groupFilter) ?? null;
+    const sections: readonly AppSection[] | null =
+      sectionFilter !== "all" ? [sectionFilter] : category != null ? category.sections : null;
+    // In a category tab, drafts live in the Drafts tab unless "Draft" is picked as the status filter.
+    const hideDrafts = category != null && statusFilter === "ALL";
+    (sections == null
       ? api.admin.getLibraryStories(page, PAGE_SIZE, status, narrationApprovedParam)
-      : loadSection(sectionFilter, status, narrationApprovedParam)
+      : loadSections(sections, status, narrationApprovedParam, hideDrafts)
     )
       .then(setData)
       .catch((e) => {
@@ -193,13 +212,13 @@ export default function LibraryStoriesPage() {
         }
       })
       .finally(() => !silent && setLoading(false));
-  }, [page, statusFilter, approvedFilter, sectionFilter]);
+  }, [page, statusFilter, approvedFilter, groupFilter, sectionFilter]);
 
   const listRows = data?.content ?? [];
 
   useEffect(() => {
     setPage(0);
-  }, [statusFilter, approvedFilter, sectionFilter]);
+  }, [statusFilter, approvedFilter, groupFilter, sectionFilter]);
 
   useEffect(load, [load]);
   useEffect(() => {
@@ -493,12 +512,19 @@ export default function LibraryStoriesPage() {
           breadcrumbs
         />
         {canManage && (
-        <Link href="/dashboard/stories/new">
-          <Button>
-            <Plus className="h-4 w-4 mr-2" /> New story
-          </Button>
-        </Link>
-      )}
+          <div className="flex flex-wrap gap-2">
+            <Link href="/dashboard/stories/new">
+              <Button variant="outline" title="The full editor with every field (for developers)">
+                Advanced editor
+              </Button>
+            </Link>
+            <Link href="/dashboard/stories/add">
+              <Button>
+                <Plus className="h-4 w-4 mr-2" /> கதை சேர் · Add a story
+              </Button>
+            </Link>
+          </div>
+        )}
       </div>
 
       <div className="rounded-lg border border-border/80 bg-muted/20 px-4 py-2.5 text-sm text-muted-foreground">
@@ -634,6 +660,37 @@ export default function LibraryStoriesPage() {
         </Card>
       )}
 
+      <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-7" role="tablist" aria-label="Story category">
+        {[
+          ...LIBRARY_CATEGORY_TABS,
+          { key: "drafts" as const, emoji: "📝", ta: "வரைவுகள்", en: "Drafts", hint: "Not published yet" },
+          { key: "all" as const, emoji: "🗂️", ta: "எல்லாம்", en: "All stories", hint: "Every library story" },
+        ].map((t) => {
+          const on = groupFilter === t.key;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              title={t.hint}
+              onClick={() => {
+                setGroupFilter(t.key);
+                setSectionFilter("all");
+              }}
+              className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                on ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-card hover:bg-muted"
+              }`}
+            >
+              <div className="text-sm font-semibold leading-snug">
+                {t.emoji} {t.ta}
+              </div>
+              <div className={`text-[11px] leading-snug ${on ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{t.en}</div>
+            </button>
+          );
+        })}
+      </div>
+
       <Card className="border-border/80 shadow-sm overflow-hidden">
         <CardHeader className="flex flex-col gap-4 pb-2 sm:flex-row sm:items-start sm:justify-between sm:space-y-0">
           <div className="space-y-1.5 min-w-0 pr-2">
@@ -685,7 +742,7 @@ export default function LibraryStoriesPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All app sections</SelectItem>
-                {APP_SECTIONS.map((s) => (
+                {(LIBRARY_CATEGORY_TABS.find((t) => t.key === groupFilter)?.sections ?? APP_SECTIONS).map((s) => (
                   <SelectItem key={s} value={s}>
                     {APP_SECTION_LABELS[s].ta} · {APP_SECTION_LABELS[s].en}
                   </SelectItem>
@@ -970,10 +1027,35 @@ export default function LibraryStoriesPage() {
                               </DropdownMenuItem>
                               {canManage && (
                                 <DropdownMenuItem
-                                  onClick={() => router.push(`/dashboard/stories/${row.id}/edit`)}
+                                  onClick={() =>
+                                    router.push(
+                                      // கதையோடு விளையாடு: the simple "Story & activities" page (scenes + games only).
+                                      appSectionOf(row.interactiveGraph) === "learn_with_tamixa"
+                                        ? `/dashboard/stories/${row.id}/activities`
+                                        : `/dashboard/stories/${row.id}/edit`,
+                                    )
+                                  }
                                 >
                                   <Pencil className="h-4 w-4 mr-2" />
                                   Edit story
+                                </DropdownMenuItem>
+                              )}
+                              {canManage && appSectionOf(row.interactiveGraph) === "learn_with_tamixa" && (
+                                <DropdownMenuItem onClick={() => router.push(`/dashboard/stories/${row.id}/edit`)}>
+                                  <span className="mr-2">⚙️</span>
+                                  Advanced editor
+                                </DropdownMenuItem>
+                              )}
+                              {canManage && !["regular", "learn_with_tamixa"].includes(appSectionOf(row.interactiveGraph)) && (
+                                <DropdownMenuItem onClick={() => router.push(`/dashboard/stories/${row.id}/activities`)}>
+                                  <span className="mr-2">🎮</span>
+                                  Activities
+                                </DropdownMenuItem>
+                              )}
+                              {canManage && ["kathai_kelu", "ethir_puthir"].includes(appSectionOf(row.interactiveGraph)) && (
+                                <DropdownMenuItem onClick={() => router.push(`/dashboard/stories/add?id=${row.id}`)}>
+                                  <span className="mr-2">📖</span>
+                                  Open in Add a story
                                 </DropdownMenuItem>
                               )}
                               {canDelete && (
