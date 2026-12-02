@@ -1,0 +1,1115 @@
+/* Home page (MaruthamHome.tsx): the Marutham mockup. Deep green and amber gold, glows and gold
+   gradients as in the mockup (this page is the agreed exception to the site's solid-colour rule).
+   Everything is scoped under .dh. */
+.dh {
+  --dh-bg: #0d1a10;
+  --dh-green: #12261a;
+  --dh-green-2: #1c3a26;
+  --dh-amber: #3a1d0e;
+  --dh-gold: #e9b25a;
+  --dh-gold-2: #ffd98a;
+  --dh-gold-line: rgba(233, 178, 90, 0.55);
+  --dh-cream: #fff4dc;
+  --dh-ink: #fbf3e2;
+  --dh-soft: rgba(251, 243, 226, 0.82);
+  --dh-maroon: #7a1f12;
+  --dh-serif: var(--site-heading-font);
+  --dh-sans: var(--site-body-font);
+  --dh-gutter: clamp(16px, 2.4vw, 40px);
+
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  isolation: isolate;
+  color: var(--dh-ink);
+  background: var(--dh-bg);
+  font-family: var(--dh-sans);
+}
+
+/* The scene behind the whole page, with a warm shade that keeps the text readable on the left and bottom. */
+.dh-scene {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  height: min(1100px, 118vh);
+  background: var(--dh-bg) center 30% / cover no-repeat;
+}
+
+.dh-shade {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: min(1100px, 118vh);
+  background:
+    linear-gradient(90deg, rgba(10, 22, 12, 0.88) 0%, rgba(10, 22, 12, 0.55) 34%, rgba(10, 22, 12, 0.05) 62%),
+    linear-gradient(180deg, rgba(10, 22, 12, 0.2) 0%, transparent 30%, rgba(13, 26, 16, 0.85) 78%, var(--dh-bg) 100%);
+}
+
+/* ---------------------------------------------------------------- top bar */
+.dh-nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 14px var(--dh-gutter) 0;
+}
+
+.dh-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 8px 10px 8px 22px;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 999px;
+  background: rgba(16, 32, 20, 0.78);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 217, 138, 0.12);
+}
+
+.dh-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--dh-ink);
+  text-decoration: none;
+  font-family: var(--dh-serif);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.dh-logo img {
+  border-radius: 50%;
+}
+
+.dh-tagline {
+  padding-left: 18px;
+  border-left: 1px solid var(--dh-gold-line);
+  color: var(--dh-soft);
+  font-family: var(--dh-serif);
+  font-size: 1rem;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.dh-links {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.dh-link {
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--dh-ink);
+  background: transparent;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.dh-link:hover {
+  color: var(--dh-gold-2);
+}
+
+.dh-link.is-active {
+  border-color: var(--dh-gold);
+  background: linear-gradient(180deg, #8a3d16, #5a230c);
+  box-shadow: 0 0 18px -4px rgba(233, 178, 90, 0.6), inset 0 1px 0 rgba(255, 217, 138, 0.35);
+}
+
+.dh-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 16px;
+  border-left: 1px solid var(--dh-gold-line);
+}
+
+.dh-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--dh-ink);
+  background: transparent;
+  cursor: pointer;
+}
+
+.dh-icon:hover {
+  color: var(--dh-gold-2);
+}
+
+.dh-dot {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5a3c;
+  box-shadow: 0 0 0 2px rgba(16, 32, 20, 0.9);
+}
+
+.dh-avatar {
+  display: block;
+  width: 46px;
+  height: 46px;
+  margin-left: 4px;
+  overflow: hidden;
+  border: 2px solid var(--dh-gold);
+  border-radius: 50%;
+  background: var(--dh-cream);
+}
+
+.dh-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------------------------------------------------------------- hero */
+.dh-main {
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 0 var(--dh-gutter) 48px;
+}
+
+.dh-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  min-height: min(620px, 72vh);
+  padding: clamp(24px, 5vh, 64px) 0 24px;
+}
+
+.dh-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+}
+
+.dh-title {
+  display: grid;
+  margin: 0;
+  font-family: var(--dh-serif);
+  font-size: clamp(2.6rem, 5.6vw, 5rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.05;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+}
+
+.dh-title-1 {
+  color: #fff8ea;
+}
+
+.dh-title-2 {
+  background: linear-gradient(180deg, #ffe7a8 0%, #f2b54f 55%, #c98424 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.45));
+}
+
+.dh-flourish {
+  display: block;
+  width: min(300px, 60%);
+  height: 3px;
+  margin: 18px 0 26px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--dh-gold) 30%, var(--dh-gold-2) 60%, transparent);
+}
+
+.dh-lead {
+  max-width: 470px;
+  margin: 0;
+  padding-left: 20px;
+  border-left: 3px solid var(--dh-gold);
+  color: var(--dh-ink);
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  line-height: 1.5;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.dh-girl {
+  position: absolute;
+  left: 30%;
+  bottom: -10px;
+  width: min(23vw, 340px);
+  pointer-events: none;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.5));
+}
+
+/* The Marutham sign with Enter World, on the right half (over the arch's opening). */
+.dh-sign {
+  grid-column: 2;
+  justify-self: center;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin-top: 18vh;
+  padding: 22px 54px 0;
+  border: 2px solid var(--dh-gold);
+  border-radius: 22px 22px 40px 40px;
+  background: linear-gradient(180deg, #fff7e3, #f3dfb6);
+  color: #3a2410;
+  box-shadow: 0 0 0 6px rgba(233, 178, 90, 0.18), 0 24px 50px -20px rgba(0, 0, 0, 0.7);
+  text-align: center;
+}
+
+.dh-sign::before,
+.dh-sign::after {
+  content: "❦";
+  position: absolute;
+  top: 34px;
+  color: #b07a26;
+  font-size: 1.6rem;
+}
+
+.dh-sign::before {
+  left: 16px;
+  transform: scaleX(-1);
+}
+
+.dh-sign::after {
+  right: 16px;
+}
+
+.dh-sign-name {
+  margin: 0;
+  font-family: var(--dh-serif);
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dh-sign-sub {
+  margin: 4px 0 0;
+  font-family: var(--dh-serif);
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+  font-style: italic;
+}
+
+.dh-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 -26px;
+  min-height: 56px;
+  padding: 0 34px;
+  border: 2px solid var(--dh-gold);
+  border-radius: 999px;
+  color: #fff4dc;
+  background: linear-gradient(180deg, #a8341c, #6a170b);
+  font-family: var(--dh-serif);
+  font-size: clamp(1.2rem, 1.7vw, 1.6rem);
+  font-weight: 600;
+  box-shadow: 0 10px 24px -8px rgba(122, 31, 18, 0.8), 0 0 24px -6px rgba(233, 178, 90, 0.7);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dh-enter:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -8px rgba(122, 31, 18, 0.9), 0 0 32px -4px rgba(255, 217, 138, 0.85);
+}
+
+/* ---------------------------------------------------------------- cards */
+.dh-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 48px;
+}
+
+.dh-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 18px;
+  min-height: 170px;
+  overflow: hidden;
+  padding: 22px 20px;
+  border: 1.5px solid var(--dh-gold-line);
+  border-radius: 22px;
+  color: var(--dh-ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 217, 138, 0.15);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.dh-card--green {
+  background: linear-gradient(90deg, rgba(18, 42, 26, 0.97) 40%, rgba(18, 42, 26, 0.35));
+}
+
+.dh-card--amber {
+  background: linear-gradient(90deg, rgba(64, 28, 12, 0.97) 40%, rgba(64, 28, 12, 0.35));
+}
+
+.dh-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--dh-gold);
+  box-shadow: 0 24px 44px -24px rgba(0, 0, 0, 0.9), 0 0 26px -10px rgba(233, 178, 90, 0.7);
+}
+
+/* The card's picture on its right half, fading in from the left. */
+.dh-card-art {
+  position: absolute;
+  inset: 0 0 0 40%;
+  z-index: -1;
+  background: center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+  opacity: 0.9;
+}
+
+.dh-card-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1.5px solid var(--dh-gold);
+  border-radius: 50%;
+  color: var(--dh-gold-2);
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: 0 0 18px -6px rgba(233, 178, 90, 0.7);
+}
+
+.dh-card-text {
+  display: grid;
+  gap: 8px;
+  padding-left: 18px;
+  border-left: 1px solid var(--dh-gold-line);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.dh-card-title {
+  font-family: var(--dh-serif);
+  font-size: clamp(1.25rem, 1.6vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.dh-card-body {
+  max-width: 26ch;
+  color: var(--dh-soft);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+/* ---------------------------------------------------------------- journey */
+.dh-journey {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 26px;
+  padding: 18px 30px;
+  border: 1.5px solid var(--dh-gold-line);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(20, 40, 24, 0.95), rgba(14, 28, 18, 0.95));
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 217, 138, 0.15);
+}
+
+.dh-journey-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 28px;
+  border-right: 1px solid var(--dh-gold-line);
+}
+
+.dh-journey-sprout {
+  color: var(--dh-gold);
+}
+
+.dh-journey-title {
+  margin: 0;
+  font-family: var(--dh-serif);
+  font-size: clamp(1.3rem, 1.8vw, 1.8rem);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--dh-ink);
+  white-space: nowrap;
+}
+
+.dh-journey-sub {
+  margin: 2px 0 0;
+  color: var(--dh-soft);
+  font-family: var(--dh-serif);
+  font-size: 0.98rem;
+  font-style: italic;
+}
+
+.dh-steps {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dh-step-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dh-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--dh-ink);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dh-step-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid var(--dh-gold);
+  border-radius: 50%;
+  color: var(--dh-gold-2);
+  background: radial-gradient(circle, rgba(233, 178, 90, 0.22), rgba(0, 0, 0, 0.2) 70%);
+  box-shadow: 0 0 16px -6px rgba(233, 178, 90, 0.7);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dh-step:hover .dh-step-icon {
+  transform: scale(1.07);
+  box-shadow: 0 0 24px -4px rgba(255, 217, 138, 0.85);
+}
+
+.dh-step-label {
+  font-size: 1.02rem;
+  line-height: 1.25;
+}
+
+.dh-step-arrow {
+  color: var(--dh-gold);
+}
+
+/* Focus rings in gold. */
+.dh :focus-visible {
+  outline: 3px solid var(--dh-gold-2);
+  outline-offset: 3px;
+}
+
+/* The "coming soon" note. */
+.dh-note {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 30;
+  margin: 0;
+  padding: 12px 22px;
+  border: 1px solid var(--dh-gold);
+  border-radius: 999px;
+  color: var(--dh-ink);
+  background: rgba(16, 32, 20, 0.95);
+  font-weight: 700;
+  transform: translateX(-50%);
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------------------------------------------------------------- smaller screens */
+@media (max-width: 1400px) {
+  .dh-tagline {
+    display: none;
+  }
+}
+
+@media (max-width: 1200px) {
+  .dh-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dh-journey {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dh-journey-head {
+    padding: 0 0 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--dh-gold-line);
+  }
+  .dh-steps {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 960px) {
+  .dh-links,
+  .dh-tools .dh-icon {
+    display: none;
+  }
+  .dh-tools {
+    margin-left: auto;
+    border-left: 0;
+  }
+  .dh-hero {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .dh-sign {
+    grid-column: 1;
+    margin-top: 12px;
+  }
+  .dh-girl {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .dh-cards {
+    grid-template-columns: 1fr;
+  }
+  .dh-step-arrow {
+    display: none;
+  }
+  .dh-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .dh-sign {
+    padding: 20px 36px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-link,
+  .dh-enter,
+  .dh-card,
+  .dh-step-icon {
+    transition: none;
+  }
+  .dh-enter:hover,
+  .dh-card:hover,
+  .dh-step:hover .dh-step-icon {
+    transform: none;
+  }
+}
+
+/* The girl stands between the heading and the arch, her lower half tucked behind the cards (as in the mockup). */
+.dh-girl:not(#_) {
+  left: 37%;
+  bottom: -70px;
+  z-index: 1;
+  width: min(17vw, 290px);
+}
+
+.dh-cards {
+  position: relative;
+  z-index: 3;
+}
+
+@media (max-width: 1200px) {
+  .dh-girl:not(#_) {
+    left: 38%;
+    width: min(19vw, 230px);
+  }
+}
+
+@media (min-width: 1201px) and (max-width: 1540px) {
+  .dh-girl:not(#_) {
+    left: 37.5%;
+    bottom: -70px;
+    width: min(15.5vw, 225px);
+  }
+}
+
+/* ==========================================================================
+   The stage: the picture drawn like "cover" in a box with the picture's own
+   shape (1672 × 941), so spots on the picture are fixed percentages of the box.
+   The girl and the Marutham sign are placed at those spots, as in the mockup:
+   the sign over the lower part of the arch's opening, the girl in front of the
+   arch's left pillar looking in. The sign stays clickable; the stage sits above
+   the page background and below the cards.
+   ========================================================================== */
+.dh-scene,
+.dh > .dh-shade {
+  display: none;
+}
+
+.dh-stage {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: min(1100px, 118vh);
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+
+.dh-stage-box {
+  position: absolute;
+  left: 50%;
+  top: calc((100cqh - max(100cqh, 100cqw * 0.5628)) * 0.3);
+  width: max(100cqw, 100cqh * 1.7768);
+  height: max(100cqh, 100cqw * 0.5628);
+  transform: translateX(-50%);
+}
+
+.dh-scene-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dh-stage .dh-shade:not(#_) {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  height: auto;
+}
+
+/* The girl: in front of the arch's left pillar (her feet go behind the cards). */
+.dh-stage .dh-girl:not(#_):not(#_) {
+  position: absolute;
+  left: 30.5%;
+  top: 31%;
+  bottom: auto;
+  z-index: 1;
+  width: 13%;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.5));
+}
+
+/* The sign: centred on the arch's opening, over its lower part. */
+.dh-sign-spot {
+  position: absolute;
+  left: 66.4%;
+  top: 58%;
+  z-index: 2;
+  width: 23%;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.dh-sign.dh-sign--on-scene:not(#_) {
+  grid-column: auto;
+  width: 100%;
+  margin: 0;
+  padding: 1.4cqw 1.6cqw 0;
+}
+
+.dh-sign--on-scene .dh-sign-name {
+  font-size: clamp(1.6rem, 2.7cqw, 3rem);
+}
+
+.dh-sign--on-scene .dh-sign-sub {
+  font-size: clamp(0.95rem, 1.3cqw, 1.35rem);
+}
+
+.dh-sign--on-scene .dh-enter {
+  min-height: clamp(44px, 3.2cqw, 58px);
+  font-size: clamp(1.05rem, 1.5cqw, 1.6rem);
+}
+
+/* The heading sits higher, like the mockup, clear of the girl. */
+.dh-hero:not(#_) {
+  align-items: start;
+  padding-top: clamp(18px, 4vh, 48px);
+}
+
+.dh-sign--in-flow {
+  display: none;
+}
+
+/* Phones and small tablets: the picture is too narrow to hold them; the sign goes under the heading. */
+@media (max-width: 960px) {
+  .dh-stage .dh-girl:not(#_):not(#_),
+  .dh-sign-spot {
+    display: none;
+  }
+  .dh-sign--in-flow {
+    display: grid;
+  }
+}
+
+/* Intro line wraps like the mockup, leaving room for the girl. */
+@media (min-width: 961px) {
+  .dh-lead:not(#_) {
+    max-width: min(470px, 27vw);
+  }
+}
+
+.dh-sign-spot:not(#_) {
+  top: 54%;
+}
+
+/* The Marutham sign on your parchment scroll: the words on the paper, Enter World across its lower edge. */
+.dh-sign.dh-sign:not(#_) {
+  aspect-ratio: 1000 / 354;
+  align-content: center;
+  gap: 0;
+  padding: 0 0 6%;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55));
+}
+
+.dh-sign::before,
+.dh-sign::after {
+  display: none;
+}
+
+.dh-sign.dh-sign:not(#_) .dh-sign-name {
+  color: #3a2410;
+}
+
+.dh-sign.dh-sign:not(#_) .dh-enter {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin: 0;
+  white-space: nowrap;
+  transform: translate(-50%, 45%);
+}
+
+.dh-sign.dh-sign:not(#_) .dh-enter:hover {
+  transform: translate(-50%, 40%);
+}
+
+/* A little wider on the arch, so the words fit between the rolled ends. */
+.dh-sign-spot:not(#_) {
+  width: 30%;
+  top: 52%;
+}
+
+.dh-sign--in-flow:not(#_) {
+  width: min(100%, 460px);
+  margin-bottom: 30px;
+}
+
+/* Phones: a smaller button so it sits on the scroll's lower edge instead of covering it. */
+.dh-sign--in-flow.dh-sign:not(#_) .dh-sign-name {
+  font-size: clamp(1.5rem, 7vw, 2.2rem);
+}
+
+.dh-sign--in-flow.dh-sign:not(#_) .dh-sign-sub {
+  font-size: clamp(0.85rem, 3.6vw, 1.1rem);
+}
+
+.dh-sign--in-flow.dh-sign:not(#_) .dh-enter {
+  min-height: 42px;
+  padding: 0 22px;
+  font-size: 1rem;
+}
+
+/* ---- Girl a little lower; she appears, then breathes; a soft glow fades in behind her. ---- */
+.dh-stage .dh-girl:not(#_):not(#_) {
+  top: 36%;
+  filter: none;
+}
+
+.dh-girl-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.5));
+  animation: dh-breathe 4.8s ease-in-out 1.8s infinite;
+}
+
+.dh-girl-glow {
+  position: absolute;
+  left: 10%;
+  top: 4%;
+  z-index: 0;
+  width: 90%;
+  height: 46%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 205, 120, 0.42), transparent);
+  filter: blur(6px);
+  animation: dh-glow-in 1.6s ease-out 1.4s both, dh-glow-pulse 4.8s ease-in-out 3s infinite;
+}
+
+@keyframes dh-breathe {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-0.6deg);
+  }
+}
+
+@keyframes dh-glow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes dh-glow-pulse {
+  50% {
+    opacity: 0.65;
+  }
+}
+
+/* ---- The words fit on the paper: sized from the scroll's own width. ---- */
+.dh-sign {
+  container-type: inline-size;
+}
+
+.dh-sign.dh-sign:not(#_) {
+  padding: 2% 0 9%;
+}
+
+.dh-sign.dh-sign:not(#_) .dh-sign-name {
+  font-size: 9.5cqw;
+  line-height: 1.05;
+}
+
+.dh-sign.dh-sign:not(#_) .dh-sign-sub {
+  margin-top: 0.6cqw;
+  font-size: 3.9cqw;
+}
+
+/* The scroll floats gently once it has unrolled. */
+.dh-sign--on-scene.dh-sign:not(#_) {
+  animation: dh-float 5.5s ease-in-out 2.2s infinite;
+}
+
+@keyframes dh-float {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-girl-img,
+  .dh-girl-glow,
+  .dh-sign--on-scene.dh-sign:not(#_) {
+    animation: none;
+  }
+}
+
+/* Words a touch smaller and lower so they sit inside the paper, clear of the top ornament. */
+.dh-sign.dh-sign:not(#_) {
+  padding: 7% 0 9%;
+}
+
+.dh-sign.dh-sign:not(#_) .dh-sign-name {
+  font-size: 7.8cqw;
+}
+
+.dh-sign.dh-sign:not(#_) .dh-sign-sub {
+  font-size: 3.5cqw;
+}
+
+/* The button sized from the scroll too. */
+.dh-sign.dh-sign:not(#_) .dh-enter {
+  min-height: max(40px, 9cqw);
+  padding: 0 max(18px, 5cqw);
+  font-size: max(0.95rem, 4cqw);
+}
+
+/* Centre the words on the paper itself: the paper runs from about 27% to 86% of the scroll's height
+   (measured from the artwork), so its middle is about 56% down, not 50%. (Padding % is of the width.) */
+.dh-sign.dh-sign:not(#_) {
+  padding: 6.6% 0 2%;
+}
+
+/* The new arch picture: its opening is centred a little further left. */
+.dh-sign-spot:not(#_):not(#_) {
+  left: 63.8%;
+  top: 53%;
+}
+
+/* With the farmers in the fields, the scroll sits a little lower (over the water) so they stay in view. */
+.dh-sign-spot:not(#_):not(#_):not(#_) {
+  top: 61%;
+  width: 27%;
+}
+
+/* Wide screens show more of the picture's lower part, which the cards cover: lift the scroll there. */
+@media (min-aspect-ratio: 17/9), (min-width: 1700px) {
+  .dh-sign-spot:not(#_):not(#_):not(#_) {
+    top: 57%;
+  }
+}
+
+/* The cards' top edge sits at a fixed distance from the top of the page, so the scroll's lowest point
+   (Enter World) is kept just above it: whichever is higher of "its spot on the arch" and "clear of the
+   cards" wins. The stage's height is that of the hero (min(1100px, 118vh)); the cards start at about
+   min(620px, 72vh) + 120px. */
+.dh-sign-spot:not(#_):not(#_):not(#_) {
+  top: min(61%, calc(min(620px, 72vh) - 10px));
+}
+
+@media (min-aspect-ratio: 17/9), (min-width: 1700px) {
+  .dh-sign-spot:not(#_):not(#_):not(#_) {
+    top: min(57%, calc(min(620px, 72vh) - 10px));
+  }
+}
+
+/* Top bar pieces shared with the Experience page (links are router links; Sign In pill). */
+/* Shared top bar: links can be router links now; the Sign In pill on the right. */
+.dh-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.dh-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1.5px solid var(--dh-gold);
+  border-radius: 999px;
+  color: var(--dh-ink);
+  background: rgba(0, 0, 0, 0.25);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dh-signin:hover {
+  color: var(--dh-gold-2);
+}
+
+/* Menu items never wrap; the tagline makes room on narrower screens. */
+.dh-link,
+.dh-signin {
+  white-space: nowrap;
+}
+
+@media (max-width: 1560px) {
+  .dh-tagline {
+    display: none;
+  }
+}
+
+
+/* ==========================================================================
+   Video in the arch (home page). The picture (scene-3) has a see-through
+   hole where the arch opens (x 689–1388, y 95–686 of the 1672 × 941 picture),
+   so the video simply sits behind the picture, a little larger than the hole,
+   and the stone frames it exactly. It is under the page's shade too, so it
+   matches the picture's tone.
+   ========================================================================== */
+.dh-arch-video {
+  position: absolute;
+  left: calc(680 / 1672 * 100%);
+  top: calc(86 / 941 * 100%);
+  width: calc(718 / 1672 * 100%);
+  height: calc(610 / 941 * 100%);
+  pointer-events: none;
+}
+
+.dh-arch-video > video,
+.dh-arch-video > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A touch of warm light so the cool video matches the sunlit stone around it. */
+.dh-arch-video > video,
+.dh-arch-video > img {
+  filter: sepia(0.18) saturate(1.05) brightness(0.97);
+}
+
+/* Three cards: on two-column screens the last one takes the full row. */
+@media (max-width: 1200px) and (min-width: 641px) {
+  .dh-cards > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   The bar on every other page (SiteNav): only the bar, not the page's
+   backdrop or height. Same look in Light and Dark.
+   ========================================================================== */
+.dh.dh--bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+  isolation: auto;
+}
+
+.dh.dh--bar .dh-nav-wrap {
+  position: static;
+}
+
+.dh.dh--bar.dh--overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+
+.dh-link.is-active .dh-link-icon svg {
+  color: var(--dh-gold-2);
+}
+
+/* Full-height sign-in pages under the floating bar: keep their content clear of it. */
+.dh--overlay + .auth-shell > .auth-shell-brand,
+.dh--overlay + .auth-shell > .auth-shell-panel,
+.dh--overlay + .auth-shell--minimal > .auth-shell-panel {
+  padding-top: max(96px, 7vh);
+}
+
+/* The bar keeps its dark green on light pages too (a see-through green turns grey over cream). */
+html[data-appearance="light"] .dh .dh-nav {
+  background: rgba(16, 32, 20, 0.95);
+}
+
+/* Small phones: tighten the top bar so the logo and Sign In always fit. */
+@media (max-width: 480px) {
+  .dh-nav {
+    gap: 10px;
+    padding: 6px 6px 6px 14px;
+  }
+  .dh-logo span {
+    font-size: 1.15rem;
+  }
+  .dh-signin {
+    gap: 6px;
+    padding: 0 12px;
+  }
+}

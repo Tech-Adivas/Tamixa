@@ -1,0 +1,850 @@
+/*
+ * Kid experience — Pastel Sky (modern) / Ancient (heritage) themes, ported from mobile TamixaThemeSystem.
+ * Everything is scoped under .kid-app so the existing parent pages (index.css) are unaffected.
+ * Components use the role variables below, never raw theme colours.
+ */
+/* Fonts match the website home page: Inter for text, Fraunces for headings, Noto Serif Tamil for Tamil
+   (all loaded in index.html). */
+
+.kid-app {
+  /* ---- Modern (Pastel Sky) ---- */
+  --k-sky-top: #b4d6fd;
+  --k-sky-mid: #d3e9fe;
+  --k-sky-bottom: #c7e4fe;
+  --k-lavender-corner: #ead8fe;
+  --k-violet: #7c3aed;
+  --k-violet-deep: #5b21b6;
+  --k-violet-soft: #e9ddff;
+  --k-ink: #1e1b4b;
+  --k-ink-soft: #4b4870;
+  --k-sunshine: #ffd43b;
+
+  --k-screen-bg: var(--k-sky-mid);
+  --k-bg-image: #cce6fd;
+  --k-text-on-bg: var(--k-ink);
+  --k-text-on-bg-soft: var(--k-ink-soft);
+  --k-text: var(--k-ink);
+  --k-text-soft: var(--k-ink-soft);
+  --k-text-highlight: #b45309;
+  --k-link: var(--k-violet);
+  --k-brand: var(--k-violet);
+  --k-brand-soft: var(--k-violet-soft);
+  --k-card: rgba(255, 255, 255, 0.78);
+  --k-card-strong: rgba(255, 255, 255, 0.9);
+  --k-card-border: rgba(255, 255, 255, 0.95);
+  --k-card-shadow: 0 8px 22px rgba(109, 91, 208, 0.18);
+  --k-panel: rgba(255, 255, 255, 0.7);
+  --k-panel-border: #fff;
+  --k-divider: rgba(124, 58, 237, 0.12);
+  --k-btn: #8b5cf6;
+  --k-btn-text: #fff;
+  --k-btn-border: transparent;
+  --k-btn2: rgba(255, 255, 255, 0.85);
+  --k-btn2-text: var(--k-violet-deep);
+  --k-btn2-border: rgba(124, 58, 237, 0.25);
+  --k-chip: rgba(255, 255, 255, 0.85);
+  --k-chip-text: var(--k-violet-deep);
+  --k-chip-border: rgba(124, 58, 237, 0.25);
+  --k-chip-sel: var(--k-violet);
+  --k-chip-sel-text: #fff;
+  --k-icon-btn: rgba(255, 255, 255, 0.85);
+  --k-icon-btn-border: #fff;
+  --k-icon-btn-icon: var(--k-ink);
+  --k-badge: var(--k-violet-soft);
+  --k-badge-border: transparent;
+  --k-badge-icon: var(--k-violet);
+  --k-header: transparent;
+  --k-header-border: transparent;
+  --k-header-text: var(--k-ink);
+  --k-nav: #fff;
+  --k-nav-border: transparent;
+  --k-nav-bubble: #3b82f6;
+  --k-nav-bubble-border: transparent;
+  --k-nav-bubble-icon: #fff;
+  --k-nav-icon: var(--k-ink);
+  --k-progress-track: var(--k-violet-soft);
+  --k-progress: var(--k-violet);
+  --k-input: #fff;
+  --k-input-border: rgba(124, 58, 237, 0.3);
+  --k-success: #15803d;
+  --k-success-soft: #e6f8ee;
+  --k-danger: #be123c;
+  --k-lock-badge: rgba(255, 255, 255, 0.9);
+  --k-lock-icon: var(--k-violet);
+  --k-card-radius: 24px;
+  --k-tile-radius: 20px;
+  --k-border-w: 1.5px;
+  --k-display: var(--site-heading-font);
+
+  /* tile tints (top → bottom) */
+  --k-tint-yellow: #fff4d6;
+  --k-tint-pink: #ffe6f0;
+  --k-tint-lavender: #f0ebff;
+  --k-tint-mint: #e3f8ef;
+  --k-tint-sky: #e5f1ff;
+  --k-tint-peach: #ffeee3;
+
+  --k-gutter: 16px;
+  --k-max: 1120px;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--k-text);
+  background: var(--k-screen-bg);
+  font-family: var(--site-body-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.kid-app[data-kid-theme="ancient"] {
+  --k-screen-bg: #024548;
+  --k-bg-image: url("/app/img/ancient_scene_background.webp");
+  --k-text-on-bg: #fef4de;
+  --k-text-on-bg-soft: rgba(254, 244, 222, 0.85);
+  --k-text: #491908;
+  --k-text-soft: #6b4630;
+  --k-text-highlight: #b4441c;
+  --k-link: #f2c14e;
+  --k-brand: #0c8015;
+  --k-brand-soft: #f9deab;
+  --k-card: #fdedce;
+  --k-card-strong: #fef4de;
+  --k-card-border: #d4a247;
+  --k-card-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  --k-panel: #fae6ba;
+  --k-panel-border: #d4a247;
+  --k-divider: rgba(212, 162, 71, 0.55);
+  --k-btn: #0c8015;
+  --k-btn-text: #fef4de;
+  --k-btn-border: #f2c14e;
+  --k-btn2: #fef4de;
+  --k-btn2-text: #491908;
+  --k-btn2-border: #d4a247;
+  --k-chip: #fef4de;
+  --k-chip-text: #491908;
+  --k-chip-border: #d4a247;
+  --k-chip-sel: #0c8015;
+  --k-chip-sel-text: #fef4de;
+  --k-icon-btn: #fef4de;
+  --k-icon-btn-border: #d4a247;
+  --k-icon-btn-icon: #0b4f4a;
+  --k-badge: #f9deab;
+  --k-badge-border: #d4a247;
+  --k-badge-icon: #491908;
+  --k-header: #024548;
+  --k-header-border: #d4a247;
+  --k-header-text: #fef4de;
+  --k-nav: #fdf0d3;
+  --k-nav-border: #d4a247;
+  --k-nav-bubble: #0b5e33;
+  --k-nav-bubble-border: #f2c14e;
+  --k-nav-bubble-icon: #fef4de;
+  --k-nav-icon: #0b4f4a;
+  --k-progress-track: #edd4ab;
+  --k-progress: #0c8015;
+  --k-input: #fef4de;
+  --k-input-border: #d4a247;
+  --k-success: #0c8015;
+  --k-lock-badge: #013a3d;
+  --k-lock-icon: #f2c14e;
+  --k-card-radius: 22px;
+  --k-tile-radius: 18px;
+  --k-border-w: 2px;
+  --k-display: var(--site-heading-font);
+}
+
+.kid-app *,
+.kid-app *::before,
+.kid-app *::after {
+  box-sizing: border-box;
+}
+
+.kid-app h1,
+.kid-app h2,
+.kid-app h3 {
+  font-family: var(--k-display);
+  margin: 0;
+  letter-spacing: 0;
+}
+
+.kid-app button {
+  font-family: inherit;
+}
+
+.kid-app :focus-visible {
+  outline: 3px solid var(--k-link);
+  outline-offset: 2px;
+}
+
+/* ---------- Background ---------- */
+.k-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--k-bg-image);
+  background-size: cover;
+  background-position: center top;
+  pointer-events: none;
+}
+.kid-app[data-kid-theme="modern"] .k-bg::after {
+  content: "";
+  position: absolute;
+  right: -10%;
+  bottom: -10%;
+  width: 60vmax;
+  height: 60vmax;
+  background: transparent;
+  opacity: 0.8;
+}
+.k-cloud {
+  position: absolute;
+  background: #fff;
+  border-radius: 999px;
+  opacity: 0.55;
+  filter: blur(2px);
+}
+
+/* ---------- Shell layout ---------- */
+.k-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+}
+.k-main {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 112px; /* room for bottom bar */
+}
+.k-page {
+  width: 100%;
+  max-width: var(--k-max);
+  margin: 0 auto;
+  padding: 0 var(--k-gutter);
+}
+.k-main--full {
+  padding-bottom: 24px;
+}
+
+/* bottom bar (phones / tablets) */
+.k-bottombar {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(560px, calc(100% - 24px));
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--k-nav);
+  border: var(--k-border-w) solid var(--k-nav-border);
+  border-radius: 36px;
+  box-shadow: 0 10px 30px rgba(109, 91, 208, 0.16);
+  padding: 0 8px;
+}
+.k-navitem {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--k-nav-icon);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 30px;
+  min-width: 44px;
+}
+.k-navitem svg {
+  width: 26px;
+  height: 26px;
+}
+.k-navitem--active .k-navbubble {
+  background: var(--k-nav-bubble);
+  color: var(--k-nav-bubble-icon);
+  border: 2px solid var(--k-nav-bubble-border);
+  box-shadow: 0 8px 18px rgba(59, 130, 246, 0.35);
+  transform: translateY(-14px);
+}
+.k-navbubble {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.k-navitem--active .k-navlabel {
+  transform: translateY(-10px);
+}
+.k-navlabel {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Wide screens: the app's tabs are in the top bar (SiteNav), so the bottom bar is for phones and tablets only. */
+@media (min-width: 960px) {
+  .k-bottombar {
+    display: none;
+  }
+  .k-main {
+    padding-bottom: 32px;
+  }
+}
+
+/* ---------- Primitives ---------- */
+.k-card {
+  background: var(--k-card);
+  border: var(--k-border-w) solid var(--k-card-border);
+  border-radius: var(--k-card-radius);
+  box-shadow: var(--k-card-shadow);
+  backdrop-filter: blur(6px);
+}
+.k-panel {
+  background: var(--k-panel);
+  border: 1px solid var(--k-panel-border);
+  border-radius: 16px;
+}
+.k-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 2px solid var(--k-btn-border);
+  background: var(--k-btn);
+  color: var(--k-btn-text);
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, filter 0.12s ease;
+  box-shadow: 0 6px 14px rgba(124, 58, 237, 0.25);
+}
+.k-btn:hover {
+  filter: brightness(1.05);
+}
+.k-btn:active {
+  transform: scale(0.97);
+}
+.k-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.k-btn--secondary {
+  background: var(--k-btn2);
+  color: var(--k-btn2-text);
+  border-color: var(--k-btn2-border);
+  box-shadow: none;
+}
+.k-btn--gold {
+  background: #fbbf24;
+  color: var(--k-ink);
+  border-color: transparent;
+}
+.k-btn--small {
+  min-height: 36px;
+  padding: 6px 16px;
+  font-size: 14px;
+}
+.k-btn--block {
+  width: 100%;
+}
+.k-iconbtn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--k-icon-btn);
+  border: var(--k-border-w) solid var(--k-icon-btn-border);
+  color: var(--k-icon-btn-icon);
+  cursor: pointer;
+  box-shadow: var(--k-card-shadow);
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.k-iconbtn svg {
+  width: 24px;
+  height: 24px;
+}
+.k-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--k-chip);
+  color: var(--k-chip-text);
+  border: 1px solid var(--k-chip-border);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.k-chip--selected {
+  background: var(--k-chip-sel);
+  color: var(--k-chip-sel-text);
+  border-color: var(--k-chip-sel);
+}
+.k-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--k-badge);
+  border: 1px solid var(--k-badge-border);
+  color: var(--k-badge-icon);
+  flex-shrink: 0;
+  font-size: 22px;
+}
+.k-progress {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--k-progress-track);
+  overflow: hidden;
+}
+.k-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--k-progress);
+  transition: width 0.3s ease;
+}
+.k-link {
+  color: var(--k-link);
+  font-weight: 800;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 15px;
+  padding: 6px 4px;
+}
+.k-muted {
+  color: var(--k-text-soft);
+}
+.k-on-bg {
+  color: var(--k-text-on-bg);
+}
+.k-on-bg-soft {
+  color: var(--k-text-on-bg-soft);
+}
+.k-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--k-input-border);
+  background: var(--k-input);
+  color: var(--k-text);
+  font: inherit;
+}
+
+/* screen header (back + title) */
+.k-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0 12px;
+}
+.kid-app[data-kid-theme="ancient"] .k-header--banner {
+  background: var(--k-header);
+  border-bottom: 2px solid var(--k-header-border);
+  margin: 0 calc(-1 * var(--k-gutter)) 12px;
+  padding: 16px var(--k-gutter) 12px;
+}
+.k-header h1 {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--k-text-on-bg);
+  line-height: 1.2;
+}
+.k-header p {
+  margin: 2px 0 0;
+  color: var(--k-text-on-bg-soft);
+  font-size: 14px;
+}
+
+/* section header */
+.k-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 12px;
+}
+.k-section h2 {
+  flex: 1;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--k-text-on-bg);
+}
+.k-section svg {
+  width: 28px;
+  height: 28px;
+  color: var(--k-link);
+}
+
+/* tiles grid */
+.k-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.k-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (min-width: 720px) {
+  .k-grid--3 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.k-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 66px;
+  padding: 10px 12px;
+  border-radius: var(--k-tile-radius);
+  border: var(--k-border-w) solid var(--k-card-border);
+  box-shadow: var(--k-card-shadow);
+  color: var(--k-text);
+  font-weight: 800;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease;
+}
+.k-tile:active {
+  transform: scale(0.97);
+}
+.k-tile img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.kid-app[data-kid-theme="ancient"] .k-tile {
+  background: var(--k-card) !important;
+}
+
+/* toast */
+.k-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 104px;
+  transform: translateX(-50%);
+  z-index: 50;
+  background: var(--k-ink);
+  color: #fff;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  animation: k-pop 0.25s ease;
+}
+@keyframes k-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.95);
+  }
+}
+
+/* modal */
+.k-modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(30, 27, 75, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.k-modal {
+  width: min(460px, 100%);
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 22px;
+}
+
+.k-empty {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--k-text-on-bg-soft);
+}
+.k-skeleton {
+  /* A solid placeholder that gently pulses while content loads. */
+  background: var(--k-progress-track);
+  animation: k-skeleton-pulse 1.2s ease-in-out infinite alternate;
+  border-radius: 14px;
+}
+@keyframes k-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.k-stars-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--k-card-strong);
+  border: 1px solid var(--k-card-border);
+  font-weight: 800;
+}
+.k-stars-pill img {
+  width: 22px;
+  height: 22px;
+}
+
+.k-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kid-app *,
+  .kid-app *::before,
+  .kid-app *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Tamil text uses the same face as the home page. */
+.kid-app [lang="ta"] {
+  font-family: "Noto Serif Tamil", "Nirmala UI", "Latha", serif;
+}
+
+/* ==========================================================================
+   Light / Dark appearance — the website home page's look for every signed-in
+   page. `--a-*` are the palette; the kid role variables (`--k-*`) are mapped
+   onto it so every screen follows. Flat colours, one warm yellow accent,
+   Nunito headings. Placed after the theme blocks so it wins over them.
+   ========================================================================== */
+.kid-app[data-appearance] {
+  --a-accent: var(--pal-button);
+  --a-accent-hover: var(--pal-button-hover);
+  --a-on-accent: var(--pal-on-button);
+
+  /* Palette (blush and plum, defined once in index.css for the whole site). */
+  --a-bg: var(--pal-page);
+  --a-surface: color-mix(in srgb, var(--pal-card) 88%, transparent);
+  --a-surface-2: var(--pal-card);
+  --a-text: var(--pal-ink);
+  --a-soft: rgba(var(--pal-ink-rgb), 0.7);
+  --a-line: rgba(var(--pal-ink-rgb), 0.12);
+  --a-line-strong: rgba(var(--pal-ink-rgb), 0.22);
+  --a-accent-text: var(--pal-gold-text);
+  --a-accent-soft: rgba(var(--pal-gold-rgb), 0.16);
+  --a-nav: color-mix(in srgb, var(--pal-card) 94%, transparent);
+  --a-shadow: 0 1px 0 var(--pal-highlight) inset, 0 22px 44px -30px rgba(var(--pal-shadow-rgb), var(--pal-shadow-strength));
+  --a-pill: var(--pal-ink);
+  --a-on-pill: var(--pal-card);
+  --a-hero-panel: var(--pal-card);
+  --a-deco: rgba(var(--pal-gold-rgb), 0.38);
+
+  --k-screen-bg: var(--a-bg);
+  --k-bg-image: var(--a-backdrop);
+  --k-text-on-bg: var(--a-text);
+  --k-text-on-bg-soft: var(--a-soft);
+  --k-text: var(--a-text);
+  --k-text-soft: var(--a-soft);
+  --k-ink: var(--a-text);
+  --k-ink-soft: var(--a-soft);
+  --k-text-highlight: var(--a-accent-text);
+  --k-link: var(--a-accent-text);
+  --k-brand: var(--a-accent-text);
+  --k-brand-soft: var(--a-accent-soft);
+  --k-violet: var(--a-accent-text);
+  --k-violet-deep: var(--a-text);
+  --k-violet-soft: var(--a-accent-soft);
+  --k-card: var(--a-surface);
+  --k-card-strong: var(--a-surface);
+  --k-card-border: var(--a-line);
+  --k-card-shadow: var(--a-shadow);
+  --k-panel: var(--a-surface);
+  --k-panel-border: var(--a-line);
+  --k-divider: var(--a-line);
+  --k-btn: var(--a-accent);
+  --k-btn-text: var(--a-on-accent);
+  --k-btn-border: transparent;
+  --k-btn2: transparent;
+  --k-btn2-text: var(--a-text);
+  --k-btn2-border: var(--a-line-strong);
+  --k-chip: var(--a-surface-2);
+  --k-chip-text: var(--a-text);
+  --k-chip-border: var(--a-line-strong);
+  --k-chip-sel: var(--a-accent);
+  --k-chip-sel-text: var(--a-on-accent);
+  --k-icon-btn: var(--a-surface);
+  --k-icon-btn-border: var(--a-line);
+  --k-icon-btn-icon: var(--a-text);
+  --k-badge: var(--a-accent-soft);
+  --k-badge-border: transparent;
+  --k-badge-icon: var(--a-accent-text);
+  --k-header: transparent;
+  --k-header-border: transparent;
+  --k-header-text: var(--a-text);
+  --k-nav: var(--a-nav);
+  --k-nav-border: var(--a-line);
+  --k-nav-bubble: var(--a-accent);
+  --k-nav-bubble-border: transparent;
+  --k-nav-bubble-icon: var(--a-on-accent);
+  --k-nav-icon: var(--a-soft);
+  --k-progress-track: var(--a-line);
+  --k-progress: var(--a-accent);
+  --k-input: var(--a-surface-2);
+  --k-input-border: var(--a-line-strong);
+  --k-lock-badge: var(--a-surface);
+  --k-lock-icon: var(--a-accent-text);
+  --k-sunshine: var(--a-accent);
+  --k-display: var(--site-heading-font);
+  --k-border-w: 1px;
+
+  color-scheme: var(--a-scheme);
+}
+
+.kid-app[data-appearance="dark"] {
+  --a-scheme: dark;
+  --a-backdrop: none; /* the jungle picture was removed: plain colour */
+
+  --k-tint-yellow: rgba(var(--pal-gold-rgb), 0.12);
+  --k-tint-pink: rgba(240, 140, 196, 0.12);
+  --k-tint-lavender: rgba(185, 167, 255, 0.12);
+  --k-tint-mint: rgba(111, 211, 168, 0.12);
+  --k-tint-sky: rgba(127, 178, 255, 0.12);
+  --k-tint-peach: rgba(255, 154, 92, 0.12);
+}
+
+.kid-app[data-appearance="light"] {
+  --a-scheme: light;
+  --a-backdrop: none;
+
+  --k-tint-yellow: #fff6d6;
+  --k-tint-pink: #fde8f1;
+  --k-tint-lavender: #efeafe;
+  --k-tint-mint: #e3f5ec;
+  --k-tint-sky: #e4efff;
+  --k-tint-peach: #ffeedd;
+}
+
+/* The jungle picture sits behind the top of the page only, and the soft sky decorations are hidden. */
+.kid-app[data-appearance] .k-bg {
+  position: absolute;
+  height: min(1000px, 105vh);
+  background: var(--a-bg) var(--a-backdrop) center top / cover no-repeat;
+}
+
+.kid-app[data-appearance] .k-bg::after,
+.kid-app[data-appearance] .k-cloud {
+  display: none;
+}
+
+.kid-app[data-appearance] h1,
+.kid-app[data-appearance] h2,
+.kid-app[data-appearance] h3 {
+  font-weight: 800;
+}
+
+/* Cards are flat glass with a fine edge (no coloured glow). */
+.kid-app[data-appearance="dark"] .k-card,
+.kid-app[data-appearance="dark"] .k-bottombar {
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.kid-app[data-appearance] .k-bottombar {
+  box-shadow: none;
+}
+
+.kid-app[data-appearance] .k-navitem--active .k-navbubble {
+  box-shadow: none;
+}
+
+.kid-app[data-appearance] .k-navitem--active .k-navlabel {
+  color: var(--a-accent-text);
+}
+
+.kid-app[data-appearance] :focus-visible {
+  outline-color: var(--a-accent);
+}
+
+/* Screens whose own styles fix colours from the old sky theme: follow the appearance instead. */
+.kid-app[data-appearance] .hm-cat {
+  color: var(--a-text);
+  border: 1px solid var(--a-line);
+  box-shadow: var(--a-shadow);
+}
+
+.kid-app[data-appearance] .hm-cat-art {
+  background: var(--a-surface-2);
+}
+
+.kid-app[data-appearance] .hm-cat-badge--muted {
+  color: var(--a-soft);
+  background: var(--a-surface-2);
+}
+
+.kid-app[data-appearance] .d-panel,
+.kid-app[data-appearance] .d-badge {
+  --glow: var(--a-accent);
+}
+
+.kid-app[data-appearance] .hm-pavatar {
+  border-color: var(--a-accent);
+}
+
+/* Library hero text uses the appearance's text colours (it was white on violet). */
+.kid-app[data-appearance] .hh .hh-hero-title {
+  color: var(--a-text);
+}
+
+.kid-app[data-appearance] .hh-hero-facts {
+  color: var(--a-soft);
+}
+
+.kid-app[data-appearance] .hh-hero-facts strong {
+  color: var(--a-accent-text);
+}
+
+/* Dark appearance: banners and game taglines with fixed light-theme colours stay readable. */
+.kid-app[data-appearance="dark"] .rh-hub {
+  background: var(--a-surface) !important;
+  border-color: rgba(var(--pal-gold-rgb), 0.4) !important;
+  box-shadow: none !important;
+}
+
+.kid-app[data-appearance="dark"] .rh-hub :is(h2, h3, p, span, strong) {
+  color: var(--a-text);
+}
+
+.kid-app[data-appearance="dark"] .hm-gcard-sub {
+  color: var(--a-accent-text) !important;
+}
+
+@keyframes k-skeleton-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}

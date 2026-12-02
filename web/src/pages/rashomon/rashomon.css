@@ -1,0 +1,1581 @@
+/* Rashomon Effect Stories (RashomonStories.tsx). Builds on the home page's styles (maruthamHome.css: .dh
+   tokens, the top bar, the flourish, the note); only what is new here. Warm amber over deep green. */
+
+/* The same deep teal as Kadhaikalam (kadhaikalam.css), which this section belongs to. */
+.rs {
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      ellipse at 50% 20%,
+      rgba(40, 120, 104, 0.45),
+      transparent 65%
+    ),
+    linear-gradient(180deg, #0f3d36 0%, #0b2a25 60%, #081d19 100%);
+}
+
+/* "← கதைக்களம்" on its own line above the badge. */
+.rs-hero > .rs-back {
+  display: flex;
+  width: fit-content;
+}
+
+/* As wide as the home page (.dh-main), with the same side gutters. */
+.rs-main {
+  position: relative;
+  z-index: 1;
+  padding-top: clamp(28px, 6vh, 64px);
+  padding-bottom: 80px;
+}
+
+/* ---------------------------------------------------------------- heading */
+.rs-hero {
+  max-width: 1100px;
+}
+
+.rs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 6px 14px;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 999px;
+  color: var(--dh-gold-2);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(58, 29, 14, 0.55);
+}
+
+.rs-title {
+  margin: 0;
+  color: var(--dh-cream);
+  font-family: var(--dh-serif);
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  line-height: 1.08;
+}
+
+.rs-title--story {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+}
+
+.rs-lead {
+  max-width: 900px;
+  margin: 0;
+  color: var(--dh-soft);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+/* ---------------------------------------------------------------- list */
+.rs-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 22px;
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 18px;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  background: rgba(58, 29, 14, 0.6);
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.rs-card:hover,
+.rs-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--dh-gold);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.4),
+    0 0 22px rgba(233, 178, 90, 0.25);
+}
+
+.rs-card:focus-visible {
+  outline: 2px solid var(--dh-gold-2);
+  outline-offset: 3px;
+}
+
+.rs-card-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: center / cover no-repeat;
+}
+
+/* The round play button over the picture. */
+.rs-card-play {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  padding-left: 4px;
+  border: 2px solid rgba(255, 228, 160, 0.9);
+  border-radius: 50%;
+  color: #2a1608;
+  background: var(--dh-gold);
+  box-shadow:
+    0 0 0 8px rgba(233, 178, 90, 0.22),
+    0 10px 26px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s ease;
+}
+
+.rs-card:hover .rs-card-play,
+.rs-card:focus-visible .rs-card-play {
+  transform: scale(1.1);
+}
+
+.rs-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px 20px;
+}
+
+.rs-card-title {
+  color: var(--dh-cream);
+  font-family: var(--dh-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.rs-card-summary {
+  color: var(--dh-soft);
+  line-height: 1.5;
+}
+
+.rs-card-voices {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--dh-gold-2);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+/* Poster cards (எதிர் புதிர்): like a film's cover, the picture fills the card and the title is written over
+   its lower part, with only a soft shade behind it; the play button shows on hover / focus (always on touch). */
+.rs-card--poster {
+  position: relative;
+}
+
+/* Portrait, like a film poster (2:3). */
+.rs-card--poster .rs-card-art {
+  aspect-ratio: 2 / 3;
+}
+
+.rs-card--poster .rs-card-play {
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.rs-card--poster:hover .rs-card-play,
+.rs-card--poster:focus-visible .rs-card-play {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (hover: none) {
+  .rs-card--poster .rs-card-play {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The title at the bottom of the picture, like a film's title, over a soft dark fade (PosterTitle). */
+.rs-card--poster .rs-card-text {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 70px 18px 18px;
+  text-align: center;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 4, 2, 0) 0%,
+    rgba(6, 4, 2, 0.55) 50%,
+    rgba(6, 4, 2, 0.82) 100%
+  );
+  pointer-events: none;
+}
+
+/* Each story's film-title style: the letters are filled with a gradient, and the shadow is drawn around them. */
+.rs-card--poster .rs-pt {
+  display: inline-block;
+  padding: 0.12em 0.08em;
+  line-height: 1.15;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* நிலா — a moonlit fairy tale: a flowing storybook script, moon-cream to gold, glowing. */
+.rs-pt--moonlit {
+  font-family: "Arima", var(--dh-serif);
+  font-size: clamp(1.7rem, 2.6vw, 2.2rem);
+  font-weight: 700;
+  background-image: linear-gradient(
+    180deg,
+    #fffdf2 0%,
+    #ffe7a3 55%,
+    #e9b25a 100%
+  );
+  filter: drop-shadow(0 0 10px rgba(255, 226, 150, 0.55))
+    drop-shadow(0 3px 4px rgba(0, 0, 0, 0.7));
+}
+
+/* A school mystery: wide and heavy, silver-white with a hard red shadow — a thriller title. */
+.rs-pt--thriller {
+  font-family: "Anek Tamil", var(--dh-sans);
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  font-weight: 800;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: 0.02em;
+  background-image: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #e6e9ee 50%,
+    #aab2bd 100%
+  );
+  filter: drop-shadow(3px 3px 0 #b3121f)
+    drop-shadow(0 6px 8px rgba(0, 0, 0, 0.75));
+}
+
+/* A legend: a heavy classic serif in metallic gold with a deep shadow — an epic title. */
+.rs-pt--epic {
+  font-family: "Noto Serif Tamil", var(--dh-serif);
+  font-size: clamp(1.6rem, 2.5vw, 2.1rem);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  background-image: linear-gradient(
+    180deg,
+    #fff6cf 0%,
+    #f4c95d 38%,
+    #b87b1e 52%,
+    #f7d77a 70%,
+    #8a5a12 100%
+  );
+  filter: drop-shadow(0 2px 0 #3d2405)
+    drop-shadow(0 6px 10px rgba(0, 0, 0, 0.75));
+}
+
+/* A village kite contest: hand-lettered brush script, white (thickened a little) with an orange and a sky-blue
+   shadow, like a festival banner. */
+.rs-pt--playful {
+  font-family: "Kavivanar", var(--dh-sans);
+  font-size: clamp(1.9rem, 2.9vw, 2.45rem);
+  font-weight: 400;
+  color: #fffdf6;
+  background: none;
+  -webkit-text-stroke: 1.2px #fffdf6;
+  filter: drop-shadow(2px 2px 0 #e2621b) drop-shadow(3px 4px 0 #2b8fd0)
+    drop-shadow(0 7px 9px rgba(0, 0, 0, 0.6));
+}
+
+/* Hide-and-seek one evening: black-weight letters, pale with a dusky purple glow — a mystery title. */
+.rs-pt--mystery {
+  font-family: "Catamaran", var(--dh-sans);
+  font-size: clamp(1.75rem, 2.7vw, 2.3rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  background-image: linear-gradient(
+    180deg,
+    #f6f0ff 0%,
+    #d6c6f2 60%,
+    #9f86d6 100%
+  );
+  filter: drop-shadow(0 0 12px rgba(150, 105, 230, 0.75))
+    drop-shadow(0 4px 6px rgba(0, 0, 0, 0.8));
+}
+
+/* ---------------------------------------------------------------- empty / not found */
+.rs-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 48px 0 0;
+  padding: clamp(36px, 7vh, 64px) 28px;
+  border: 1px dashed var(--dh-gold-line);
+  border-radius: 20px;
+  color: var(--dh-soft);
+  text-align: center;
+  background: rgba(18, 38, 26, 0.6);
+}
+
+.rs-empty > svg {
+  color: var(--dh-gold);
+}
+
+.rs-empty-title {
+  margin: 0;
+  color: var(--dh-cream);
+  font-family: var(--dh-serif);
+  font-size: 1.5rem;
+}
+
+.rs-empty p {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- one story */
+.rs-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 22px;
+  color: var(--dh-gold-2);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.rs-back:hover,
+.rs-back:focus-visible {
+  text-decoration: underline;
+}
+
+.rs-story-head {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.rs-story-art {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 18px;
+}
+
+.rs-panel {
+  margin-top: 16px;
+  padding: 24px 26px;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 18px;
+  color: var(--dh-ink);
+  font-size: 1.08rem;
+  line-height: 1.7;
+  background: rgba(58, 29, 14, 0.55);
+}
+
+.rs-panel p {
+  margin: 0 0 14px;
+}
+
+.rs-panel p:last-child {
+  margin-bottom: 0;
+}
+
+.rs-question {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 28px;
+  padding: 18px 22px;
+  border-left: 4px solid var(--dh-gold);
+  border-radius: 12px;
+  color: var(--dh-cream);
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: rgba(18, 38, 26, 0.75);
+}
+
+.rs-question svg {
+  flex: none;
+  color: var(--dh-gold);
+}
+
+.rs-question p {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- story pop-up */
+/* Drawn into <body>; it also carries .dh for the colour tokens, so this outranks .dh's layout. */
+.dh.rs-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(5, 12, 7, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+/* A wide panel that fits the screen (no scrolling of its own on a computer). */
+.rs-popup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1180px, 100%);
+  height: min(780px, calc(100vh - 32px));
+  overflow: hidden;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 22px;
+  color: var(--dh-ink);
+  background: linear-gradient(180deg, #1c3a26 0%, var(--dh-bg) 100%);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.6),
+    0 0 40px rgba(233, 178, 90, 0.15);
+}
+
+.rs-popup-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 50%;
+  color: var(--dh-cream);
+  background: rgba(10, 22, 12, 0.7);
+  cursor: pointer;
+}
+
+.rs-popup-close:focus-visible,
+.rs-play:focus-visible,
+.rs-skip:focus-visible,
+.rs-popup-read:focus-visible,
+.rs-popup-back:focus-visible,
+.rs-start:focus-visible {
+  outline: 3px solid var(--dh-gold-2);
+  outline-offset: 3px;
+}
+
+.rs-popup-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--dh-gold-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rs-popup-title {
+  margin: 0;
+  color: var(--dh-cream);
+  font-family: var(--dh-serif);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.15;
+}
+
+.rs-popup-summary {
+  margin: 0;
+  color: var(--dh-soft);
+  line-height: 1.55;
+}
+
+.rs-popup-soon {
+  margin: 8px 0 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--dh-gold-line);
+  border-radius: 12px;
+  color: var(--dh-gold-2);
+  font-weight: 700;
+  text-align: center;
+  background: rgba(58, 29, 14, 0.45);
+}
+
+.rs-popup-read {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  color: var(--dh-gold-2);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.rs-popup-read:hover {
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------- the opening: a studio-style logo */
+.rs-intro {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 0;
+  padding: 32px 48px;
+  overflow: hidden;
+  background: #0b140e;
+  perspective: 1200px;
+}
+
+/* The montage: the story's pictures flipping past, full panel, darkened and tinted red. */
+.rs-mv-montage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.rs-mv-montage img {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  filter: brightness(0.55) saturate(1.2);
+  animation: rs-mv-flip 0.12s ease-out both;
+}
+
+.rs-mv-montage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 35%,
+      rgba(0, 0, 0, 0.75) 100%
+    ),
+    rgba(151, 6, 45, 0.28);
+  mix-blend-mode: multiply;
+}
+
+/* Once the word is up, the pictures behind darken so the word reads. */
+.rs-mv.has-word .rs-mv-montage img {
+  filter: brightness(0.28) saturate(1.1);
+}
+
+@keyframes rs-mv-flip {
+  from {
+    opacity: 0.4;
+    transform: rotateY(-28deg) translateX(10%) scale(1.15);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The whole montage slowly pulls back while it flips. */
+.rs-mv:not(.is-logo) .rs-mv-montage {
+  animation: rs-mv-pull 2s ease-out both;
+}
+
+@keyframes rs-mv-pull {
+  from {
+    transform: scale(1.25);
+  }
+}
+
+.rs-mv-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 4vw, 56px);
+}
+
+/* The word: first huge with the pictures showing through its letters, then in its red box. */
+.rs-mv-box {
+  position: relative;
+  padding: 10px 26px 14px;
+  overflow: hidden;
+  border-radius: 6px;
+  opacity: 0;
+}
+
+.rs-mv-box.is-shown {
+  opacity: 1;
+  animation: rs-mv-word-in 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rs-mv-word-in {
+  from {
+    transform: scale(2.4);
+    letter-spacing: 0.5em;
+  }
+}
+
+.rs-mv-word {
+  margin: 0;
+  font-family: var(--dh-serif);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  color: transparent;
+  font-size: clamp(3.4rem, 9vw, 7rem);
+  letter-spacing: 0.04em;
+  text-shadow: none;
+  background-position: center;
+  background-size: cover;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1px rgba(255, 236, 205, 0.7);
+  filter: drop-shadow(0 0 18px rgba(255, 200, 120, 0.35));
+}
+
+.rs-mv-word span {
+  display: inline;
+}
+
+/* The logo lands: cream letters on the dark, with a flash as they land. */
+.rs-mv-box.is-on {
+  animation: rs-mv-land 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes rs-mv-land {
+  from {
+    transform: scale(1.35);
+    filter: brightness(2.2);
+  }
+}
+
+.rs-mv-box.is-on .rs-mv-word {
+  color: #fff6e6;
+  -webkit-text-stroke: 0;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.6));
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+/* The guide steps in once the logo has landed. */
+.rs-intro-guide {
+  flex: none;
+  width: auto;
+  height: min(420px, 52vh);
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
+}
+
+.rs-mv-guide {
+  opacity: 0;
+  transform: translateX(-60px) scale(0.9);
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.rs-mv-guide.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.rs-intro-skip {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  z-index: 4;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 999px;
+  color: var(--dh-cream);
+  font: inherit;
+  font-weight: 700;
+  background: rgba(10, 22, 12, 0.6);
+  cursor: pointer;
+}
+
+.rs-intro-skip:focus-visible {
+  outline: 3px solid var(--dh-gold-2);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-mv-box,
+  .rs-mv-box.is-on,
+  .rs-mv-montage,
+  .rs-mv-montage img {
+    animation: none;
+  }
+
+  .rs-mv-guide {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- character select (like a game) */
+.rs-select {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The story's title over its picture. */
+.rs-select-head {
+  position: relative;
+  flex: none;
+  padding: 22px 80px 20px 28px;
+  background: center 40% / cover no-repeat;
+}
+
+.rs-select-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(13, 26, 16, 0.94) 0%,
+    rgba(13, 26, 16, 0.82) 55%,
+    rgba(13, 26, 16, 0.45) 100%
+  );
+}
+
+.rs-select-head-text {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  max-width: 760px;
+}
+
+/* A story with one narrator (no characters): the picture fills the screen, the title and summary at its foot. */
+.rs-select--solo .rs-select-head {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-height: min(56vh, 520px);
+  padding-bottom: 26px;
+  background-position: center 30%;
+}
+
+.rs-select--solo .rs-select-head::before {
+  background: linear-gradient(
+    0deg,
+    rgba(13, 26, 16, 0.95) 0%,
+    rgba(13, 26, 16, 0.7) 38%,
+    rgba(13, 26, 16, 0) 75%
+  );
+}
+
+/* The chosen character's line and the start button. */
+.rs-select-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 28px 22px;
+}
+
+.rs-select-intro {
+  flex: 1;
+  min-height: 2.9em;
+  margin: 0;
+  color: var(--dh-soft);
+  line-height: 1.45;
+}
+
+.rs-start {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  color: #2a1608;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  background: var(--dh-gold);
+  box-shadow: 0 0 26px rgba(233, 178, 90, 0.5);
+  cursor: pointer;
+}
+
+.rs-start:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.rs-select-soon {
+  margin: 20px 28px;
+}
+
+/* ---------------------------------------------------------------- the characters in the story */
+/* An introduction (nothing to choose): full-body picture, name, who they are, a line about them. */
+.rs-cast {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 16px 28px 8px;
+  list-style: none;
+}
+
+.rs-cast-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid var(--dh-gold-line);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 35%, #fff4dc 0%, #f1d9a6 70%);
+}
+
+/* Each character gently breathes in place, out of step with the others. */
+.rs-cast-stage {
+  display: grid;
+  flex: 1;
+  place-items: end center;
+  min-height: 0;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  animation: rs-idle 3.4s ease-in-out infinite;
+}
+
+@keyframes rs-idle {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03) translateY(-1.2%);
+  }
+}
+
+.rs-cast-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.rs-cast-portrait {
+  width: 62%;
+  aspect-ratio: 1;
+  margin: auto;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 3rem;
+}
+
+.rs-cast-plate {
+  display: grid;
+  flex: none;
+  gap: 3px;
+  padding: 10px 10px 12px;
+  border-top: 2px solid var(--dh-gold-line);
+  text-align: center;
+  background: rgba(18, 38, 26, 0.96);
+}
+
+.rs-cast-name {
+  color: var(--dh-cream);
+  font-family: var(--dh-serif);
+  font-size: 1.15rem;
+}
+
+.rs-cast-role {
+  color: var(--dh-gold-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.rs-cast-intro {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--dh-soft);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* On the story's own page the cards have a fixed picture height. */
+.rs-story .rs-cast {
+  flex: none;
+  padding: 0;
+}
+
+.rs-story .rs-cast-stage {
+  flex: none;
+  aspect-ratio: 3 / 3.3;
+}
+
+.rs-story .rs-cast-intro {
+  -webkit-line-clamp: unset;
+}
+
+.rs-section-title {
+  margin: 40px 0 16px;
+  color: var(--dh-cream);
+  font-family: var(--dh-serif);
+  font-size: 1.5rem;
+}
+
+/* The story told once, on its own page: the same view as in the pop-up, in a framed box. */
+.rs-telling-page {
+  overflow: hidden;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #1c3a26 0%, var(--dh-bg) 100%);
+}
+
+/* In the pop-up the panel takes the height of the picture and the player bar. */
+.rs-popup.rs-popup--telling {
+  height: auto;
+}
+
+/* Picture on top across the whole box, the player bar under it, then the words. */
+.rs-telling {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rs-telling-title {
+  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+
+/* Each side's heading, with the teller's portrait. */
+.rs-side-text .rs-side-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rs-telling-portrait {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--dh-gold);
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 1rem;
+}
+
+/* The scenes fill the box (same shape as the pictures, kept within the screen height); still until the
+   recording plays, then a slow pan and zoom (paused with it). */
+.rs-stage {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1344 / 768;
+  max-height: calc(100vh - 32px);
+  overflow: hidden;
+  background: #0d1a10;
+}
+
+.rs-telling-page .rs-stage {
+  max-height: 78vh;
+}
+
+/* The scenes lie on top of each other; the current one fades in. */
+.rs-stage img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform-origin: 30% 40%;
+  transition: opacity 1.2s ease;
+  animation: rs-drift 24s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.rs-stage img.is-on {
+  opacity: 1;
+}
+
+.rs-stage.is-playing img {
+  animation-play-state: running;
+}
+
+@keyframes rs-drift {
+  from {
+    transform: scale(1.02) translate(0, 0);
+  }
+  to {
+    transform: scale(1.12) translate(-3%, -2%);
+  }
+}
+
+/* The back button and title over the top of the picture. */
+.rs-stage-top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 12px 80px 40px 24px;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 16, 10, 0.78) 0%,
+    rgba(8, 16, 10, 0.4) 65%,
+    transparent 100%
+  );
+}
+
+/* Over the bottom of the picture, on a see-through shade (like a music app): the subtitle, then the
+   position line, then the controls in the centre. */
+.rs-stage-bottom {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: grid;
+  gap: 14px;
+  padding: 60px 28px 14px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(8, 16, 10, 0.55) 45%,
+    rgba(8, 16, 10, 0.85) 100%
+  );
+}
+
+/* The words being spoken, one line at a time, like a film subtitle: no box, just a soft shadow behind the
+   letters so they read on any picture. */
+.rs-subtitle {
+  margin: 0;
+  overflow: hidden;
+  color: #fffaf0;
+  font-size: clamp(1rem, 1.7vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.95),
+    0 0 12px rgba(0, 0, 0, 0.8);
+  animation: rs-sub-in 0.3s ease-out;
+}
+
+@keyframes rs-sub-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rs-popup-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  color: var(--dh-gold-2);
+  font: inherit;
+  font-weight: 700;
+  background: none;
+  cursor: pointer;
+}
+
+/* The player: the position line across the top, the times under its ends, the controls in the centre. */
+.rs-player {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  row-gap: 2px;
+}
+
+.rs-player .rs-seek {
+  grid-column: 1 / -1;
+}
+
+.rs-time {
+  align-self: start;
+  color: rgba(255, 250, 240, 0.8);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.rs-time--total {
+  justify-self: end;
+}
+
+.rs-controls {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.rs-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  color: #2a1608;
+  background: var(--dh-gold);
+  box-shadow: 0 0 24px rgba(233, 178, 90, 0.45);
+  cursor: pointer;
+}
+
+.rs-skip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--dh-cream);
+  background: transparent;
+  cursor: pointer;
+}
+
+/* A thin line: filled part white, the rest faint; the knob shows on hover and while moving it. */
+.rs-seek {
+  --rs-seek-fill: 0%;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.rs-seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    #fffaf0 var(--rs-seek-fill),
+    rgba(255, 250, 240, 0.28) var(--rs-seek-fill)
+  );
+}
+
+.rs-seek::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    #fffaf0 var(--rs-seek-fill),
+    rgba(255, 250, 240, 0.28) var(--rs-seek-fill)
+  );
+}
+
+.rs-seek::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: #fffaf0;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  -webkit-appearance: none;
+}
+
+.rs-seek::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #fffaf0;
+  opacity: 0;
+}
+
+.rs-seek:hover::-webkit-slider-thumb,
+.rs-seek:focus-visible::-webkit-slider-thumb,
+.rs-seek:active::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.rs-seek:hover::-moz-range-thumb,
+.rs-seek:focus-visible::-moz-range-thumb {
+  opacity: 1;
+}
+
+.rs-seek:hover::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    90deg,
+    var(--dh-gold-2) var(--rs-seek-fill),
+    rgba(255, 250, 240, 0.28) var(--rs-seek-fill)
+  );
+}
+
+.rs-seek:focus-visible {
+  outline: 2px solid var(--dh-gold-2);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* The whole story's words under the picture (on the story's page). */
+.rs-telling > .rs-side-text {
+  margin: 16px 24px 24px;
+}
+
+.rs-side-text {
+  max-height: 50vh;
+  padding: 16px 18px;
+  overflow-y: auto;
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 14px;
+  line-height: 1.7;
+  background: rgba(58, 29, 14, 0.45);
+}
+
+.rs-side-text {
+  position: relative;
+}
+
+.rs-side-text p {
+  margin: 0 0 12px;
+  border-radius: 8px;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+/* The paragraph being read. */
+.rs-side-text .is-reading {
+  margin-left: -8px;
+  margin-right: -8px;
+  padding: 4px 8px;
+  color: #fffaf0;
+  background: rgba(233, 178, 90, 0.22);
+}
+
+.rs-side-text p:last-child {
+  margin-bottom: 0;
+}
+
+/* The chosen character's part within the whole story, and the line before the shared ending. */
+.rs-side-text .rs-side-heading {
+  margin: 18px 0 10px;
+  color: var(--dh-gold-2);
+  font-size: 1.1rem;
+}
+
+.rs-side-rule {
+  margin: 18px 0;
+  border: 0;
+  border-top: 1px dashed var(--dh-gold-line);
+}
+
+/* ---------------------------------------------------------------- small shared bits */
+/* A portrait, or the character's first letter in a gold circle until the portrait arrives. */
+.rs-portrait--letter {
+  display: grid;
+  place-items: center;
+  color: #2a1608;
+  font-family: var(--dh-serif);
+  font-weight: 700;
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--dh-gold-2),
+    var(--dh-gold) 70%
+  );
+}
+
+.rs-panel .rs-player,
+.rs-panel .rs-popup-soon {
+  margin-bottom: 16px;
+}
+
+/* Tablets: two characters a row; the panel may scroll. */
+@media (max-width: 900px) {
+  .rs-popup {
+    height: auto;
+  }
+
+  .rs-cast {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rs-cast-stage {
+    flex: none;
+    aspect-ratio: 4 / 4.2;
+  }
+
+  .rs-cast-plate {
+    flex: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .rs-story-head {
+    grid-template-columns: 1fr;
+  }
+
+  .dh.rs-popup-backdrop {
+    place-items: start center;
+    padding: 8px;
+  }
+
+  .rs-select-head {
+    padding: 18px 64px 16px 18px;
+  }
+
+  .rs-select-foot {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 18px 18px;
+  }
+
+  .rs-start {
+    justify-content: center;
+  }
+
+  .rs-telling > .rs-side-text {
+    margin: 12px 14px 16px;
+  }
+
+  /* The opening on a phone: the guide above the logo. */
+  .rs-intro {
+    min-height: 480px;
+    padding: 24px 18px 80px;
+  }
+
+  .rs-mv-row {
+    flex-direction: column;
+  }
+
+  .rs-intro-guide {
+    height: 220px;
+  }
+
+  .rs-mv-word {
+    font-size: 3.2rem;
+  }
+
+  .rs-stage-top {
+    padding: 8px 64px 28px 14px;
+  }
+
+  /* A taller picture on a phone, so the title, the subtitle and the player all fit on it. */
+  .rs-stage {
+    aspect-ratio: 3 / 4;
+    max-height: 72vh;
+  }
+
+  .rs-stage-bottom {
+    gap: 10px;
+    padding: 48px 14px 10px;
+  }
+
+  .rs-subtitle {
+    font-size: 0.95rem;
+  }
+
+  .rs-controls {
+    gap: 14px;
+  }
+
+  .rs-time {
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-card,
+  .rs-card-play {
+    transition: none;
+  }
+
+  .rs-stage img,
+  .rs-subtitle,
+  .rs-cast-stage {
+    animation: none;
+  }
+
+  .rs-stage img {
+    transition: none;
+  }
+
+  .rs-card:hover,
+  .rs-card:focus-visible,
+  .rs-card:hover .rs-card-play,
+  .rs-card:focus-visible .rs-card-play {
+    transform: none;
+  }
+}
+
+/* How a story's picture changes on the stage, in every story player (stageTransition.ts). Each story keeps one
+   transition all the way through —
+   a soft sweep (st-sweep), a magic circle (st-circle) or a fade out & in (st-fade) — and each change comes from the
+   next side in turn: left, right, top, bottom (st-from-*). The picture before stays underneath (and, for the fade,
+   fades away towards that side first). The slow drift goes on throughout. */
+.rs-stage img.st-before,
+.rs-stage img.st-in {
+  transition: none;
+  animation-duration: 1.4s, 24s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1), ease-in-out;
+  animation-delay: 0s, 0s;
+  animation-iteration-count: 1, infinite;
+  animation-direction: normal, alternate;
+  animation-fill-mode: both, none;
+  /* The change always finishes, even while the story is paused (the drift waits for it to play). */
+  animation-play-state: running, paused;
+}
+
+.rs-stage.is-playing img.st-before,
+.rs-stage.is-playing img.st-in {
+  animation-play-state: running, running;
+}
+
+.rs-stage img.st-before {
+  z-index: 0;
+  /* No change of its own (only the fade has one); "none" keeps the drift in its place in the lists above. */
+  animation-name: none, rs-drift;
+}
+
+.rs-stage img.st-in {
+  z-index: 1;
+  opacity: 1;
+}
+
+/* The side a change comes from: the gradient's direction, the mask's size and travel, and the circle's centre. */
+.rs-stage img.st-from-left {
+  --st-angle: 90deg;
+  --st-size: 300% 100%;
+  --st-from: 100% 0%;
+  --st-to: 0% 0%;
+  --st-at: 0% 50%;
+}
+
+.rs-stage img.st-from-right {
+  --st-angle: 270deg;
+  --st-size: 300% 100%;
+  --st-from: 0% 0%;
+  --st-to: 100% 0%;
+  --st-at: 100% 50%;
+}
+
+.rs-stage img.st-from-top {
+  --st-angle: 180deg;
+  --st-size: 100% 300%;
+  --st-from: 0% 100%;
+  --st-to: 0% 0%;
+  --st-at: 50% 0%;
+}
+
+.rs-stage img.st-from-bottom {
+  --st-angle: 0deg;
+  --st-size: 100% 300%;
+  --st-from: 0% 0%;
+  --st-to: 0% 100%;
+  --st-at: 50% 100%;
+}
+
+/* Soft sweep: the new picture sweeps in from the side with a feathered edge. */
+.rs-stage img.st-in.st-sweep,
+.rs-stage img.st-in.st-fade {
+  -webkit-mask-image: linear-gradient(
+    var(--st-angle),
+    #000 40%,
+    transparent 60%
+  );
+  mask-image: linear-gradient(var(--st-angle), #000 40%, transparent 60%);
+  -webkit-mask-size: var(--st-size);
+  mask-size: var(--st-size);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation-name: st-mask, rs-drift;
+}
+
+/* Magic circle: the new picture opens in a circle from the side. */
+.rs-stage img.st-in.st-circle {
+  animation-name: st-circle, rs-drift;
+}
+
+/* Fade out & in: the picture before fades away towards the side (into the dark stage), then the new one fades in
+   from it, with a wide soft edge. */
+.rs-stage img.st-before.st-fade {
+  -webkit-mask-image: linear-gradient(
+    var(--st-angle),
+    transparent 30%,
+    #000 70%
+  );
+  mask-image: linear-gradient(var(--st-angle), transparent 30%, #000 70%);
+  -webkit-mask-size: var(--st-size);
+  mask-size: var(--st-size);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation-name: st-mask, rs-drift;
+  animation-duration: 0.9s, 24s;
+  animation-timing-function: ease-in, ease-in-out;
+}
+
+.rs-stage img.st-in.st-fade {
+  -webkit-mask-image: linear-gradient(
+    var(--st-angle),
+    #000 30%,
+    transparent 70%
+  );
+  mask-image: linear-gradient(var(--st-angle), #000 30%, transparent 70%);
+  animation-duration: 1s, 24s;
+  animation-delay: 0.7s, 0s;
+  animation-timing-function: ease-out, ease-in-out;
+}
+
+@keyframes st-mask {
+  from {
+    -webkit-mask-position: var(--st-from);
+    mask-position: var(--st-from);
+  }
+  to {
+    -webkit-mask-position: var(--st-to);
+    mask-position: var(--st-to);
+  }
+}
+
+@keyframes st-circle {
+  from {
+    clip-path: circle(0% at var(--st-at));
+  }
+  to {
+    clip-path: circle(135% at var(--st-at));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-stage img.st-before,
+  .rs-stage img.st-in {
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    clip-path: none;
+  }
+
+  .rs-stage img.st-before {
+    opacity: 0;
+  }
+}

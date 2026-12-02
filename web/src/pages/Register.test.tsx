@@ -22,15 +22,10 @@ vi.mock("../lib/api", () => ({
   getMe: vi.fn(),
 }));
 
-const routerFuture = {
-  v7_startTransition: true,
-  v7_relativeSplatPath: true,
-} as const;
-
 describe("Register", () => {
   it("renders create account form", () => {
     render(
-      <MemoryRouter future={routerFuture}>
+      <MemoryRouter>
         <Register />
       </MemoryRouter>
     );
@@ -43,7 +38,7 @@ describe("Register", () => {
   it("shows password validation error when password too short", async () => {
     const user = userEvent.setup();
     render(
-      <MemoryRouter future={routerFuture}>
+      <MemoryRouter>
         <Register />
       </MemoryRouter>
     );
@@ -59,7 +54,7 @@ describe("Register", () => {
 
   it("has required consent checkboxes", () => {
     render(
-      <MemoryRouter future={routerFuture}>
+      <MemoryRouter>
         <Register />
       </MemoryRouter>
     );

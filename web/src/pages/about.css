@@ -1,0 +1,403 @@
+/* About Us (About.tsx): the five-lands film fixed behind the whole page, the opening, and Tamixa's features
+   over the film, one land per group. Colours and fonts are the home page's (maruthamHome.css, .dh). */
+
+.ab {
+  position: relative;
+  isolation: isolate;
+  background: #0b140d;
+}
+
+/* The top bar floats over the film. */
+.ab .dh-nav-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+
+/* ------------------------------------------------------- the film behind */
+.ab-stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.ab-zoom {
+  position: absolute;
+  inset: 0;
+}
+
+/* The near mountains over the title (same size and place as the film, so they line up exactly). */
+.ab-ridge {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ab-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Darker at the top (the bar) and the left (the words), so they read over the bright sky. */
+.ab-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 16, 10, 0.5) 0%, rgba(8, 16, 10, 0) 20%),
+    linear-gradient(
+      90deg,
+      rgba(8, 16, 10, 0.55) 0%,
+      rgba(8, 16, 10, 0.12) 55%,
+      rgba(8, 16, 10, 0.25) 100%
+    );
+}
+
+/* ------------------------------------------------------------ the opening */
+/* The title sits a little above the middle of the screen: the label above it, the
+   rest below. */
+.ab-hero {
+  display: grid;
+  grid-template-rows: 0.7fr auto 1.3fr;
+  justify-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 80px var(--dh-gutter) 32px;
+  text-align: center;
+}
+
+.ab-hero-top {
+  align-self: end;
+}
+
+.ab-hero-foot {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+/* Everything in the opening is in front of the mountains, except the title, which rises from behind them. */
+.ab-hero > * {
+  position: relative;
+  z-index: 2;
+}
+
+.ab-hero > .ab-title {
+  z-index: 0;
+}
+
+.ab-title {
+  margin: 14px 0 0;
+  font-family: "Cinzel", var(--dh-serif);
+  font-size: clamp(2.5rem, 7.4vw, 6.6rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: 0.06em;
+  color: var(--dh-cream);
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.15),
+    0 6px 34px rgba(0, 0, 0, 0.45);
+}
+
+.ab-kicker {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dh-gold-2);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+.ab-rule {
+  display: block;
+  width: min(220px, 40vw);
+  height: 2px;
+  margin: 22px auto 0;
+  background: linear-gradient(90deg, transparent, var(--dh-gold), transparent);
+}
+
+.ab-tagline {
+  margin: 18px 0 0;
+  font-family: var(--dh-serif);
+  font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+  font-style: italic;
+  color: var(--dh-gold-2);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+}
+
+.ab-lede {
+  max-width: 54ch;
+  margin: 14px 0 0;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.6;
+  color: var(--dh-ink);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+}
+
+.ab-scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 34px 0 0;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  color: var(--dh-cream);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+
+.ab-scroll svg {
+  animation: ab-nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes ab-nudge {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+/* ------------------------------------------------- the parts over the film */
+/* Narrow enough to leave the land list on the right clear. */
+.ab-part {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18vh var(--dh-gutter) 14vh;
+}
+
+/* Who we are: one glass panel. */
+.ab-panel {
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid var(--dh-gold-line);
+  border-radius: 24px;
+  background: rgba(10, 22, 14, 0.74);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+
+.ab-story-title {
+  margin: 12px 0 0;
+  font-family: var(--dh-serif);
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+  line-height: 1.12;
+  color: var(--dh-cream);
+}
+
+.ab-story-title-en {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.62em;
+  color: var(--dh-gold-2);
+}
+
+.ab-story-text {
+  max-width: 62ch;
+  margin: 20px 0 0;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.7;
+  color: var(--dh-soft);
+}
+
+.ab-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ab-facts li {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid rgba(233, 178, 90, 0.3);
+  border-radius: 16px;
+  background: rgba(28, 58, 38, 0.5);
+}
+
+.ab-facts strong {
+  font-family: var(--dh-serif);
+  font-size: 1.15rem;
+  color: var(--dh-cream);
+}
+
+.ab-facts span {
+  line-height: 1.5;
+  color: var(--dh-soft);
+}
+
+.ab-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.ab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 26px 0 0;
+  color: var(--dh-soft);
+}
+
+.ab-legend .ab-chip--web {
+  margin-left: 12px;
+}
+
+/* A land: the film alone for a moment, then its features over it. */
+.ab-land-part {
+  min-height: 150vh;
+  padding-top: 55vh;
+}
+
+.ab-group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 18px;
+  font-family: var(--dh-serif);
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  color: var(--dh-cream);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
+}
+
+.ab-group-title span {
+  font-size: 0.66em;
+  color: var(--dh-gold-2);
+}
+
+/* ------------------------------------------------------- the feature cards */
+.ab-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ab-feature-grid > li {
+  display: grid;
+}
+
+/* Solid enough to read over the moving film without a blur (a blur over a moving 4K film is slow). */
+.ab-feature {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid rgba(233, 178, 90, 0.32);
+  border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
+  background: rgba(10, 22, 14, 0.8);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    background 0.25s ease;
+}
+
+.ab-feature:hover {
+  border-color: var(--dh-gold);
+  background: rgba(20, 42, 28, 0.9);
+  transform: translateY(-3px);
+}
+
+.ab-feature.is-link:focus-visible {
+  outline: 3px solid var(--dh-gold-2);
+  outline-offset: 3px;
+}
+
+.ab-feature-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--dh-gold-2);
+  background: rgba(233, 178, 90, 0.16);
+}
+
+.ab-feature-title {
+  font-family: var(--dh-serif);
+  font-size: 1.15rem;
+  color: var(--dh-cream);
+}
+
+.ab-feature-text {
+  line-height: 1.5;
+  color: var(--dh-soft);
+}
+
+.ab-feature-where {
+  display: flex;
+  gap: 6px;
+}
+
+.ab-chip {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ab-chip--app {
+  color: #1d1306;
+  background: var(--dh-gold);
+}
+
+.ab-chip--web {
+  color: var(--dh-gold-2);
+  box-shadow: inset 0 0 0 1px var(--dh-gold);
+}
+
+.ab-feature-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--dh-gold-2);
+}
+
+.ab-coming {
+  padding-bottom: 20vh;
+}
+
+.ab-coming .ab-feature {
+  border-style: dashed;
+}
+
+/* ------------------------------------------------------------- phones */
+@media (max-width: 760px) {
+  .ab-shade {
+    background:
+      linear-gradient(180deg, rgba(8, 16, 10, 0.5) 0%, rgba(8, 16, 10, 0) 20%),
+      rgba(8, 16, 10, 0.3);
+  }
+
+  .ab-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .ab-land-part {
+    padding-top: 40vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-scroll svg {
+    animation: none;
+  }
+
+  .ab-feature {
+    transition: none;
+  }
+}

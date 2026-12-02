@@ -30,11 +30,6 @@ vi.mock("react-router-dom", async (importOriginal) => {
   };
 });
 
-const routerFuture = {
-  v7_startTransition: true,
-  v7_relativeSplatPath: true,
-} as const;
-
 async function flushDashboard() {
   await act(async () => {
     await Promise.resolve();
@@ -46,7 +41,7 @@ async function flushDashboard() {
 describe("Dashboard", () => {
   it("renders welcome heading and overview", async () => {
     render(
-      <MemoryRouter future={routerFuture}>
+      <MemoryRouter>
         <Dashboard />
       </MemoryRouter>
     );
@@ -57,7 +52,7 @@ describe("Dashboard", () => {
 
   it("shows Continue listening section", async () => {
     render(
-      <MemoryRouter future={routerFuture}>
+      <MemoryRouter>
         <Dashboard />
       </MemoryRouter>
     );
@@ -67,7 +62,7 @@ describe("Dashboard", () => {
 
   it("shows Recommended for you section", async () => {
     render(
-      <MemoryRouter future={routerFuture}>
+      <MemoryRouter>
         <Dashboard />
       </MemoryRouter>
     );

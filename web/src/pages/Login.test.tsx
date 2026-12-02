@@ -25,15 +25,10 @@ vi.mock("../lib/api", () => ({
   verifyPasswordlessMagicLink: vi.fn(),
 }));
 
-const routerFuture = {
-  v7_startTransition: true,
-  v7_relativeSplatPath: true,
-} as const;
-
 describe("Login", () => {
   it("renders passwordless login with email field", () => {
     render(
-      <MemoryRouter future={routerFuture}>
+      <MemoryRouter>
         <Login />
       </MemoryRouter>
     );
@@ -43,7 +38,7 @@ describe("Login", () => {
 
   it("has accessible form controls with proper labels", () => {
     render(
-      <MemoryRouter future={routerFuture}>
+      <MemoryRouter>
         <Login />
       </MemoryRouter>
     );
