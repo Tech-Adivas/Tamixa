@@ -1,5 +1,6 @@
 package com.tamixa.application.auth
 
+import com.tamixa.application.port.TokenRevocationPort
 import com.tamixa.application.consent.ConsentService
 import com.tamixa.application.port.AuditLogPort
 import com.tamixa.application.port.DevicePort
@@ -34,7 +35,8 @@ class AuthService(
     private val consentService: ConsentService,
     private val magicLinkTokenRepository: MagicLinkTokenRepositoryPort,
     private val emailSender: EmailSenderPort,
-    private val appProperties: AppProperties
+    private val appProperties: AppProperties,
+    private val tokenRevocation: TokenRevocationPort,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -111,12 +113,42 @@ class AuthService(
         return issueTokens(parent.email, parent.role.name)
     }
 
+    /**
+     * New tokens for a valid refresh token. Refused when the token was revoked (logout), when all of the user's tokens
+     * were revoked after it was issued (suspension, account deletion), when the account no longer exists, or when it
+     * is suspended. The role always comes from the database, not from the token.
+     */
     fun refresh(refreshToken: String): AuthTokens {
         val claims = jwt.validateRefreshToken(refreshToken)
             ?: throw InvalidRefreshTokenException()
+        if (tokenRevocation.isRevoked(refreshToken) || tokenRevocation.isUserRevoked(claims.email, claims.issuedAt)) {
+            log.info("Refresh refused: token revoked")
+            throw InvalidRefreshTokenException()
+        }
         val parent = parentRepository.findByEmail(claims.email)
             ?: throw InvalidRefreshTokenException()
+        if (parent.suspendedAt != null) {
+            log.info("Refresh refused: account suspended")
+            throw AccountSuspendedException()
+        }
         return issueTokens(parent.email, parent.role.name)
+    }
+
+    /**
+     * Logout: revokes the presented refresh token (when the client sends one) so it cannot mint new access tokens.
+     * Only a token that belongs to the signed-in user is revoked.
+     */
+    fun revokeRefreshToken(refreshToken: String?, signedInEmail: String?) {
+        val token = refreshToken?.trim()?.takeIf { it.isNotEmpty() } ?: return
+        val claims = jwt.validateRefreshToken(token) ?: return
+        // Signed in: only a token of the same user. Not signed in (expired access token): holding a valid, signed
+        // refresh token is enough to end it.
+        if (signedInEmail != null && !claims.email.equals(signedInEmail, ignoreCase = true)) {
+            log.warn("Logout refresh token belongs to another user; ignored")
+            return
+        }
+        val expiresAt = jwt.getTokenExpiration(token) ?: return
+        tokenRevocation.revokeToken(token, expiresAt)
     }
 
     /** Sends a 6-digit code to the email for passwordless login. Always returns success to avoid email enumeration. */

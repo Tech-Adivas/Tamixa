@@ -30,6 +30,8 @@ import com.tamixa.application.avatar.InvalidAvatarFileException
 import com.tamixa.application.avatar.AvatarNotFoundException
 import com.tamixa.application.avatar.AvatarAccessDeniedException
 import com.tamixa.application.story.StoryAccessDeniedException
+import com.tamixa.application.service.ChildAccessDeniedException
+import com.tamixa.application.service.QuizAttemptLimitException
 import com.tamixa.api.exception.LimitReachedResponse
 import com.tamixa.domain.narration.NarrationJobCapacityExceededException
 import com.tamixa.domain.subscription.UpgradeRequiredException
@@ -329,6 +331,16 @@ class GlobalExceptionHandler {
     fun handleNotFound(e: Exception): ResponseEntity<Map<String, Any>> {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBody("Resource not found", HttpStatus.NOT_FOUND))
     }
+
+    /** Child, teacher or classroom that is not the caller's: 404, so ids of other families are not revealed. */
+    @ExceptionHandler(ChildAccessDeniedException::class)
+    fun handleChildAccessDenied(e: ChildAccessDeniedException): ResponseEntity<Map<String, Any>> =
+        ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBody("Not found", HttpStatus.NOT_FOUND))
+
+    /** Quiz attempt limit (S-05): 429 with a readable message. */
+    @ExceptionHandler(QuizAttemptLimitException::class)
+    fun handleQuizAttemptLimit(e: QuizAttemptLimitException): ResponseEntity<Map<String, Any>> =
+        ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(errorBody(e.message ?: "Too many attempts", HttpStatus.TOO_MANY_REQUESTS))
 
     /** Domain "not yours" errors — previously unhandled (500). */
     @ExceptionHandler(StoryAccessDeniedException::class, FamilyVoiceAccessDeniedException::class, AvatarAccessDeniedException::class)

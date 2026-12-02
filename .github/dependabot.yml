@@ -31,3 +31,28 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 2
+
+  # Added 2026-12-02 (security Batch 2): ecosystems the scanner review found uncovered.
+  - package-ecosystem: gradle
+    directory: /mobile
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: npm
+    directory: /story-pipeline
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+
+  - package-ecosystem: pip
+    directory: /xtts-service
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+
+  - package-ecosystem: docker
+    directories: ["/", "/admin", "/web", "/xtts-service"]
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2

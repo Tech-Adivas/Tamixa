@@ -17,4 +17,4 @@
 2. **Required remediations** for blockers and highs
 3. **Optional hardening** for medium/low
 
-Cross-check with [.cursor/rules/security-vulnerabilities.mdc](../../.cursor/rules/security-vulnerabilities.mdc) and [.cursor/rules/security-agent.mdc](../../.cursor/rules/security-agent.mdc).
+Follow the procedure in [docs/security/SECURITY_REVIEW.md](../../docs/security/SECURITY_REVIEW.md) and check against [docs/security/SECURITY_RULES.md](../../docs/security/SECURITY_RULES.md) (canonical).

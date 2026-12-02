@@ -22,6 +22,15 @@ package com.tamixa.infrastructure.logging
  * then `SELECT * FROM parent WHERE id = ?` in your DB.
  */
 object PiiMask {
+    /**
+     * A URL without its query string and fragment, for logs: provider URLs can carry API keys (Gemini `?key=`) and
+     * presigned URLs carry signatures (gitleaks finding SCAN-01, 2026-12-02).
+     */
+    fun urlWithoutQuery(url: String?): String {
+        if (url.isNullOrBlank()) return ""
+        return url.substringBefore('#').substringBefore('?')
+    }
+
 
     /** Matches common email shapes in free-text audit/details fields (not RFC-complete; defensive redaction). */
     private val EMAIL_IN_TEXT: Regex =

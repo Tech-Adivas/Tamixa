@@ -77,6 +77,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(() => {
     authStorage.setLogoutFlag();
+    authStorage.revokeSessionOnServer();
     authStorage.clearTokens();
     broadcastLogout();
     setState({ user: null, loading: false, error: null });

@@ -7,7 +7,7 @@ This monorepo is the **Tamixa** multilingual storytelling platform: **Spring Boo
 - **Repo-wide agent playbook:** [AGENTS.md](../AGENTS.md)
 - **Path-specific rules (Cursor):** [.cursor/rules/](../.cursor/rules/) — when instructions conflict, **the most specific path rule wins** (e.g. `backend/**` over this file).
 - **Naming:** [.cursor/rules/naming-conventions.mdc](../.cursor/rules/naming-conventions.mdc) and [docs/NAMING_CONVENTIONS.md](../docs/NAMING_CONVENTIONS.md)
-- **Security / PII / secrets:** [.cursor/rules/security-vulnerabilities.mdc](../.cursor/rules/security-vulnerabilities.mdc)
+- **Security / PII / secrets / business logic / AI / mobile / child privacy (canonical):** [docs/security/SECURITY_RULES.md](../docs/security/SECURITY_RULES.md); review procedure [docs/security/SECURITY_REVIEW.md](../docs/security/SECURITY_REVIEW.md)
 - **MCP and tools:** [docs/MCP_POLICY.md](../docs/MCP_POLICY.md)
 - **Repeatable SDLC prompts:** [.github/prompts/](./prompts/) (includes `evaluate-output` for per-output scoring)
 - **Evaluation, cost, lifecycle, boundaries, control plane:** [docs/AI_EVALUATION_SYSTEM.md](../docs/AI_EVALUATION_SYSTEM.md), [docs/COST_GOVERNANCE.md](../docs/COST_GOVERNANCE.md), [docs/CONTEXT_LIFECYCLE.md](../docs/CONTEXT_LIFECYCLE.md), [docs/AGENT_EXECUTION_BOUNDARIES.md](../docs/AGENT_EXECUTION_BOUNDARIES.md), [docs/TAMIXA_AI_CONTROL_PLANE.md](../docs/TAMIXA_AI_CONTROL_PLANE.md), [docs/CONTROL_PLANE_ARCHITECTURE.md](../docs/CONTROL_PLANE_ARCHITECTURE.md), [docs/AI_GOVERNANCE_E2E.md](../docs/AI_GOVERNANCE_E2E.md)

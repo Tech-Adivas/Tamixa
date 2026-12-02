@@ -167,8 +167,9 @@ class SecurityConfig(
                     "$v1/auth/passwordless",
                     "$v1/auth/passwordless/verify"
                 ).permitAll()
-                // Logout requires authentication (must have valid token to revoke it)
-                auth.requestMatchers("$v1/auth/logout").authenticated()
+                // Logout must also work with an expired access token: the controller then revokes the refresh token
+                // from the body (signature and type checked). Revocation needs no further authorization (S-02c).
+                auth.requestMatchers("$v1/auth/logout").permitAll()
                 // Dev controllers are @Profile("dev"); deny /dev/** in non-dev so misconfiguration cannot expose tooling.
                 if (devProfileActive()) {
                     auth.requestMatchers("$v1/dev/**").permitAll()

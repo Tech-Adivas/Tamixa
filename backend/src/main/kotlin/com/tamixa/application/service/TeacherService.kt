@@ -96,11 +96,23 @@ class TeacherService(
         return teacherRepository.findClassroomStudent(classroomId, childId)
     }
     
-    private fun generateClassroomCode(): String {
-        val allowedChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-        return (1..6)
-            .map { allowedChars.random() }
-            .joinToString("")
+    /**
+     * A classroom join code (S-06): 10 characters from a 31-character alphabet without look-alikes (no 0/O, 1/I/L),
+     * drawn with [SecureRandom] (about 49 bits, not guessable), regenerated if it already exists. The database also
+     * enforces uniqueness (`classrooms.code UNIQUE`).
+     */
+    internal fun generateClassroomCode(): String {
+        repeat(10) {
+            val code = (1..CODE_LENGTH).map { CODE_ALPHABET[codeRandom.nextInt(CODE_ALPHABET.length)] }.joinToString("")
+            if (getClassroomByCode(code) == null) return code
+        }
+        throw IllegalStateException("Could not create a unique classroom code")
+    }
+
+    private companion object {
+        const val CODE_LENGTH = 10
+        const val CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+        val codeRandom = java.security.SecureRandom()
     }
     
     data class ClassroomWithStudents(

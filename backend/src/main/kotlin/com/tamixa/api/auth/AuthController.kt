@@ -162,10 +162,13 @@ class AuthController(
     private fun maskPhone(phone: String) = PiiMask.maskPhone(phone)
 
     @PostMapping("/logout")
-    fun logout(@RequestHeader("Authorization") authHeader: String): ResponseEntity<Map<String, String>> {
-        val token = authHeader.removePrefix("Bearer ").trim()
-        val claims = jwtPort.validateAccessToken(token)
-        
+    fun logout(
+        @RequestHeader("Authorization", required = false) authHeader: String?,
+        @Valid @RequestBody(required = false) request: com.tamixa.api.auth.dto.LogoutRequest?,
+    ): ResponseEntity<Map<String, String>> {
+        val token = authHeader?.removePrefix("Bearer ")?.trim().orEmpty()
+        val claims = token.takeIf { it.isNotEmpty() }?.let { jwtPort.validateAccessToken(it) }
+
         if (claims != null) {
             val expiresAt = jwtPort.getTokenExpiration(token)
             if (expiresAt != null) {
@@ -174,8 +177,12 @@ class AuthController(
             } else {
                 log.warn("Could not extract expiration from token for logout")
             }
+            // The refresh token too, so it cannot mint new access tokens after logout.
+            authService.revokeRefreshToken(request?.refreshToken, claims.email)
         } else {
-            log.debug("Logout called with invalid token")
+            log.debug("Logout without a valid access token")
+            // Expired or missing access token: the refresh token alone (signature + type checked) is enough to end it.
+            authService.revokeRefreshToken(request?.refreshToken, signedInEmail = null)
         }
         
         // Always return success even if token is invalid (idempotent logout)

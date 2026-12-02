@@ -309,6 +309,9 @@ tasks.withType<Test> {
     useJUnitPlatform()
     // Avoid multiple JVMs each starting Postgres (resource-heavy); keep one fork unless changed deliberately.
     maxParallelForks = 1
+    // Several Spring test contexts are cached at once (different @MockBean/@TestPropertySource sets); the Gradle
+    // default 512m heap ran out (OutOfMemoryError during context startup) once the integration contexts could load.
+    maxHeapSize = "2g"
     // Local shells often export SPRING_DATASOURCE_* for bootRun; those override @DynamicPropertySource and break
     // Testcontainers (stale port / wrong DB). CI sets CI=true and provides the service Postgres URL on purpose.
     if (System.getenv("CI") != "true") {

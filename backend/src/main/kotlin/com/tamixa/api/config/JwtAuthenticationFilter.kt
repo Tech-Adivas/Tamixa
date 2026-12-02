@@ -1,5 +1,6 @@
 package com.tamixa.api.config
 
+import com.tamixa.application.auth.AccountStatusService
 import com.tamixa.application.port.JwtPort
 import com.tamixa.application.port.TokenRevocationPort
 import com.tamixa.infrastructure.logging.PiiMask
@@ -16,7 +17,8 @@ import org.springframework.web.filter.OncePerRequestFilter
 @Component
 class JwtAuthenticationFilter(
     private val jwtPort: JwtPort,
-    private val tokenRevocationPort: TokenRevocationPort
+    private val tokenRevocationPort: TokenRevocationPort,
+    private val accountStatus: AccountStatusService,
 ) : OncePerRequestFilter() {
 
     private val log = LoggerFactory.getLogger(javaClass)
@@ -41,6 +43,13 @@ class JwtAuthenticationFilter(
                     // Check user-level revocation (e.g., account deleted, password changed)
                     if (tokenRevocationPort.isUserRevoked(claims.email, claims.issuedAt)) {
                         log.debug("User sessions revoked for email={}", PiiMask.maskEmail(claims.email))
+                        filterChain.doFilter(request, response)
+                        return
+                    }
+
+                    // The account must still exist, not be suspended and still have this role (works without Redis).
+                    if (!accountStatus.allows(claims.email, claims.role)) {
+                        log.debug("Account no longer allows this token email={}", PiiMask.maskEmail(claims.email))
                         filterChain.doFilter(request, response)
                         return
                     }

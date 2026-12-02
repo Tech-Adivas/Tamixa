@@ -5,6 +5,7 @@ import com.tamixa.application.port.TokenClaims
 import io.jsonwebtoken.Claims
 import io.jsonwebtoken.ExpiredJwtException
 import io.jsonwebtoken.Jwts
+import io.jsonwebtoken.JwtException
 import io.jsonwebtoken.MalformedJwtException
 import io.jsonwebtoken.security.Keys
 import io.jsonwebtoken.security.SignatureException
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import java.time.Instant
 import java.util.Date
+import java.util.UUID
 import javax.crypto.SecretKey
 
 @Service
@@ -35,6 +37,7 @@ class JwtService(
             .subject(email)
             .claim(CLAIM_ROLE, role)
             .claim(CLAIM_TYPE, TYPE_ACCESS)
+            .id(UUID.randomUUID().toString())
             .issuedAt(now)
             .expiration(expiry)
             .signWith(key)
@@ -48,6 +51,7 @@ class JwtService(
             .subject(email)
             .claim(CLAIM_ROLE, role)
             .claim(CLAIM_TYPE, TYPE_REFRESH)
+            .id(UUID.randomUUID().toString())
             .issuedAt(now)
             .expiration(expiry)
             .signWith(key)
@@ -79,6 +83,12 @@ class JwtService(
         } catch (e: ClassCastException) {
             log.debug("Access token role claim has wrong type: {}", e.message)
             null
+        } catch (e: JwtException) {
+            log.debug("Access token rejected: {}", e.javaClass.simpleName)
+            null
+        } catch (e: IllegalArgumentException) {
+            log.debug("Access token empty or unreadable")
+            null
         }
     }
 
@@ -103,6 +113,12 @@ class JwtService(
             null
         } catch (e: SignatureException) {
             log.debug("Invalid refresh token signature")
+            null
+        } catch (e: JwtException) {
+            log.debug("Refresh token rejected: {}", e.javaClass.simpleName)
+            null
+        } catch (e: IllegalArgumentException) {
+            log.debug("Refresh token empty or unreadable")
             null
         }
     }

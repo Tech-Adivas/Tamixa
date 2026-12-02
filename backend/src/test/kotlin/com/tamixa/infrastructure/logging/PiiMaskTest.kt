@@ -19,4 +19,14 @@ class PiiMaskTest {
     fun maskEmailsInFreeText_emptyUnchanged() {
         assertThat(PiiMask.maskEmailsInFreeText("")).isEmpty()
     }
+
+    @org.junit.jupiter.api.Test
+    fun `urlWithoutQuery drops API keys and signatures from logged URLs (SCAN-01)`() {
+        val gemini = "https://generativelanguage.googleapis.com/v1beta/models/gemini:generateContent?key=AIzaFAKEFAKEFAKEFAKE"
+        org.junit.jupiter.api.Assertions.assertEquals(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini:generateContent", PiiMask.urlWithoutQuery(gemini))
+        val presigned = "https://bucket.s3.amazonaws.com/a/b.mp4?X-Amz-Signature=abc123&X-Amz-Credential=x#frag"
+        org.junit.jupiter.api.Assertions.assertEquals("https://bucket.s3.amazonaws.com/a/b.mp4", PiiMask.urlWithoutQuery(presigned))
+        org.junit.jupiter.api.Assertions.assertEquals("", PiiMask.urlWithoutQuery(null))
+    }
 }

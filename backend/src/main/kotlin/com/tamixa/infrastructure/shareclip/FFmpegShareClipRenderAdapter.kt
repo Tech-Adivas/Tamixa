@@ -76,7 +76,7 @@ class FFmpegShareClipRenderAdapter : ShareClipRenderPort {
             Files.write(file, bytes)
             file
         } catch (e: Exception) {
-            log.warn("Download failed url={}: {}", url.take(80), e.message)
+            log.warn("Download failed url={}: {}", com.tamixa.infrastructure.logging.PiiMask.urlWithoutQuery(url).take(120), e.message)
             null
         }
     }

@@ -164,7 +164,8 @@ class RestTemplateConfig {
         ): ClientHttpResponse {
             val response = execution.execute(request, body)
             if (response.statusCode.value() == 429) {
-                val uri = request.uri.toString()
+                // Never log the query: Gemini sends its API key as ?key= (SCAN-01).
+                val uri = com.tamixa.infrastructure.logging.PiiMask.urlWithoutQuery(request.uri.toString())
                 val retryAfter = response.headers.getFirst("Retry-After")
                 log.warn(
                     "Upstream rate limit (429 TOO_MANY_REQUESTS) from {}; Retry-After={}. " +

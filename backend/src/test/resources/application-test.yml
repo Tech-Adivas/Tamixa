@@ -28,6 +28,11 @@ app:
     allowed-origins: http://localhost:8080,http://localhost:3000
   rate-limit:
     enabled: false
+  jwt:
+    revocation:
+      # Redis is excluded above, so the Redis revocation adapter cannot load; use the in-test fallback
+      # (revocation tests use their own adapter/mocks).
+      enabled: false
 
 # Override readiness: Redis excluded above, so don't require it in health group
 management:

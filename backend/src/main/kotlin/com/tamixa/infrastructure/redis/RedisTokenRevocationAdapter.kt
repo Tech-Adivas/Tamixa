@@ -76,8 +76,9 @@ class RedisTokenRevocationAdapter(
         return try {
             val revocationTimestamp = redisTemplate.opsForValue().get(key)?.toLongOrNull()
             if (revocationTimestamp != null) {
-                // Token is revoked if it was issued before the revocation timestamp
-                issuedAt.epochSecond < revocationTimestamp
+                // Token is revoked if it was issued before or in the same second as the revocation: both are stored
+                // in whole seconds, so "<" let a token minted earlier in that second survive (review F3, 2026-12-02).
+                issuedAt.epochSecond <= revocationTimestamp
             } else {
                 false
             }

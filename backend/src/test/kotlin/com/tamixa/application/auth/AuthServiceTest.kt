@@ -7,6 +7,7 @@ import com.tamixa.application.port.EmailSenderPort
 import com.tamixa.application.port.JwtPort
 import com.tamixa.application.port.MagicLinkTokenRepositoryPort
 import com.tamixa.application.port.TokenClaims
+import com.tamixa.application.port.TokenRevocationPort
 import com.tamixa.application.port.MagicLinkToken
 import com.tamixa.application.port.ParentRepositoryPort
 import com.tamixa.infrastructure.config.AppProperties
@@ -39,6 +40,7 @@ class AuthServiceTest {
     @Mock lateinit var magicLinkTokenRepository: MagicLinkTokenRepositoryPort
     @Mock lateinit var emailSender: EmailSenderPort
     @Mock lateinit var appProperties: AppProperties
+    @Mock lateinit var tokenRevocation: TokenRevocationPort
 
     private lateinit var authService: AuthService
 
@@ -54,7 +56,8 @@ class AuthServiceTest {
             consentService = consentService,
             magicLinkTokenRepository = magicLinkTokenRepository,
             emailSender = emailSender,
-            appProperties = appProperties
+            appProperties = appProperties,
+            tokenRevocation = tokenRevocation,
         )
     }
 
@@ -174,6 +177,91 @@ class AuthServiceTest {
 
         assertEquals("new-access", result.accessToken)
         assertEquals("new-refresh", result.refreshToken)
+    }
+
+    private fun parent(suspendedAt: Instant? = null) = Parent(
+        id = 1L, email = "user@example.com", passwordHash = "hashed", role = Role.PARENT,
+        createdAt = Instant.now(), suspendedAt = suspendedAt,
+    )
+
+    private fun validRefresh(token: String = "rt", issuedAt: Instant = Instant.now()) {
+        `when`(jwt.validateRefreshToken(token)).thenReturn(TokenClaims(email = "user@example.com", role = "PARENT", issuedAt = issuedAt))
+    }
+
+    /** Everything a successful refresh needs, so a refusal can only come from the security check under test. */
+    private fun refreshWouldOtherwiseSucceed(account: Parent? = parent()) {
+        lenient().`when`(parentRepository.findByEmail("user@example.com")).thenReturn(account)
+        lenient().`when`(jwt.generateAccessToken(any(), any())).thenReturn("new-access")
+        lenient().`when`(jwt.generateRefreshToken(any(), any())).thenReturn("new-refresh")
+        lenient().`when`(jwt.getAccessExpirationSeconds()).thenReturn(900L)
+    }
+
+    @Test
+    fun `control - the same refresh succeeds when nothing is revoked and the account is active`() {
+        validRefresh()
+        refreshWouldOtherwiseSucceed()
+
+        assertEquals("new-access", authService.refresh("rt").accessToken)
+    }
+
+    @Test
+    fun `refresh after logout is refused - the refresh token was revoked`() {
+        validRefresh()
+        refreshWouldOtherwiseSucceed()
+        lenient().`when`(tokenRevocation.isRevoked("rt")).thenReturn(true)
+
+        assertThrows(InvalidRefreshTokenException::class.java) { authService.refresh("rt") }
+        verify(jwt, never()).generateAccessToken(any(), any())
+    }
+
+    @Test
+    fun `refresh is refused when all the user's tokens were revoked after it was issued (suspension, deletion)`() {
+        val issued = Instant.now().minusSeconds(60)
+        validRefresh(issuedAt = issued)
+        refreshWouldOtherwiseSucceed()
+        lenient().`when`(tokenRevocation.isUserRevoked("user@example.com", issued)).thenReturn(true)
+
+        assertThrows(InvalidRefreshTokenException::class.java) { authService.refresh("rt") }
+        verify(jwt, never()).generateAccessToken(any(), any())
+    }
+
+    @Test
+    fun `refresh of a suspended account is refused`() {
+        validRefresh()
+        refreshWouldOtherwiseSucceed(account = parent(suspendedAt = Instant.now()))
+
+        assertThrows(AccountSuspendedException::class.java) { authService.refresh("rt") }
+        verify(jwt, never()).generateAccessToken(any(), any())
+    }
+
+    @Test
+    fun `refresh of a deleted account is refused`() {
+        validRefresh()
+        refreshWouldOtherwiseSucceed(account = null)
+
+        assertThrows(InvalidRefreshTokenException::class.java) { authService.refresh("rt") }
+    }
+
+    @Test
+    fun `logout revokes the caller's own refresh token`() {
+        validRefresh()
+        val exp = Instant.now().plusSeconds(3600)
+        `when`(jwt.getTokenExpiration("rt")).thenReturn(exp)
+
+        authService.revokeRefreshToken("rt", "user@example.com")
+
+        verify(tokenRevocation).revokeToken("rt", exp)
+    }
+
+    @Test
+    fun `logout never revokes another user's refresh token, and tolerates a missing one`() {
+        validRefresh()
+
+        authService.revokeRefreshToken("rt", "someone-else@example.com")
+        authService.revokeRefreshToken(null, "user@example.com")
+        authService.revokeRefreshToken("  ", "user@example.com")
+
+        verify(tokenRevocation, never()).revokeToken(any(), any())
     }
 
     @Test

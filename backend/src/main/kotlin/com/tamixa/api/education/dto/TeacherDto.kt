@@ -63,9 +63,9 @@ data class ClassroomStudentResponse(
 }
 
 data class CreateTeacherRequest(
-    @field:NotNull(message = "Parent ID is required")
+    /** Optional; only checked: the teacher profile is always the signed-in parent's own. */
     @field:Positive(message = "Parent ID must be positive")
-    val parentId: Long,
+    val parentId: Long? = null,
     
     val schoolName: String? = null
 )

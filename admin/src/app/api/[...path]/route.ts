@@ -5,6 +5,7 @@
  * Security: only paths under /api/v1/ are forwarded. All other paths are blocked.
  */
 import { existsSync } from "node:fs";
+import { buildProxyUrl, isSafeProxyPath } from "@/lib/proxy-path";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -141,8 +142,10 @@ async function proxy(
   const { path } = await context.params;
   const pathStr = path?.length ? path.join("/") : "";
 
-  // Block requests that don't target the allowed API prefix
-  if (!pathStr.startsWith(ALLOWED_PATH_PREFIX)) {
+  // Block requests that don't target the allowed API prefix. Next.js decodes each catch-all segment, so an encoded
+  // "%2F.." arrives inside a segment; reject dot segments and separators so the forwarded URL can never leave
+  // /api/v1/ on the backend (e.g. to /actuator).
+  if (!pathStr.startsWith(ALLOWED_PATH_PREFIX) || !isSafeProxyPath(path ?? [])) {
     return NextResponse.json({ message: "Not found" }, { status: 404 });
   }
 
@@ -158,7 +161,13 @@ async function proxy(
       { status: 503 }
     );
   }
-  const urls = buildCandidateBackendUrls(base).map((candidateBase) => `${candidateBase}/api/${pathStr}${search}`);
+  // Each candidate URL is re-encoded and must still resolve under /api/v1/ on the backend origin.
+  const urls = buildCandidateBackendUrls(base)
+    .map((candidateBase) => buildProxyUrl(candidateBase, path ?? [], search))
+    .filter((u): u is string => u !== null);
+  if (urls.length === 0) {
+    return NextResponse.json({ message: "Not found" }, { status: 404 });
+  }
 
   const headers = new Headers();
   const forwardKeys = ["content-type", "x-request-id", "x-correlation-id"];
@@ -263,7 +272,8 @@ async function proxy(
   return NextResponse.json(
     {
       message,
-      detail: lastErr?.message,
+      // Internal error text only in development; production gets the generic message and hints.
+      ...(isDev ? { detail: lastErr?.message } : {}),
       configuredApiOrigin: safeApiOrigin(base),
       hints,
     },

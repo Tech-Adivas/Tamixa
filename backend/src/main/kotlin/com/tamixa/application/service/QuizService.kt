@@ -8,6 +8,7 @@ import com.tamixa.domain.QuestionType
 import com.tamixa.domain.Story
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
 import java.util.UUID
 
@@ -40,10 +41,26 @@ class QuizService(
             ?: generateQuizForStory(story)
     }
 
-    fun submitQuizResponse(quizId: Long, childId: Long, answers: Map<String, String>): QuizResponse {
-        val quiz = quizRepository.findByStoryId(quizId)
-            ?: throw IllegalArgumentException("Quiz not found: $quizId")
-        
+    /** The quiz with this id (not a story id), or null. */
+    fun findQuiz(quizId: Long): Quiz? = quizRepository.findById(quizId)
+
+    /**
+     * Scores and stores one attempt. The caller must already have checked that the quiz's story and the child are the
+     * signed-in parent's (S-05). At most [MAX_ATTEMPTS_PER_DAY] attempts per child and quiz in 24 hours, so a reading
+     * level cannot be pushed around by repeated submissions.
+     */
+    @Transactional
+    fun submitQuizResponse(quiz: Quiz, childId: Long, answers: Map<String, String>): QuizResponse {
+        val quizId = quiz.id
+        // Count + insert under one lock, so parallel submits cannot all pass the limit (review F3).
+        quizRepository.lockAttempts(quizId, childId)
+        val since = Instant.now().minusSeconds(24 * 3600)
+        val recent = quizRepository.findResponsesByQuizId(quizId).count { it.childId == childId && it.completedAt.isAfter(since) }
+        if (recent >= MAX_ATTEMPTS_PER_DAY) {
+            log.info("Quiz attempt limit reached quiz={} child={}", quizId, childId)
+            throw QuizAttemptLimitException()
+        }
+
         val score = calculateScore(quiz, answers)
         val response = QuizResponse(
             id = 0,
@@ -132,3 +149,9 @@ class QuizService(
         }
     }
 }
+
+/** Too many attempts at one quiz for one child within 24 hours (HTTP 429). */
+class QuizAttemptLimitException : RuntimeException("Too many attempts at this quiz today. Try again tomorrow.")
+
+/** Attempts allowed per child and quiz in 24 hours. */
+const val MAX_ATTEMPTS_PER_DAY = 3

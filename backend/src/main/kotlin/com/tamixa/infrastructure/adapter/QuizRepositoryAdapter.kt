@@ -9,6 +9,7 @@ import com.tamixa.infrastructure.persistence.QuizJpaRepository
 import com.tamixa.infrastructure.persistence.QuizResponseEntity
 import com.tamixa.infrastructure.persistence.QuizResponseJpaRepository
 import com.tamixa.infrastructure.persistence.StoryJpaRepository
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Repository
 
 @Repository
@@ -16,8 +17,19 @@ class QuizRepositoryAdapter(
     private val quizJpaRepository: QuizJpaRepository,
     private val responseJpaRepository: QuizResponseJpaRepository,
     private val storyJpaRepository: StoryJpaRepository,
-    private val childJpaRepository: ChildJpaRepository
+    private val childJpaRepository: ChildJpaRepository,
+    private val entityManager: EntityManager,
 ) : QuizRepositoryPort {
+
+    /** PostgreSQL transaction-scoped advisory lock on (quiz, child): concurrent submits wait, then see each other. */
+    override fun lockAttempts(quizId: Long, childId: Long) {
+        entityManager.createNativeQuery("SELECT pg_advisory_xact_lock(CAST(:k AS bigint))")
+            .setParameter("k", quizId * 1_000_003L + childId)
+            .singleResult
+    }
+
+    override fun findById(quizId: Long): Quiz? =
+        quizJpaRepository.findById(quizId).orElse(null)?.toDomain()
 
     override fun findByStoryId(storyId: Long): Quiz? =
         quizJpaRepository.findByStoryId(storyId)?.toDomain()

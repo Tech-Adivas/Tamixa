@@ -89,6 +89,8 @@ class AdminService(
     private val registry: MeterRegistry,
     private val passwordEncoder: PasswordEncoder,
     private val storyEventPublisher: StoryEventPublisherPort,
+    private val tokenRevocation: com.tamixa.application.port.TokenRevocationPort,
+    private val accountStatus: com.tamixa.application.auth.AccountStatusService,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -448,6 +450,8 @@ class AdminService(
             ?: throw AdminParentNotFoundException(parentId)
         parent.suspendedAt = java.time.Instant.now()
         parentJpaRepository.save(parent)
+        // End every session now: the access-token filter and refresh both check user-wide revocation.
+        endSessions(parent.email)
         recordAdminAction(adminEmail, "suspend_parent", "parent", parentId.toString(), "Account suspended by admin")
     }
 
@@ -457,6 +461,7 @@ class AdminService(
             ?: throw AdminParentNotFoundException(parentId)
         parent.suspendedAt = null
         parentJpaRepository.save(parent)
+        evictAfterCommit(parent.email)
         recordAdminAction(adminEmail, "unsuspend_parent", "parent", parentId.toString(), "Account unsuspended by admin")
     }
 
@@ -490,6 +495,8 @@ class AdminService(
     fun updateParent(adminEmail: String, parentId: Long, request: UpdateParentRequest): ParentDetailDto {
         val parent = parentJpaRepository.findById(parentId).orElse(null)
             ?: throw AdminParentNotFoundException(parentId)
+        val emailBefore = parent.email
+        val roleBefore = parent.role
         request.email?.trim()?.takeIf { it.isNotBlank() }?.let { email ->
             parentJpaRepository.findByEmail(email)?.let { existing ->
                 if (existing.id != parentId) throw EmailAlreadyExistsException(email)
@@ -514,6 +521,8 @@ class AdminService(
         }
         request.role?.trim()?.uppercase()?.let { parent.role = Role.valueOf(it) }
         val saved = parentJpaRepository.save(parent)
+        // A new email or role invalidates every token issued for the old one.
+        if (saved.email != emailBefore || saved.role != roleBefore) endSessions(emailBefore)
         recordAdminAction(adminEmail, "update_parent", "parent", parentId.toString(), "Updated parent ${PiiMask.maskEmail(saved.email)}")
         val sub = subscriptionJpaRepository.findByParent_Id(saved.id)
         return saved.toDetailDto(
@@ -529,6 +538,7 @@ class AdminService(
         childJpaRepository.deleteByParent_Id(parentId)
         subscriptionJpaRepository.findByParent_Id(parentId)?.let { subscriptionJpaRepository.delete(it) }
         parentJpaRepository.delete(parent)
+        endSessions(parent.email)
         recordAdminAction(adminEmail, "delete_parent", "parent", parentId.toString(), "Deleted parent ${PiiMask.maskEmail(parent.email)}")
     }
 
@@ -733,6 +743,7 @@ class AdminService(
         }
         parent.role = role
         parentJpaRepository.save(parent)
+        endSessions(parent.email)
         recordAdminAction(adminEmail, "add_admin_user", "parent", parent.id.toString(), "Added ${PiiMask.maskEmail(parent.email)} as $role")
         return AdminUserDto(id = parent.id, email = parent.email, role = parent.role.name, createdAt = parent.createdAt)
     }
@@ -747,9 +758,32 @@ class AdminService(
         } else {
             recordAdminAction(adminEmail, "update_admin_role", "parent", userId.toString(), "Updated ${PiiMask.maskEmail(parent.email)} role to $role")
         }
+        val changed = parent.role != role
         parent.role = role
         parentJpaRepository.save(parent)
+        if (changed) endSessions(parent.email)
         return AdminUserDto(id = parent.id, email = parent.email, role = parent.role.name, createdAt = parent.createdAt)
+    }
+
+    /** Ends every session of [email]: Redis user-wide revocation (refresh + access) and the account-status cache. */
+    private fun endSessions(email: String) {
+        tokenRevocation.revokeAllForUser(email)
+        evictAfterCommit(email)
+    }
+
+    /**
+     * Clears the cached account status now and again after commit: a request between the two would otherwise cache
+     * the old row for the cache window (review F2).
+     */
+    private fun evictAfterCommit(email: String) {
+        accountStatus.evict(email)
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                object : org.springframework.transaction.support.TransactionSynchronization {
+                    override fun afterCommit() = accountStatus.evict(email)
+                },
+            )
+        }
     }
 
     /** Normalize phone to canonical form for storage and uniqueness checks. Matches OtpService format. */
