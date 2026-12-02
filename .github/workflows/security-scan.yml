@@ -1,5 +1,6 @@
-# Security scanning (Batch 2, docs/security/SECURITY_PROGRESS.md). REPORT-ONLY until the owner approves blocking:
-# every scan job has continue-on-error: true. To enforce, remove continue-on-error from the job (start with secrets).
+# Security scanning (docs/security/SECURITY_PROGRESS.md).
+# Blocking: gitleaks (any secret) and Trivy dependencies (CRITICAL with a fix). Report-only: Semgrep, mobsfscan,
+# Trivy HIGH and IaC, Gradle submission. Make a check merge-blocking in branch protection (docs/security/BRANCH_PROTECTION.md).
 # Third-party actions are pinned to full commit SHAs; tool downloads are verified against pinned SHA-256 checksums.
 name: security-scan
 
@@ -16,7 +17,6 @@ jobs:
   secrets:
     name: Secrets (gitleaks 8.30.1)
     runs-on: ubuntu-latest
-    continue-on-error: true   # proposed policy: BLOCK (awaiting approval)
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -30,6 +30,8 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          elif [ -n "${{ github.event.before }}" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            RANGE="${{ github.event.before }}..${{ github.sha }}"   # every commit in the push
           else
             RANGE="HEAD~1..HEAD"
           fi
@@ -59,7 +61,6 @@ jobs:
   dependencies-and-iac:
     name: Dependencies + IaC (Trivy 0.77.0)
     runs-on: ubuntu-latest
-    continue-on-error: true   # proposed policy: BLOCK CRITICAL with a fix (deps); IaC report-only
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Install Trivy (checksum-verified; the trivy-action is not used after GHSA-69fq-xp46-6x23)
@@ -67,11 +68,23 @@ jobs:
           curl -sSfL -o trivy.tgz https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
           echo "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tgz" | sha256sum -c -
           tar -xzf trivy.tgz trivy
-      - name: npm/Python dependencies (CRITICAL/HIGH with a fix)
-        run: ./trivy fs --scanners vuln --ignore-unfixed --severity CRITICAL,HIGH --exit-code 1 --format table web admin story-pipeline e2e xtts-service
+      # Trivy takes one target per run, so loop over the project folders.
+      - name: Dependencies - BLOCK on CRITICAL with a fix
+        run: |
+          rc=0
+          for d in web admin story-pipeline e2e xtts-service; do
+            echo "== $d"; ./trivy fs --scanners vuln --ignore-unfixed --severity CRITICAL --exit-code 1 --format table "$d" || rc=1
+          done
+          exit $rc
+      - name: Dependencies - HIGH with a fix (report-only)
+        if: always()
+        run: |
+          for d in web admin story-pipeline e2e xtts-service; do
+            echo "== $d"; ./trivy fs --scanners vuln --ignore-unfixed --severity HIGH --format table "$d"
+          done
       - name: Terraform and Dockerfiles (misconfiguration)
         if: always()
-        run: ./trivy config --severity CRITICAL,HIGH --format table .
+        run: ./trivy config --severity CRITICAL,HIGH --format table .   # report-only (exit code 0)
 
   mobile:
     name: Mobile source (mobsfscan 1.2.0)

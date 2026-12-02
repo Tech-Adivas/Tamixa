@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Sign-in tokens are never backed up: they are encrypted with a device-only key, so a
+     restored copy cannot be read and could break sign-in; the user signs in again after a restore (S-08). -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="tamixa_secure_tokens.xml" />
+</full-backup-content>

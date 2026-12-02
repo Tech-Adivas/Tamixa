@@ -40,7 +40,7 @@ class TamixaApplication : Application() {
         val apiOverride = runBlocking { prefsBootstrap.getApiBaseUrlOverride().trim() }
         val subOverride = runBlocking { prefsBootstrap.getSubscriptionWebUrlOverride().trim() }
         ServerEnvironmentCache.subscriptionWebUrlOverride = subOverride
-        val baseUrl = apiOverride.ifBlank { BuildConfig.BASE_URL ?: "http://10.0.2.2:8080" }
+        val baseUrl = com.tamixa.network.ApiBaseUrlPolicy.resolve(apiOverride, BuildConfig.BASE_URL, BuildConfig.DEBUG)
         val env = BuildConfig.TAMIXA_ENVIRONMENT.trim().ifEmpty { "unknown" }
         FirebaseCrashlytics.getInstance().setCustomKey("tamixa_environment", env)
         FirebaseCrashlytics.getInstance().setCustomKey("api_base_redacted", redactBaseUrlForLog(baseUrl))

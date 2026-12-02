@@ -169,6 +169,8 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
+        // Plain http only in debug builds (local backend via adb reverse); release builds are https-only (S-08).
+        manifestPlaceholders["usesCleartextTraffic"] = "false"
     }
 
     flavorDimensions += "environment"
@@ -220,7 +222,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
+        }
         release {
+            manifestPlaceholders["usesCleartextTraffic"] = "false"
             if (tamixaUploadStoreFile != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
