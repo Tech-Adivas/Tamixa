@@ -37,6 +37,14 @@ export default function Login() {
   const magicLinkMode = MAGIC_LINK_TOKEN_RE.test(loginTokenParam);
 
   useEffect(() => {
+    const prev = document.title;
+    document.title = "Tamixa — Sign In";
+    return () => {
+      document.title = prev;
+    };
+  }, []);
+
+  useEffect(() => {
     const audio = ambientRef.current;
     if (!audio) return;
     const onPlay = () => setAmbientPlaying(true);
