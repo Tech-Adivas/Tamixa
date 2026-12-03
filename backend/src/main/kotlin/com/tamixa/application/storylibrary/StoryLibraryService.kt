@@ -1141,16 +1141,11 @@ Before responding: confirm no prohibited content; confirm language and grammar; 
         localeLang: String,
         requireExistingSegmentAudioForRewrite: Boolean,
     ): JsonNode? {
-        if (!requireExistingSegmentAudioForRewrite) {
-            return interactiveGraphJsonNodeForLocaleUnchecked(master, translation, localeLang, requireExistingSegmentAudioForRewrite = false)
-        }
-        // Check the language first, on the graph without the storage lookups: the rewrite only changes segment
-        // audio paths, never the spoken text. A graph in another language is dropped anyway, so this skips one
-        // storage request per segment for it (about 40 for a long episode, which made the library list take ~13 s).
-        val unchecked = interactiveGraphJsonNodeForLocaleUnchecked(master, translation, localeLang, requireExistingSegmentAudioForRewrite = false)
+        val graph = interactiveGraphJsonNodeForLocaleUnchecked(master, translation, localeLang, requireExistingSegmentAudioForRewrite)
             ?: return null
+        if (!requireExistingSegmentAudioForRewrite) return graph
         val lang = effectiveLanguage(localeLang)
-        val spoken = interactiveGraphSpokenText(unchecked)
+        val spoken = interactiveGraphSpokenText(graph)
         if (spoken.isNotBlank() && !ScriptLanguage.matches(spoken, lang)) {
             log.warn(
                 "Interactive part of story id={} is in {} but playback language is {}; serving it as a normal story",
@@ -1158,7 +1153,7 @@ Before responding: confirm no prohibited content; confirm language and grammar; 
             )
             return null
         }
-        return interactiveGraphJsonNodeForLocaleUnchecked(master, translation, localeLang, requireExistingSegmentAudioForRewrite = true)
+        return graph
     }
 
     private fun interactiveGraphJsonNodeForLocaleUnchecked(
