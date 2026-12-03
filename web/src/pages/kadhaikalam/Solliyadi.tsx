@@ -57,7 +57,7 @@ export default function Solliyadi() {
       <main id="main" className="dh-main rs-main">
         <section className="rs-hero" aria-labelledby="sl-title">
           <Link to={KADHAIKALAM_PATH} className="rs-back">
-            <ArrowLeft size={18} aria-hidden /> <span lang="ta">கதைக்களம்</span>
+            <ArrowLeft size={18} aria-hidden /> <span>Stories</span>
           </Link>
           <motion.p className="rs-badge" {...rise(0)}>
             <GitBranch size={18} aria-hidden /> You decide what happens

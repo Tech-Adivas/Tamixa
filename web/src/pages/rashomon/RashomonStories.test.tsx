@@ -62,9 +62,9 @@ function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/kadhaikalam/ethir-puthir" element={<RashomonStories />} />
+        <Route path="/stories/ethir-puthir" element={<RashomonStories />} />
         <Route
-          path="/kadhaikalam/ethir-puthir/:storyId"
+          path="/stories/ethir-puthir/:storyId"
           element={<RashomonStories />}
         />
       </Routes>
@@ -74,14 +74,13 @@ function renderAt(path: string) {
 
 describe("Ethir Puthir (Rashomon stories)", () => {
   it("says the stories are on their way while there are none", () => {
-    renderAt("/kadhaikalam/ethir-puthir");
+    renderAt("/stories/ethir-puthir");
     expect(
       screen.getByRole("heading", { level: 1, name: "எதிர் புதிர்" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /கதைக்களம்/ })).toHaveAttribute(
-      "href",
-      "/kadhaikalam",
-    );
+    // The top bar's "Stories" and the back link both lead to the Stories page.
+    for (const link of screen.getAllByRole("link", { name: /Stories/ }))
+      expect(link).toHaveAttribute("href", "/stories");
     expect(
       screen.getByText("The first stories are on their way"),
     ).toBeInTheDocument();
@@ -89,7 +88,7 @@ describe("Ethir Puthir (Rashomon stories)", () => {
 
   it("introduces the characters (nothing to choose), then plays the whole story once", async () => {
     stories.list = [SAMPLE];
-    renderAt("/kadhaikalam/ethir-puthir");
+    renderAt("/stories/ethir-puthir");
     await userEvent.click(
       screen.getByRole("button", { name: /The Broken Pot/ }),
     );
@@ -136,7 +135,7 @@ describe("Ethir Puthir (Rashomon stories)", () => {
 
   it("shows the story's page: its characters and the whole story to listen to", () => {
     stories.list = [SAMPLE];
-    renderAt("/kadhaikalam/ethir-puthir/the-broken-pot");
+    renderAt("/stories/ethir-puthir/the-broken-pot");
     expect(
       screen.getByRole("heading", { level: 1, name: "The Broken Pot" }),
     ).toBeInTheDocument();
@@ -169,13 +168,13 @@ describe("Ethir Puthir (Rashomon stories)", () => {
   });
 
   it("explains when a story address does not exist", () => {
-    renderAt("/kadhaikalam/ethir-puthir/nope");
+    renderAt("/stories/ethir-puthir/nope");
     expect(
       screen.getByRole("heading", { name: "We couldn't find that story" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /All stories/ })).toHaveAttribute(
       "href",
-      "/kadhaikalam/ethir-puthir",
+      "/stories/ethir-puthir",
     );
   });
 });

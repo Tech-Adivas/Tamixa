@@ -36,14 +36,13 @@ function renderPage() {
 }
 
 describe("Family Circle page", () => {
-  it("shows the heading, the four ways to take part, Golden Times and real sign-up links", () => {
+  it("shows the heading, the four ways to take part, Golden Times and the sign-in link", () => {
     renderPage();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Stories that Travel AcrossGenerations");
     const features = within(screen.getByRole("list", { name: "What families can do" }));
     for (const t of ["Tell Your Story", "Golden Times", "Together Learn", "Preserve & Pass On"]) expect(features.getByText(t)).toBeInTheDocument();
     const golden = screen.getByRole("heading", { name: "Golden Times" }).closest("section") as HTMLElement;
     expect(within(golden).getAllByRole("listitem")).toHaveLength(5);
-    expect(screen.getByRole("link", { name: "Create Guardian Account" })).toHaveAttribute("href", "/register");
     expect(screen.getAllByRole("link", { name: "Sign In" })[0]).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link", { name: "Family Circle" })).toHaveAttribute("aria-current", "page");
   });

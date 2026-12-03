@@ -1,9 +1,9 @@
 /**
- * Addresses for Kadhaikalam (கதைக்களம்) and its sections: Ethir Puthir (எதிர் புதிர்), where the
+ * Addresses for Stories (once Kadhaikalam, கதைக்களம்; its old /kadhaikalam addresses redirect here) and its sections: Ethir Puthir (எதிர் புதிர்), where the
  * one-event-many-eyes stories live, Solliyadi (சொல்லியடி), the decision stories, and
  * Kadhaiyodu Vilaiyadu (கதையோடு விளையாடு), the hands-on Learn with Tamixa stories. The old /rashomon addresses redirect here (App.tsx).
  */
-export const KADHAIKALAM_PATH = "/kadhaikalam";
+export const KADHAIKALAM_PATH = "/stories";
 export const ETHIR_PUTHIR_PATH = `${KADHAIKALAM_PATH}/ethir-puthir`;
 export const SOLLIYADI_PATH = `${KADHAIKALAM_PATH}/solliyadi`;
 export const KADHAIYODU_VILAIYADU_PATH = `${KADHAIKALAM_PATH}/kadhaiyodu-vilaiyadu`;

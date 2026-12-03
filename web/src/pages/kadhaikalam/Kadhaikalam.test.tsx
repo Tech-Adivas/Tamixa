@@ -20,11 +20,11 @@ beforeAll(() => {
 
 function renderPage() {
   return render(
-    <MemoryRouter initialEntries={["/kadhaikalam"]}>
+    <MemoryRouter initialEntries={["/stories"]}>
       <Routes>
-        <Route path="/kadhaikalam" element={<Kadhaikalam />} />
+        <Route path="/stories" element={<Kadhaikalam />} />
         <Route
-          path="/kadhaikalam/ethir-puthir"
+          path="/stories/ethir-puthir"
           element={<p>Ethir Puthir page</p>}
         />
       </Routes>
@@ -33,34 +33,34 @@ function renderPage() {
 }
 
 describe("Kadhaikalam", () => {
-  it("shows the Tamil title and the five sections, with Kadhaikalam current in the top bar", () => {
+  it("shows the Stories title and the five sections, with Stories current in the top bar", () => {
     renderPage();
     expect(
-      screen.getByRole("heading", { level: 1, name: "கதைக்களம்" }),
+      screen.getByRole("heading", { level: 1, name: "Stories" }),
     ).toBeInTheDocument();
     const sections = within(
-      screen.getByRole("list", { name: "Kadhaikalam sections" }),
+      screen.getByRole("list", { name: "Story sections" }),
     );
     expect(sections.getByRole("link", { name: /எதிர் புதிர்/ })).toHaveAttribute(
       "href",
-      "/kadhaikalam/ethir-puthir",
+      "/stories/ethir-puthir",
     );
     expect(
       sections.getByRole("link", { name: /கதையோடு விளையாடு/ }),
-    ).toHaveAttribute("href", "/kadhaikalam/kadhaiyodu-vilaiyadu");
+    ).toHaveAttribute("href", "/stories/kadhaiyodu-vilaiyadu");
     expect(sections.getByRole("link", { name: /கதை கேளு/ })).toHaveAttribute(
       "href",
-      "/kadhaikalam/kathai-kelu",
+      "/stories/kathai-kelu",
     );
     expect(sections.getByRole("link", { name: /சொல்லியடி/ })).toHaveAttribute(
       "href",
-      "/kadhaikalam/solliyadi",
+      "/stories/solliyadi",
     );
     expect(sections.getByRole("link", { name: /எதிர்நீச்சல்/ })).toHaveAttribute(
       "href",
-      "/kadhaikalam/ethirneechal",
+      "/stories/ethirneechal",
     );
-    expect(screen.getByRole("link", { name: "Kadhaikalam" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Stories" })).toHaveAttribute(
       "aria-current",
       "page",
     );

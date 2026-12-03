@@ -27,7 +27,7 @@ describe("StoryPopup", () => {
     expect(await screen.findByRole("heading", { name: "மீராவின் நிலா பயணம்" })).toBeInTheDocument();
     expect(generateStory).toHaveBeenCalledTimes(1);
     expect(generateStory.mock.calls[0][0]).toMatchObject({ childName: "Meera", theme: "a trip to the moon", language: "ta" });
-    expect(screen.getByRole("link", { name: "Open my stories" })).toHaveAttribute("href", "/stories?tab=mine");
+    expect(screen.getByRole("link", { name: "Open my stories" })).toHaveAttribute("href", "/my-stories?tab=mine");
   });
 
   it("shows an error with Try again, which sends one more request", async () => {

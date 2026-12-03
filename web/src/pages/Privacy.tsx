@@ -9,7 +9,7 @@ export default function Privacy() {
     <main className="page" role="main" aria-label="Privacy Policy">
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "1.5rem 1rem" }}>
         <h1>Privacy Policy</h1>
-        <p className="muted">Last updated: March 2026. Tamixa is an AI storytelling app for children (age 1–12).</p>
+        <p className="muted">Last updated: March 2026. Tamixa is an AI storytelling app for children.</p>
 
         <section aria-labelledby="your-rights">
           <h2 id="your-rights">Your rights</h2>
@@ -66,7 +66,7 @@ export default function Privacy() {
           </p>
         </section>
 
-        <p className="muted" style={{ marginTop: "2rem" }}>
+        <p className="muted page-links" style={{ marginTop: "2rem" }}>
           <Link to="/">Back to home</Link> · <Link to="/login">Log in</Link> · <Link to="/register">Register</Link>
         </p>
       </div>
