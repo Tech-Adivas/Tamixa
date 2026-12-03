@@ -357,6 +357,11 @@
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
+/* The cards are links: no underline, same colour. */
+a.dh-card {
+  text-decoration: none;
+}
+
 .dh-card--green {
   background: linear-gradient(90deg, rgba(18, 42, 26, 0.97) 40%, rgba(18, 42, 26, 0.35));
 }
@@ -416,107 +421,6 @@
   line-height: 1.4;
 }
 
-/* ---------------------------------------------------------------- journey */
-.dh-journey {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  margin-top: 26px;
-  padding: 18px 30px;
-  border: 1.5px solid var(--dh-gold-line);
-  border-radius: 24px;
-  background: linear-gradient(180deg, rgba(20, 40, 24, 0.95), rgba(14, 28, 18, 0.95));
-  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 217, 138, 0.15);
-}
-
-.dh-journey-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding-right: 28px;
-  border-right: 1px solid var(--dh-gold-line);
-}
-
-.dh-journey-sprout {
-  color: var(--dh-gold);
-}
-
-.dh-journey-title {
-  margin: 0;
-  font-family: var(--dh-serif);
-  font-size: clamp(1.3rem, 1.8vw, 1.8rem);
-  font-style: italic;
-  font-weight: 600;
-  color: var(--dh-ink);
-  white-space: nowrap;
-}
-
-.dh-journey-sub {
-  margin: 2px 0 0;
-  color: var(--dh-soft);
-  font-family: var(--dh-serif);
-  font-size: 0.98rem;
-  font-style: italic;
-}
-
-.dh-steps {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dh-step-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.dh-step {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px;
-  border: 0;
-  border-radius: 999px;
-  color: var(--dh-ink);
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.dh-step-icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border: 1.5px solid var(--dh-gold);
-  border-radius: 50%;
-  color: var(--dh-gold-2);
-  background: radial-gradient(circle, rgba(233, 178, 90, 0.22), rgba(0, 0, 0, 0.2) 70%);
-  box-shadow: 0 0 16px -6px rgba(233, 178, 90, 0.7);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.dh-step:hover .dh-step-icon {
-  transform: scale(1.07);
-  box-shadow: 0 0 24px -4px rgba(255, 217, 138, 0.85);
-}
-
-.dh-step-label {
-  font-size: 1.02rem;
-  line-height: 1.25;
-}
-
-.dh-step-arrow {
-  color: var(--dh-gold);
-}
-
 /* Focus rings in gold. */
 .dh :focus-visible {
   outline: 3px solid var(--dh-gold-2);
@@ -551,19 +455,6 @@
   .dh-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .dh-journey {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .dh-journey-head {
-    padding: 0 0 14px;
-    border-right: 0;
-    border-bottom: 1px solid var(--dh-gold-line);
-  }
-  .dh-steps {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
 }
 
 @media (max-width: 960px) {
@@ -592,14 +483,6 @@
   .dh-cards {
     grid-template-columns: 1fr;
   }
-  .dh-step-arrow {
-    display: none;
-  }
-  .dh-steps {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
   .dh-sign {
     padding: 20px 36px 0;
   }
@@ -608,13 +491,11 @@
 @media (prefers-reduced-motion: reduce) {
   .dh-link,
   .dh-enter,
-  .dh-card,
-  .dh-step-icon {
+  .dh-card {
     transition: none;
   }
   .dh-enter:hover,
-  .dh-card:hover,
-  .dh-step:hover .dh-step-icon {
+  .dh-card:hover {
     transform: none;
   }
 }
@@ -1113,3 +994,136 @@ html[data-appearance="light"] .dh .dh-nav {
     padding: 0 12px;
   }
 }
+
+/* ---------------------------------------------------------------- phone menu (MaruthamNav) */
+/* The ☰ button shows only where the links are hidden (960px and narrower); the links then open as a panel under
+   the bar. */
+.dh-menu-btn {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--dh-gold-line);
+  border-radius: 50%;
+  color: var(--dh-ink);
+  background: rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.dh-menu-btn:hover {
+  color: var(--dh-gold-2);
+  border-color: var(--dh-gold);
+}
+
+@media (max-width: 960px) {
+  .dh-nav {
+    position: relative;
+  }
+  .dh-menu-btn {
+    display: grid;
+  }
+  .dh-nav.is-menu-open .dh-links {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    z-index: 30;
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 10px;
+    border: 1px solid var(--dh-gold-line);
+    border-radius: 22px;
+    background: rgba(16, 32, 20, 0.97);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.85);
+    animation: dh-menu-in 0.2s ease-out;
+  }
+  .dh-nav.is-menu-open .dh-link {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 48px;
+  }
+}
+
+@keyframes dh-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-nav.is-menu-open .dh-links {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- home page on a phone */
+/* The whole arch (with its video) fits the screen's width, between the heading and the cards, instead of being
+   enlarged so only a corner shows behind the heading. --dh-arch-top: where the arch starts, below the heading. */
+@media (max-width: 640px) {
+  /* The picture at 1.6 × the screen's width, its arch (centred at 62% across the picture) in the middle of the
+     screen: the arch and its pillars fill the width. */
+  .dh--home {
+    --dh-arch-top: 300px;
+    --dh-arch-w: 160vw;
+  }
+  .dh--home > .dh-stage {
+    height: calc(var(--dh-arch-top) + var(--dh-arch-w) * 0.5628 * 0.8);
+  }
+  .dh--home > .dh-stage > .dh-stage-box {
+    top: calc(var(--dh-arch-top) - var(--dh-arch-w) * 0.5628 * 0.06);
+    left: calc(50vw - var(--dh-arch-w) * 0.62);
+    width: var(--dh-arch-w);
+    height: calc(var(--dh-arch-w) * 0.5628);
+    transform: none;
+  }
+  /* The picture fades in from the page's dark green at its top edge. */
+  .dh--home > .dh-stage > .dh-stage-box::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    height: 16%;
+    background: linear-gradient(180deg, var(--dh-bg), transparent);
+    pointer-events: none;
+  }
+  .dh--home .dh-hero:not(#_) {
+    min-height: calc(var(--dh-arch-top) + var(--dh-arch-w) * 0.5628 * 0.8 - 112px);
+  }
+  /* Smaller text to suit a phone. */
+  .dh--home .dh-title:not(#_) {
+    font-size: 1.95rem;
+  }
+  .dh--home .dh-lead:not(#_) {
+    font-size: 0.92rem;
+  }
+  .dh--home .dh-card-title:not(#_) {
+    font-size: 1.08rem;
+  }
+  .dh--home .dh-card-body:not(#_) {
+    font-size: 0.82rem;
+  }
+  /* Shorter cards: just the room their words need, a smaller icon, and less space between them. */
+  .dh--home .dh-cards:not(#_) {
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .dh--home .dh-card:not(#_) {
+    gap: 14px;
+    min-height: 0;
+    padding: 14px 16px;
+    border-radius: 18px;
+  }
+  .dh--home .dh-card-icon:not(#_) {
+    width: 46px;
+    height: 46px;
+  }
+  .dh--home .dh-card-icon:not(#_) svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+

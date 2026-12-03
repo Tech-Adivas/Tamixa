@@ -244,7 +244,7 @@ export default function Settings() {
         <div className="page-section-card">
           <p className="muted" style={{ marginTop: 0 }}>
             When a story has no saved voice yet, we start with this choice (same idea as the Tamixa app).{" "}
-            <Link to="/stories">Per-story voice and play mode</Link> in the player override this.
+            <Link to="/my-stories">Per-story voice and play mode</Link> in the player override this.
           </p>
           <div className="field" style={{ marginTop: "0.75rem" }}>
             <label htmlFor="pref-voice-default" className="muted" style={{ display: "block", marginBottom: "0.35rem" }}>

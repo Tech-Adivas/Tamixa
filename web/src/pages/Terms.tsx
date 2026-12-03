@@ -23,7 +23,7 @@ export default function Terms() {
           We may update these terms and the Privacy Policy from time to time; we will notify you of material changes
           where required by law. Continued use of the service after changes constitutes acceptance.
         </p>
-        <p className="muted" style={{ marginTop: "2rem" }}>
+        <p className="muted page-links" style={{ marginTop: "2rem" }}>
           <Link to="/">Back to home</Link> · <Link to="/privacy">Privacy Policy</Link> · <Link to="/login">Log in</Link>
         </p>
       </div>

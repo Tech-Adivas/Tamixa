@@ -60,121 +60,67 @@
   }
 }
 
-/* The Context Lens note. */
-.xp-lens {
-  position: absolute;
-  left: 51%;
-  top: 43%;
-  z-index: 3;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  width: 17%;
-  padding: 12px 14px;
-  border: 1.5px solid var(--dh-gold);
-  border-radius: 16px;
-  color: var(--dh-ink);
-  background: rgba(14, 28, 18, 0.86);
-  font: inherit;
-  text-align: left;
-  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.85);
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.xp-lens-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1.5px solid var(--dh-gold);
-  border-radius: 50%;
-  color: var(--dh-gold-2);
-}
-
-.xp-lens-text {
-  display: grid;
-  gap: 3px;
-}
-
-.xp-lens-text strong {
-  font-family: var(--dh-serif);
-  font-size: clamp(1rem, 1.25vw, 1.25rem);
-  font-weight: 600;
-}
-
-.xp-lens-text span {
-  color: var(--dh-soft);
-  font-size: clamp(0.75rem, 0.85vw, 0.88rem);
-  line-height: 1.35;
-}
-
-/* The round village map, top right, with a compass mark and zoom buttons. */
+/* The round village map, top right: one picture (map, gold frame, N, zoom buttons) with clear buttons laid over the
+   map and over the drawn + and − (positions in percent of the picture). */
 .xp-map {
   position: absolute;
   right: 3%;
   top: 10%;
   z-index: 3;
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  gap: 6px;
+  width: clamp(170px, 14vw, 260px);
+  aspect-ratio: 1;
   pointer-events: auto;
 }
 
-.xp-map-disc {
-  grid-row: span 2;
-  position: relative;
-  width: clamp(96px, 8.5vw, 150px);
-  aspect-ratio: 1;
-  border: 3px solid var(--dh-gold);
+.xp-map-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6));
+}
+
+.xp-map-disc,
+.xp-map-zoom {
+  position: absolute;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: #24452c center / cover no-repeat;
-  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.8), 0 0 18px -6px rgba(233, 178, 90, 0.7);
+  background: transparent;
   cursor: pointer;
-}
-
-.xp-map-n {
-  position: absolute;
-  left: 50%;
-  top: -12px;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--dh-gold);
-  border-radius: 50%;
-  color: var(--dh-ink);
-  background: #14281a;
-  font-size: 0.7rem;
-  font-weight: 900;
-  transform: translateX(-50%);
-}
-
-.xp-map-you {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
-  border-right: 9px solid transparent;
-  border-bottom: 18px solid var(--dh-gold-2);
-  border-left: 9px solid transparent;
   transform: translate(-50%, -50%);
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+
+.xp-map-disc {
+  left: 49%;
+  top: 50%;
+  width: 72%;
+  height: 72%;
 }
 
 .xp-map-zoom {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 1.5px solid var(--dh-gold);
-  border-radius: 50%;
-  color: var(--dh-ink);
-  background: rgba(14, 28, 18, 0.88);
-  cursor: pointer;
+  width: 9%;
+  height: 9%;
+}
+
+.xp-map-zoom--in {
+  left: 83%;
+  top: 67.5%;
+}
+
+.xp-map-zoom--out {
+  left: 81.8%;
+  top: 77%;
+}
+
+.xp-map-disc:hover,
+.xp-map-zoom:hover {
+  box-shadow: 0 0 0 2px rgba(255, 217, 138, 0.55);
+}
+
+.xp-map-disc:focus-visible,
+.xp-map-zoom:focus-visible {
+  outline: 3px solid var(--dh-gold-2);
+  outline-offset: 2px;
 }
 
 /* ---------------------------------------------------------------- hero text */
@@ -267,7 +213,11 @@
   padding: 22px 24px;
   border: 1.5px solid var(--dh-gold-line);
   border-radius: 26px;
-  background: rgba(18, 38, 24, 0.94);
+  /* Nearly solid: only a faint hint of the scene behind, so what is behind the box does not show. */
+  background: rgba(18, 38, 24, 0.9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
   box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 217, 138, 0.15);
 }
 
@@ -509,17 +459,6 @@
   transform: translateY(-2px);
 }
 
-.xp-guardian {
-  color: var(--dh-ink);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.xp-guardian:hover {
-  color: var(--dh-gold-2);
-}
-
 /* ---------------------------------------------------------------- smaller screens */
 @media (max-width: 1200px) {
   .xp-adventure {
@@ -535,14 +474,10 @@
     border: 1px solid rgba(233, 178, 90, 0.22);
     border-radius: 16px;
   }
-  .xp-lens {
-    width: 24%;
-  }
 }
 
 @media (max-width: 960px) {
   .xp-spot,
-  .xp-lens,
   .xp-map,
   .xp .dh-stage .dh-girl.xp-girl:not(#_):not(#_) {
     display: none;
@@ -570,7 +505,7 @@
 /* The map sits at the screen's right edge, under the top bar. */
 .xp-map:not(#_) {
   right: var(--dh-gutter);
-  top: 108px;
+  top: 92px;
 }
 
 /* The heading fits in its column; the girl stands just to its right. */

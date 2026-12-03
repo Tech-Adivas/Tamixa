@@ -1,25 +1,21 @@
 /**
  * Family Circle page (/family-circle) — "Stories that Travel Across Generations", from the Family Circle
- * mockup: a family gathered round a grandmother telling a story, her memories floating up as glowing
- * picture cards; four ways to take part on the right; the Golden Times collection; and a closing bar with
- * the preview, guardian registration and sign-in.
+ * mockup: a family gathered round a grandmother and her photo album; four ways to take part on the right;
+ * and the Golden Times collection.
  *
- * The four features, the memory cards, the Golden Times pictures and the preview are placeholders for now:
- * they show a short "coming soon" note. Create Guardian Account and Sign In are real links.
+ * The four features and the Golden Times pictures are placeholders for now: they show a short "coming soon" note.
  * Pictures: ASSETS lists stand-ins from the project's artwork until the Family Circle artwork arrives.
  */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { BookOpen, Film, Infinity as InfinityIcon, Leaf, Mic, Play, User, UserPlus, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, Film, Infinity as InfinityIcon, Mic, Play, Users, type LucideIcon } from "lucide-react";
 import { MaruthamNav } from "./MaruthamNav";
 import "./maruthamHome.css";
 import "./familyCircle.css";
 
 /** Stand-ins until the Family Circle artwork arrives (see the prompts). */
 const ASSETS = {
-  scene: "/marutham/card-family.webp", // → /family-circle/scene.webp (grandmother telling a story to the family)
-  memories: ["/marutham/card-immersive.webp", "/marutham/card-lens.webp", "/home-art/arena-chola-king.jpg", "/marutham/card-stories.webp"], // → memory-1..4.webp
+  scene: "/family-circle/scene.webp", // the family gathered round the grandmother and her photo album
   golden: [
     "/marutham/card-immersive.webp", // → golden-village.webp
     "/home-art/arena-chola-king.jpg", // → golden-heritage.webp
@@ -37,14 +33,6 @@ const FEATURES: { title: string; text: string; Icon: LucideIcon }[] = [
 ];
 
 const GOLDEN = ["Village Life Stories", "Our Heritage", "Traditional Skills", "People & Nature", "Life Lessons"];
-
-/** Where each memory card floats over the scene (percent of the scene) and its tilt. */
-const MEMORY_SPOTS = [
-  { x: 27, y: 18, w: 9, tilt: -8 },
-  { x: 37.5, y: 12, w: 15, tilt: -3 },
-  { x: 54, y: 11, w: 9.5, tilt: 6 },
-  { x: 55, y: 25, w: 9, tilt: 3 },
-];
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -72,30 +60,10 @@ export default function FamilyCircle() {
 
   return (
     <div className="dh fc">
-      {/* The family scene, with the grandmother's memories floating above it. */}
+      {/* The family scene: the family gathered round the grandmother and her photo album. */}
       <div className="fc-stage" aria-hidden>
         <img className="fc-scene" src={ASSETS.scene} alt="" />
         <div className="fc-shade" />
-        {MEMORY_SPOTS.map((m, i) => (
-          <motion.span
-            key={i}
-            className="fc-memory"
-            style={{ left: `${m.x}%`, top: `${m.y}%`, width: `${m.w}%`, rotate: m.tilt }}
-            {...(reduced
-              ? {}
-              : {
-                  initial: { opacity: 0, y: 40, scale: 0.6 },
-                  animate: { opacity: 1, y: [0, -8, 0], scale: 1 },
-                  transition: {
-                    opacity: { duration: 0.9, delay: 0.6 + i * 0.2 },
-                    scale: { duration: 0.9, delay: 0.6 + i * 0.2, ease: EASE },
-                    y: { duration: 5 + i, delay: 1.6 + i * 0.3, repeat: Infinity, ease: "easeInOut" },
-                  },
-                })}
-          >
-            <img src={ASSETS.memories[i]} alt="" />
-          </motion.span>
-        ))}
       </div>
 
       <MaruthamNav onSoon={soon} />
@@ -148,43 +116,28 @@ export default function FamilyCircle() {
               <p className="fc-golden-sub">A growing collection of rooted stories, experiences and life lessons.</p>
             </div>
           </div>
-          <ul className="fc-golden-list">
-            {GOLDEN.map((label, i) => (
-              <li key={label}>
-                <button type="button" className="fc-golden-card" onClick={soon(label)}>
-                  <img src={ASSETS.golden[i]} alt="" />
-                  <span className="fc-golden-label">
-                    <span className="fc-play" aria-hidden>
-                      <Play size={14} fill="currentColor" />
-                    </span>
-                    {label}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="fc-bar" aria-label="Get started">
-          <div className="fc-bar-text">
-            <span className="fc-bar-icon" aria-hidden>
-              <Leaf size={24} />
-            </span>
-            <div>
-              <p className="fc-bar-title">Create, Share, Learn Together</p>
-              <p className="fc-bar-sub">Turn your family’s experiences into a lasting learning journey.</p>
+          {/* The cards glide by in a loop: the set, then the same set again (hidden from screen readers and the
+              keyboard), moved by one set's width. Pointing at or tabbing to a card pauses it. */}
+          <div className="fc-golden-strip">
+            <div className="fc-golden-track">
+              {[false, true].map((copy) => (
+                <ul key={String(copy)} className="fc-golden-list" aria-hidden={copy || undefined}>
+                  {GOLDEN.map((label, i) => (
+                    <li key={label}>
+                      <button type="button" className="fc-golden-card" onClick={soon(label)} tabIndex={copy ? -1 : undefined}>
+                        <img src={ASSETS.golden[i]} alt="" />
+                        <span className="fc-golden-label">
+                          <span className="fc-play" aria-hidden>
+                            <Play size={14} fill="currentColor" />
+                          </span>
+                          {label}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ))}
             </div>
-          </div>
-          <div className="fc-actions">
-            <button type="button" className="fc-preview" onClick={soon("The Family Circle preview")}>
-              <Play size={16} fill="currentColor" aria-hidden /> Watch Family Circle Preview <em>(2:18)</em>
-            </button>
-            <Link to="/register" className="fc-guardian">
-              <UserPlus size={20} aria-hidden /> Create Guardian Account
-            </Link>
-            <Link to="/login" className="fc-signin">
-              <User size={18} aria-hidden /> Sign In
-            </Link>
           </div>
         </section>
       </main>

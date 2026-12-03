@@ -163,6 +163,15 @@ function getStoredToken(): string | null {
   return localStorage.getItem("tamixa_access_token");
 }
 
+/** True when this browser holds a sign-in (an access or refresh token), so signed-in-only requests are worth trying. */
+export function hasStoredSession(): boolean {
+  try {
+    return Boolean(getStoredToken() || getStoredRefreshToken());
+  } catch {
+    return false;
+  }
+}
+
 function getStoredRefreshToken(): string | null {
   return localStorage.getItem("tamixa_refresh_token");
 }
