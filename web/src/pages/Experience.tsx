@@ -1,17 +1,17 @@
 /**
  * Experience page (/experience) — "Marutham – Water for Every Field", from the Experience mockup.
  * The village scene fills the top with the girl looking in, clickable spots on the scene (Talk to Farmer,
- * Discover Activity, Inspect Canal), the Context Lens note and a mini map; then "Your Adventure Begins"
+ * Discover Activity, Inspect Canal) and a mini map; then "Your Adventure Begins"
  * (three ways to play and a Gameplay Concept slider) and a closing bar with sign-in links.
  *
  * The spots, the map, the demo and the slider's pictures are placeholders until the game exists:
- * they show a short "coming soon" note. Sign In to Explore and Guardian Registration are real links.
+ * they show a short "coming soon" note. Sign In to Explore is a real link.
  * Pictures: ASSETS lists stand-ins from the home page's artwork until the Experience artwork arrives.
  */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { ChevronLeft, ChevronRight, Compass, Flag, Gamepad2, MapPin, MessageSquareText, Minus, Play, Plus, Search, ShipWheel, Sprout, User, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass, Flag, Gamepad2, MapPin, MessageSquareText, Play, ShipWheel, Sprout, User, type LucideIcon } from "lucide-react";
 import { MaruthamNav } from "./MaruthamNav";
 import "./maruthamHome.css";
 import "./experience.css";
@@ -21,7 +21,7 @@ const ASSETS = {
   scene: "/marutham/scene.webp", // → /experience/scene.webp (the living village: farmers, oxen, children, canal gate)
   girl: "/marutham/girl.webp",
   scroll: "/marutham/scroll.webp",
-  map: "/marutham/card-lens.webp", // → /experience/map.webp (round top-down village map)
+  map: "/experience/map.webp", // the round top-down village map, with its frame and zoom buttons
   concepts: ["/marutham/card-lens.webp", "/marutham/card-immersive.webp", "/marutham/card-family.webp"], // → canal-gate game shots
 };
 
@@ -68,7 +68,7 @@ export default function Experience() {
 
   return (
     <div className="dh xp">
-      {/* The scene, with the girl, the spots, the Context Lens note and the map pinned to places on it. */}
+      {/* The scene, with the girl, the spots and the map pinned to places on it. */}
       <div className="dh-stage xp-stage">
         <div className="dh-stage-box">
           <img className="dh-scene-img" src={ASSETS.scene} alt="" aria-hidden />
@@ -95,30 +95,13 @@ export default function Experience() {
             </motion.button>
           ))}
 
-          <motion.button type="button" className="xp-lens" onClick={soon("Context Lens")} {...rise(1.5)}>
-            <span className="xp-lens-icon" aria-hidden>
-              <Search size={18} />
-            </span>
-            <span className="xp-lens-text">
-              <strong>Context Lens</strong>
-              <span>Tap a place, object or situation to see explanations and evidence.</span>
-            </span>
-          </motion.button>
-
         </div>
+        {/* The village map (its gold frame, N and zoom buttons are part of the picture); clickable over the map and the buttons. */}
         <div className="xp-map">
-          <button type="button" className="xp-map-disc" aria-label="Village map" onClick={soon("The village map")} style={{ backgroundImage: `url(${ASSETS.map})` }}>
-            <span className="xp-map-n" aria-hidden>
-              N
-            </span>
-            <span className="xp-map-you" aria-hidden />
-          </button>
-          <button type="button" className="xp-map-zoom" aria-label="Zoom in" onClick={soon("Map zoom")}>
-            <Plus size={14} aria-hidden />
-          </button>
-          <button type="button" className="xp-map-zoom" aria-label="Zoom out" onClick={soon("Map zoom")}>
-            <Minus size={14} aria-hidden />
-          </button>
+          <img className="xp-map-art" src={ASSETS.map} alt="" aria-hidden />
+          <button type="button" className="xp-map-disc" aria-label="Village map" onClick={soon("The village map")} />
+          <button type="button" className="xp-map-zoom xp-map-zoom--in" aria-label="Zoom in" onClick={soon("Map zoom")} />
+          <button type="button" className="xp-map-zoom xp-map-zoom--out" aria-label="Zoom out" onClick={soon("Map zoom")} />
         </div>
       </div>
 
@@ -199,9 +182,6 @@ export default function Experience() {
             </button>
             <Link to="/login" className="xp-signin">
               <User size={18} aria-hidden /> Sign In to Explore
-            </Link>
-            <Link to="/register" className="xp-guardian">
-              Guardian Registration
             </Link>
           </div>
         </section>

@@ -1020,6 +1020,7 @@ export default function EditLibraryStoryPage() {
     loadStoryContent,
     pollTranslationsAfterRebuild,
     regenerateCustomPrompt,
+    activeLangTab,
   ]);
 
   const applyDigitalSafetyTemplate = () => {

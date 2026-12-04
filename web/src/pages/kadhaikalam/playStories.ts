@@ -20,10 +20,12 @@
 import { useEffect, useState } from "react";
 import {
   getLibraryStories,
+  hasStoredSession,
   resolveCoverUrl,
   resolveLibraryAudioUrl,
   type LibraryStory,
 } from "../../lib/api";
+import smallCovers from "./smallCovers.json";
 
 export const PLAY_FORMAT = "play_the_story";
 export const LEARN_FORMAT = "learn_with_tamixa";
@@ -255,6 +257,20 @@ export function endingOf(
 export const segmentAudio = (seg: PlaySegment | undefined) =>
   resolveLibraryAudioUrl(seg?.audioUrl ?? null);
 
+/**
+ * The picture a card shows: a small copy shipped with the site when there is one (smallCovers.json, made by
+ * tools/make_cover_thumbs.py: 640 px WebP instead of the backend's full-size original, so the cards fill at once),
+ * otherwise the backend's cover.
+ */
+const SMALL = new Set(smallCovers as string[]);
+const COVER_PREFIX = "/api/v1/covers/";
+export function cardCover(url: string | null | undefined): string | null {
+  const path = (url ?? "").replace(/^https?:\/\/[^/]+/, "").split("?")[0];
+  if (SMALL.has(path))
+    return `/kadhaikalam/covers/${path.slice(COVER_PREFIX.length).replace(/\.[a-z]+$/i, "")}.webp`;
+  return resolveCoverUrl(url ?? null);
+}
+
 function fromLibrary(s: LibraryStory): PlayStory | null {
   const graph = parsePlayGraph(s.interactiveGraph);
   if (!graph) return null;
@@ -263,7 +279,7 @@ function fromLibrary(s: LibraryStory): PlayStory | null {
     title: s.title ?? "",
     summary: graph.summary?.trim() || s.content,
     lang: s.language || "ta",
-    cover: resolveCoverUrl(s.coverImageUrl ?? null),
+    cover: cardCover(s.coverImageUrl),
     graph,
   };
 }
@@ -294,7 +310,7 @@ async function fromBackup(): Promise<PlayStory[]> {
             title: s.title,
             summary: s.summary,
             lang: s.lang || "ta",
-            cover: resolveCoverUrl(s.cover),
+            cover: cardCover(s.cover),
             graph,
           },
         ]
@@ -310,6 +326,9 @@ export async function loadPlayStories(): Promise<{
   stories: PlayStory[];
   source: "live" | "backup";
 }> {
+  // Signed out: go straight to the backup (asking the library would only be refused, with errors in the console).
+  if (!hasStoredSession())
+    return { stories: await fromBackup(), source: "backup" };
   try {
     const [all, learn] = await Promise.all([
       getLibraryStories("ta", 0, 100),

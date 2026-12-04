@@ -3,24 +3,17 @@
  * The previous home page is at /old-home.
  *
  * Follows the mockup: deep green and amber gold, a glowing stone arch opening onto Marutham, a girl looking
- * in, the "Marutham · Water for Every Field" sign with Enter World, four feature cards and the five-step
- * Marutham Journey. Enter World, the cards, the journey steps and the top-bar links are placeholders for
- * now: they show a short "coming soon" note.
+ * in, the "Marutham · Water for Every Field" sign with Enter World and the feature cards (each opens its page).
  *
  * Pictures: ASSETS lists the artwork (public/marutham): the arch scene, the girl and the four card pictures.
  */
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   BookOpen,
-  ChevronRight,
   Glasses,
-  Home as HomeIcon,
-  Layers,
   Play,
-  Scale,
-  Sprout,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -40,22 +33,17 @@ const ASSETS = {
 };
 
 
-/** `to`: the page a card opens (the others are "coming soon"). */
-const CARDS: { id: keyof typeof ASSETS.cards; title: string; text: string; Icon: LucideIcon; tone: "green" | "amber"; to?: string }[] = [
-  { id: "immersive", title: "Immersive Experience", text: "Step inside Marutham through rich, interactive experiences.", Icon: Glasses, tone: "green" },
-  { id: "stories", to: "/kadhaikalam", title: "Kadhaikalam", text: "The story ground: hear one story from many sides, play with stories and tell your own.", Icon: BookOpen, tone: "amber" },
+/** `to`: the page a card opens (each card is a link). */
+const CARDS: { id: keyof typeof ASSETS.cards; title: string; text: string; Icon: LucideIcon; tone: "green" | "amber"; to: string }[] = [
+  { id: "immersive", to: "/experience", title: "Immersive Experience", text: "Step inside Marutham through rich, interactive experiences.", Icon: Glasses, tone: "green" },
+  { id: "stories", to: "/stories", title: "Stories", text: "The story ground: hear one story from many sides, play with stories and tell your own.", Icon: BookOpen, tone: "amber" },
   { id: "family", to: "/family-circle", title: "Family Circle", text: "Explore, discuss, and learn together across generations.", Icon: Users, tone: "green" },
 ];
 
-const JOURNEY: { a: string; b: string; Icon: LucideIcon }[] = [
-  { a: "Explore", b: "the Village", Icon: HomeIcon },
-  { a: "Hear", b: "Perspectives", Icon: Users },
-  { a: "Investigate", b: "the Evidence", Icon: Layers },
-  { a: "Make", b: "a Decision", Icon: Scale },
-  { a: "See", b: "the Impact", Icon: Sprout },
-];
-
 const EASE = [0.16, 1, 0.3, 1] as const;
+
+/** A router link that can animate (the cards rise in as they come into view). */
+const MotionLink = motion.create(Link);
 
 /** The video for the arch's opening: the Marutham teaser clip, no sound (see public/marutham/arch-video-SOURCE.txt). */
 const ARCH_VIDEO = {
@@ -93,7 +81,6 @@ export default function MaruthamHome({
   archVideo?: boolean;
 }) {
   const reduced = useReducedMotion();
-  const navigate = useNavigate();
   const [note, setNote] = useState<string | null>(null);
 
   // The placeholder note fades after a moment.
@@ -116,7 +103,7 @@ export default function MaruthamHome({
   }, []);
 
   return (
-    <div className="dh">
+    <div className="dh dh--home">
       {/* The picture, sized like "cover", with the girl and the sign pinned to spots in it (so they stay on the
           arch at every screen size). */}
       <div className="dh-stage">
@@ -194,11 +181,10 @@ export default function MaruthamHome({
 
         <section className="dh-cards" aria-label="What you can do">
           {CARDS.map((c, i) => (
-            <motion.button
+            <MotionLink
               key={c.id}
-              type="button"
+              to={c.to}
               className={`dh-card dh-card--${c.tone}`}
-              onClick={c.to ? () => navigate(c.to as string) : soon(c.title)}
               {...(reduced ? {} : { initial: { opacity: 0, y: 30 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.1 }, transition: { duration: 0.7, delay: i * 0.1, ease: EASE } })}
             >
               <span className="dh-card-art" style={{ backgroundImage: `url(${ASSETS.cards[c.id]})` }} aria-hidden />
@@ -209,37 +195,8 @@ export default function MaruthamHome({
                 <span className="dh-card-title">{c.title}</span>
                 <span className="dh-card-body">{c.text}</span>
               </span>
-            </motion.button>
+            </MotionLink>
           ))}
-        </section>
-
-        <section className="dh-journey" aria-labelledby="dh-journey-title">
-          <div className="dh-journey-head">
-            <Sprout size={30} className="dh-journey-sprout" aria-hidden />
-            <div>
-              <h2 id="dh-journey-title" className="dh-journey-title">
-                The Marutham Journey
-              </h2>
-              <p className="dh-journey-sub">A guided experience from exploration to real impact</p>
-            </div>
-          </div>
-          <ol className="dh-steps">
-            {JOURNEY.map((s, i) => (
-              <li key={s.a + s.b} className="dh-step-item">
-                <button type="button" className="dh-step" onClick={soon(`${s.a} ${s.b}`)}>
-                  <span className="dh-step-icon" aria-hidden>
-                    <s.Icon size={24} />
-                  </span>
-                  <span className="dh-step-label">
-                    {s.a}
-                    <br />
-                    {s.b}
-                  </span>
-                </button>
-                {i < JOURNEY.length - 1 ? <ChevronRight className="dh-step-arrow" size={22} aria-hidden /> : null}
-              </li>
-            ))}
-          </ol>
         </section>
       </main>
 

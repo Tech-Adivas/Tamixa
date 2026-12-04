@@ -7,7 +7,9 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { FavouriteHeart } from "./FavouriteHeart";
+import { storyToOpen } from "./favouritesStore";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
@@ -18,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { MaruthamNav } from "../MaruthamNav";
-import { KADHAIKALAM_PATH } from "../rashomon/paths";
+import { ETHIRNEECHAL_PATH, KADHAIKALAM_PATH } from "../rashomon/paths";
 import { PosterTitle } from "../rashomon/PosterTitle";
 import { StoryPopup } from "../rashomon/StoryPopup";
 import type { RashomonStory } from "../rashomon/storyData";
@@ -38,6 +40,12 @@ export default function Ethirneechal() {
   const reduced = useReducedMotion();
   const [note, setNote] = useState<string | null>(null);
   const [open, setOpen] = useState<EthirneechalStory | null>(null);
+  // Arriving from "My favourites" (?open=en:<id>): open that story.
+  const wantedStory = storyToOpen(useLocation().search);
+  useEffect(() => {
+    const s = ETHIRNEECHAL_STORIES.find((x) => `en:${x.id}` === wantedStory);
+    if (s) setOpen(s);
+  }, [wantedStory]);
   const lastCard = useRef<HTMLButtonElement | null>(null);
   const close = useCallback(() => {
     setOpen(null);
@@ -75,7 +83,7 @@ export default function Ethirneechal() {
       <main id="main" className="dh-main rs-main">
         <section className="rs-hero" aria-labelledby="en-title">
           <Link to={KADHAIKALAM_PATH} className="rs-back">
-            <ArrowLeft size={18} aria-hidden /> <span lang="ta">கதைக்களம்</span>
+            <ArrowLeft size={18} aria-hidden /> <span>Stories</span>
           </Link>
           <motion.p className="rs-badge" {...rise(0)}>
             <Waves size={18} aria-hidden /> Lives that swam against the tide
@@ -141,6 +149,16 @@ export default function Ethirneechal() {
                     {s.name}
                   </span>
                 </button>
+                <FavouriteHeart
+                  story={{
+                    key: `en:${s.id}`,
+                    title: s.title,
+                    lang: "ta",
+                    cover: ethirneechalPicture(s.id),
+                    section: "எதிர்நீச்சல்",
+                    to: ETHIRNEECHAL_PATH,
+                  }}
+                />
               </motion.li>
             ))}
           </ul>
