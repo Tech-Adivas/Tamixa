@@ -1088,17 +1088,61 @@
   text-shadow:
     0 1px 3px rgba(0, 0, 0, 0.95),
     0 0 12px rgba(0, 0, 0, 0.8);
-  animation: rs-sub-in 0.3s ease-out;
+  animation: rs-sub-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Each new line glides up out of a soft blur. */
 @keyframes rs-sub-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(14px) scale(0.97);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: none;
+  }
+}
+
+/* Its words (SpokenLine) rise in one after another; the word being spoken lifts and glows gold, the words already
+   said stay bright, the ones still to come wait a little dimmer. */
+.rs-subtitle .cp-word {
+  display: inline-block;
+  animation: rs-word-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+  transition:
+    color 0.2s ease,
+    opacity 0.25s ease,
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    text-shadow 0.25s ease;
+}
+
+.rs-subtitle .cp-word.is-coming {
+  opacity: 0.7;
+}
+
+.rs-subtitle .cp-word.is-said {
+  color: #fff4dc;
+}
+
+.rs-subtitle .cp-word.is-now {
+  color: #ffd166;
+  transform: translateY(-3px);
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.95),
+    0 0 14px rgba(255, 209, 102, 0.75),
+    0 0 28px rgba(255, 170, 60, 0.4);
+}
+
+@keyframes rs-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    filter: none;
   }
 }
 
@@ -1426,8 +1470,15 @@
 
   .rs-stage img,
   .rs-subtitle,
+  .rs-subtitle .cp-word,
   .rs-cast-stage {
     animation: none;
+  }
+
+  .rs-subtitle .cp-word,
+  .rs-subtitle .cp-word.is-now {
+    transform: none;
+    transition: none;
   }
 
   .rs-stage img {
