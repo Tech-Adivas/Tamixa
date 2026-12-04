@@ -1,0 +1,362 @@
+/* Family Circle page (FamilyCircle.tsx). Builds on the home page's styles (maruthamHome.css: .dh tokens,
+   the top bar, the flourish, the note); only what is new here. Green, amber gold and warm cream, glows and
+   gold gradients as in the mockup (allowed on the Marutham pages). */
+
+/* ---------------------------------------------------------------- the scene */
+.fc-stage {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: min(960px, 104vh);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fc-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+/* Darker on the left (heading), the right (feature list) and the bottom (Golden Times); clear in the middle. */
+.fc-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(10, 22, 12, 0.88) 0%, rgba(10, 22, 12, 0.5) 30%, rgba(10, 22, 12, 0.05) 50%, rgba(10, 22, 12, 0.45) 72%, rgba(10, 22, 12, 0.82) 100%),
+    linear-gradient(180deg, rgba(10, 22, 12, 0.25) 0%, transparent 20%, transparent 55%, rgba(13, 26, 16, 0.92) 88%, var(--dh-bg) 100%);
+}
+
+/* ---------------------------------------------------------------- top: heading and features */
+.fc-main {
+  position: relative;
+  z-index: 2;
+}
+
+.fc-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: 24px;
+  align-items: start;
+  min-height: min(560px, 62vh);
+  padding-top: clamp(16px, 3vh, 36px);
+}
+
+/* On a wide screen the top grows with the window, so Golden Times sits at the foot of the first screen and the
+   family photo shows in full above it (330px: the top bar, the gap and the Golden Times row, with a small margin). */
+@media (min-width: 961px) {
+  .fc-top {
+    min-height: max(min(560px, 62vh), calc(100vh - 330px));
+  }
+}
+
+.fc-hero {
+  max-width: 470px;
+}
+
+.fc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 7px 16px;
+  border: 1.5px solid var(--dh-gold);
+  border-radius: 999px;
+  color: var(--dh-ink);
+  background: rgba(14, 28, 18, 0.78);
+  font-weight: 700;
+}
+
+.fc-badge svg {
+  color: var(--dh-gold-2);
+}
+
+.fc-title {
+  display: grid;
+  margin: 0;
+  font-family: var(--dh-serif);
+  font-size: clamp(2.3rem, 4.2vw, 3.9rem);
+  font-weight: 700;
+  line-height: 1.04;
+}
+
+.fc-title-1 {
+  color: #fff8ea;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.55);
+}
+
+.fc-title-2 {
+  font-style: italic;
+  background: linear-gradient(180deg, #ffe7a8 0%, #f2b54f 55%, #c98424 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.5));
+}
+
+.fc-lead {
+  max-width: 380px;
+  margin: 0;
+  color: var(--dh-ink);
+  font-size: clamp(1.02rem, 1.35vw, 1.22rem);
+  line-height: 1.5;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+
+/* Four ways to take part: dark glass rows with a gold icon ring. */
+.fc-features {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fc-feature {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 16px 12px 12px;
+  border: 1.5px solid var(--dh-gold-line);
+  border-radius: 18px;
+  color: var(--dh-ink);
+  background: rgba(14, 28, 18, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.fc-feature:hover {
+  transform: translateX(-4px);
+  border-color: var(--dh-gold);
+  box-shadow: 0 0 22px -8px rgba(233, 178, 90, 0.8);
+}
+
+.fc-feature-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1.5px solid var(--dh-gold);
+  border-radius: 50%;
+  color: var(--dh-gold-2);
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 16px -6px rgba(233, 178, 90, 0.8);
+}
+
+.fc-feature-title {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--dh-serif);
+  font-size: 1.22rem;
+  font-weight: 600;
+}
+
+.fc-feature-text {
+  color: var(--dh-soft);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+/* ---------------------------------------------------------------- Golden Times */
+.fc-golden {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  margin-top: 18px;
+  padding: 18px 20px;
+  border: 1.5px solid var(--dh-gold-line);
+  border-radius: 24px;
+  background: rgba(16, 34, 20, 0.92);
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 217, 138, 0.15);
+}
+
+.fc-golden-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 20px;
+  border-right: 1px solid var(--dh-gold-line);
+}
+
+.fc-golden-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+  color: #3a2410;
+  background: linear-gradient(180deg, #ffd98a, #e9b25a);
+  box-shadow: 0 0 18px -6px rgba(233, 178, 90, 0.8);
+}
+
+.fc-golden-title {
+  margin: 0;
+  color: var(--dh-gold-2);
+  font-family: var(--dh-serif);
+  font-size: clamp(1.5rem, 2vw, 1.9rem);
+  font-style: italic;
+  font-weight: 700;
+  /* Its own tight line height (the page's is for body text), so a wrapped title stays together. */
+  line-height: 1.15;
+}
+
+.fc-golden-sub {
+  margin: 4px 0 0;
+  color: var(--dh-soft);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+/* The moving strip: soft edges, the track sliding left by one set of cards (the set and its copy), on a loop. */
+.fc-golden-strip {
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+
+.fc-golden-track {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  padding: 6px 0;
+  animation: fc-glide 38s linear infinite;
+}
+
+.fc-golden-strip:hover .fc-golden-track,
+.fc-golden-strip:focus-within .fc-golden-track {
+  animation-play-state: paused;
+}
+
+@keyframes fc-glide {
+  to {
+    transform: translateX(calc(-50% - 6px));
+  }
+}
+
+.fc-golden-list {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fc-golden-list li {
+  flex: none;
+  width: clamp(190px, 14vw, 250px);
+}
+
+.fc-golden-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  padding: 0;
+  border: 1.5px solid var(--dh-gold-line);
+  border-radius: 14px;
+  background: #14281a;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.fc-golden-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.fc-golden-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--dh-gold);
+  box-shadow: 0 0 22px -8px rgba(233, 178, 90, 0.8);
+}
+
+.fc-golden-card:hover img {
+  transform: scale(1.06);
+}
+
+.fc-golden-label {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 10px 8px;
+  color: #fff8ea;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78));
+  font-size: clamp(0.82rem, 1vw, 0.98rem);
+  font-weight: 700;
+  text-align: left;
+}
+
+.fc-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--dh-gold-2);
+  border-radius: 50%;
+  color: var(--dh-gold-2);
+}
+
+/* ---------------------------------------------------------------- smaller screens */
+@media (max-width: 1200px) {
+  .fc-golden {
+    grid-template-columns: 1fr;
+  }
+  .fc-golden-head {
+    padding: 0 0 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--dh-gold-line);
+  }
+}
+
+@media (max-width: 960px) {
+  .fc-top {
+    grid-template-columns: 1fr;
+  }
+  .fc-hero {
+    max-width: none;
+    padding-bottom: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Still: the first set only, scrolled by hand. */
+  .fc-golden-strip {
+    overflow-x: auto;
+  }
+  .fc-golden-track {
+    animation: none;
+  }
+  .fc-golden-list[aria-hidden] {
+    display: none;
+  }
+  .fc-feature,
+  .fc-golden-card,
+  .fc-golden-card img {
+    transition: none;
+  }
+  .fc-feature:hover,
+  .fc-golden-card:hover,
+  .fc-golden-card:hover img {
+    transform: none;
+  }
+}

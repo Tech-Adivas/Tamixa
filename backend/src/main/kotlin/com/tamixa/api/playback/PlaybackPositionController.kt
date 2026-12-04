@@ -35,7 +35,10 @@ class PlaybackPositionController(
             storyId = request.storyId,
             storySource = request.storySource,
             positionSeconds = request.positionSeconds,
-            childId = request.childId
+            childId = request.childId,
+            currentSegmentId = request.currentSegmentId,
+            completedActivities = request.completedActivities,
+            completed = request.completed,
         )
         return ResponseEntity.ok().build()
     }
@@ -47,8 +50,15 @@ class PlaybackPositionController(
     ): ResponseEntity<PositionResponse> {
         val parentId = currentParentId() ?: return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build()
         log.debug("Playback getPosition parentId={} storyId={} source={}", parentId, storyId, storySource)
-        val pos = playbackPositionService.getPosition(parentId, storyId, storySource)
-        return ResponseEntity.ok(PositionResponse(positionSeconds = pos ?: 0))
+        val progress = playbackPositionService.getProgress(parentId, storyId, storySource)
+        return ResponseEntity.ok(
+            PositionResponse(
+                positionSeconds = progress?.positionSeconds ?: 0,
+                currentSegmentId = progress?.currentSegmentId,
+                completedActivities = progress?.completedActivities.orEmpty(),
+                completed = progress?.completed == true,
+            )
+        )
     }
 
     @GetMapping("/recent")

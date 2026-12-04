@@ -1,6 +1,17 @@
 package com.tamixa.ui.screen
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -11,11 +22,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -67,6 +80,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -101,7 +116,12 @@ import com.tamixa.ui.components.AppScreenBackground
 import com.tamixa.ui.components.MagicLoadingOverlay
 import com.tamixa.ui.components.TamixaBottomBar
 import com.tamixa.ui.components.TamixaTab
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.ThemedChip
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.components.themedCard
+import com.tamixa.ui.theme.TamixaTheme
+import com.tamixa.ui.theme.verticalBrush
+import androidx.compose.runtime.ReadOnlyComposable
 import com.tamixa.ui.theme.TamixaDesignTokens
 import com.tamixa.ui.theme.TamixaDialogDefaults
 import com.tamixa.ui.components.NarrativeSceneOverlay
@@ -118,10 +138,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.shadow
 
-private val PlayerScreenInk = TamixaColors.cream
-private val PlayerScreenMuted = TamixaColors.grayText
-private val PlayerTrackMuted = Color.White.copy(alpha = 0.3f)
-private val PlayerCardStroke = TamixaColors.cream.copy(alpha = 0.34f)
+/** Text drawn straight on the screen background (title, section labels). */
+private val PlayerScreenInk: Color @Composable @ReadOnlyComposable get() = TamixaTheme.colors.textOnBackground
+private val PlayerScreenMuted: Color @Composable @ReadOnlyComposable get() = TamixaTheme.colors.textOnBackgroundSoft
+/** Text and icons on the player panel and story cards. */
+private val PlayerPanelInk: Color @Composable @ReadOnlyComposable get() = TamixaTheme.colors.textPrimary
+private val PlayerPanelMuted: Color @Composable @ReadOnlyComposable get() = TamixaTheme.colors.textSecondary
+private val PlayerTrackMuted: Color @Composable @ReadOnlyComposable get() = TamixaTheme.colors.progressTrack
 
 /** Circular hero chrome — uses [clickable] so taps work above video/cover layers. */
 @Composable
@@ -130,17 +153,19 @@ private fun PlayerHeroCircleButton(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
+    val c = TamixaTheme.colors
     Box(
         modifier = modifier
             .size(48.dp)
             .shadow(
                 elevation = 3.dp,
                 shape = CircleShape,
-                ambientColor = Color(0xFF2C2520).copy(alpha = 0.14f),
-                spotColor = Color.White.copy(alpha = 0.1f),
+                ambientColor = c.cardShadow,
+                spotColor = c.cardShadow,
             )
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.97f))
+            .background(c.iconButtonFill)
+            .border(if (TamixaTheme.isAncient) 2.dp else 1.dp, c.iconButtonBorder, CircleShape)
             .clickable(onClick = onClick, role = Role.Button),
         contentAlignment = Alignment.Center
     ) {
@@ -155,7 +180,7 @@ private fun AudioPlayerOverlayBack(onBack: () -> Unit, modifier: Modifier = Modi
         Icon(
             Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = Strings.back(),
-            tint = TamixaColors.onInputSurface,
+            tint = TamixaTheme.colors.iconButtonIcon,
             modifier = Modifier.size(24.dp)
         )
     }
@@ -198,6 +223,15 @@ fun AudioPlayerScreen(
     onPlayPause: () -> Unit,
     onBack: () -> Unit,
     progress: Float = 0f,
+    /**
+     * Interactive stories: whole-story progress across the scene clips (see InteractiveStoryTimeline). Drives the
+     * progress bar, clock and completion; [progress] (the current clip) still drives the scene's read-along.
+     */
+    storyProgress: Float? = null,
+    /** Interactive stories: estimated whole-story length for the clock; see [storyProgress]. */
+    storyDurationSeconds: Int? = null,
+    /** Interactive stories: question points on the progress bar (0..1). */
+    questionMarks: List<Float> = emptyList(),
     isLoading: Boolean = false,
     /** Optional message shown during loading (e.g. "Preparing audio..."). */
     loadingMessage: String? = null,
@@ -242,6 +276,8 @@ fun AudioPlayerScreen(
     onBottomNavProfile: () -> Unit = {},
     /** Optional: open story quiz (e.g. when story is linked to a child). */
     onOpenQuiz: (() -> Unit)? = null,
+    /** Optional extra action in the player's top bar, left of the ⋮ menu (e.g. the interactive story's help chip). */
+    topBarAction: (@Composable () -> Unit)? = null,
     /** Optional line under the title (Learn cue or theme for generated). */
     playbackSubtitle: String? = null,
     /** Library interactive graph: small parent-facing cue near the title. */
@@ -293,14 +329,13 @@ fun AudioPlayerScreen(
                                         textAlign = TextAlign.Center
                                     )
                                     if (onRetryLoad != null) {
-                                        Button(
+                                        Spacer(Modifier.height(16.dp))
+                                        ThemedPrimaryButton(
+                                            text = Strings.retry(),
                                             onClick = onRetryLoad,
-                                            shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius)
-                                        ) {
-                                            Icon(Icons.Default.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(Strings.retry())
-                                        }
+                                            icon = Icons.Default.Replay,
+                                            minHeight = 48.dp,
+                                        )
                                     }
                                 }
                                 AudioPlayerOverlayBack(
@@ -316,7 +351,7 @@ fun AudioPlayerScreen(
                         isLoading -> {
                             Box(modifier = Modifier.fillMaxSize()) {
                                 MagicLoadingOverlay(
-                                    progressColor = com.tamixa.ui.theme.TamixaColors.goldAccent,
+                                    progressColor = TamixaTheme.colors.brand,
                                     message = loadingMessage
                                 )
                                 AudioPlayerOverlayBack(
@@ -332,10 +367,11 @@ fun AudioPlayerScreen(
                         currentStory == null -> {
                             Box(modifier = Modifier.fillMaxSize()) {
                                 Text(
-                                    "No story",
+                                    Strings.storyNotAvailable(),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = PlayerScreenMuted,
-                                    modifier = Modifier.align(Alignment.Center)
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp)
                                 )
                                 AudioPlayerOverlayBack(
                                     onBack = onBack,
@@ -369,6 +405,7 @@ fun AudioPlayerScreen(
                                 onBack = onBack,
                                 onOpenVoiceMenu = onVoiceAndModeChange?.let { { playMenuExpanded = true } },
                                 onOpenQuiz = onOpenQuiz,
+                                topBarAction = topBarAction,
                                 isFavorite = isFavorite,
                                 onFavoriteToggle = onFavoriteToggle,
                                 onAddToList = onAddToList,
@@ -384,6 +421,9 @@ fun AudioPlayerScreen(
                                 onSpeedChange = onSpeedChange,
                                 relatedStories = relatedStories,
                                 onRelatedStoryClick = onRelatedStoryClick,
+                                storyProgress = storyProgress,
+                                storyDurationSeconds = storyDurationSeconds,
+                                questionMarks = questionMarks,
                             )
                         }
                     }
@@ -465,6 +505,11 @@ private fun AudioPlayerVoiceMenuSheet(
         else if (familyVoice != null) listOf(familyVoice)
         else emptyList()
     }
+    // Same names as the "My recordings" list: "Recording 1" is the oldest (lowest profile id).
+    val recordingNumbers = remember(clonedVoices) {
+        clonedVoices.sortedBy { it.voiceProfile.substringAfter(':').toLongOrNull() ?: Long.MAX_VALUE }
+            .withIndex().associate { (index, v) -> v.voiceProfile to index + 1 }
+    }
     val hasMyVoice = myVoiceOptions.isNotEmpty()
     val firstMyVoiceProfile = myVoiceOptions.firstOrNull()?.voiceProfile
     val isDefaultSelected = playbackMode == "default"
@@ -529,7 +574,9 @@ private fun AudioPlayerVoiceMenuSheet(
             )
             Spacer(Modifier.height(8.dp))
             myVoiceOptions.forEach { voiceOpt ->
-                val label = voiceOpt.displayLabel?.takeIf { it.isNotBlank() } ?: Strings.playScreenMyVoice()
+                val label = recordingNumbers[voiceOpt.voiceProfile]?.let { Strings.savedRecordingNumber(it) }
+                    ?: voiceOpt.displayLabel?.takeIf { it.isNotBlank() }
+                    ?: Strings.playScreenMyVoice()
                 val isThisSelected = isMyVoiceSelected && voiceOpt.voiceProfile.equals(selectedVoice, ignoreCase = true)
                 Row(
                     modifier = Modifier
@@ -670,33 +717,29 @@ private fun AudioPlayerVoiceMenuSheet(
     }
 }
 
+/** Small story action (add to list, download, like) shown in the player panel under the play controls. */
 @Composable
-private fun PlayerQuickAction(
-    icon: @Composable () -> Unit,
+private fun PlayerCompactAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
+    tint: Color,
     enabled: Boolean,
     onClick: () -> Unit
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(92.dp)) {
-        Surface(
-            onClick = onClick,
-            enabled = enabled,
-            shape = CircleShape,
-            color = TamixaColors.nightSkySurfaceVariant,
-            border = androidx.compose.foundation.BorderStroke(1.dp, PlayerCardStroke),
-            modifier = Modifier.size(52.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                icon()
-            }
-        }
-        Spacer(Modifier.height(6.dp))
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(icon, contentDescription = null, tint = if (enabled) tint else tint.copy(alpha = 0.4f), modifier = Modifier.size(20.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (enabled) PlayerScreenMuted else PlayerScreenMuted.copy(alpha = 0.45f),
-            textAlign = TextAlign.Center,
-            maxLines = 2
+            style = MaterialTheme.typography.labelMedium,
+            color = if (enabled) PlayerPanelMuted else PlayerPanelMuted.copy(alpha = 0.45f),
+            maxLines = 1
         )
     }
 }
@@ -723,6 +766,7 @@ private fun PlayerContent(
     onBack: () -> Unit,
     onOpenVoiceMenu: (() -> Unit)? = null,
     onOpenQuiz: (() -> Unit)? = null,
+    topBarAction: (@Composable () -> Unit)? = null,
     isFavorite: Boolean = false,
     onFavoriteToggle: (() -> Unit)? = null,
     onAddToList: (() -> Unit)? = null,
@@ -738,6 +782,9 @@ private fun PlayerContent(
     onSpeedChange: ((Float) -> Unit)? = null,
     relatedStories: List<Story> = emptyList(),
     onRelatedStoryClick: ((Story) -> Unit)? = null,
+    storyProgress: Float? = null,
+    storyDurationSeconds: Int? = null,
+    questionMarks: List<Float> = emptyList(),
 ) {
     val storyTextForDisplay = remember(story.id, story.content) {
         NarrationTextUtils.stripRemainingMarkers(story.content)
@@ -780,27 +827,44 @@ private fun PlayerContent(
             null
         }
     }
-    val accent = com.tamixa.ui.theme.TamixaColors.goldAccent
+    val themeColors = TamixaTheme.colors
+    val accent = themeColors.brand
     var showRemixDialog by remember(story.id) { mutableStateOf(false) }
     var remixInstruction by remember(story.id) { mutableStateOf("") }
     val remixHandler = onRemix?.takeIf { story.parentId != 0L }
     var playerOverflowOpen by remember(story.id) { mutableStateOf(false) }
+    // Parent notes live behind the ⋮ menu (bottom sheet) so the page shows only the story picture and player.
+    var parentNotesOpen by remember(story.id) { mutableStateOf(false) }
+    val hasParentExtras = story.parentId == 0L && (
+        !story.parentContentNote.isNullOrBlank() ||
+            !story.speakAlongPrompt.isNullOrBlank() ||
+            story.parentDiscussionPrompts?.any { it.isNotBlank() } == true
+        )
+    if (parentNotesOpen) {
+        ParentNotesSheet(story = story, onDismiss = { parentNotesOpen = false })
+    }
     LaunchedEffect(story.id) {
         analytics?.onStoryStarted?.invoke(story, 0)
     }
-    LaunchedEffect(progress) {
-        val positionSec = (progress * totalSec).toInt()
-        analytics?.onProgress?.invoke(story, progress, positionSec)
-        if (progress >= 0.99f) analytics?.onCompleted?.invoke(story, totalSec)
+    // Bar, clock and completion follow the whole story; for an interactive story that spans all its scene clips,
+    // so it isn't "completed" when the first scene ends.
+    val barProgress = storyProgress ?: progress
+    val barTotalSec = storyDurationSeconds?.takeIf { storyProgress != null && it > 0 } ?: totalSec
+    LaunchedEffect(barProgress) {
+        val positionSec = (barProgress * barTotalSec).toInt()
+        analytics?.onProgress?.invoke(story, barProgress, positionSec)
+        if (barProgress >= 0.99f) analytics?.onCompleted?.invoke(story, barTotalSec)
     }
     val scrollState = rememberScrollState()
-    val posSec = (progress * totalSec).toInt()
+    val posSec = (barProgress * barTotalSec).toInt()
     val seekSec = (TamixaConstants.SEEK_MS / 1000).toInt()
-    val snippetSurface = TamixaColors.nightSkySurface
-    val heroControlTint = TamixaColors.onInputSurface
+    val heroControlTint = themeColors.iconButtonIcon
+    val cardShape = RoundedCornerShape(TamixaTheme.shapes.cardRadius)
     val narrativeVisuals = narrativeScenes.orEmpty()
-    val chapterTicks = remember(narrativeVisuals) {
-        narrativeVisuals.map { it.startProgress }.filter { it in 0.02f..0.98f }.distinct().sorted()
+    val chapterTicks = remember(narrativeVisuals, questionMarks, storyProgress != null) {
+        // Interactive stories: picture times are within the current scene's clip, not the whole-story bar.
+        val pictureTicks = if (storyProgress == null) narrativeVisuals.map { it.startProgress } else emptyList()
+        (pictureTicks + questionMarks).filter { it in 0.02f..0.98f }.distinct().sorted()
     }
     val learnStory = story.theme.contains("Learn", ignoreCase = true) ||
         (story.category?.contains("Learn", ignoreCase = true) == true)
@@ -821,32 +885,157 @@ private fun PlayerContent(
         prevSceneIndexForCue = cur
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    // The player panel always stays in place under the picture, so the layout never jumps while the story plays.
+    val playerControlsVisible = true
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+    ) {
+        // Top bar: back, story title (and genre), actions.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PlayerHeroCircleButton(
+                onClick = onBack,
+                modifier = Modifier.padding(start = 4.dp)
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = Strings.back(),
+                    tint = heroControlTint,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = story.title?.takeIf { it.isNotBlank() } ?: story.theme,
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    fontFamily = TamixaTheme.fonts.display,
+                    color = PlayerScreenInk,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                playbackSubtitle?.takeIf { it.isNotBlank() }?.let { sub ->
+                    Text(
+                        text = sub,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = PlayerScreenMuted,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            val showOverflowMenu = onOpenVoiceMenu != null || onOpenQuiz != null || hasParentExtras
+            // Extra action and ⋮ menu share one row so they sit side by side instead of overlapping.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+            topBarAction?.invoke()
+            if (showOverflowMenu) {
+                Box(modifier = Modifier.wrapContentSize(Alignment.TopEnd)) {
+                    PlayerHeroCircleButton(
+                        onClick = { playerOverflowOpen = true },
+                        modifier = Modifier.padding(end = 4.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.MoreVert,
+                            contentDescription = Strings.playerMoreActions(),
+                            tint = heroControlTint,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = playerOverflowOpen,
+                        onDismissRequest = { playerOverflowOpen = false },
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ) {
+                        onOpenQuiz?.let { openQuiz ->
+                            DropdownMenuItem(
+                                text = { Text(Strings.storyQuiz()) },
+                                onClick = {
+                                    playerOverflowOpen = false
+                                    openQuiz()
+                                },
+                                leadingIcon = {
+                                    Icon(Icons.AutoMirrored.Outlined.MenuBook, contentDescription = null)
+                                }
+                            )
+                        }
+                        if (hasParentExtras) {
+                            DropdownMenuItem(
+                                text = { Text(Strings.forParentsSectionTitle()) },
+                                onClick = {
+                                    playerOverflowOpen = false
+                                    parentNotesOpen = true
+                                },
+                                leadingIcon = {
+                                    Icon(Icons.Default.Person, contentDescription = null)
+                                }
+                            )
+                        }
+                        onOpenVoiceMenu?.let { openVoice ->
+                            DropdownMenuItem(
+                                text = { Text(Strings.playerVoiceAndPlayMode()) },
+                                onClick = {
+                                    playerOverflowOpen = false
+                                    openVoice()
+                                },
+                                leadingIcon = {
+                                    Icon(Icons.Default.Mic, contentDescription = null)
+                                }
+                            )
+                        }
+                    }
+                }
+            } else if (topBarAction == null) {
+                Spacer(Modifier.size(48.dp))
+            }
+            }
+        }
+        // Interactive stories: picture + movie subtitle at the top; the player panel takes all the height left, so its
+        // top touches the subtitle and its controls sit in the middle of it (no empty gap above the player).
+        val subtitleScreen = showInteractivePracticeChip && transcriptForDisplay.isNotBlank()
+        BoxWithConstraints(
+            modifier = Modifier
+                .then(if (subtitleScreen) Modifier else Modifier.weight(1f))
+                .fillMaxWidth()
+        ) {
+        // Story pictures are square: the frame is the largest square that fits, so the whole picture shows with no
+        // empty or blurred bands, and it keeps the same size for the whole story.
+        // Interactive stories: picture + movie subtitle + player fill the screen exactly, nothing scrolls.
+        val subtitleHeight = if (subtitleScreen) SUBTITLE_AREA_HEIGHT else 0.dp
+        // The player panel below needs room too (its controls are about 150dp tall).
+        val panelRoom = if (subtitleScreen) 160.dp else 0.dp
+        val pictureSide = minOf(maxWidth - 24.dp, (maxHeight - 16.dp - subtitleHeight - panelRoom).coerceAtLeast(200.dp))
         Column(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(scrollState)
+                .then(if (subtitleScreen) Modifier.fillMaxWidth() else Modifier.fillMaxSize().verticalScroll(scrollState))
         ) {
         val heroHasAvatarMedia =
             storytellingAvatarVideoContent != null || storytellingAvatarUrl != null
-        val heroShape = RoundedCornerShape(
-            topStart = 0.dp,
-            topEnd = 0.dp,
-            bottomStart = TamixaDesignTokens.storyIllustrationFrameRadius,
-            bottomEnd = TamixaDesignTokens.storyIllustrationFrameRadius
-        )
+        // Story picture in the centre (scene slideshow, avatar or cover), with the spoken line as a movie subtitle.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 4.dp)
-                .height(300.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .zIndex(0f)
-                    .clip(heroShape)
+                    .size(pictureSide)
+                    .clip(RoundedCornerShape(TamixaDesignTokens.storyIllustrationFrameRadius))
             ) {
                 StoryCoverImage(
                     story = story,
@@ -854,133 +1043,51 @@ private fun PlayerContent(
                     contentScale = ContentScale.Crop,
                     apiBaseUrl = apiBaseUrl
                 )
-                if (!heroHasAvatarMedia) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color.Black.copy(alpha = 0.42f),
-                                        Color.Transparent,
-                                        Color.Black.copy(alpha = 0.28f)
-                                    )
-                                )
-                            )
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color.Black.copy(alpha = 0.55f),
-                                        Color.Transparent,
-                                        Color.Black.copy(alpha = 0.35f)
-                                    )
-                                )
-                            )
-                    )
-                }
                 if (narrativeLayerWorthShowing(narrativeVisuals)) {
                     NarrativeSceneOverlay(
                         progress = progress,
                         scenes = narrativeVisuals,
                         apiBaseUrl = apiBaseUrl,
                         reduceMotion = platformIsReduceMotionEnabled(),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .zIndex(0.5f)
+                        modifier = Modifier.fillMaxSize(),
+                        isPlaying = isPlaying,
                     )
                 }
                 if (storytellingAvatarVideoContent != null) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .zIndex(0.65f)
-                    ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         storytellingAvatarVideoContent()
                     }
                 } else if (storytellingAvatarUrl != null) {
                     coil3.compose.AsyncImage(
                         model = storytellingAvatarUrl,
                         contentDescription = Strings.yourAvatar(),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .zIndex(0.65f),
+                        modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
                 }
-            }
-            Row(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
-                    .zIndex(100f),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                PlayerHeroCircleButton(
-                    onClick = onBack,
-                    modifier = Modifier.padding(start = 4.dp)
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = Strings.back(),
-                        tint = heroControlTint,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                val showOverflowMenu = onOpenVoiceMenu != null || onOpenQuiz != null
-                if (showOverflowMenu) {
-                    Box(modifier = Modifier.wrapContentSize(Alignment.TopEnd)) {
-                        PlayerHeroCircleButton(
-                            onClick = { playerOverflowOpen = true },
-                            modifier = Modifier.padding(end = 4.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.MoreVert,
-                                contentDescription = Strings.playerMoreActions(),
-                                tint = heroControlTint,
-                                modifier = Modifier.size(24.dp)
+                if (showSyncedReadAlong) {
+                    // Dark fade at the bottom keeps the subtitle readable on any picture.
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    0f to Color.Transparent,
+                                    0.55f to Color.Transparent,
+                                    1f to Color.Black.copy(alpha = if (heroHasAvatarMedia) 0.8f else 0.72f)
+                                )
                             )
-                        }
-                        DropdownMenu(
-                            expanded = playerOverflowOpen,
-                            onDismissRequest = { playerOverflowOpen = false },
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ) {
-                            onOpenQuiz?.let { openQuiz ->
-                                DropdownMenuItem(
-                                    text = { Text(Strings.storyQuiz()) },
-                                    onClick = {
-                                        playerOverflowOpen = false
-                                        openQuiz()
-                                    },
-                                    leadingIcon = {
-                                        Icon(Icons.AutoMirrored.Outlined.MenuBook, contentDescription = null)
-                                    }
-                                )
-                            }
-                            onOpenVoiceMenu?.let { openVoice ->
-                                DropdownMenuItem(
-                                    text = { Text(Strings.playerVoiceAndPlayMode()) },
-                                    onClick = {
-                                        playerOverflowOpen = false
-                                        openVoice()
-                                    },
-                                    leadingIcon = {
-                                        Icon(Icons.Default.Mic, contentDescription = null)
-                                    }
-                                )
-                            }
-                        }
-                    }
-                } else {
-                    Spacer(Modifier.size(48.dp))
+                    )
+                    StorySubtitleLine(
+                        content = storyTextForDisplay,
+                        progress = progress,
+                        wordTimings = wordTimings,
+                        durationSeconds = totalSec,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 18.dp)
+                    )
                 }
             }
         }
@@ -1020,97 +1127,21 @@ private fun PlayerContent(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
         ) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = story.title?.takeIf { it.isNotBlank() } ?: story.theme,
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                color = PlayerScreenInk,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-            playbackSubtitle?.takeIf { it.isNotBlank() }?.let { sub ->
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = sub,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = PlayerScreenMuted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (showInteractivePracticeChip) {
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
+            // Interactive stories: a movie subtitle under the picture — only the line being narrated, one after another,
+            // in a fixed-height strip so the layout never moves.
+            if (subtitleScreen) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(subtitleHeight),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = Strings.playerInteractivePracticeChip(),
-                        modifier = Modifier
-                            .shadow(
-                                4.dp,
-                                RoundedCornerShape(10.dp),
-                                ambientColor = Color.Black.copy(alpha = 0.12f),
-                                spotColor = Color.White.copy(alpha = 0.08f),
-                            )
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(
-                                Brush.horizontalGradient(
-                                    colors = listOf(
-                                        TamixaColors.deepTeal.copy(alpha = 0.92f),
-                                        TamixaColors.terracotta.copy(alpha = 0.88f),
-                                    ),
-                                ),
-                            )
-                            .border(1.dp, Color.White.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
-                        color = Color.White,
+                    StorySubtitleLine(
+                        content = transcriptForDisplay,
+                        progress = progress,
+                        wordTimings = interactiveApproximateWordTimings,
+                        durationSeconds = totalSec,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
-            }
-            if (showSyncedReadAlong) {
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = Strings.playerListenAlongTitle(),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = PlayerScreenInk,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(10.dp))
-                StoryTranscriptSection(
-                    content = storyTextForDisplay,
-                    progress = progress,
-                    wordTimings = wordTimings,
-                    durationSeconds = totalSec,
-                )
-            } else if (showInteractivePracticeChip && transcriptForDisplay.isNotBlank()) {
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    text = if (sceneTranscriptStripped.isNotBlank()) {
-                        Strings.playerInteractiveSceneTranscriptTitle()
-                    } else {
-                        Strings.transcript()
-                    },
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = PlayerScreenInk,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(10.dp))
-                StoryTranscriptSection(
-                    content = transcriptForDisplay,
-                    progress = progress,
-                    wordTimings = interactiveApproximateWordTimings,
-                    durationSeconds = totalSec,
-                    wordWeightedHeuristic = interactiveApproximateWordTimings == null && sceneTranscriptStripped.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth(),
-                )
             } else if (playbackUsesDeviceTts && storyTextForDisplay.isNotBlank()) {
                 Spacer(Modifier.height(18.dp))
                 Text(
@@ -1122,91 +1153,21 @@ private fun PlayerContent(
                 )
                 Spacer(Modifier.height(12.dp))
                 Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = snippetSurface,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, PlayerCardStroke),
-                    modifier = Modifier.fillMaxWidth(),
+                    shape = cardShape,
+                    color = Color.Transparent,
+                    modifier = Modifier.fillMaxWidth().themedCard(cardShape),
                 ) {
                     Text(
                         text = storyTextForDisplay,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = PlayerScreenInk.copy(alpha = 0.92f),
+                        color = PlayerPanelInk,
                         lineHeight = 26.sp,
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
                     )
                 }
             }
-            val hasParentExtras = story.parentId == 0L && (
-                !story.parentContentNote.isNullOrBlank() ||
-                    !story.speakAlongPrompt.isNullOrBlank() ||
-                    story.parentDiscussionPrompts?.any { it.isNotBlank() } == true
-                )
-            if (hasParentExtras) {
-                Spacer(Modifier.height(18.dp))
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = snippetSurface,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, PlayerCardStroke),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            Strings.forParentsSectionTitle(),
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = PlayerScreenInk,
-                        )
-                        story.parentContentNote?.takeIf { it.isNotBlank() }?.let { note ->
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                Strings.parentContentNoteLabel(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = PlayerScreenMuted,
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                note,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = PlayerScreenInk.copy(alpha = 0.92f),
-                            )
-                        }
-                        story.speakAlongPrompt?.takeIf { it.isNotBlank() }?.let { prompt ->
-                            Spacer(Modifier.height(10.dp))
-                            Text(
-                                Strings.speakAlongLabel(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = PlayerScreenMuted,
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                prompt,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = PlayerScreenInk.copy(alpha = 0.92f),
-                            )
-                        }
-                        val prompts = story.parentDiscussionPrompts?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
-                        if (prompts.isNotEmpty()) {
-                            Spacer(Modifier.height(10.dp))
-                            Text(
-                                Strings.discussionPromptsLabel(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = PlayerScreenMuted,
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            prompts.forEach { p ->
-                                Text(
-                                    "• $p",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = PlayerScreenInk.copy(alpha = 0.92f),
-                                    modifier = Modifier.padding(vertical = 2.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            
             // Related Stories Section
-            if (relatedStories.isNotEmpty() && onRelatedStoryClick != null) {
+            if (!subtitleScreen && relatedStories.isNotEmpty() && onRelatedStoryClick != null) {
                 Spacer(Modifier.height(24.dp))
                 Column(
                     modifier = Modifier
@@ -1216,18 +1177,19 @@ private fun PlayerContent(
                     Text(
                         text = Strings.playerRelatedStories(),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        fontFamily = TamixaTheme.fonts.display,
                         color = PlayerScreenInk,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                     relatedStories.take(3).forEach { relatedStory ->
                         Surface(
                             onClick = { onRelatedStoryClick(relatedStory) },
-                            shape = RoundedCornerShape(TamixaDesignTokens.cardRadius),
-                            color = snippetSurface,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, PlayerCardStroke),
+                            shape = cardShape,
+                            color = Color.Transparent,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 6.dp)
+                                .themedCard(cardShape)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -1240,7 +1202,7 @@ private fun PlayerContent(
                                     modifier = Modifier
                                         .size(60.dp)
                                         .clip(RoundedCornerShape(12.dp))
-                                        .background(TamixaColors.warmSurfaceVariant)
+                                        .background(themeColors.panelFill)
                                 ) {
                                     StoryCoverImage(
                                         story = relatedStory,
@@ -1256,7 +1218,7 @@ private fun PlayerContent(
                                     Text(
                                         text = relatedStory.title?.takeIf { it.isNotBlank() } ?: relatedStory.theme,
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = PlayerScreenInk,
+                                        color = PlayerPanelInk,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -1269,19 +1231,19 @@ private fun PlayerContent(
                                             Text(
                                                 text = category,
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = PlayerScreenMuted
+                                                color = PlayerPanelMuted
                                             )
                                         }
                                         if (relatedStory.readingTimeMinutes > 0) {
                                             Text(
                                                 text = "•",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = PlayerScreenMuted
+                                                color = PlayerPanelMuted
                                             )
                                             Text(
                                                 text = "${relatedStory.readingTimeMinutes} min",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = PlayerScreenMuted
+                                                color = PlayerPanelMuted
                                             )
                                         }
                                     }
@@ -1298,59 +1260,32 @@ private fun PlayerContent(
                 }
             }
             
-            Spacer(Modifier.height(20.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.Top
-            ) {
-                PlayerQuickAction(
-                    icon = {
-                        Icon(
-                            if (isFavorite) Icons.Default.Check else Icons.AutoMirrored.Outlined.PlaylistAdd,
-                            contentDescription = null,
-                            tint = if (isFavorite) accent else PlayerScreenInk,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    },
-                    label = if (isFavorite) Strings.playerInList() else Strings.playerAddToList(),
-                    enabled = onAddToList != null,
-                    onClick = { onAddToList?.invoke() }
-                )
-                PlayerQuickAction(
-                    icon = {
-                        Icon(Icons.Default.Download, null, tint = PlayerScreenInk, modifier = Modifier.size(22.dp))
-                    },
-                    label = Strings.download(),
-                    enabled = onDownload != null,
-                    onClick = { onDownload?.invoke() }
-                )
-                PlayerQuickAction(
-                    icon = {
-                        Icon(
-                            if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            null,
-                            tint = if (isFavorite) accent else PlayerScreenInk,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    },
-                    label = Strings.playerLike(),
-                    enabled = onFavoriteToggle != null,
-                    onClick = { onFavoriteToggle?.invoke() }
-                )
-            }
             Spacer(Modifier.height(16.dp))
         }
         }
+        }
 
+        AnimatedVisibility(
+            visible = playerControlsVisible,
+            modifier = if (subtitleScreen) Modifier.weight(1f) else Modifier,
+            enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
+            exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
+        ) {
+        val panelShape = RoundedCornerShape(topStart = TamixaTheme.shapes.cardRadius, topEnd = TamixaTheme.shapes.cardRadius)
         Surface(
-            color = TamixaColors.nightSkyBg,
-            modifier = Modifier.fillMaxWidth()
+            color = Color.Transparent,
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (subtitleScreen) Modifier.fillMaxHeight() else Modifier)
+                .padding(top = 4.dp)
+                .themedCard(panelShape)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .then(if (subtitleScreen) Modifier.fillMaxHeight().navigationBarsPadding() else Modifier)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = if (subtitleScreen) Arrangement.Center else Arrangement.Top,
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1359,7 +1294,7 @@ private fun PlayerContent(
                     Text(
                         text = formatPlaybackClock(posSec),
                         style = MaterialTheme.typography.labelMedium,
-                        color = PlayerScreenMuted,
+                        color = PlayerPanelMuted,
                         modifier = Modifier.width(44.dp),
                         maxLines = 1
                     )
@@ -1369,8 +1304,9 @@ private fun PlayerContent(
                             .height(22.dp)
                             .padding(horizontal = 6.dp)
                     ) {
-                        val frac = progress.coerceIn(0f, 1f)
+                        val frac = barProgress.coerceIn(0f, 1f)
                         val thumb = 14.dp
+                        val tickColor = PlayerPanelInk.copy(alpha = 0.45f)
                         if (chapterTicks.isNotEmpty()) {
                             Canvas(
                                 modifier = Modifier
@@ -1378,7 +1314,6 @@ private fun PlayerContent(
                                     .align(Alignment.Center)
                                     .height(10.dp)
                             ) {
-                                val tickColor = PlayerScreenInk.copy(alpha = 0.45f)
                                 val h = size.height
                                 chapterTicks.forEach { t ->
                                     val x = size.width * t.coerceIn(0f, 1f)
@@ -1397,7 +1332,7 @@ private fun PlayerContent(
                                 .align(Alignment.Center)
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(3.dp)),
-                            color = accent,
+                            color = themeColors.progressFill,
                             trackColor = PlayerTrackMuted
                         )
                         val offsetX = (maxWidth - thumb) * frac
@@ -1409,27 +1344,30 @@ private fun PlayerContent(
                                 .shadow(
                                     elevation = 4.dp,
                                     shape = CircleShape,
-                                    ambientColor = Color(0xFF2C2520).copy(alpha = 0.2f),
+                                    ambientColor = themeColors.cardShadow,
                                     spotColor = accent.copy(alpha = 0.35f),
                                 )
                                 .clip(CircleShape)
-                                .background(accent)
+                                .background(themeColors.progressFill)
+                                .border(2.dp, themeColors.cardFillStrong, CircleShape)
                         )
                     }
                     Text(
-                        text = formatPlaybackClock(totalSec),
+                        text = formatPlaybackClock(barTotalSec),
                         style = MaterialTheme.typography.labelMedium,
-                        color = PlayerScreenMuted,
+                        color = PlayerPanelMuted,
                         modifier = Modifier.width(44.dp),
                         maxLines = 1,
                         textAlign = TextAlign.End
                     )
                 }
-                if (reflectionCueVisible) {
+                // Not on interactive stories: their pictures change every few seconds, and the extra line would make
+                // the player panel grow and push the picture around.
+                if (reflectionCueVisible && !showInteractivePracticeChip) {
                     Text(
                         text = Strings.playerReflectionCue(),
                         style = MaterialTheme.typography.bodySmall,
-                        color = PlayerScreenInk.copy(alpha = 0.88f),
+                        color = PlayerPanelInk.copy(alpha = 0.88f),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 4.dp, vertical = 4.dp),
@@ -1447,7 +1385,7 @@ private fun PlayerContent(
                             onClick = onVolumeClick,
                             modifier = Modifier.size(40.dp)
                         ) {
-                            Icon(Icons.Default.GraphicEq, contentDescription = "Volume", tint = PlayerScreenInk, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Default.GraphicEq, contentDescription = "Volume", tint = PlayerPanelInk, modifier = Modifier.size(22.dp))
                         }
                     } else {
                         Spacer(Modifier.width(40.dp))
@@ -1457,34 +1395,46 @@ private fun PlayerContent(
                         enabled = isPlayerReady,
                         modifier = Modifier.size(40.dp)
                     ) {
-                        Icon(Icons.Default.Replay, contentDescription = Strings.playerSkipSeconds(seekSec), tint = PlayerScreenInk, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.Replay, contentDescription = Strings.playerSkipSeconds(seekSec), tint = PlayerPanelInk, modifier = Modifier.size(22.dp))
                     }
                     Surface(
                         onClick = { if (isPlayerReady) onPlayPause() },
                         shape = CircleShape,
-                        color = accent,
+                        color = Color.Transparent,
                         modifier = Modifier
                             .size(58.dp)
                             .shadow(
                                 elevation = 8.dp,
                                 shape = CircleShape,
-                                ambientColor = Color(0xFF2C2520).copy(alpha = 0.22f),
+                                ambientColor = themeColors.cardShadow,
                                 spotColor = accent.copy(alpha = 0.28f),
                             ),
                         shadowElevation = 0.dp
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(themeColors.primaryButton.verticalBrush(), CircleShape)
+                                .then(
+                                    if (themeColors.primaryButtonBorder != Color.Transparent) {
+                                        Modifier.border(2.dp, themeColors.primaryButtonBorder, CircleShape)
+                                    } else {
+                                        Modifier
+                                    }
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
                             if (isPlayerReady) {
                                 Icon(
                                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                                     contentDescription = if (isPlaying) Strings.pause() else Strings.play(),
-                                    tint = Color.White,
+                                    tint = themeColors.primaryButtonText,
                                     modifier = Modifier.size(34.dp)
                                 )
                             } else {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(28.dp),
-                                    color = Color.White,
+                                    color = themeColors.primaryButtonText,
                                     strokeWidth = 2.5.dp
                                 )
                             }
@@ -1495,20 +1445,20 @@ private fun PlayerContent(
                         enabled = isPlayerReady,
                         modifier = Modifier.size(40.dp)
                     ) {
-                        Icon(Icons.Default.FastForward, contentDescription = Strings.playerSkipSeconds(seekSec), tint = PlayerScreenInk, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.FastForward, contentDescription = Strings.playerSkipSeconds(seekSec), tint = PlayerPanelInk, modifier = Modifier.size(22.dp))
                     }
                     if (onShare != null) {
                         IconButton(onClick = onShare, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 Icons.Outlined.Share,
                                 contentDescription = Strings.playerShare(),
-                                tint = PlayerScreenInk,
+                                tint = PlayerPanelInk,
                                 modifier = Modifier.size(22.dp),
                             )
                         }
                     }
                     IconButton(onClick = onSleepTimer, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.Outlined.Schedule, contentDescription = Strings.sleepTimer(), tint = PlayerScreenInk, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Outlined.Schedule, contentDescription = Strings.sleepTimer(), tint = PlayerPanelInk, modifier = Modifier.size(22.dp))
                     }
                     if (remixHandler != null) {
                         IconButton(
@@ -1519,13 +1469,42 @@ private fun PlayerContent(
                             Icon(
                                 Icons.Default.Edit,
                                 contentDescription = Strings.editStory(),
-                                tint = if (isPlaying) PlayerScreenMuted.copy(alpha = 0.4f) else PlayerScreenInk,
+                                tint = if (isPlaying) PlayerPanelMuted.copy(alpha = 0.4f) else PlayerPanelInk,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
                     }
                 }
-                
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    PlayerCompactAction(
+                        icon = if (isFavorite) Icons.Default.Check else Icons.AutoMirrored.Outlined.PlaylistAdd,
+                        label = if (isFavorite) Strings.playerInList() else Strings.playerAddToList(),
+                        tint = if (isFavorite) accent else PlayerPanelInk,
+                        enabled = onAddToList != null,
+                        onClick = { onAddToList?.invoke() }
+                    )
+                    PlayerCompactAction(
+                        icon = Icons.Default.Download,
+                        label = Strings.download(),
+                        tint = PlayerPanelInk,
+                        enabled = onDownload != null,
+                        onClick = { onDownload?.invoke() }
+                    )
+                    PlayerCompactAction(
+                        icon = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        label = Strings.playerLike(),
+                        tint = if (isFavorite) accent else PlayerPanelInk,
+                        enabled = onFavoriteToggle != null,
+                        onClick = { onFavoriteToggle?.invoke() }
+                    )
+                }
+
                 // Speed control
                 if (onSpeedChange != null) {
                     Spacer(Modifier.height(12.dp))
@@ -1538,8 +1517,8 @@ private fun PlayerContent(
                         Surface(
                             onClick = { speedMenuExpanded = true },
                             shape = RoundedCornerShape(16.dp),
-                            color = TamixaColors.nightSkySurfaceVariant.copy(alpha = 0.7f),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, PlayerCardStroke),
+                            color = themeColors.chipFill,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, themeColors.chipBorder),
                             modifier = Modifier.wrapContentSize()
                         ) {
                             Row(
@@ -1550,17 +1529,17 @@ private fun PlayerContent(
                                 Text(
                                     text = Strings.playerSpeed(),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = PlayerScreenMuted
+                                    color = PlayerPanelMuted
                                 )
                                 Text(
                                     text = "${playbackSpeed}x",
                                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                                    color = PlayerScreenInk
+                                    color = PlayerPanelInk
                                 )
                                 Icon(
                                     Icons.Default.ArrowDropDown,
                                     contentDescription = null,
-                                    tint = PlayerScreenInk,
+                                    tint = PlayerPanelInk,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -1645,6 +1624,7 @@ private fun PlayerContent(
                     )
                 }
             }
+        }
         }
     }
 }
@@ -1800,25 +1780,76 @@ private fun progressToSentenceFractionByWordWeight(
     return sentences.lastIndex.coerceAtLeast(0) to 1f
 }
 
+/** "For parents" notes (content note, speak-along prompt, discussion questions) in a bottom sheet. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ParentNotesSheet(story: Story, onDismiss: () -> Unit) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val bodyColor = MaterialTheme.colorScheme.onSurface
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        containerColor = MaterialTheme.colorScheme.surface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 32.dp)
+        ) {
+            Text(
+                Strings.forParentsSectionTitle(),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = bodyColor,
+            )
+            story.parentContentNote?.takeIf { it.isNotBlank() }?.let { note ->
+                Spacer(Modifier.height(16.dp))
+                Text(Strings.parentContentNoteLabel(), style = MaterialTheme.typography.labelLarge, color = labelColor)
+                Spacer(Modifier.height(4.dp))
+                Text(note, style = MaterialTheme.typography.bodyMedium, color = bodyColor)
+            }
+            story.speakAlongPrompt?.takeIf { it.isNotBlank() }?.let { prompt ->
+                Spacer(Modifier.height(16.dp))
+                Text(Strings.speakAlongLabel(), style = MaterialTheme.typography.labelLarge, color = labelColor)
+                Spacer(Modifier.height(4.dp))
+                Text(prompt, style = MaterialTheme.typography.bodyMedium, color = bodyColor)
+            }
+            val prompts = story.parentDiscussionPrompts?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+            if (prompts.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                Text(Strings.discussionPromptsLabel(), style = MaterialTheme.typography.labelLarge, color = labelColor)
+                Spacer(Modifier.height(6.dp))
+                prompts.forEach { prompt ->
+                    Text(
+                        "• $prompt",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = bodyColor,
+                        modifier = Modifier.padding(vertical = 3.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The sentence being spoken and the word within it. */
+private data class ReadAlongPosition(val sentences: List<String>, val sentenceIndex: Int, val wordIndex: Int)
+
 /**
- * Karaoke-style transcript: one sentence at a time, word-by-word highlight synced to playback.
- * When [wordTimings] and [durationSeconds] are provided (from backend/voice transcription),
- * highlight is driven by current time for exact sync. Otherwise uses sentence-based heuristic.
- * When [wordWeightedHeuristic] is true (interactive segment, no timings), progress is mapped by word count per sentence.
+ * Where the narration is in [content]: exact from [wordTimings] (server forced alignment) when present, otherwise
+ * estimated from [progress] — by word count per sentence when [wordWeightedHeuristic], else equal time per sentence.
  */
 @Composable
-private fun StoryTranscriptSection(
+private fun rememberReadAlongPosition(
     content: String?,
     progress: Float,
-    wordTimings: List<WordTiming>? = null,
-    durationSeconds: Int = 0,
-    wordWeightedHeuristic: Boolean = false,
-    modifier: Modifier = Modifier
-) {
-    val surfaceColor = com.tamixa.ui.theme.TamixaColors.nightSkySurfaceVariant.copy(alpha = 0.6f)
-    val textColor = com.tamixa.ui.theme.TamixaColors.cream
-    val highlightColor = com.tamixa.ui.theme.TamixaColors.goldAccent
-
+    wordTimings: List<WordTiming>?,
+    durationSeconds: Int,
+    wordWeightedHeuristic: Boolean,
+): ReadAlongPosition {
     val sentences = remember(content) { content?.let { splitIntoSentences(it) } ?: emptyList() }
     val startIndices = remember(sentences) { sentenceStartWordIndices(sentences) }
     val sentenceCount = sentences.size
@@ -1877,27 +1908,144 @@ private fun StoryTranscriptSection(
         sentIdx to hi
     }
 
+    return ReadAlongPosition(sentences, currentSentenceIndex, highlightWordIndex)
+}
+
+/**
+ * Movie-style subtitle over the story picture: only the line being spoken, fading into the next one. Long sentences
+ * are cut into short lines (preferably after a comma) so about two lines show at most; the spoken word is softly
+ * highlighted so a child can follow along.
+ */
+@Composable
+private fun StorySubtitleLine(
+    content: String?,
+    progress: Float,
+    wordTimings: List<WordTiming>?,
+    durationSeconds: Int,
+    modifier: Modifier = Modifier,
+) {
+    val readAlong = rememberReadAlongPosition(content, progress, wordTimings, durationSeconds, wordWeightedHeuristic = true)
+    val sentence = readAlong.sentences.getOrNull(readAlong.sentenceIndex).orEmpty()
+    val words = remember(sentence) { splitIntoWords(sentence) }
+    if (words.isEmpty()) return
+    val chunks = remember(words) { subtitleChunks(words) }
+    val wordIndex = readAlong.wordIndex.coerceIn(0, words.lastIndex)
+    val chunk = chunks.firstOrNull { wordIndex in it } ?: chunks.last()
+    val line = SubtitleLineState(
+        key = readAlong.sentenceIndex * 1000 + chunk.first,
+        words = words.subList(chunk.first, chunk.last + 1),
+        highlight = wordIndex - chunk.first,
+    )
+    AnimatedContent(
+        targetState = line,
+        contentKey = { it.key },
+        transitionSpec = { fadeIn(tween(350)) togetherWith fadeOut(tween(250)) },
+        label = "storySubtitle",
+        modifier = modifier,
+    ) { shown ->
+        Text(
+            text = buildAnnotatedString {
+                shown.words.forEachIndexed { i, word ->
+                    if (i > 0) append(" ")
+                    if (i == shown.highlight) {
+                        pushStyle(SpanStyle(color = SubtitleHighlight))
+                        append(word)
+                        pop()
+                    } else {
+                        append(word)
+                    }
+                }
+            },
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = FontWeight.SemiBold,
+                lineHeight = 28.sp,
+                shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 8f),
+            ),
+            color = Color.White,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/** Spoken-word highlight in the subtitle; it always sits on the dark fade over the picture. */
+private val SubtitleHighlight = Color(0xFFFFD166)
+
+private data class SubtitleLineState(val key: Int, val words: List<String>, val highlight: Int)
+
+/**
+ * Splits a sentence's word indices into subtitle lines of at most [SUBTITLE_MAX_WORDS] words, breaking after a
+ * comma (or similar pause) once a line has a few words, so lines end where the narrator naturally pauses.
+ */
+private fun subtitleChunks(words: List<String>): List<IntRange> {
+    if (words.size <= SUBTITLE_MAX_WORDS) return listOf(words.indices)
+    val chunks = mutableListOf<IntRange>()
+    var start = 0
+    for (i in words.indices) {
+        val length = i - start + 1
+        val pause = words[i].trimEnd('"', '\'', '”', '’').lastOrNull() in SUBTITLE_PAUSE_CHARS
+        if (i == words.lastIndex || length >= SUBTITLE_MAX_WORDS || (pause && length >= SUBTITLE_MIN_WORDS)) {
+            chunks += start..i
+            start = i + 1
+        }
+    }
+    return chunks
+}
+
+private const val SUBTITLE_MAX_WORDS = 8
+/** Fixed strip under the picture for the interactive-story subtitle (two lines). */
+private val SUBTITLE_AREA_HEIGHT = 80.dp
+private const val SUBTITLE_MIN_WORDS = 3
+private val SUBTITLE_PAUSE_CHARS = setOf(',', ';', ':', '—', '–', '…')
+
+/**
+ * Karaoke-style transcript: one sentence at a time, word-by-word highlight synced to playback.
+ * When [wordTimings] and [durationSeconds] are provided (from backend/voice transcription),
+ * highlight is driven by current time for exact sync. Otherwise uses sentence-based heuristic.
+ * When [wordWeightedHeuristic] is true and there are no timings, progress is mapped by word count per sentence.
+ */
+@Composable
+private fun StoryTranscriptSection(
+    content: String?,
+    progress: Float,
+    wordTimings: List<WordTiming>? = null,
+    durationSeconds: Int = 0,
+    wordWeightedHeuristic: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val textColor = TamixaTheme.colors.textPrimary
+    val highlightColor = TamixaTheme.colors.brand
+    val transcriptShape = RoundedCornerShape(TamixaTheme.shapes.tileRadius)
+
+    val readAlong = rememberReadAlongPosition(content, progress, wordTimings, durationSeconds, wordWeightedHeuristic)
+    val sentences = readAlong.sentences
+    val currentSentenceIndex = readAlong.sentenceIndex
+    val highlightWordIndex = readAlong.wordIndex
+
     val currentSentence = sentences.getOrNull(currentSentenceIndex) ?: ""
     val sentenceWords = remember(currentSentence) { splitIntoWords(currentSentence) }
     val safeHighlightIndex = highlightWordIndex.coerceIn(0, (sentenceWords.size - 1).coerceAtLeast(0))
 
     Column(modifier = modifier.fillMaxWidth()) {
         Surface(
-            shape = RoundedCornerShape(TamixaDesignTokens.inputRadius),
-            color = surfaceColor,
+            shape = transcriptShape,
+            color = Color.Transparent,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 108.dp, max = 288.dp)
+                .themedCard(transcriptShape)
         ) {
             if (content.isNullOrBlank() || currentSentence.isBlank()) {
                 Text(
                     text = Strings.transcriptUnavailable(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = textColor.copy(alpha = 0.85f),
+                    color = TamixaTheme.colors.textSecondary,
                     modifier = Modifier.padding(TamixaDesignTokens.cardSpacing)
                 )
             } else {
                 val nextSentence = sentences.getOrNull(currentSentenceIndex + 1)
+                // Character offset of the highlighted word, so the box can keep it in view.
+                var highlightCharOffset = 0
                 val annotated = buildAnnotatedString {
                     var searchStart = 0
                     sentenceWords.forEachIndexed { wi, word ->
@@ -1906,17 +2054,18 @@ private fun StoryTranscriptSection(
                         if (wordStart > searchStart) append(currentSentence.substring(searchStart, wordStart))
                         when {
                             wi < safeHighlightIndex -> {
-                                pushStyle(SpanStyle(color = textColor.copy(alpha = 0.45f)))
+                                pushStyle(SpanStyle(color = textColor.copy(alpha = 0.55f)))
                                 append(currentSentence.substring(wordStart, wordEnd))
                                 pop()
                             }
                             wi == safeHighlightIndex -> {
+                                highlightCharOffset = length
                                 pushStyle(SpanStyle(color = highlightColor, fontWeight = FontWeight.Bold))
                                 append(currentSentence.substring(wordStart, wordEnd))
                                 pop()
                             }
                             else -> {
-                                pushStyle(SpanStyle(color = textColor.copy(alpha = 0.7f)))
+                                pushStyle(SpanStyle(color = textColor.copy(alpha = 0.8f)))
                                 append(currentSentence.substring(wordStart, wordEnd))
                                 pop()
                             }
@@ -1930,16 +2079,30 @@ private fun StoryTranscriptSection(
                     if (searchStart < currentSentence.length) append(currentSentence.substring(searchStart))
                     if (nextSentence != null && nextSentence.isNotBlank()) {
                         append("\n\n")
-                        pushStyle(SpanStyle(color = textColor.copy(alpha = 0.5f)))
+                        pushStyle(SpanStyle(color = textColor.copy(alpha = 0.6f)))
                         append(nextSentence)
                         pop()
                     }
+                }
+                // The box follows the highlighted word by itself; finger scrolling is off so a swipe always
+                // scrolls the player page instead of fighting a second scroll area inside it.
+                val transcriptScroll = rememberScrollState()
+                var transcriptLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+                val highlightLineTopPx = transcriptLayout?.let { layout ->
+                    val offset = highlightCharOffset.coerceIn(0, (layout.layoutInput.text.length - 1).coerceAtLeast(0))
+                    layout.getLineTop(layout.getLineForOffset(offset))
+                }
+                val keepAboveHighlightPx = with(LocalDensity.current) { 28.dp.toPx() }
+                LaunchedEffect(highlightLineTopPx, currentSentenceIndex) {
+                    val lineTop = highlightLineTopPx ?: return@LaunchedEffect
+                    val target = (lineTop - keepAboveHighlightPx).toInt().coerceIn(0, transcriptScroll.maxValue)
+                    if (target != transcriptScroll.value) transcriptScroll.animateScrollTo(target)
                 }
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 240.dp)
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(transcriptScroll, enabled = false)
                 ) {
                     Text(
                         text = annotated,
@@ -1947,7 +2110,8 @@ private fun StoryTranscriptSection(
                             color = textColor,
                             lineHeight = 28.sp
                         ),
-                        textAlign = TextAlign.Center,
+                        textAlign = TextAlign.Start,
+                        onTextLayout = { transcriptLayout = it },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp, vertical = 18.dp)

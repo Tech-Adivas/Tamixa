@@ -1,7 +1,7 @@
 package com.tamixa.ui.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +23,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,8 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tamixa.composeapp.generated.resources.Res
@@ -48,16 +45,14 @@ import com.tamixa.platform.synthesizeStoryToFile
 import com.tamixa.ui.components.TamixaPrimaryButton
 import com.tamixa.ui.components.TamixaSkipButton
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.OnboardingCardColors
 import com.tamixa.ui.theme.OnboardingCardDefaults
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.themedCard
+import com.tamixa.ui.theme.TamixaTheme
+import com.tamixa.ui.theme.verticalBrush
 import com.tamixa.util.TamixaConstants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val DEMO_TEXT = "Once upon a time, in a quiet village, there lived a curious fox. " +
-    "The fox loved to explore the forest and make new friends. " +
-    "One day, he discovered a magical lantern that could light up the darkest night."
 
 @Composable
 fun OnboardingDemoScreen(
@@ -73,7 +68,7 @@ fun OnboardingDemoScreen(
 
     LaunchedEffect(Unit) {
         ttsUri = withContext(Dispatchers.Default) {
-            synthesizeStoryToFile(DEMO_TEXT, TamixaConstants.DEFAULT_LANGUAGE)
+            synthesizeStoryToFile(com.tamixa.ui.strings.UiStrings.onboardingDemoStory(), com.tamixa.ui.strings.Strings.languageCode)
         }
     }
 
@@ -152,18 +147,11 @@ private fun OnboardingDemoStoryCard(
     val loadH = spec.scaledImageHeight(148.dp)
     val imgH = spec.scaledImageHeight(188.dp)
     val imgCorner = spec.scaledCorner(22.dp)
-    Surface(
+    val c = TamixaTheme.colors
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = OnboardingCardDefaults.cardShadowElevation,
-                shape = OnboardingCardDefaults.cardShape,
-                ambientColor = OnboardingCardDefaults.cardShadowAmbient,
-                spotColor = TamixaColors.deepTeal.copy(alpha = 0.2f)
-            ),
-        shape = OnboardingCardDefaults.cardShape,
-        color = OnboardingCardColors.cardBackground,
-        border = BorderStroke(1.dp, TamixaColors.deepTeal.copy(alpha = 0.3f))
+            .themedCard(OnboardingCardDefaults.cardShape)
     ) {
         Column(
             modifier = Modifier.padding(spec.cardContentPadding),
@@ -179,14 +167,14 @@ private fun OnboardingDemoStoryCard(
                     ) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(40.dp),
-                            color = TamixaColors.goldAccent,
+                            color = c.brand,
                             strokeWidth = 2.dp
                         )
                     }
                     Text(
                         text = Strings.preparingDemo(),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = OnboardingCardColors.onCardText,
+                        color = c.textPrimary,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -201,7 +189,7 @@ private fun OnboardingDemoStoryCard(
                         OnboardingImageBanner(
                             image = Res.drawable.onboarding_demo_hero,
                             animatedGif = Res.drawable.onboarding_demo_hero_animated,
-                            contentDescription = "Story demo",
+                            contentDescription = com.tamixa.ui.strings.UiStrings.storyDemo(),
                             height = imgH,
                             cornerRadius = imgCorner
                         )
@@ -217,25 +205,19 @@ private fun OnboardingDemoStoryCard(
                                 .shadow(
                                     elevation = 10.dp,
                                     shape = CircleShape,
-                                    ambientColor = Color.Black.copy(alpha = 0.14f),
-                                    spotColor = TamixaColors.goldAccent.copy(alpha = 0.28f)
+                                    ambientColor = c.cardShadow,
+                                    spotColor = c.cardShadow
                                 )
                                 .clip(CircleShape)
-                                .background(
-                                    brush = Brush.verticalGradient(
-                                        colors = listOf(
-                                            TamixaColors.goldAccent,
-                                            TamixaColors.goldAccent.copy(alpha = 0.82f)
-                                        )
-                                    )
-                                )
+                                .background(brush = c.primaryButton.verticalBrush())
+                                .border(2.dp, c.primaryButtonBorder, CircleShape)
                                 .clickable(onClick = onPlayPause),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                                 contentDescription = if (isPlaying) Strings.pause() else Strings.play(),
-                                tint = Color.White,
+                                tint = c.primaryButtonText,
                                 modifier = Modifier.size(spec.demoPlayIconDp)
                             )
                         }
@@ -247,8 +229,8 @@ private fun OnboardingDemoStoryCard(
                             .height(5.dp)
                             .clip(RoundedCornerShape(3.dp))
                             .padding(horizontal = 2.dp),
-                        color = TamixaColors.goldAccent,
-                        trackColor = TamixaColors.lavenderGlow.copy(alpha = 0.28f)
+                        color = c.progressFill,
+                        trackColor = c.progressTrack
                     )
                 }
             }

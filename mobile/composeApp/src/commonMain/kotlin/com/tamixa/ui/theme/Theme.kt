@@ -18,7 +18,11 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tamixa.composeapp.generated.resources.tamixaMaruthamBodyFont
+import com.tamixa.composeapp.generated.resources.tamixaMaruthamDisplayFont
+import com.tamixa.composeapp.generated.resources.tamixaMaruthamDisplayItalicFont
 import com.tamixa.composeapp.generated.resources.tamixaUiSansFont
+import org.jetbrains.compose.resources.FontResource
 import org.jetbrains.compose.resources.Font
 
 // ---- Tamixa Design System: Listen • Learn • Shine ----
@@ -163,12 +167,26 @@ internal fun Color.luminance(): Float =
  * [Font] is @Composable (resources); built each [TamixaTheme] recomposition (cheap at app root).
  */
 @Composable
-private fun tamixaFontFamily(): FontFamily = FontFamily(
-    Font(tamixaUiSansFont, FontWeight.Normal, FontStyle.Normal),
-    Font(tamixaUiSansFont, FontWeight.Medium, FontStyle.Normal),
-    Font(tamixaUiSansFont, FontWeight.SemiBold, FontStyle.Normal),
-    Font(tamixaUiSansFont, FontWeight.Bold, FontStyle.Normal),
-    Font(tamixaUiSansFont, FontWeight.ExtraBold, FontStyle.Normal),
+private fun tamixaFontFamily(resource: FontResource = tamixaUiSansFont): FontFamily = FontFamily(
+    Font(resource, FontWeight.Normal, FontStyle.Normal),
+    Font(resource, FontWeight.Medium, FontStyle.Normal),
+    Font(resource, FontWeight.SemiBold, FontStyle.Normal),
+    Font(resource, FontWeight.Bold, FontStyle.Normal),
+    Font(resource, FontWeight.ExtraBold, FontStyle.Normal),
+)
+
+/**
+ * Marutham heading face (Fraunces, upright + italic). Tamil glyphs are not in Fraunces or Nunito, so Tamil text
+ * falls back to the system Tamil font exactly as it did with Plus Jakarta Sans.
+ */
+@Composable
+private fun maruthamDisplayFamily(): FontFamily = FontFamily(
+    Font(tamixaMaruthamDisplayFont, FontWeight.SemiBold, FontStyle.Normal),
+    Font(tamixaMaruthamDisplayFont, FontWeight.Bold, FontStyle.Normal),
+    Font(tamixaMaruthamDisplayFont, FontWeight.ExtraBold, FontStyle.Normal),
+    Font(tamixaMaruthamDisplayItalicFont, FontWeight.SemiBold, FontStyle.Italic),
+    Font(tamixaMaruthamDisplayItalicFont, FontWeight.Bold, FontStyle.Italic),
+    Font(tamixaMaruthamDisplayItalicFont, FontWeight.ExtraBold, FontStyle.Italic),
 )
 
 // Design spec: cream text on dark, dark text on light surfaces
@@ -302,20 +320,142 @@ private fun tamixaTypography(fontFamily: FontFamily): Typography = Typography(
     )
 )
 
+/**
+ * Root theme. [themeMode] selects the whole-app design (Modern = Pastel Sky, Ancient = Tamil heritage); screens read
+ * it through [TamixaTheme.colors] / [TamixaTheme.assets] and the themed components, never by checking the mode.
+ */
 @Composable
 fun TamixaTheme(
     darkTheme: Boolean = false,
+    themeMode: TamixaThemeMode = TamixaThemeMode.Default,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) NightSkyScheme else LightScheme
-    val fontFamily = tamixaFontFamily()
-    MaterialTheme(
-        colorScheme = colorScheme,
-        shapes = TamixaShapes,
-        typography = tamixaTypography(fontFamily),
-        content = content
-    )
+    val colorScheme = when (themeMode) {
+        TamixaThemeMode.ANCIENT -> HeritageScheme
+        TamixaThemeMode.MODERN -> PastelScheme
+        TamixaThemeMode.TWILIGHT -> MaruthamScheme
+        TamixaThemeMode.GOLDEN -> GoldenScheme
+    }
+    // Twilight-family palette for the screens that read TwilightPalette directly (snapshot state: readers recompose).
+    val twilightColors = if (themeMode == TamixaThemeMode.GOLDEN) GoldenColors else MaruthamColors
+    if (TwilightPalette.current !== twilightColors) TwilightPalette.current = twilightColors
+    val isMarutham = themeMode == TamixaThemeMode.TWILIGHT || themeMode == TamixaThemeMode.GOLDEN
+    val fontFamily = if (isMarutham) tamixaFontFamily(tamixaMaruthamBodyFont) else tamixaFontFamily()
+    val maruthamDisplay = if (isMarutham) maruthamDisplayFamily() else null
+    val design = androidx.compose.runtime.remember(themeMode, darkTheme, maruthamDisplay) {
+        val base = tamixaDesign(themeMode, darkTheme)
+        if (maruthamDisplay != null) base.copy(fonts = base.fonts.copy(display = maruthamDisplay)) else base
+    }
+    SystemBarAppearance(lightIcons = design.lightSystemBarIcons)
+    androidx.compose.runtime.CompositionLocalProvider(LocalTamixaDesign provides design) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            shapes = TamixaShapes,
+            typography = tamixaTypography(fontFamily),
+            content = content
+        )
+    }
 }
+
+/** Material scheme for the Ancient theme (screens not yet restyled still read sensible heritage colours). */
+private val HeritageScheme = lightColorScheme(
+    primary = HeritagePalette.green,
+    onPrimary = HeritagePalette.ivory,
+    primaryContainer = HeritagePalette.parchment,
+    onPrimaryContainer = HeritagePalette.brown,
+    secondary = HeritagePalette.goldDeep,
+    onSecondary = Color.White,
+    secondaryContainer = HeritagePalette.cream,
+    onSecondaryContainer = HeritagePalette.brown,
+    tertiary = HeritagePalette.terracotta,
+    background = HeritagePalette.ivory,
+    onBackground = HeritagePalette.brown,
+    surface = HeritagePalette.cream,
+    onSurface = HeritagePalette.brown,
+    surfaceVariant = HeritagePalette.parchment,
+    onSurfaceVariant = HeritagePalette.brownSoft,
+    outline = HeritagePalette.gold,
+    outlineVariant = HeritagePalette.gold.copy(alpha = 0.45f),
+    error = Color(0xFFB3261E),
+    surfaceContainerLowest = HeritagePalette.ivory,
+    surfaceContainerLow = HeritagePalette.ivory,
+    surfaceContainer = HeritagePalette.cream,
+    surfaceContainerHigh = HeritagePalette.cream,
+    surfaceContainerHighest = HeritagePalette.parchment,
+    inverseSurface = HeritagePalette.emeraldDeep,
+    inverseOnSurface = HeritagePalette.ivory,
+)
+
+/** Material scheme for the Twilight (Marutham) theme: gold accents, cream text on deep green glass. */
+private val MaruthamScheme by lazy { twilightScheme(MaruthamColors) }
+private val GoldenScheme by lazy { twilightScheme(GoldenColors) }
+
+private fun twilightScheme(p: TwilightColors) = darkColorScheme(
+    primary = p.ocean,
+    onPrimary = p.goldText,
+    primaryContainer = p.navyLight,
+    onPrimaryContainer = p.ivory,
+    secondary = p.teal,
+    onSecondary = p.night,
+    secondaryContainer = p.navyMid,
+    onSecondaryContainer = p.ivory,
+    tertiary = p.violet,
+    onTertiary = p.ivory,
+    background = p.navy,
+    onBackground = p.ivory,
+    surface = p.glass,
+    onSurface = p.ivory,
+    surfaceVariant = p.navyMid,
+    onSurfaceVariant = p.mist,
+    outline = p.ocean.copy(alpha = 0.35f),
+    outlineVariant = p.mist.copy(alpha = 0.2f),
+    error = Color(0xFFFF8A80),
+    onError = Color(0xFF450A0A),
+    surfaceContainerLowest = p.night,
+    surfaceContainerLow = p.navy,
+    surfaceContainer = p.glass,
+    surfaceContainerHigh = p.glassStrong,
+    surfaceContainerHighest = p.navyLight,
+    inverseSurface = p.ivory,
+    inverseOnSurface = p.navy,
+    scrim = Color.Black,
+)
+
+/** Material scheme for the Modern (Pastel Sky) theme: violet accents, ink text, white surfaces on the sky. */
+private val PastelScheme = lightColorScheme(
+    primary = TamixaPastel.violet,
+    onPrimary = Color.White,
+    primaryContainer = TamixaPastel.violetSoft,
+    onPrimaryContainer = TamixaPastel.violetDeep,
+    secondary = Color(0xFF3B82F6),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFDCEBFF),
+    onSecondaryContainer = TamixaPastel.ink,
+    tertiary = Color(0xFFF97316),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFFFE6D3),
+    onTertiaryContainer = Color(0xFF7C2D12),
+    background = TamixaPastel.skyMid,
+    onBackground = TamixaPastel.ink,
+    surface = Color.White,
+    onSurface = TamixaPastel.ink,
+    surfaceVariant = Color(0xFFF1ECFF),
+    onSurfaceVariant = TamixaPastel.inkSoft,
+    outline = Color(0xFFB9A6F5),
+    outlineVariant = Color(0xFFE3DAFF),
+    error = Color(0xFFDC2626),
+    onError = Color.White,
+    errorContainer = Color(0xFFFEE2E2),
+    onErrorContainer = Color(0xFF7F1D1D),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFFBF9FF),
+    surfaceContainer = Color.White,
+    surfaceContainerHigh = Color(0xFFF7F3FF),
+    surfaceContainerHighest = Color(0xFFF1ECFF),
+    inverseSurface = TamixaPastel.ink,
+    inverseOnSurface = Color.White,
+    scrim = Color(0xFF1E1B4B),
+)
 
 /**
  * Shared chrome (top/bottom bars) tied to the active [MaterialTheme] color scheme so light/dark
@@ -834,4 +974,52 @@ object TamixaDesignColors {
     val lavenderGlow = LavenderGlow
     val softBlue = TamixaBlue
     val softGold = Terracotta
+}
+
+/**
+ * Pastel Sky — the light kid-friendly design system (Home redesign, Phase 1). Lavender/sky background,
+ * frosted white cards, violet primary, soft per-tile tints. New screens adopt these tokens as they are migrated.
+ */
+object TamixaPastel {
+    // Sampled from the approved mock: saturated sky blue at the top, soft sky blue below, lavender corner.
+    val skyTop = Color(0xFFB4D6FD)
+    val skyMid = Color(0xFFD3E9FE)
+    val skyBottom = Color(0xFFC7E4FE)
+    val lavenderCorner = Color(0xFFEAD8FE)
+    val cloud = Color(0xFFFFFFFF)
+
+    /** Primary violet (buttons, links, selected tab). */
+    val violet = Color(0xFF7C3AED)
+    val violetDeep = Color(0xFF5B21B6)
+    val violetSoft = Color(0xFFE9DDFF)
+
+    /** Headline / body text on pastel surfaces. */
+    val ink = Color(0xFF1E1B4B)
+    val inkSoft = Color(0xFF4B4870)
+
+    val cardFill = Color.White.copy(alpha = 0.78f)
+    val cardBorder = Color.White.copy(alpha = 0.95f)
+    val cardShadow = Color(0xFF6D5BD0).copy(alpha = 0.18f)
+
+    /** Bottom nav: day = white bar + Tamixa blue bubble; night = black bar + lavender bubble. */
+    val navBarDay = Color.White
+    val navBubbleDay = Color(0xFF3B82F6)
+    val navBarNight = Color(0xFF0E0E12)
+    val navBubbleNight = Color(0xFFC4B5FD)
+
+    val sunshine = Color(0xFFFFD43B)
+    val sunshineDeep = Color(0xFFF5B400)
+
+    /** Tile tints (Explore Categories / A–Z), top → bottom of each soft gradient. */
+    val tintYellow = listOf(Color(0xFFFFF4D6), Color(0xFFFFE9B8))
+    val tintPink = listOf(Color(0xFFFFE6F0), Color(0xFFFFD6E6))
+    val tintLavender = listOf(Color(0xFFF0EBFF), Color(0xFFE3DAFF))
+    val tintMint = listOf(Color(0xFFE3F8EF), Color(0xFFCDEFE1))
+    val tintSky = listOf(Color(0xFFE5F1FF), Color(0xFFD3E6FF))
+    val tintPeach = listOf(Color(0xFFFFEEE3), Color(0xFFFFE0CC))
+
+    fun skyBrush(): Brush = Brush.verticalGradient(0f to skyTop, 0.18f to skyMid, 0.55f to Color(0xFFCCE6FD), 1f to skyBottom)
+    fun violetButtonBrush(): Brush = Brush.horizontalGradient(listOf(Color(0xFF8B5CF6), violet))
+    fun challengeBrush(): Brush = Brush.horizontalGradient(listOf(Color(0xFF7C3AED), Color(0xFF9F67FF), Color(0xFFB794FF)))
+    fun sunshineBrush(): Brush = Brush.verticalGradient(listOf(sunshine, sunshineDeep))
 }

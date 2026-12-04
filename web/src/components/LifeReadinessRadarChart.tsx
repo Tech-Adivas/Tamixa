@@ -1,4 +1,4 @@
-import { useId, useMemo } from "react";
+import { useMemo } from "react";
 import type { LifeReadinessAxisId, LifeReadinessSnapshot } from "../lib/lifeReadinessModel";
 import { LIFE_READINESS_AXES, readinessStatusLabel, valueForAxis } from "../lib/lifeReadinessModel";
 
@@ -17,7 +17,6 @@ export default function LifeReadinessRadarChart({
   size = 280,
   className,
 }: LifeReadinessRadarChartProps) {
-  const uid = useId();
   const cx = size / 2;
   const cy = size / 2;
   const maxR = size * 0.36;
@@ -55,12 +54,6 @@ export default function LifeReadinessRadarChart({
   return (
     <figure className={`life-readiness-radar ${className ?? ""}`} role="img" aria-label={`Life readiness: ${summary}`}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="life-readiness-radar__svg">
-        <defs>
-          <linearGradient id={`${uid}-fill`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="rgba(18, 140, 126, 0.45)" />
-            <stop offset="100%" stopColor="rgba(52, 183, 241, 0.35)" />
-          </linearGradient>
-        </defs>
         {rings.map((t) => (
           <polygon
             key={t}
@@ -94,7 +87,7 @@ export default function LifeReadinessRadarChart({
         })}
         <polygon
           points={polygonPoints}
-          fill={`url(#${uid}-fill)`}
+          fill="rgba(18, 140, 126, 0.4)"
           stroke="rgba(128, 203, 196, 0.95)"
           strokeWidth={2}
           strokeLinejoin="round"

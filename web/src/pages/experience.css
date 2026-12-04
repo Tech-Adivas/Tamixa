@@ -1,0 +1,539 @@
+/* Experience page (Experience.tsx). Builds on the home page's styles (maruthamHome.css: .dh tokens, the top bar,
+   the stage, the girl, the heading); only what is new here. Green and amber gold, as in the mockup. */
+
+/* ---------------------------------------------------------------- the scene */
+.xp .dh-stage .dh-girl.xp-girl:not(#_):not(#_) {
+  left: 24%;
+  top: 28%;
+  width: 15%;
+}
+
+/* Spots on the scene: dark glass pills with a gold pin. */
+.xp-spot {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px 7px 10px;
+  border: 1.5px solid var(--dh-gold);
+  border-radius: 999px;
+  color: var(--dh-ink);
+  background: rgba(14, 28, 18, 0.82);
+  font: inherit;
+  font-size: clamp(0.8rem, 1vw, 1rem);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.8), 0 0 16px -6px rgba(233, 178, 90, 0.7);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.xp-spot svg {
+  color: var(--dh-gold-2);
+}
+
+.xp-spot:hover {
+  border-color: var(--dh-gold-2);
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.8), 0 0 24px -4px rgba(255, 217, 138, 0.9);
+}
+
+/* A slow pulse on each pin, so the spots read as things to tap. */
+.xp-spot::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(255, 217, 138, 0.6);
+  animation: xp-ping 2.4s ease-out infinite;
+}
+
+@keyframes xp-ping {
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px rgba(255, 217, 138, 0);
+  }
+}
+
+/* The round village map, top right: one picture (map, gold frame, N, zoom buttons) with clear buttons laid over the
+   map and over the drawn + and − (positions in percent of the picture). */
+.xp-map {
+  position: absolute;
+  right: 3%;
+  top: 10%;
+  z-index: 3;
+  width: clamp(170px, 14vw, 260px);
+  aspect-ratio: 1;
+  pointer-events: auto;
+}
+
+.xp-map-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6));
+}
+
+.xp-map-disc,
+.xp-map-zoom {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.xp-map-disc {
+  left: 49%;
+  top: 50%;
+  width: 72%;
+  height: 72%;
+}
+
+.xp-map-zoom {
+  width: 9%;
+  height: 9%;
+}
+
+.xp-map-zoom--in {
+  left: 83%;
+  top: 67.5%;
+}
+
+.xp-map-zoom--out {
+  left: 81.8%;
+  top: 77%;
+}
+
+.xp-map-disc:hover,
+.xp-map-zoom:hover {
+  box-shadow: 0 0 0 2px rgba(255, 217, 138, 0.55);
+}
+
+.xp-map-disc:focus-visible,
+.xp-map-zoom:focus-visible {
+  outline: 3px solid var(--dh-gold-2);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- hero text */
+.xp-hero {
+  position: relative;
+  z-index: 4;
+  min-height: min(560px, 64vh);
+  max-width: min(520px, 34vw);
+  padding: clamp(14px, 3vh, 36px) 0 24px;
+}
+
+.xp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--dh-gold);
+  border-radius: 999px;
+  color: var(--dh-gold-2);
+  background: rgba(14, 28, 18, 0.75);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.xp-title:not(#_) {
+  font-size: clamp(2.3rem, 4.4vw, 4rem);
+}
+
+.xp-lead {
+  max-width: 400px;
+  margin: 0 0 22px;
+  color: var(--dh-ink);
+  font-size: clamp(1.02rem, 1.35vw, 1.25rem);
+  line-height: 1.5;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+/* Quest Preview on the parchment scroll. */
+.xp-quest {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  width: min(360px, 100%);
+  aspect-ratio: 1000 / 354;
+  padding: 4% 0 2%;
+  border: 0;
+  color: #3a2410;
+  background: transparent center / 100% 100% no-repeat;
+  font: inherit;
+  filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.55));
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.xp-quest:hover {
+  transform: translateY(-2px);
+}
+
+.xp-quest-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.xp-quest-kicker svg {
+  color: #a8341c;
+}
+
+.xp-quest-name {
+  font-family: var(--dh-serif);
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- Your Adventure Begins */
+.xp-adventure {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  gap: 22px;
+  align-items: stretch;
+  padding: 22px 24px;
+  border: 1.5px solid var(--dh-gold-line);
+  border-radius: 26px;
+  /* Nearly solid: only a faint hint of the scene behind, so what is behind the box does not show. */
+  background: rgba(18, 38, 24, 0.9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 217, 138, 0.15);
+}
+
+.xp-adventure-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  color: var(--dh-ink);
+  font-family: var(--dh-serif);
+  font-size: clamp(1.6rem, 2.4vw, 2.3rem);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.xp-adventure-title svg {
+  color: var(--dh-gold);
+}
+
+.xp-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid rgba(233, 178, 90, 0.22);
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.xp-feature:first-child {
+  border-radius: 18px 0 0 18px;
+}
+
+.xp-feature:last-child {
+  border-radius: 0 18px 18px 0;
+}
+
+.xp-feature + .xp-feature {
+  border-left: 0;
+}
+
+.xp-feature-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 1.5px solid var(--dh-gold);
+  border-radius: 50%;
+  color: var(--dh-gold-2);
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: 0 0 16px -6px rgba(233, 178, 90, 0.7);
+}
+
+.xp-feature-title {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--dh-ink);
+  font-family: var(--dh-serif);
+  font-size: clamp(1.1rem, 1.4vw, 1.35rem);
+  font-weight: 600;
+}
+
+.xp-feature-text {
+  color: var(--dh-soft);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+/* Gameplay Concept: a picture with a label, arrows and a slider. */
+.xp-concept {
+  position: relative;
+  min-height: 190px;
+  margin: 0;
+  overflow: hidden;
+  border: 2px solid var(--dh-gold);
+  border-radius: 18px;
+  background: #14281a;
+}
+
+.xp-concept img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.xp-concept-tag {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--dh-gold);
+  border-radius: 999px;
+  color: var(--dh-ink);
+  background: rgba(14, 28, 18, 0.85);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.xp-concept-controls {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.xp-concept-controls button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--dh-gold);
+  border-radius: 50%;
+  color: var(--dh-gold-2);
+  background: rgba(14, 28, 18, 0.88);
+  cursor: pointer;
+}
+
+.xp-concept-track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 244, 220, 0.35);
+}
+
+.xp-concept-track span {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--dh-gold-2);
+  box-shadow: 0 0 10px rgba(255, 217, 138, 0.9);
+  transform: translate(-50%, -50%);
+  transition: left 0.35s ease;
+}
+
+/* ---------------------------------------------------------------- closing bar */
+.xp-bar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: 18px;
+  padding: 14px 24px;
+  border: 1.5px solid var(--dh-gold-line);
+  border-radius: 22px;
+  background: rgba(14, 28, 18, 0.92);
+}
+
+.xp-verbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--dh-ink);
+  font-family: var(--dh-serif);
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.xp-verbs > svg {
+  margin-right: 8px;
+  color: var(--dh-gold);
+}
+
+.xp-dot {
+  margin: 0 8px;
+  color: var(--dh-gold);
+}
+
+.xp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+}
+
+.xp-demo,
+.xp-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.xp-demo {
+  border: 2px solid var(--dh-gold);
+  color: #3a2410;
+  background: linear-gradient(180deg, #fff3d4, #f1d391);
+}
+
+.xp-demo em {
+  font-family: var(--dh-serif);
+  font-weight: 500;
+}
+
+.xp-signin {
+  border: 2px solid var(--dh-gold);
+  color: #fff4dc;
+  background: linear-gradient(180deg, #a8341c, #6a170b);
+  font-family: var(--dh-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  box-shadow: 0 10px 24px -8px rgba(122, 31, 18, 0.8);
+}
+
+.xp-demo:hover,
+.xp-signin:hover {
+  transform: translateY(-2px);
+}
+
+/* ---------------------------------------------------------------- smaller screens */
+@media (max-width: 1200px) {
+  .xp-adventure {
+    grid-template-columns: 1fr;
+  }
+  .xp-features {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .xp-feature,
+  .xp-feature:first-child,
+  .xp-feature:last-child {
+    border: 1px solid rgba(233, 178, 90, 0.22);
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 960px) {
+  .xp-spot,
+  .xp-map,
+  .xp .dh-stage .dh-girl.xp-girl:not(#_):not(#_) {
+    display: none;
+  }
+  .xp-hero {
+    max-width: none;
+    min-height: 0;
+    padding-bottom: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-spot::before {
+    animation: none;
+  }
+  .xp-quest,
+  .xp-demo,
+  .xp-signin,
+  .xp-concept-track span {
+    transition: none;
+  }
+}
+
+/* ---- fixes ---- */
+/* The map sits at the screen's right edge, under the top bar. */
+.xp-map:not(#_) {
+  right: var(--dh-gutter);
+  top: 92px;
+}
+
+/* The heading fits in its column; the girl stands just to its right. */
+.xp-title:not(#_) {
+  font-size: clamp(2.1rem, 3.5vw, 3.5rem);
+}
+
+.xp-hero:not(#_) {
+  max-width: min(480px, 30vw);
+}
+
+.xp .dh-stage .dh-girl.xp-girl:not(#_):not(#_) {
+  left: 31%;
+  top: 27%;
+  width: 14%;
+}
+
+@media (max-width: 960px) {
+  .xp-hero:not(#_):not(#_) {
+    max-width: none;
+  }
+  .xp-title:not(#_):not(#_) {
+    font-size: clamp(2.1rem, 9vw, 3rem);
+  }
+  .xp-lead {
+    max-width: 30ch;
+  }
+  .xp-quest {
+    width: min(320px, 90%);
+  }
+}

@@ -184,8 +184,11 @@ export function isLibraryStoryPipelineActivelyRunning(
   if (overall === "COMPLETED" || overall === "READY_FOR_REVIEW") return false;
   if (overall === "TRANSLATING_LANGUAGES" || overall === "TTS_PROCESSING" || overall === "FINALIZING_STORY") return true;
 
+  // `progress` is the % of languages already COMPLETED, not a "work in flight" signal: a story with Tamil audio
+  // and no English yet reports progress=50 + overallStatus=PENDING forever. The backend sets an in-progress
+  // overallStatus whenever work is running, so only fall back to progress when overallStatus is absent.
   const p = Number(status.progress);
-  if (!Number.isNaN(p) && p > 0) return true;
+  if (!overall && !Number.isNaN(p) && p > 0) return true;
 
   // `processing` can be stale if the in-memory tracker wasn't cleared (e.g. backend restart / interrupted run).
   // Only treat it as active if we also see progress or a non-PENDING overall status.

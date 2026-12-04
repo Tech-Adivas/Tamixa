@@ -22,6 +22,7 @@ import {
   type ProfileChildDto,
 } from "../lib/api";
 import { ROUTES } from "../lib/appRoutes";
+import { KidPaths } from "../kid/paths";
 import {
   LIFE_SKILL_CHILD_STORAGE_KEY,
   subscribeLifeSkillCountersRefresh,
@@ -30,7 +31,6 @@ import {
   supportSafetySectionTitle,
   mentalHealthDisclaimer,
   eduInteractiveDisclaimer,
-  helplinePlaceholderNote,
   getComplianceResourceLinesFromEnv,
 } from "../lib/complianceCopy";
 
@@ -231,7 +231,7 @@ export default function Settings() {
   };
 
   return (
-    <div className="page app-surface-page">
+    <div className="page app-surface-page settings-page">
       <header className="app-page-header">
         <h1>Settings & Privacy</h1>
         <p className="page-subtitle">Consent, data export, listening progress</p>
@@ -244,7 +244,7 @@ export default function Settings() {
         <div className="page-section-card">
           <p className="muted" style={{ marginTop: 0 }}>
             When a story has no saved voice yet, we start with this choice (same idea as the Tamixa app).{" "}
-            <Link to="/stories">Per-story voice and play mode</Link> in the player override this.
+            <Link to="/my-stories">Per-story voice and play mode</Link> in the player override this.
           </p>
           <div className="field" style={{ marginTop: "0.75rem" }}>
             <label htmlFor="pref-voice-default" className="muted" style={{ display: "block", marginBottom: "0.35rem" }}>
@@ -329,8 +329,10 @@ export default function Settings() {
               })}
             </ul>
           ) : null}
-          <p className="muted" style={{ marginTop: "0.75rem", marginBottom: 0, fontSize: "0.88rem" }}>
-            {helplinePlaceholderNote}{" "}
+          <p style={{ marginTop: "0.75rem", marginBottom: 0 }}>
+            <Link to={KidPaths.crisisHelp}>Crisis help: verified helplines, first steps after fraud, and a private safety notebook</Link>
+          </p>
+          <p className="muted" style={{ marginTop: "0.5rem", marginBottom: 0, fontSize: "0.88rem" }}>
             <Link to="/privacy">Privacy</Link>
             {" · "}
             <Link to="/terms">Terms</Link>
@@ -499,7 +501,7 @@ export default function Settings() {
             </div>
           </section>
 
-          <section className="page-section generate-section">
+          <section className="page-section generate-section settings-danger">
             <h2 className="page-section-title">Delete account</h2>
             <div className="page-section-card" style={{ borderColor: "var(--color-destructive, #dc3545)" }}>
               <p className="muted" style={{ marginTop: 0 }}>Permanently delete your account and all associated data. This cannot be undone.</p>

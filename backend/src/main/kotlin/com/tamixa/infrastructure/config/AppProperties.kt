@@ -31,6 +31,8 @@ data class AppProperties(
     val imageGeneration: ImageGenerationProperties = ImageGenerationProperties(),
     /** Cover GIF pipeline: FFmpeg MP4→GIF; optional Google Veo Lite image-to-video. */
     val coverAnimation: CoverAnimationProperties = CoverAnimationProperties(),
+    /** Moving clips for picture-book scene pictures (Veo image-to-video, same Veo settings as cover animation). */
+    val sceneClips: SceneClipProperties = SceneClipProperties(),
     val story: StoryProperties = StoryProperties(),
     /** Admin interactive library episodes: LLM graph generation, segment script fill, batch segment TTS. */
     val interactiveEpisode: InteractiveEpisodeProperties = InteractiveEpisodeProperties(),
@@ -157,6 +159,8 @@ data class AppProperties(
 
     data class AvatarVideoProperties(
         val enabled: Boolean = false,
+        /** When true, non-premium parents may upload a profile avatar (skips the premium check). Dev profile only; keep false elsewhere. */
+        val allowFreeAvatarUpload: Boolean = false,
         val provider: String = "sadtalker",
         val heygenApiKey: String = "",
         val replicateApiToken: String = "",
@@ -197,6 +201,8 @@ data class AppProperties(
         val googleCloudApiKey: String = "",
         /** Base URL for self-hosted XTTS-style voice cloning service (optional). */
         val xttsBaseUrl: String = "",
+        /** Shared secret sent as X-XTTS-Api-Key; must match XTTS_API_KEY on the XTTS service. */
+        val xttsApiKey: String = "",
         /** Timeout for XTTS synthesize calls in seconds (synthesis + model load can take 2–3 min). */
         val xttsTimeoutSeconds: Int = 300
     )
@@ -414,8 +420,29 @@ data class AppProperties(
             val personGeneration: String = "allow_adult",
             val pollIntervalSec: Long = 10,
             val maxWaitSec: Long = 360,
+            /**
+             * `google-ai` (generativelanguage `v1beta/models/...`) or `vertex` (aiplatform `v1/publishers/google/models/...`,
+             * for keys that only work on Vertex; use a regional base URL such as `https://us-central1-aiplatform.googleapis.com`).
+             */
+            val apiUrlStyle: String = "google-ai",
+            /**
+             * Vertex only: Google Cloud project ID. Veo jobs (predictLongRunning) are rejected with
+             * RESOURCE_PROJECT_INVALID without it. [location] defaults to the region in [baseUrl] (e.g. us-central1).
+             */
+            val project: String = "",
+            val location: String = "",
         )
     }
+
+    /**
+     * Scene clips: [enabled] turns on the Veo client for scene pictures only (cover animation keeps its own switch).
+     * [durationSeconds] is "4", "6" or "8"; [maxClipsPerRequest] caps one admin request.
+     */
+    data class SceneClipProperties(
+        val enabled: Boolean = false,
+        val durationSeconds: String = "8",
+        val maxClipsPerRequest: Int = 8,
+    )
 
     data class StoryProperties(
         val cacheTtlHours: Long = 24,
@@ -469,8 +496,8 @@ data class AppProperties(
         val pipelineOnSubmitOnly: Boolean = true,
         /** When true (default): Submit for review only saves content; edit-page rebuild does translate+rewrite only (no TTS on submit). When false: full pipeline can run on submit. */
         val audioAfterApproval: Boolean = true,
-        /** When true: Approve for delivery also starts background TTS if audio is still needed. When false (default): ops must use Narration (Story to Speech) → Generate audio after approval. */
-        val autoTtsOnApprove: Boolean = false,
+        /** When true (default): Approve also starts background TTS if audio is still needed (the story goes live only after audio review + Publish). When false: ops must use Narration (Story to Speech) → Generate audio after approval. */
+        val autoTtsOnApprove: Boolean = true,
         /** TTS thread pool size for pipeline. Was 1 (bottleneck); 4 allows ~4x faster multi-story throughput. Stays under app.narration.max-concurrent-tts. */
         val ttsPoolSize: Int = 4,
         /** Rewrite (OpenAI) step timeout. Prevents indefinite hang when API is slow/unresponsive. 1 min fails fast. */
@@ -500,14 +527,37 @@ data class AppProperties(
          * Phase 4: optional short host / brand clip (MP4 URL). When non-blank, included in stream-url
          * responses for the app to show muted alongside story audio. Use https or a path joined with [publicBaseUrl].
          */
-        val hostStoryClipUrl: String = ""
+        val hostStoryClipUrl: String = "",
+        /**
+         * HMAC secret for signed /audio links to cloned-voice audio (files named cloned_*). Must be set and shared
+         * by all backend instances in production; when blank a random per-process secret is used (links break on restart).
+         */
+        val linkSigningSecret: String = "",
+        /** How long a signed cloned-voice audio link stays valid. */
+        val linkExpiryMinutes: Long = 360,
+        /**
+         * Local folder where GET /audio keeps a copy of each narration file after its first download from storage
+         * (and of newly generated audio), so later plays and the player's range requests don't go back to S3.
+         * Blank = off. See [com.tamixa.application.stream.AudioProxyCache].
+         */
+        val proxyCacheDir: String = "",
+        /** Size limit of [proxyCacheDir] in MB; least recently used files are deleted above it. */
+        val proxyCacheMaxMb: Long = 2048,
     )
 
     /** CDN/signed URLs: S3 presigned URLs (10 min expiry). Not a data class: includes derived [effectiveS3Bucket]. */
     class StorageProperties(
         val type: String = "s3",
         val s3Bucket: String = "tamixa-audio",
-        val s3Region: String = "us-east-1"
+        val s3Region: String = "us-east-1",
+        /**
+         * Optional S3-compatible endpoint (e.g. local MinIO http://minio:9000 for dev without AWS access).
+         * Blank = real AWS S3 (default; production behaviour unchanged).
+         */
+        val s3Endpoint: String = "",
+        /** Credentials for [s3Endpoint] only (e.g. MinIO keys), so AWS keys are never sent to a custom endpoint. */
+        val s3EndpointAccessKey: String = "",
+        val s3EndpointSecretKey: String = ""
     ) {
         val effectiveS3Bucket: String get() = s3Bucket.ifBlank { "tamixa-audio" }
     }

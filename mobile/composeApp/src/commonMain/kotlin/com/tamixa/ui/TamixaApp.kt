@@ -23,7 +23,7 @@ fun TamixaApp(onSensitiveScreen: ((Boolean) -> Unit)? = null) {
     val settingsState by settingsViewModel.state.collectAsState()
     val systemDark = isSystemInDarkTheme()
     val darkTheme = if (settingsState.useSystemTheme) systemDark else settingsState.darkMode
-    TamixaTheme(darkTheme = darkTheme) {
+    TamixaTheme(darkTheme = darkTheme, themeMode = settingsState.themeMode) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background

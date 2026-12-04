@@ -1,0 +1,228 @@
+/* Memory Match (web port of mobile MemoryCardView / MemoryGameScreen). */
+
+.mm-game {
+  height: 100dvh;
+}
+.mm-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+}
+.mm-stats .pz-stat {
+  flex: 1 1 0;
+}
+.mm-stats .pz-stat:first-child {
+  flex-grow: 1.2;
+}
+.mm-banner {
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.mm-banner span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: var(--k-card-strong);
+  border: 1px solid var(--k-card-border);
+  color: var(--k-text);
+  font-weight: 800;
+  font-size: 16px;
+  animation: pz-fade 0.25s ease both;
+}
+.mm-board {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mm-board--scroll {
+  align-items: flex-start;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+.mm-grid {
+  display: grid;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* ---------- card ---------- */
+.mm-card {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  perspective: 600px;
+  -webkit-tap-highlight-color: transparent;
+}
+.mm-card:focus-visible {
+  outline: 3px solid var(--k-brand);
+  outline-offset: 3px;
+  border-radius: 18%;
+}
+.mm-card-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.mm-card--face .mm-card-inner {
+  transform: rotateY(180deg);
+}
+.mm-card:active:not(.mm-card--face) .mm-card-inner {
+  transform: scale(0.94);
+}
+.mm-side {
+  position: absolute;
+  inset: 0;
+  border-radius: 18%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.mm-back {
+  background: #3e7a78;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 8px rgba(45, 90, 90, 0.35);
+}
+.mm-back svg {
+  width: 100%;
+  height: 100%;
+}
+.mm-face {
+  transform: rotateY(180deg);
+  background: #fff;
+  border: 2px solid var(--mm-tint-dark);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.18);
+  line-height: 1;
+}
+.mm-card--matched .mm-face {
+  background: #fffbf0;
+  border: 3px solid #ffc857;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+.mm-card--pop {
+  animation: mm-pop 0.45s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+@keyframes mm-pop {
+  30% {
+    transform: scale(1.1);
+  }
+}
+.mm-card--wiggle {
+  animation: mm-wiggle 0.42s linear;
+}
+@keyframes mm-wiggle {
+  12% {
+    transform: translateX(5px);
+  }
+  37% {
+    transform: translateX(-3.5px);
+  }
+  62% {
+    transform: translateX(2px);
+  }
+  87% {
+    transform: translateX(-0.6px);
+  }
+}
+.mm-hint-glow {
+  position: absolute;
+  inset: -8%;
+  border-radius: 25%;
+  background: transparent;
+  animation: mm-hint 0.52s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes mm-hint {
+  from {
+    opacity: 0.45;
+  }
+}
+.mm-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mm-sparkles span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14%;
+  height: 14%;
+  margin: -7% 0 0 -7%;
+  border-radius: 50%;
+  background: #fff;
+  animation: mm-burst 0.75s ease-out forwards;
+}
+.mm-sparkles span:nth-child(odd) {
+  background: none;
+  width: 20%;
+  height: 20%;
+  margin: -10% 0 0 -10%;
+}
+.mm-sparkles span svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes mm-burst {
+  from {
+    transform: rotate(var(--a)) translateX(var(--r0));
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateX(var(--r1));
+    opacity: 0;
+  }
+}
+
+.mm-confirm-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-card-inner {
+    transition: none;
+  }
+  .mm-card--pop,
+  .mm-card--wiggle,
+  .mm-hint-glow,
+  .mm-sparkles {
+    animation: none;
+  }
+  .mm-sparkles {
+    display: none;
+  }
+}
+
+.mm-bounce {
+  animation: mm-bounce 0.7s ease-in-out infinite alternate;
+}
+@keyframes mm-bounce {
+  to {
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-bounce {
+    animation: none;
+  }
+}
+
+/* The hint highlight: a flat soft circle (no gradient). */
+.mm-hint-glow {
+  background: rgba(92, 188, 168, 0.35);
+}

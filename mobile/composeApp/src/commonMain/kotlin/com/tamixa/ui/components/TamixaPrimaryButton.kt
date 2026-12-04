@@ -1,5 +1,7 @@
 package com.tamixa.ui.components
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -73,13 +75,14 @@ fun TamixaPrimaryButton(
                 elevation = TamixaDesignTokens.buttonShadowElevation * shadowMul,
                 shape = shape,
                 ambientColor = Color(0xFF2C2520).copy(alpha = 0.22f * shadowMul),
-                spotColor = com.tamixa.ui.theme.TamixaColors.goldAccent.copy(alpha = 0.18f * shadowMul)
+                spotColor = com.tamixa.ui.theme.TamixaTheme.colors.cardShadow
             )
             .clip(shape)
             .background(
-                brush = TamixaGradients.primaryButtonBrush(),
+                brush = Brush.verticalGradient(com.tamixa.ui.theme.TamixaTheme.colors.primaryButton),
                 shape = shape
             )
+            .border(2.dp, com.tamixa.ui.theme.TamixaTheme.colors.primaryButtonBorder, shape)
             .then(
                 if (enabled && !loading) {
                     Modifier.clickable(
@@ -95,7 +98,7 @@ fun TamixaPrimaryButton(
         if (loading) {
             androidx.compose.material3.CircularProgressIndicator(
                 modifier = Modifier.size(24.dp),
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = com.tamixa.ui.theme.TamixaTheme.colors.primaryButtonText,
                 strokeWidth = 2.dp
             )
         } else {
@@ -103,9 +106,9 @@ fun TamixaPrimaryButton(
                 text = text,
                 style = MaterialTheme.typography.titleMedium,
                 color = if (enabled && !loading) {
-                    MaterialTheme.colorScheme.onPrimary
+                    com.tamixa.ui.theme.TamixaTheme.colors.primaryButtonText
                 } else {
-                    MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f)
+                    com.tamixa.ui.theme.TamixaTheme.colors.primaryButtonText.copy(alpha = 0.5f)
                 }
             )
         }

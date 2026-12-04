@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -28,7 +29,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -57,12 +57,12 @@ import com.tamixa.ui.components.StoryCoverImage
 import com.tamixa.ui.components.StoryThumbnailPlaceholder
 import com.tamixa.ui.components.TamixaChildrenListeningIllustration
 import com.tamixa.ui.isFunStory
-import com.tamixa.ui.isInteractivePracticeLibraryStory
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaCardColors
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaDesignTokens
-import com.tamixa.ui.theme.TamixaGradients
+import com.tamixa.ui.theme.TamixaTheme
+import com.tamixa.ui.theme.verticalBrush
 import kotlin.math.roundToInt
 
 /** Row list (categories / combined picker) vs poster grid (library). */
@@ -73,45 +73,18 @@ enum class StorySelectionListLayout {
 
 private val LibraryPosterRadius = 18.dp
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** "Generate story" call to action (empty library). Themed pill: violet (Modern) or emerald + gold rim (Ancient). */
 @Composable
-private fun LibraryGenerateCta(onClick: () -> Unit) {
-    Surface(
+private fun LibraryGenerateCta(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    ThemedPrimaryButton(
+        text = Strings.generateStory(),
         onClick = onClick,
-        shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
-        color = Color.Transparent,
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(
-                elevation = TamixaDesignTokens.buttonShadowElevation,
-                shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
-                ambientColor = Color(0xFF2C2520).copy(alpha = 0.22f),
-                spotColor = TamixaColors.goldAccent.copy(alpha = 0.18f),
-            )
-            .clip(RoundedCornerShape(TamixaDesignTokens.buttonRadius)),
-    ) {
-        Row(
-            modifier = Modifier
-                .background(TamixaGradients.yellowOrangeButtonBrush())
-                .fillMaxWidth()
-                .padding(vertical = 14.dp, horizontal = 20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            Icon(
-                Icons.AutoMirrored.Filled.MenuBook,
-                contentDescription = Strings.generateStory(),
-                modifier = Modifier.size(22.dp),
-                tint = Color(0xFF2A1A0A),
-            )
-            Spacer(Modifier.width(12.dp))
-            Text(
-                text = Strings.generateStory(),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = Color(0xFF2A1A0A),
-            )
-        }
-    }
+        icon = Icons.AutoMirrored.Filled.MenuBook,
+        textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+        contentPadding = 20.dp,
+        minHeight = 52.dp,
+        modifier = modifier.fillMaxWidth(),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -122,6 +95,7 @@ private fun LibraryPosterCard(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(LibraryPosterRadius)
+    val c = TamixaTheme.colors
     val ready = story.status == StoryStatus.READY
     val titleText = story.title?.takeIf { it.isNotBlank() } ?: story.theme
     val mins = story.readingTimeMinutes.roundToInt().coerceAtLeast(1)
@@ -144,7 +118,8 @@ private fun LibraryPosterCard(
                 ambientColor = Color.Black.copy(alpha = 0.28f),
                 spotColor = Color.Black.copy(alpha = 0.12f),
             )
-            .clip(shape),
+            .clip(shape)
+            .border(TamixaTheme.shapes.tileBorderWidth, c.cardBorder, shape),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -191,54 +166,16 @@ private fun LibraryPosterCard(
                             spotColor = Color.Black.copy(alpha = 0.08f),
                         )
                         .clip(RoundedCornerShape(10.dp))
-                        .background(
-                            Brush.horizontalGradient(
-                                colors = listOf(
-                                    TamixaColors.terracotta,
-                                    TamixaColors.deepTeal.copy(alpha = 0.88f),
-                                ),
-                            ),
-                        )
+                        .background(c.primaryButton.verticalBrush())
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.4.sp,
                     ),
-                    color = Color.White,
+                    color = c.primaryButtonText,
                 )
             }
-            if (isInteractivePracticeLibraryStory(story)) {
-                Text(
-                    text = Strings.libraryInteractivePosterBadge(),
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .zIndex(2f)
-                        .shadow(
-                            4.dp,
-                            RoundedCornerShape(10.dp),
-                            ambientColor = Color.Black.copy(alpha = 0.12f),
-                            spotColor = Color.Black.copy(alpha = 0.08f),
-                        )
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(
-                            Brush.horizontalGradient(
-                                colors = listOf(
-                                    TamixaColors.deepTeal,
-                                    TamixaColors.goldAccent.copy(alpha = 0.92f),
-                                ),
-                            ),
-                        )
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 0.4.sp,
-                    ),
-                    color = Color.White,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            // The "நீங்கள் தேர்வு" badge on interactive story posters was removed at the user's request (2026-11-27).
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -271,13 +208,14 @@ private fun LibraryPosterCard(
 @Composable
 private fun LibraryPosterSkeletonCard() {
     val shape = RoundedCornerShape(LibraryPosterRadius)
+    val c = TamixaTheme.colors
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(3f / 4f)
             .clip(shape)
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), shape),
+            .background(c.cardFill)
+            .border(TamixaTheme.shapes.tileBorderWidth, c.cardBorder, shape),
     )
 }
 
@@ -302,6 +240,8 @@ fun StorySelectionScreen(
     listLayout: StorySelectionListLayout = StorySelectionListLayout.CompactRows,
     /** Resolved API origin for library cover URLs (library poster grid). */
     apiBaseUrl: String? = null,
+    /** Empty state shows the "Generate story" button (calls [onGenerateStory]) under [emptyStateSubtitle]. */
+    emptyStateShowsGenerate: Boolean = true,
 ) {
     Scaffold(
         containerColor = Color.Transparent,
@@ -314,11 +254,13 @@ fun StorySelectionScreen(
         },
         bottomBar = bottomBar,
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+        val c = TamixaTheme.colors
+        Box(modifier = Modifier.fillMaxSize()) {
             AppScreenBackground(showStars = true, showClouds = true, animateStars = false)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(padding)
                     .padding(
                         start = TamixaDesignTokens.screenPadding,
                         top = TamixaDesignTokens.screenPadding,
@@ -326,47 +268,85 @@ fun StorySelectionScreen(
                         bottom = 0.dp,
                     ),
             ) {
-                when (listLayout) {
-                    StorySelectionListLayout.LibraryPosterGrid -> {
-                        if (filterRow != null) {
-                            TamixaStarfieldSection {
-                                filterRow()
-                            }
+                // The library poster grid is one scrolling list whose first row is the filter header, so the page
+                // scrolls as a whole; pinned above the grid the header left the stories only a strip of screen (e.g.
+                // Library → Interactive). It is the same grid while loading, empty or filled, so the search box keeps
+                // the keyboard when a search finds nothing.
+                val posterGridMode = listLayout == StorySelectionListLayout.LibraryPosterGrid && loadError == null
+                val headerScrollsWithList = filterRow != null &&
+                    (posterGridMode || (!loading && loadError == null && cachedStories.isNotEmpty()))
+                val header: @Composable () -> Unit = {
+                    if (filterRow != null) {
+                        TamixaStarfieldSection {
+                            filterRow()
                         }
                     }
-                    StorySelectionListLayout.CompactRows -> {
-                        if (filterRow != null) {
-                            TamixaStarfieldSection {
-                                filterRow()
-                            }
+                    Spacer(Modifier.height(TamixaDesignTokens.smallSpacing))
+                }
+                val emptyState: @Composable () -> Unit = {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(32.dp),
+                    ) {
+                        TamixaChildrenListeningIllustration(size = 180.dp)
+                        Spacer(Modifier.height(20.dp))
+                        Text(
+                            Strings.noStoriesYet(),
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            fontFamily = TamixaTheme.fonts.display,
+                            color = c.textOnBackground,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            emptyStateSubtitle,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = c.textOnBackgroundSoft,
+                            textAlign = TextAlign.Center,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (emptyStateShowsGenerate) {
+                            Spacer(Modifier.height(20.dp))
+                            LibraryGenerateCta(onClick = onGenerateStory)
                         }
                     }
                 }
-                Spacer(Modifier.height(TamixaDesignTokens.smallSpacing))
-                when {
+                if (!headerScrollsWithList) header()
+                if (posterGridMode) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(bottom = TamixaDesignTokens.screenPaddingBottomWithNav),
+                    ) {
+                        if (headerScrollsWithList) {
+                            item(key = "header", span = { GridItemSpan(maxLineSpan) }) { Column { header() } }
+                        }
+                        when {
+                            loading -> items(6) { LibraryPosterSkeletonCard() }
+                            cachedStories.isEmpty() -> item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
+                                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { emptyState() }
+                            }
+                            else -> items(cachedStories, key = { it.id }) { story ->
+                                LibraryPosterCard(
+                                    story = story,
+                                    apiBaseUrl = apiBaseUrl,
+                                    onClick = { onStoryClick(story) },
+                                )
+                            }
+                        }
+                    }
+                } else when {
                     loading -> {
-                        when (listLayout) {
-                            StorySelectionListLayout.LibraryPosterGrid -> {
-                                LazyVerticalGrid(
-                                    columns = GridCells.Fixed(2),
-                                    modifier = Modifier.fillMaxSize(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                                    contentPadding = PaddingValues(bottom = TamixaDesignTokens.screenPaddingBottomWithNav),
-                                ) {
-                                    items(6) {
-                                        LibraryPosterSkeletonCard()
-                                    }
-                                }
-                            }
-                            StorySelectionListLayout.CompactRows -> {
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    CircularProgressIndicator(color = TamixaColors.goldAccent)
-                                }
-                            }
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CircularProgressIndicator(color = c.brand)
                         }
                     }
                     loadError != null -> {
@@ -381,21 +361,22 @@ fun StorySelectionScreen(
                                 Text(
                                     loadError,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TamixaColors.cream.copy(alpha = 0.9f),
+                                    color = c.textOnBackground,
+                                    textAlign = TextAlign.Center,
                                 )
                                 if (!loadErrorHint.isNullOrBlank()) {
                                     Spacer(Modifier.height(10.dp))
                                     Text(
                                         loadErrorHint,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TamixaColors.cream.copy(alpha = 0.72f),
+                                        color = c.textOnBackgroundSoft,
                                         textAlign = TextAlign.Center,
                                     )
                                 }
                                 if (onRetry != null) {
                                     Spacer(Modifier.height(16.dp))
                                     TextButton(onClick = onRetry) {
-                                        Text(Strings.retry(), color = TamixaColors.goldAccent)
+                                        Text(Strings.retry(), color = c.link, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -406,117 +387,77 @@ fun StorySelectionScreen(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.padding(32.dp),
-                            ) {
-                                TamixaChildrenListeningIllustration(size = 180.dp)
-                                Spacer(Modifier.height(20.dp))
-                                Text(
-                                    Strings.noStoriesYet(),
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = TamixaColors.cream,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    emptyStateSubtitle,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = TamixaColors.cream.copy(alpha = 0.88f),
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 3,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
+                            emptyState()
                         }
                     }
                     else -> {
-                        when (listLayout) {
-                            StorySelectionListLayout.LibraryPosterGrid -> {
-                                LazyVerticalGrid(
-                                    columns = GridCells.Fixed(2),
-                                    modifier = Modifier.fillMaxSize(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                                    contentPadding = PaddingValues(bottom = TamixaDesignTokens.screenPaddingBottomWithNav),
-                                ) {
-                                    items(cachedStories, key = { it.id }) { story ->
-                                        LibraryPosterCard(
-                                            story = story,
-                                            apiBaseUrl = apiBaseUrl,
-                                            onClick = { onStoryClick(story) },
-                                        )
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            contentPadding = PaddingValues(bottom = TamixaDesignTokens.screenPaddingBottomWithNav),
+                        ) {
+                            if (headerScrollsWithList) {
+                                item(key = "header") { Column { header() } }
+                            }
+                            items(cachedStories, key = { it.id }) { story ->
+                                val headline = story.title?.takeIf { it.isNotBlank() } ?: story.theme
+                                val sub = buildString {
+                                    story.category?.trim()?.takeIf { it.isNotBlank() }?.let {
+                                        append(it)
+                                        append(" · ")
+                                    }
+                                    if (isEmpty()) {
+                                        story.childName.takeIf { it.isNotBlank() }?.let { append(it) }
+                                    }
+                                    if (isEmpty()) {
+                                        append(story.wordCount)
+                                        append(" words")
                                     }
                                 }
-                            }
-                            StorySelectionListLayout.CompactRows -> {
-                                LazyColumn(
-                                    modifier = Modifier.fillMaxSize(),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                                    contentPadding = PaddingValues(bottom = TamixaDesignTokens.screenPaddingBottomWithNav),
+                                val rowShape = RoundedCornerShape(TamixaTheme.shapes.tileRadius)
+                                Card(
+                                    onClick = { onStoryClick(story) },
+                                    modifier = Modifier.fillMaxWidth().themedCard(rowShape),
+                                    shape = rowShape,
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                                 ) {
-                                    items(cachedStories, key = { it.id }) { story ->
-                                        val headline = story.title?.takeIf { it.isNotBlank() } ?: story.theme
-                                        val sub = buildString {
-                                            story.category?.trim()?.takeIf { it.isNotBlank() }?.let {
-                                                append(it)
-                                                append(" · ")
-                                            }
-                                            if (isEmpty()) {
-                                                story.childName.takeIf { it.isNotBlank() }?.let { append(it) }
-                                            }
-                                            if (isEmpty()) {
-                                                append(story.wordCount)
-                                                append(" words")
-                                            }
-                                        }
-                                        Card(
-                                            onClick = { onStoryClick(story) },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
-                                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                                            colors = TamixaCardColors.surface(),
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(width = 64.dp, height = 48.dp)
+                                                .padding(4.dp),
+                                            contentAlignment = Alignment.Center,
                                         ) {
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(12.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                            ) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(width = 64.dp, height = 48.dp)
-                                                        .padding(4.dp),
-                                                    contentAlignment = Alignment.Center,
-                                                ) {
-                                                    LibraryStoryThumbnail(theme = story.theme)
-                                                }
-                                                Spacer(Modifier.width(14.dp))
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    Text(
-                                                        headline,
-                                                        style = MaterialTheme.typography.titleMedium,
-                                                        color = MaterialTheme.colorScheme.onSurface,
-                                                    )
-                                                    Spacer(Modifier.height(2.dp))
-                                                    Text(
-                                                        sub,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        maxLines = 2,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                    )
-                                                }
-                                                Icon(
-                                                    Icons.Filled.PlayArrow,
-                                                    contentDescription = Strings.play(),
-                                                    tint = TamixaColors.goldAccent,
-                                                    modifier = Modifier.size(24.dp),
-                                                )
-                                            }
+                                            LibraryStoryThumbnail(theme = story.theme)
                                         }
+                                        Spacer(Modifier.width(14.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                headline,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = c.textPrimary,
+                                            )
+                                            Spacer(Modifier.height(2.dp))
+                                            Text(
+                                                sub,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = c.textSecondary,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                        Icon(
+                                            Icons.Filled.PlayArrow,
+                                            contentDescription = Strings.play(),
+                                            tint = c.brand,
+                                            modifier = Modifier.size(24.dp),
+                                        )
                                     }
                                 }
                             }
@@ -533,7 +474,7 @@ private fun LibraryStoryThumbnail(theme: String) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         shape = RoundedCornerShape(8.dp),
-        color = TamixaColors.goldAccent.copy(alpha = 0.12f),
+        color = TamixaTheme.colors.iconBadgeFill,
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),

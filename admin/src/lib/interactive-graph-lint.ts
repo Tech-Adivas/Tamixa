@@ -64,7 +64,14 @@ export function lintInteractiveGraphJson(raw: string): InteractiveGraphLintResul
             if (typeof c.label !== "string" || !c.label.trim()) {
               errors.push(`Segment "${sid}" choice[${i}]: label is required`);
             }
-            if (typeof c.nextSegmentId !== "string" || !c.nextSegmentId.trim()) {
+            // A wrong answer of a learning question (correct: false) asks the question again: no next segment.
+            const wrongAnswer = c.correct === false;
+            if (c.correct !== undefined && typeof c.correct !== "boolean") {
+              errors.push(`Segment "${sid}" choice[${i}]: correct must be true or false when set`);
+            }
+            if (c.nextSegmentId !== undefined && typeof c.nextSegmentId !== "string") {
+              errors.push(`Segment "${sid}" choice[${i}]: nextSegmentId must be a string`);
+            } else if (!wrongAnswer && (typeof c.nextSegmentId !== "string" || !c.nextSegmentId.trim())) {
               errors.push(`Segment "${sid}" choice[${i}]: nextSegmentId is required`);
             }
             const deltas = c.skillDeltas;
@@ -99,6 +106,33 @@ export function lintInteractiveGraphJson(raw: string): InteractiveGraphLintResul
         }
       }
     }
+  }
+  // Point-of-view characters (optional). Only structure is checked here; incomplete stories (empty narration, no
+  // ending yet) are shown as warnings in the Characters editor so drafts can still be saved.
+  const characters = o.characters;
+  if (characters !== undefined) {
+    if (!Array.isArray(characters)) {
+      errors.push("characters must be an array");
+    } else {
+      const segMap = segments && typeof segments === "object" && !Array.isArray(segments) ? (segments as Record<string, unknown>) : {};
+      const seen = new Set<string>();
+      characters.forEach((ch, i) => {
+        if (ch === null || typeof ch !== "object" || Array.isArray(ch)) {
+          errors.push(`characters[${i}] must be an object`);
+          return;
+        }
+        const c = ch as Record<string, unknown>;
+        const cid = typeof c.id === "string" ? c.id.trim() : "";
+        if (!cid) errors.push(`characters[${i}]: id is required`);
+        else if (seen.has(cid)) errors.push(`characters[${i}]: id "${cid}" is used twice`);
+        else seen.add(cid);
+        const cs = typeof c.startSegmentId === "string" ? c.startSegmentId.trim() : "";
+        if (cs && !segMap[cs]) errors.push(`Character "${cid || i}": startSegmentId "${cs}" is not a key in segments`);
+      });
+    }
+  }
+  if (o.summary !== undefined && typeof o.summary !== "string") {
+    errors.push("summary must be a string when set");
   }
   const overlay = o.overlayStyle;
   if (overlay !== undefined && overlay !== null && typeof overlay !== "string") {

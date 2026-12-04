@@ -200,6 +200,56 @@ class GlobalExceptionHandler {
     }
 
     /** Business rule violations (duplicate title, etc.). */
+    /** Parent already has the maximum number of voices; 409 so clients can tell it apart from a bad request. */
+    @ExceptionHandler(com.tamixa.application.voice.MaxClonedVoicesReachedException::class)
+    fun handleMaxClonedVoices(e: com.tamixa.application.voice.MaxClonedVoicesReachedException): ResponseEntity<Map<String, Any>> {
+        log.info("Voice upload refused: voice limit reached")
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorBody(e.message ?: "Voice limit reached", HttpStatus.CONFLICT))
+    }
+
+    /** The recording is already cloned or a clone is in progress; 409 so a repeat request creates nothing. */
+    @ExceptionHandler(com.tamixa.application.voice.VoiceAlreadyClonedException::class)
+    fun handleVoiceAlreadyCloned(e: com.tamixa.application.voice.VoiceAlreadyClonedException): ResponseEntity<Map<String, Any>> {
+        log.info("Voice clone request refused: {}", e.message)
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorBody(e.message ?: "Voice already cloned", HttpStatus.CONFLICT))
+    }
+
+    @ExceptionHandler(com.tamixa.application.rhyme.RhymeNotFoundException::class)
+    fun handleRhymeNotFound(e: com.tamixa.application.rhyme.RhymeNotFoundException): ResponseEntity<Map<String, Any>> =
+        ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBody(e.message ?: "Rhyme not found", HttpStatus.NOT_FOUND))
+
+    /** Rhymes: the chosen saved voice is not this parent's, or is not ready yet. */
+    @ExceptionHandler(com.tamixa.application.rhyme.RhymeVoiceNotAvailableException::class)
+    fun handleRhymeVoice(e: com.tamixa.application.rhyme.RhymeVoiceNotAvailableException): ResponseEntity<Map<String, Any>> =
+        ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+            .body(errorBody(e.message ?: "Voice not available", HttpStatus.UNPROCESSABLE_ENTITY))
+
+    /** Rhymes: voice provider / storage failed; nothing was cached, so the client may retry. */
+    @ExceptionHandler(com.tamixa.application.rhyme.RhymeNarrationUnavailableException::class)
+    fun handleRhymeNarrationUnavailable(e: com.tamixa.application.rhyme.RhymeNarrationUnavailableException): ResponseEntity<Map<String, Any>> {
+        log.warn("Rhyme narration unavailable: {}", e.message)
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+            .body(errorBody(e.message ?: "Narration unavailable", HttpStatus.SERVICE_UNAVAILABLE))
+    }
+
+    /** Rhymes Catcher: the words to catch are not in this rhyme's current lyrics (app should reload the rhyme). */
+    @ExceptionHandler(com.tamixa.application.rhyme.RhymeLyricsMismatchException::class)
+    fun handleRhymeLyricsMismatch(e: com.tamixa.application.rhyme.RhymeLyricsMismatchException): ResponseEntity<Map<String, Any>> =
+        ResponseEntity.status(HttpStatus.CONFLICT).body(errorBody(e.message ?: "Rhyme changed", HttpStatus.CONFLICT))
+
+    /** Rhymes Catcher: speech recognition not configured or failed; nothing was scored, retry is safe. */
+    @ExceptionHandler(com.tamixa.application.rhyme.RhymeSingingUnavailableException::class)
+    fun handleRhymeSingingUnavailable(e: com.tamixa.application.rhyme.RhymeSingingUnavailableException): ResponseEntity<Map<String, Any>> {
+        log.warn("Rhyme singing recognition unavailable: {}", e.message)
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+            .body(errorBody(e.message ?: "Listening unavailable", HttpStatus.SERVICE_UNAVAILABLE))
+    }
+
+    /** Shared game rewards: unknown game / level or malformed completion; nothing was recorded. */
+    @ExceptionHandler(com.tamixa.application.reward.InvalidGameCompletionException::class)
+    fun handleInvalidGameCompletion(e: com.tamixa.application.reward.InvalidGameCompletionException): ResponseEntity<Map<String, Any>> =
+        ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorBody(e.message ?: "Invalid game completion", HttpStatus.BAD_REQUEST))
+
     @ExceptionHandler(IllegalArgumentException::class)
     fun handleIllegalArgument(e: IllegalArgumentException): ResponseEntity<Map<String, Any>> {
         log.debug("Invalid request: {}", e.message)

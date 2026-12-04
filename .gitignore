@@ -37,12 +37,15 @@ Thumbs.db
 .env.local
 *.env
 .env.backup*
+envSample
 
 # Test
 /test-output/
 
 # Local DB dumps (never commit)
 *.dump
+# scripts/export-local-data.sh archives (contain user data)
+/backups/
 
 # Local runs of PR governance scripts (repo root)
 /pr-governance.json
@@ -66,3 +69,15 @@ dist/
 # Local-only (Claude fix backups, per-user tool settings)
 _fixes-*/
 .claude/settings.local.json
+
+admin.zip
+mobile.zip
+
+admin.zip
+mobile.zip
+
+.env.bak
+
+# Python bytecode
+__pycache__/
+*.pyc

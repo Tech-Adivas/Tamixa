@@ -9,6 +9,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.tamixa.android.MainActivity
@@ -25,7 +26,9 @@ class AudioPlaybackService : MediaSessionService() {
         } else {
             this
         }
-        val player = ExoPlayer.Builder(ctx).build().apply {
+        // Streamed narration goes through the shared disk cache (what AudioCache.prefetch downloaded plays at once).
+        val mediaSourceFactory = DefaultMediaSourceFactory(ctx).setDataSourceFactory(AudioCache.getRoutingDataSourceFactory(ctx))
+        val player = ExoPlayer.Builder(ctx).setMediaSourceFactory(mediaSourceFactory).build().apply {
             setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)

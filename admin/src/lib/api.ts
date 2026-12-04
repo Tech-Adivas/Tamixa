@@ -1,5 +1,6 @@
 import type {
   AdminInvoice,
+  StoryVisuals,
   AdminUser,
   AuditEntry,
   AuthResponse,
@@ -497,7 +498,112 @@ function bulkLibraryStoriesSubmitForReview(ids: number[]) {
 }
 
 // Admin API (uses fetchJson to throw on non-OK responses)
+async function storyVisualsAction(url: string, failure: string, body?: object): Promise<StoryVisuals> {
+  const r = await fetchWithAuth(url, { method: "POST", ...(body ? { body: JSON.stringify(body) } : {}) });
+  if (!r.ok) {
+    const err = (await r.json().catch(() => ({}))) as { message?: string };
+    throw new Error(err?.message ?? failure);
+  }
+  return r.json() as Promise<StoryVisuals>;
+}
+
+
+// ---------------------------------------------------------------- Rhymes (Categories → Rhymes)
+export type RhymeCopyrightStatus = "PUBLIC_DOMAIN" | "ORIGINAL" | "LICENSED";
+
+export interface RhymeAdmin {
+  id: number;
+  title: string;
+  slug: string;
+  lyrics: string;
+  lyricsVersion: number;
+  language: string;
+  category: string;
+  description: string | null;
+  coverImage: string | null;
+  coverImageUrl: string | null;
+  ageMin: number;
+  ageMax: number;
+  copyrightStatus: RhymeCopyrightStatus;
+  copyrightSource: string;
+  isPublished: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+  /**
+   * Rhymes Catcher sync of the narrator audio: null = never narrated (preview it once),
+   * READY = word timings stored, PENDING / FAILED / UNAVAILABLE = the game uses guided (unsynchronised) mode.
+   */
+  narratorTimingStatus?: "READY" | "PENDING" | "FAILED" | "UNAVAILABLE" | null;
+}
+
+export interface RhymeUpsert {
+  title: string;
+  lyrics: string;
+  language: string;
+  category: string;
+  description: string | null;
+  ageMin: number;
+  ageMax: number;
+  copyrightStatus: RhymeCopyrightStatus;
+  copyrightSource: string;
+  isPublished: boolean;
+  sortOrder: number;
+}
+
+export interface RhymeNarrationPreview {
+  rhymeId: number;
+  voiceKey: string;
+  audioUrl: string;
+  durationSeconds: number;
+  cached: boolean;
+  lyricsVersion: number;
+  style: string;
+}
+
 const admin = {
+  getRhymes: () => fetchJson<RhymeAdmin[]>("/api/v1/admin/rhymes"),
+  getRhyme: (id: number) => fetchJson<RhymeAdmin>(`/api/v1/admin/rhymes/${id}`),
+  createRhyme: (body: RhymeUpsert) =>
+    fetchJson<RhymeAdmin>("/api/v1/admin/rhymes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  updateRhyme: (id: number, body: RhymeUpsert) =>
+    fetchJson<RhymeAdmin>(`/api/v1/admin/rhymes/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  publishRhyme: (id: number, published: boolean) =>
+    fetchJson<RhymeAdmin>(`/api/v1/admin/rhymes/${id}/publish`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ published }),
+    }),
+  deleteRhyme: async (id: number): Promise<void> => {
+    const res = await fetchWithAuth(`/api/v1/admin/rhymes/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { message?: string };
+      throw new Error(data?.message ?? res.statusText ?? "Delete failed");
+    }
+  },
+  uploadRhymeCover: async (id: number, file: File): Promise<RhymeAdmin> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const token = getStoredToken();
+    const headers: HeadersInit = {};
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    const res = await fetch(`${getBaseUrl()}/api/v1/admin/rhymes/${id}/cover`, { method: "POST", body: formData, headers });
+    const data = (await res.json().catch(() => ({}))) as RhymeAdmin & { message?: string };
+    if (!res.ok) throw new Error(data?.message ?? res.statusText ?? "Upload failed");
+    return data;
+  },
+  /** Narrates with the Tamixa narrator (works for drafts); cached like the app's narration. */
+  previewRhymeNarration: (id: number) =>
+    fetchJson<RhymeNarrationPreview>(`/api/v1/admin/rhymes/${id}/preview-narration`, { method: "POST" }),
+
   getAdminUsers: (page = 0, size = 20) =>
     fetchJson<PagedResponse<AdminUser>>(
       `/api/v1/admin/users?page=${page}&size=${size}`
@@ -1078,6 +1184,42 @@ const admin = {
     return body;
   },
 
+  /**
+   * "Play the story": AI draft of the whole story (characters, scenes, decisions, facts, moments, endings) from a
+   * short idea. Returns the graph JSON for review — nothing is saved until the story is saved. Takes 1-3 minutes.
+   */
+  playTheStoryDraft: async (
+    id: number,
+    data: { idea: string; characterCount: number; decisionsPerCharacter: number; age?: number; language?: string }
+  ): Promise<{ interactiveGraph: string }> => {
+    const res = await fetchWithAuth(`/api/v1/admin/stories/${id}/play-the-story/draft`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+    const body = (await res.json().catch(() => ({}))) as { interactiveGraph?: string; message?: string };
+    if (!res.ok || !body.interactiveGraph) throw new Error(body?.message ?? "The AI draft could not be made");
+    return { interactiveGraph: body.interactiveGraph };
+  },
+
+  /** Activity Library: reusable activities (game type, settings, Tamixa's lines). */
+  listActivityTemplates: async (type?: string): Promise<ActivityTemplate[]> => {
+    const res = await fetchWithAuth(`/api/v1/admin/activity-templates${type ? `?type=${encodeURIComponent(type)}` : ""}`);
+    if (!res.ok) throw new Error("Could not load activity templates");
+    return (await res.json()) as ActivityTemplate[];
+  },
+
+  createActivityTemplate: async (data: { name: string; activityType: string; language?: string; configuration: Record<string, unknown> }): Promise<ActivityTemplate> => {
+    const res = await fetchWithAuth(`/api/v1/admin/activity-templates`, { method: "POST", body: JSON.stringify(data) });
+    const body = (await res.json().catch(() => ({}))) as ActivityTemplate & { message?: string };
+    if (!res.ok) throw new Error(body?.message ?? "Could not save the activity template");
+    return body;
+  },
+
+  deleteActivityTemplate: async (id: number): Promise<void> => {
+    const res = await fetchWithAuth(`/api/v1/admin/activity-templates/${id}`, { method: "DELETE" });
+    if (!res.ok) throw new Error("Could not delete the activity template");
+  },
+
   generateInteractiveSegmentAudio: async (
     id: number,
     data: InteractiveSegmentAudioGenerateRequest
@@ -1104,6 +1246,38 @@ const admin = {
     return body;
   },
 
+  /** Pictures shown with each question; saved to the story right away (no Save / review needed). */
+  generateInteractiveQuestionImages: async (
+    id: number,
+    data: {
+      segmentIds?: string[];
+      customPrompt?: string | null;
+      allScenes?: boolean;
+      /** "Play the story": one picture per option (choice imageUrl). */
+      choiceImages?: boolean;
+      /** A portrait per character (or, with characterPose, a pose such as "thinking"). */
+      characterImages?: boolean;
+      characterPose?: string;
+    }
+  ): Promise<{
+    interactiveGraph: string;
+    generated: { segmentId: string; imageUrl?: string | null; status: string; message?: string | null }[];
+    failed: { segmentId: string; imageUrl?: string | null; status: string; message?: string | null }[];
+  }> => {
+    const res = await fetchWithAuth(`/api/v1/admin/stories/${id}/interactive-segments/generate-images`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+    const body = (await res.json().catch(() => ({}))) as {
+      interactiveGraph: string;
+      generated: { segmentId: string; imageUrl?: string | null; status: string; message?: string | null }[];
+      failed: { segmentId: string; imageUrl?: string | null; status: string; message?: string | null }[];
+      message?: string;
+    };
+    if (!res.ok) throw new Error(body?.message ?? "Question image generation failed");
+    return body;
+  },
+
   updateLibraryStoryTranslation: async (
     id: number,
     language: string,
@@ -1119,13 +1293,59 @@ const admin = {
     }
   },
 
-  regenerateLibraryStoryCover: async (id: number, force = false, customPrompt?: string | null) => {
+  /** Story slideshow for a library story; null when it has none yet. */
+  getStoryVisuals: async (id: number): Promise<StoryVisuals | null> => {
+    const r = await fetchWithAuth(`/api/v1/admin/stories/${id}/visuals`);
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("Failed to load slideshow");
+    return r.json() as Promise<StoryVisuals>;
+  },
+
+  /** Plans and generates the whole slideshow in the background (replaces any earlier one). */
+  generateStoryVisuals: async (id: number): Promise<StoryVisuals> =>
+    storyVisualsAction(`/api/v1/admin/stories/${id}/visuals/generate`, "Generate slideshow failed"),
+
+  regenerateStoryVisualImage: async (id: number, imageKey: string, prompt?: string | null): Promise<StoryVisuals> =>
+    storyVisualsAction(
+      `/api/v1/admin/stories/${id}/visuals/images/${encodeURIComponent(imageKey)}/regenerate`,
+      "Regenerate picture failed",
+      prompt?.trim() ? { prompt: prompt.trim().slice(0, 4000) } : undefined
+    ),
+
+  approveStoryVisuals: async (id: number): Promise<StoryVisuals> =>
+    storyVisualsAction(`/api/v1/admin/stories/${id}/visuals/approve`, "Approve failed"),
+
+  unapproveStoryVisuals: async (id: number): Promise<StoryVisuals> =>
+    storyVisualsAction(`/api/v1/admin/stories/${id}/visuals/unapprove`, "Unapprove failed"),
+
+  deleteStoryVisuals: async (id: number): Promise<void> => {
+    const r = await fetchWithAuth(`/api/v1/admin/stories/${id}/visuals`, { method: "DELETE" });
+    if (!r.ok && r.status !== 404) {
+      const err = (await r.json().catch(() => ({}))) as { message?: string };
+      throw new Error(err?.message ?? "Delete slideshow failed");
+    }
+  },
+
+  /**
+   * Generate the cover. Pass `onScreen` (the editor's current title/text, saved or not) so the cover is drawn from
+   * what the editor sees rather than the last saved version.
+   */
+  regenerateLibraryStoryCover: async (
+    id: number,
+    force = false,
+    customPrompt?: string | null,
+    onScreen?: { title?: string | null; content?: string | null }
+  ) => {
     const url = `/api/v1/admin/stories/${id}/regenerate-cover${force ? "?force=true" : ""}`;
     const trimmed = customPrompt?.trim();
-    const body =
-      trimmed && trimmed.length > 0
-        ? JSON.stringify({ customPrompt: trimmed.slice(0, 8000) })
-        : undefined;
+    const screenContent = onScreen?.content?.trim();
+    const payload: Record<string, string> = {};
+    if (trimmed) payload.customPrompt = trimmed.slice(0, 8000);
+    if (screenContent) {
+      payload.content = screenContent;
+      if (onScreen?.title?.trim()) payload.title = onScreen.title.trim();
+    }
+    const body = Object.keys(payload).length > 0 ? JSON.stringify(payload) : undefined;
     const r = await fetchWithAuth(url, {
       method: "POST",
       ...(body != null ? { body } : {}),
@@ -1384,6 +1604,24 @@ const admin = {
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { message?: string };
       throw new Error(err?.message ?? "Failed to approve story");
+    }
+  },
+
+  /** AUDIO_REVIEW → PUBLISHED: the story goes live on the app (backend checks audio is ready). */
+  publishLibraryStory: async (id: number) => {
+    const res = await fetchWithAuth(`/api/v1/library/stories/${id}/publish`, { method: "POST" });
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { message?: string };
+      throw new Error(err?.message ?? "Failed to publish story");
+    }
+  },
+
+  /** PUBLISHED → AUDIO_REVIEW: removes the story from the app; approval and audio are kept. */
+  unpublishLibraryStory: async (id: number) => {
+    const res = await fetchWithAuth(`/api/v1/library/stories/${id}/unpublish`, { method: "POST" });
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { message?: string };
+      throw new Error(err?.message ?? "Failed to unpublish story");
     }
   },
 
@@ -1953,3 +2191,13 @@ export async function checkBackendHealth(): Promise<{ ok: boolean; baseUrl: stri
 }
 
 export const api = { login, getMe, admin };
+
+/** Activity Library entry (backend activity_templates). */
+export type ActivityTemplate = {
+  id: number;
+  name: string;
+  activityType: string;
+  language: string | null;
+  configuration: Record<string, unknown>;
+  updatedAt: string;
+};

@@ -58,7 +58,8 @@ import androidx.compose.ui.unit.dp
 import com.tamixa.domain.Story
 import com.tamixa.domain.StoryStatus
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaTheme
+import com.tamixa.ui.theme.verticalBrush
 import com.tamixa.ui.theme.TamixaDesignTokens
 import com.tamixa.ui.theme.TamixaGradients
 
@@ -87,11 +88,12 @@ fun TamixaHeroBanner(
     postContentFrameBorder: Boolean = false,
 ) {
     val heroShape = TamixaDesignTokens.heroBannerShape
+    val c = TamixaTheme.colors
     val frameModifier =
         if (postContentFrameBorder) {
             Modifier.border(
-                width = 1.dp,
-                color = Color.White.copy(alpha = 0.1f),
+                width = TamixaTheme.shapes.cardBorderWidth,
+                color = c.cardBorder,
                 shape = heroShape,
             )
         } else {
@@ -104,14 +106,7 @@ fun TamixaHeroBanner(
                 .height(bannerHeight)
                 .clip(heroShape)
                 .then(frameModifier)
-                .background(
-                    Brush.verticalGradient(
-                        colorStops = arrayOf(
-                            0f to Color(0xFF2A2420),
-                            1f to Color(0xFF151210),
-                        ),
-                    )
-                )
+                .background(Brush.verticalGradient(listOf(c.cardFillStrong, c.cardFill)))
         )
         return
     }
@@ -286,21 +281,21 @@ fun TamixaHeroBanner(
                                             .shadow(
                                                 elevation = 6.dp,
                                                 shape = RoundedCornerShape(26.dp),
-                                                ambientColor = TamixaColors.goldAccent.copy(alpha = 0.4f),
-                                                spotColor = TamixaColors.goldAccent.copy(alpha = 0.3f)
+                                                ambientColor = c.brand.copy(alpha = 0.4f),
+                                                spotColor = c.brand.copy(alpha = 0.3f)
                                             )
+                                            .background(c.primaryButton.verticalBrush(), RoundedCornerShape(26.dp))
                                             .border(
-                                                width = 1.dp,
-                                                color = Color.White.copy(alpha = 0.35f),
+                                                width = if (c.primaryButtonBorder == Color.Transparent) 1.dp else 2.dp,
+                                                color = if (c.primaryButtonBorder == Color.Transparent) Color.White.copy(alpha = 0.35f) else c.primaryButtonBorder,
                                                 shape = RoundedCornerShape(26.dp),
-                                            )
-                                            .background(TamixaColors.goldAccent, RoundedCornerShape(26.dp)),
+                                            ),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
                                             Icons.Default.PlayArrow,
                                             contentDescription = null,
-                                            tint = Color.White,
+                                            tint = c.primaryButtonText,
                                             modifier = Modifier.size(28.dp)
                                         )
                                     }
@@ -338,7 +333,7 @@ fun TamixaHeroBanner(
                                 .clip(RoundedCornerShape(50))
                                 .background(
                                     color = if (selected) {
-                                        TamixaColors.goldAccent
+                                        Color.White
                                     } else {
                                         Color.White.copy(alpha = 0.42f)
                                     }

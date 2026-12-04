@@ -20,6 +20,8 @@ data class SettingsState(
     val languageCode: String = "",
     val useSystemTheme: Boolean = true,
     val darkMode: Boolean = false,
+    /** Whole-app design (Modern / Ancient); persisted, default Modern. */
+    val themeMode: com.tamixa.ui.theme.TamixaThemeMode = com.tamixa.ui.theme.TamixaThemeMode.Default,
     val hasCompletedLanguageSelection: Boolean = false,
     val hasCompletedOnboarding: Boolean = false,
     val preferredVoiceProfile: String = com.tamixa.util.TamixaConstants.VOICE_PROFILE_DEFAULT,
@@ -34,6 +36,9 @@ data class SettingsState(
     val settingsLoadError: String? = null,
     val exporting: Boolean = false,
     val storyArtPersonalizationOptIn: Boolean = false,
+    /** Children may answer interactive story questions by voice (parent setting, on by default). */
+    /** Off until a parent agrees: the child's recording is sent to the speech service. */
+    val voiceAnswersEnabled: Boolean = false,
     /** Runtime API base override (staging / Railway). Empty = build default at next launch. */
     val apiBaseUrlOverride: String = "",
     val subscriptionWebUrlOverride: String = "",
@@ -55,23 +60,27 @@ class SettingsViewModel(
             runCatching {
                 val useSystemTheme = preferencesPort.getUseSystemTheme()
                 val darkMode = preferencesPort.getDarkMode()
+                val themeMode = com.tamixa.ui.theme.TamixaThemeMode.fromStorageKey(preferencesPort.getThemeMode())
                 val languageCode = preferencesPort.getLanguageCode()
                 val hasCompletedLanguageSelection = preferencesPort.getHasCompletedLanguageSelection()
                 val hasCompletedOnboarding = preferencesPort.getHasCompletedOnboarding()
                 val preferredVoiceProfile = preferencesPort.getPreferredVoiceProfile()
                 val preferredThemes = preferencesPort.getPreferredThemes()
                 val storyArtOptIn = preferencesPort.getStoryArtPersonalizationOptIn()
+                val voiceAnswersEnabled = preferencesPort.getVoiceAnswersEnabled()
                 val apiOverride = preferencesPort.getApiBaseUrlOverride()
                 val subOverride = preferencesPort.getSubscriptionWebUrlOverride()
                 _state.value = _state.value.copy(
                     useSystemTheme = useSystemTheme,
                     darkMode = darkMode,
+                    themeMode = themeMode,
                     languageCode = languageCode,
                     hasCompletedLanguageSelection = hasCompletedLanguageSelection,
                     hasCompletedOnboarding = hasCompletedOnboarding,
                     preferredVoiceProfile = preferredVoiceProfile.ifEmpty { com.tamixa.util.TamixaConstants.VOICE_PROFILE_DEFAULT },
                     preferredThemes = preferredThemes,
                     storyArtPersonalizationOptIn = storyArtOptIn,
+                    voiceAnswersEnabled = voiceAnswersEnabled,
                     apiBaseUrlOverride = apiOverride,
                     subscriptionWebUrlOverride = subOverride,
                     settingsLoaded = true
@@ -88,9 +97,24 @@ class SettingsViewModel(
         scope.launch { preferencesPort.setUseSystemTheme(use) }
     }
 
+    /** Applies immediately (whole app recomposes) and persists for the next launch. */
+    fun setThemeMode(mode: com.tamixa.ui.theme.TamixaThemeMode) {
+        if (_state.value.themeMode == mode) return
+        _state.value = _state.value.copy(themeMode = mode)
+        scope.launch {
+            runCatching { preferencesPort.setThemeMode(mode.storageKey) }
+                .onFailure { TamixaLog.w("SettingsViewModel", "Failed to save theme mode", it) }
+        }
+    }
+
     fun setLanguage(code: String) {
         _state.value = _state.value.copy(languageCode = code)
         scope.launch { preferencesPort.setLanguageCode(code) }
+    }
+
+    fun setVoiceAnswersEnabled(enabled: Boolean) {
+        _state.value = _state.value.copy(voiceAnswersEnabled = enabled)
+        scope.launch { preferencesPort.setVoiceAnswersEnabled(enabled) }
     }
 
     fun setDarkMode(enabled: Boolean) {

@@ -1,0 +1,2133 @@
+/*
+ * Home feature styles (Home, Categories, Profile and the small kid screens).
+ * Sizes and hard-coded colours are copied from mobile DashboardScreen / Heritage* / LibraryCategoriesScreen /
+ * ProfileScreen / ThemeModePicker; everything else follows the theme through the --k-* variables.
+ */
+
+/* ---------- Home header ---------- */
+.hm-header {
+  position: relative;
+  height: 204px;
+}
+.hm-header--ancient {
+  height: 232px;
+}
+.hm-header-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+.hm-logo {
+  height: 60px;
+  width: auto;
+  aspect-ratio: 900 / 390;
+  object-fit: contain;
+  margin-right: auto;
+}
+.hm-header--ancient .hm-logo {
+  height: 76px;
+  aspect-ratio: auto;
+}
+.hm-bell {
+  position: relative;
+  display: inline-flex;
+}
+.hm-bell-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff3b5c;
+  pointer-events: none;
+}
+.hm-header--ancient .hm-bell-dot {
+  top: 2px;
+  right: 2px;
+  width: 11px;
+  height: 11px;
+  background: #e53935;
+  border: 1.5px solid #fef4de;
+}
+.hm-mascot {
+  position: absolute;
+  top: 40px;
+  right: -14px;
+  width: 168px;
+  height: 168px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.hm-hero {
+  position: absolute;
+  right: -30px;
+  bottom: -8px;
+  width: 50%;
+  max-width: 300px;
+  height: 186px;
+  object-fit: contain;
+  object-position: right bottom;
+  pointer-events: none;
+}
+.hm-greeting {
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  width: 66%;
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 48px;
+}
+.hm-greeting--ancient {
+  bottom: 14px;
+  padding: 0;
+}
+.hm-avatar-btn {
+  flex-shrink: 0;
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+}
+.hm-avatar-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hm-greeting--ancient .hm-avatar-btn {
+  width: 72px;
+  height: 72px;
+  background: #f9deab;
+  border: 3px solid #f2c14e;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+.hm-greeting-rule {
+  flex-shrink: 0;
+  width: 2px;
+  height: 58px;
+  background: transparent;
+}
+.hm-greeting-text {
+  min-width: 0;
+  flex: 1;
+}
+.hm-greeting-text > * {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-greeting-hello {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--k-ink);
+  white-space: nowrap;
+}
+.hm-greeting-name {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--k-violet);
+  white-space: nowrap;
+}
+.hm-greeting-ready {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--k-ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.hm-greeting--ancient .hm-greeting-text > * {
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+.hm-greeting--ancient .hm-greeting-hello {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--k-text-on-bg);
+}
+.hm-greeting--ancient .hm-greeting-name {
+  font-size: 16px;
+  color: #f5d873;
+}
+.hm-greeting--ancient .hm-greeting-ready {
+  font-size: 14px;
+  color: var(--k-text-on-bg-soft);
+}
+
+/* ---------- Stats card ---------- */
+.hm-stats-wrap {
+  position: relative;
+  margin-top: 4px;
+  max-width: 560px;
+}
+.hm-stats {
+  display: flex;
+  align-items: center;
+  height: 76px;
+  padding: 0 58px 0 12px;
+  border-radius: 36px;
+}
+.hm-stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.hm-stat img {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.hm-stat-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hm-stat-value {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--k-text);
+}
+.hm-stat-label {
+  font-size: 10px;
+  color: var(--k-text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-stat-divider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 40px;
+  margin: 0 4px;
+  background: rgba(30, 27, 75, 0.12);
+}
+.kid-app[data-kid-theme="ancient"] .hm-stat-divider {
+  background: var(--k-divider);
+}
+.hm-week {
+  padding-left: 6px;
+  min-width: 0;
+}
+.hm-week-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--k-text);
+  white-space: nowrap;
+}
+.hm-week-dots {
+  display: flex;
+  gap: 2px;
+  margin-top: 4px;
+}
+.hm-week-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  line-height: 1;
+  background: #e9ddff;
+  color: rgba(124, 58, 237, 0.45);
+}
+.hm-week-dot--on {
+  background: #7c3aed;
+  color: #fff;
+}
+.hm-gift {
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  width: 76px;
+  height: 76px;
+  transform: translateY(calc(-50% - 10px));
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.hm-keep {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 10px;
+  max-width: 560px;
+}
+.hm-keep-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--k-ink);
+}
+.hm-keep-pill img {
+  width: 22px;
+  height: 22px;
+}
+.hm-keep--ancient {
+  margin-top: 12px;
+}
+.hm-plaque {
+  padding: 7px 26px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--k-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  background: var(--k-card-strong);
+  border: 2px solid #f2c14e;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Today's Discovery carousel ---------- */
+.hm-carousel {
+  margin-top: 14px;
+}
+.hm-carousel-viewport {
+  position: relative;
+}
+.hm-carousel-track {
+  display: flex;
+  column-gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* room for the card shadows, which overflow would clip */
+  padding: 4px 0 16px;
+  margin-bottom: -16px;
+}
+.hm-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+.hm-dcard {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 196px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border-radius: 28px;
+  border: 2px solid #fff;
+  box-shadow: 0 8px 20px rgba(109, 91, 208, 0.22);
+  cursor: pointer;
+}
+.hm-dcard--ancient {
+  height: 214px;
+  border: var(--k-border-w) solid var(--k-card-border);
+  box-shadow: var(--k-card-shadow);
+}
+@media (min-width: 800px) {
+  .hm-dcard {
+    flex-basis: calc(50% - 6px);
+  }
+}
+.hm-dcard-art {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  width: 50%;
+  height: 86%;
+  object-fit: contain;
+  object-position: right bottom;
+}
+.hm-dcard-custom {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42%;
+  max-width: 170px;
+  aspect-ratio: 1;
+}
+.hm-dcard-glow {
+  position: absolute;
+  top: -24px;
+  right: -24px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: transparent;
+}
+.hm-dcard-temple {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.hm-dcard-pavilion {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 30%;
+  height: 50%;
+  object-fit: contain;
+  object-position: right bottom;
+}
+.hm-dcard-pavilion--scene {
+  width: 40%;
+  height: 60%;
+}
+.hm-dcard-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 54%;
+  height: 100%;
+  padding: 14px 0 14px 16px;
+  color: var(--k-text);
+}
+.hm-dcard-text--kural {
+  width: 78%;
+}
+.hm-dcard--ancient .hm-dcard-text {
+  padding: 16px 0 16px 18px;
+}
+.hm-dcard--ancient .hm-dcard-text--kural {
+  width: 96%;
+}
+.hm-dchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ffe7a3;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-dcard--ancient .hm-dchip {
+  background: var(--k-panel);
+  border: 1.5px solid var(--k-card-border);
+  font-size: 14px;
+}
+.hm-dcard-title,
+.hm-dcard-body,
+.hm-dcard-ktitle,
+.hm-dcard-verse {
+  margin: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+}
+.hm-dcard-title {
+  margin-top: 8px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 26px;
+  -webkit-line-clamp: 2;
+}
+.hm-dcard-body {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 19px;
+  -webkit-line-clamp: 3;
+}
+.hm-dcard-ktitle {
+  margin-top: 6px;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--k-text-highlight);
+  -webkit-line-clamp: 1;
+}
+.hm-dcard--ancient .hm-dcard-ktitle {
+  font-size: 18px;
+  color: var(--k-text);
+}
+.hm-dcard-verse {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: pre-line;
+  -webkit-line-clamp: 4;
+}
+.hm-dcard--ancient .hm-dcard-verse {
+  line-height: 22px;
+  width: 64%;
+}
+.hm-dcard-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+.hm-dbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #8b5cf6;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hm-dbtn--gold {
+  background: #fbbf24;
+  color: #1e1b4b;
+}
+.hm-dbtn--ancient {
+  padding: 8px 22px;
+  font-size: 16px;
+}
+.hm-dbtn-round {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 20px;
+  cursor: pointer;
+}
+.hm-dcard--ancient .hm-dbtn-round {
+  background: var(--k-panel);
+  border-color: var(--k-card-border);
+}
+.hm-carousel-arrow {
+  position: absolute;
+  top: calc(50% - 6px);
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: none;
+  place-items: center;
+  border-radius: 50%;
+  border: var(--k-border-w) solid var(--k-icon-btn-border);
+  background: var(--k-icon-btn);
+  color: var(--k-icon-btn-icon);
+  box-shadow: var(--k-card-shadow);
+  cursor: pointer;
+}
+.hm-carousel-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.hm-carousel-arrow--prev {
+  left: -14px;
+}
+.hm-carousel-arrow--next {
+  right: -14px;
+}
+/* Arrows for mouse users; touch users swipe. Keyboard users reach them through focus. */
+@media (hover: hover) and (pointer: fine) {
+  .hm-carousel-arrow {
+    display: grid;
+  }
+}
+.hm-carousel-arrow:focus-visible {
+  display: grid;
+}
+.hm-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+.hm-dot {
+  /* 7px bar inside a comfortable tap area */
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.hm-dot::before {
+  content: "";
+  width: 18px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.25);
+}
+.hm-dot--active::before {
+  width: 22px;
+  background: #7c3aed;
+}
+.kid-app[data-kid-theme="ancient"] .hm-dot::before {
+  background: rgba(253, 237, 206, 0.85);
+}
+.kid-app[data-kid-theme="ancient"] .hm-dot--active::before {
+  background: var(--k-link);
+}
+.hm-review {
+  margin-top: 14px;
+}
+
+/* ---------- Tiles ---------- */
+.hm-tiles {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (min-width: 720px) {
+  .hm-tiles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.hm-tile {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 64px;
+  padding: 4px 7px;
+  border-radius: var(--k-tile-radius);
+  border: 1.5px solid #fff;
+  box-shadow: 0 4px 10px rgba(109, 91, 208, 0.18);
+  color: var(--k-text);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease;
+}
+.hm-tile--tall {
+  min-height: 66px;
+}
+.hm-tile:active {
+  transform: scale(0.97);
+}
+.hm-tile img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.kid-app[data-kid-theme="ancient"] .hm-tile {
+  min-height: 72px;
+  padding: 4px 8px;
+  background: var(--k-card) !important;
+  border: var(--k-border-w) solid var(--k-card-border);
+  box-shadow: var(--k-card-shadow);
+}
+.kid-app[data-kid-theme="ancient"] .hm-tile--tall {
+  min-height: 76px;
+}
+.kid-app[data-kid-theme="ancient"] .hm-tile img {
+  width: 40px;
+  height: 40px;
+}
+.hm-fit {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 16px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* ---------- Continue your story ---------- */
+.hm-continue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+  padding: 8px;
+  border-radius: 28px;
+  color: var(--k-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hm-cover {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--k-brand-soft);
+}
+.hm-cover--wide {
+  width: 118px;
+  height: 68px;
+  border-radius: 18px;
+}
+.hm-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hm-cover-ph {
+  font-size: 28px;
+}
+.hm-continue-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hm-continue-title {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-continue-pct {
+  font-size: 11px;
+  color: var(--k-text-soft);
+  margin-bottom: 6px;
+}
+.hm-continue .k-progress {
+  height: 6px;
+}
+.hm-playbubble {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--k-btn);
+  color: #fff;
+  box-shadow: 0 6px 12px rgba(124, 58, 237, 0.3);
+}
+.hm-playbubble--small {
+  width: 44px;
+  height: 44px;
+  box-shadow: none;
+}
+
+/* ---------- Skill Quest games ---------- */
+.hm-games {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 560px;
+}
+.hm-game {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--k-tile-radius);
+  border: 1.5px solid #fff;
+  box-shadow: 0 4px 10px rgba(109, 91, 208, 0.18);
+  color: var(--k-text);
+  cursor: pointer;
+  text-align: left;
+}
+.kid-app[data-kid-theme="ancient"] .hm-game {
+  background: var(--k-card) !important;
+  border: var(--k-border-w) solid var(--k-card-border);
+  box-shadow: var(--k-card-shadow);
+}
+.hm-game > img {
+  width: 100%;
+  height: 96px;
+  padding: 6px 0;
+  object-fit: contain;
+}
+.hm-game-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 38px;
+  padding: 2px 5px 2px 8px;
+  background: var(--k-card-strong);
+}
+.hm-game-play {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--k-brand);
+  color: #fff;
+}
+
+/* ---------- Daily Challenge ---------- */
+.hm-challenge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 18px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 30px;
+  background: #9f67ff;
+  box-shadow: 0 8px 18px rgba(124, 58, 237, 0.35);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.kid-app[data-kid-theme="ancient"] .hm-challenge {
+  background: #0c8015;
+  border: 2px solid #f2c14e;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+.hm-challenge > img {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.hm-challenge-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hm-challenge-title {
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-challenge-hint {
+  font-size: 10px;
+  line-height: 13px;
+  opacity: 0.9;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.hm-challenge-stars {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hm-challenge-stars img {
+  width: 20px;
+  height: 20px;
+}
+.hm-challenge-cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: #ffd43b;
+  color: #1e1b4b;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ---------- Categories ---------- */
+.hm-cats {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 12px 0 8px;
+}
+@media (min-width: 640px) {
+  .hm-cats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  .hm-cats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.hm-cat {
+  aspect-ratio: 0.82;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  border-radius: 28px;
+  border: 2px solid #fff;
+  box-shadow: 0 8px 18px rgba(109, 91, 208, 0.2);
+  color: #1e1b4b;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.hm-cat:active,
+.hm-hcat:active {
+  transform: scale(0.98);
+}
+.hm-cat-art {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.7);
+}
+.hm-cat-art img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+.hm-cat-title {
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 21px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.hm-cat-badge {
+  margin-top: 8px;
+  cursor: inherit;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-cat-badge--muted {
+  background: #e4d1c2;
+}
+.hm-hcats {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px 0 8px;
+}
+@media (min-width: 800px) {
+  .hm-hcats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.hm-hcat {
+  position: relative;
+  aspect-ratio: 0.84;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 26px;
+  color: var(--k-text);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.hm-hcat--wide {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  height: 196px;
+}
+.hm-hcat-scene {
+  position: relative;
+  flex: 1.45;
+  min-height: 0;
+  width: 100%;
+}
+.hm-hcat--wide .hm-hcat-scene {
+  flex: 1.5;
+}
+.hm-hcat-scene > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hm-hcat-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: #cfe9c9;
+}
+.hm-hcat-placeholder img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+.hm-hcat-lock {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--k-lock-badge);
+  border: 2px solid #f2c14e;
+  color: var(--k-lock-icon);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+.hm-hcat-caption {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  background: var(--k-card-strong);
+}
+.hm-hcat-title {
+  max-width: 100%;
+  font-family: var(--k-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 23px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-hcat-title--long {
+  font-size: 16px;
+}
+.hm-hcat--wide .hm-hcat-title {
+  font-size: 26px;
+  line-height: 1.2;
+  padding: 0 70px;
+}
+.hm-hcat-caption .hm-cat-badge {
+  margin-top: 6px;
+}
+.hm-hcat-go {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--k-btn);
+  border: 2px solid #f2c14e;
+  color: var(--k-btn-text);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Profile ---------- */
+.hm-profile {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.hm-phead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 16px;
+  background: var(--k-card-strong);
+  color: var(--k-text);
+}
+.hm-pavatar {
+  width: 96px;
+  height: 96px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--k-brand-soft);
+  border: 3px solid rgba(124, 58, 237, 0.5);
+  object-fit: cover;
+}
+.kid-app[data-kid-theme="ancient"] .hm-pavatar {
+  width: 132px;
+  height: 132px;
+  border: 4px solid #f2c14e;
+}
+.hm-pname {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.hm-pnick {
+  margin: 0;
+  font-size: 16px;
+  color: var(--k-text-soft);
+  overflow-wrap: anywhere;
+}
+.hm-pedit {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  color: var(--k-violet);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.kid-app[data-kid-theme="ancient"] .hm-pedit {
+  color: var(--k-text-highlight);
+}
+.hm-pform {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+.hm-pform label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--k-text-soft);
+}
+.hm-pform-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.hm-psection {
+  padding: 4px 0 6px;
+  background: var(--k-card-strong);
+  color: var(--k-text);
+  overflow: hidden;
+}
+.hm-psection-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+}
+.hm-psection-head h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--k-text);
+}
+.hm-pbadge {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(124, 58, 237, 0.15);
+  color: var(--k-violet);
+}
+.hm-pbadge svg {
+  width: 20px;
+  height: 20px;
+}
+.kid-app[data-kid-theme="ancient"] .hm-pbadge {
+  width: 44px;
+  height: 44px;
+  background: var(--k-badge);
+  border: 1px solid var(--k-badge-border);
+  color: var(--k-badge-icon);
+}
+.hm-psection-body {
+  padding: 4px 16px 10px;
+}
+.hm-psection-hint {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--k-text-soft);
+}
+.hm-prow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  color: var(--k-text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.hm-prow + .hm-prow {
+  border-top: 1px solid var(--k-divider);
+}
+.hm-prow:hover {
+  background: rgba(124, 58, 237, 0.06);
+}
+.hm-prow > svg:last-child {
+  flex-shrink: 0;
+  color: var(--k-text-soft);
+}
+.hm-prow-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--k-violet);
+}
+.hm-prow-icon--ancient {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--k-badge);
+  border: 1px solid var(--k-badge-border);
+  color: var(--k-badge-icon);
+}
+.hm-prow-art {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.hm-prow-label {
+  flex: 1;
+  min-width: 0;
+}
+.hm-langs {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 520px) {
+  .hm-langs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.hm-lang {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--k-chip-border);
+  background: var(--k-chip);
+  color: var(--k-chip-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hm-lang--on {
+  background: var(--k-chip-sel);
+  border-color: var(--k-chip-sel);
+  color: var(--k-chip-sel-text);
+}
+.hm-themes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.hm-theme {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 10px;
+  border-radius: 18px;
+  border: 1px solid var(--k-divider);
+  /* 2px transparent ring keeps the size stable when the 3px selected border appears */
+  outline: 2px solid transparent;
+  outline-offset: -3px;
+  background: var(--k-card);
+  color: var(--k-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hm-theme--on {
+  outline-color: var(--hm-accent);
+  border-color: var(--hm-accent);
+}
+.hm-theme-preview {
+  position: relative;
+  height: 76px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.hm-theme-card {
+  position: absolute;
+  left: 10%;
+  top: 22%;
+  width: 80%;
+  height: 56%;
+  border-radius: 10px;
+  border: 2px solid;
+}
+.hm-theme-pill {
+  position: absolute;
+  left: 10%;
+  top: 36%;
+  width: 42%;
+  height: 28%;
+  border-radius: 20px;
+}
+.hm-theme-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--hm-accent);
+  color: #fff;
+  border: 2px solid #fff;
+}
+.hm-theme-title {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.hm-theme-hint {
+  font-size: 13px;
+  color: var(--k-text-soft);
+}
+.hm-logout {
+  display: flex;
+  justify-content: center;
+}
+.hm-modal-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--k-text);
+}
+.hm-modal-text {
+  margin: 8px 0 18px;
+  color: var(--k-text-soft);
+}
+.hm-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hm-form-error {
+  margin: 0;
+  color: var(--k-danger);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- Small screens: lists ---------- */
+.hm-narrow {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.hm-list {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+.hm-story-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  color: var(--k-text);
+}
+.hm-story-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hm-story-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hm-story-title {
+  font-size: 16px;
+  font-weight: 700;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.hm-story-meta {
+  font-size: 13px;
+  color: var(--k-text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-rowbtn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  color: #e11d48;
+  cursor: pointer;
+}
+.hm-rowbtn svg {
+  fill: currentColor;
+}
+.hm-searchbar {
+  position: relative;
+  margin-bottom: 14px;
+}
+.hm-searchbar svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--k-text-soft);
+  pointer-events: none;
+}
+.hm-searchbar .k-input {
+  padding-left: 46px;
+  border-radius: 999px;
+  min-height: 50px;
+  font-size: 16px;
+}
+.hm-count {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--k-text-on-bg-soft);
+}
+.hm-state-hint {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---------- Achievements / streak ---------- */
+.hm-sub {
+  margin: 0 0 8px;
+  color: var(--k-text-on-bg-soft);
+  font-size: 15px;
+}
+.hm-subhead {
+  margin: 18px 0 2px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--k-text-on-bg);
+}
+.hm-ach {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  color: var(--k-text);
+}
+.hm-ach-mark {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--k-text-soft);
+  color: transparent;
+  opacity: 0.6;
+}
+.hm-ach-mark--earned {
+  border-color: var(--k-success);
+  background: var(--k-success);
+  color: #fff;
+  opacity: 1;
+}
+.hm-ach-text {
+  flex: 1;
+  min-width: 0;
+}
+.hm-ach-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.hm-ach-desc {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--k-text-soft);
+}
+.hm-streak-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 24px 16px;
+  color: var(--k-text);
+}
+.hm-streak-flame {
+  color: var(--k-text-highlight);
+}
+.hm-streak-flame--off {
+  color: var(--k-text-soft);
+  opacity: 0.5;
+}
+.hm-streak-num {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.hm-streak-sub {
+  font-size: 16px;
+  color: var(--k-text-soft);
+}
+.hm-streak-hero .k-chip {
+  margin-top: 8px;
+  cursor: default;
+}
+.hm-kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  color: var(--k-text);
+}
+.hm-kv-label {
+  color: var(--k-text-soft);
+}
+.hm-kv-value {
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ---------- All games ---------- */
+.hm-allgames {
+  display: grid;
+  gap: 18px;
+  padding: 8px 0 24px;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 560px;
+  margin: 0 auto;
+}
+@media (min-width: 900px) {
+  .hm-allgames {
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.hm-gcard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  color: var(--k-text);
+}
+.hm-gcard-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hm-gcard-art {
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 46px;
+  border: 1.5px solid #fff;
+}
+.kid-app[data-kid-theme="ancient"] .hm-gcard-art {
+  background: var(--k-panel) !important;
+  border-color: var(--k-card-border);
+}
+.hm-gcard-art img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.hm-gcard-head {
+  flex: 1;
+  min-width: 0;
+}
+.hm-gcard-title {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--k-text);
+}
+.hm-gcard-sub {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--k-text-highlight);
+}
+.hm-gcard-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--k-text-soft);
+}
+.hm-gcard-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hm-gcard-stats .k-chip {
+  cursor: default;
+}
+.hm-gcard-progress {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--k-text-soft);
+}
+.hm-gcard .k-btn {
+  align-self: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-carousel-track {
+    scroll-behavior: auto;
+  }
+}
+
+/* Search: heart outline when the story is not a favourite yet. */
+.hm-rowbtn--off svg {
+  fill: none;
+}
+
+/* ==========================================================================
+   Categories, modern look: "kinetic" style glass cards in a wide, evenly
+   aligned grid (a back button above; the title is for screen readers). Each card is
+   glass (the site-wide glass style, which also brings them in one after
+   another and tilts them toward the mouse), with its picture in a glowing ring
+   of its own colour (--kin). A soft spotlight and a faint kolam dot pattern
+   follow the pointer over the section. Still under reduced motion.
+   ========================================================================== */
+.hm-kin {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(8px, 2vw, 20px) 0 clamp(24px, 4vw, 48px);
+}
+
+/* The spotlight and dots round the pointer are site-wide now (index.css, "Cursor dots"). */
+
+/* A wider page than the app's usual column, so the five cards have room. */
+.k-page.hm-kin-page {
+  max-width: 1880px;
+  /* Same side margins as the top bar, so the cards line up with its edges. */
+  padding-inline: clamp(16px, 3.2vw, 72px);
+}
+
+/* Evenly aligned cards: five in a row on wide screens, three and two (centred) on tablets,
+   two columns on phones (the fifth card takes the full last row). Built on a 6-column grid. */
+.hm-kin-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 22px);
+}
+
+.hm-kin-intro {
+  grid-column: 1 / -1;
+  padding: 4px 0 6px;
+}
+
+.hm-kin-card {
+  grid-column: span 3;
+}
+
+.hm-kin-card--5 {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 720px) {
+  .hm-kin-card,
+  .hm-kin-card--5 {
+    grid-column: span 2;
+  }
+  .hm-kin-card--4 {
+    grid-column: 2 / span 2;
+  }
+}
+
+@media (min-width: 1100px) {
+  .hm-kin-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .hm-kin-card,
+  .hm-kin-card--4,
+  .hm-kin-card--5 {
+    grid-column: auto;
+  }
+}
+
+.kid-app .hm-kin-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Top-aligned, so every card's picture and title line up across the row (Rhymes has no badge). */
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 240px;
+  padding: 26px 18px;
+  border: 0;
+  border-radius: 24px;
+  color: var(--a-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.kid-app .hm-kin-card:focus-visible {
+  outline: 3px solid rgb(var(--kin));
+  outline-offset: 3px;
+}
+
+/* The picture in a glowing ring of the category's colour. */
+.hm-kin-icon {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--kin), 0.55),
+    0 0 28px -6px rgba(var(--kin), 0.7);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+
+.hm-kin-icon img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(var(--kin), 0.55));
+}
+
+.hm-kin-card:hover .hm-kin-icon,
+.hm-kin-card:focus-visible .hm-kin-icon {
+  transform: scale(1.07);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--kin), 0.8),
+    0 0 40px -4px rgba(var(--kin), 0.85);
+}
+
+.hm-kin-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.hm-kin-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--a-soft);
+  background: rgba(var(--kin), 0.12);
+  box-shadow: inset 0 0 0 1px rgba(var(--kin), 0.35);
+}
+
+/* Not open yet: the picture rests a little dimmer. */
+.hm-kin-card.is-locked .hm-kin-icon img {
+  opacity: 0.8;
+}
+
+/* Light: softer glows so the colours stay gentle on the blush page. */
+.kid-app[data-appearance="light"] .hm-kin-icon {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--kin), 0.5),
+    0 0 24px -8px rgba(var(--kin), 0.6);
+}
+
+.kid-app[data-appearance="light"] .hm-kin-badge {
+  color: var(--a-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-kin-icon {
+    transition: none;
+  }
+  .hm-kin-card:hover .hm-kin-icon {
+    transform: none;
+  }
+}
+
+/* Categories: no background picture (the plain page with its drifting glow). */
+html[data-appearance] .kid-app[data-appearance]:has(.hm-kin-page) .k-bg,
+html[data-appearance] .kid-app[data-appearance]:has(.pf-page) .k-bg {
+  background: none;
+}
+
+/* ==========================================================================
+   Profile, modern look: a wide page with no background picture, and each
+   section's links as "kinetic" tiles like Categories: centred, the icon in a
+   glowing ring of its own colour (--glow), in an even grid.
+   ========================================================================== */
+.k-page.pf-page {
+  max-width: 1880px;
+  padding-inline: clamp(16px, 3.2vw, 72px);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-profile {
+  max-width: none;
+  gap: clamp(14px, 1.6vw, 22px);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-psection {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+  padding: 16px clamp(14px, 1.6vw, 22px) 20px;
+  border-radius: 24px;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-psection > .hm-psection-head,
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-psection > .hm-psection-body {
+  grid-column: 1 / -1;
+  padding-inline: 0;
+}
+
+/* Each link as a tile. */
+/* Each tile's colour (pink, mint, amber, violet, blue, repeating). */
+.pf-page .hm-prow {
+  --glow: 244, 114, 182;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 170px;
+  padding: 22px 14px 18px;
+  border: 0;
+  border-radius: 20px;
+  text-align: center;
+  font-weight: 700;
+  background: rgba(var(--pal-ink-rgb), 0.04);
+  box-shadow: inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.08);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, background 0.35s ease;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow + .hm-prow {
+  border-top: 0;
+}
+
+.pf-page .hm-psection .hm-prow:nth-of-type(5n + 2) { --glow: 52, 211, 153; }
+.pf-page .hm-psection .hm-prow:nth-of-type(5n + 3) { --glow: 251, 191, 36; }
+.pf-page .hm-psection .hm-prow:nth-of-type(5n + 4) { --glow: 167, 139, 250; }
+.pf-page .hm-psection .hm-prow:nth-of-type(5n + 5) { --glow: 96, 165, 250; }
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow:hover,
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow:focus-visible {
+  transform: translateY(-4px);
+  background: rgba(var(--glow), 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--glow), 0.45),
+    0 18px 36px -24px rgba(var(--glow), 0.7);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow:focus-visible {
+  outline: 3px solid rgb(var(--glow));
+  outline-offset: 2px;
+}
+
+/* The glowing ring round the icon or picture. */
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow-icon,
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow-art {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  padding: 14px;
+  border-radius: 50%;
+  color: rgb(var(--glow));
+  background: transparent;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--glow), 0.55),
+    0 0 28px -6px rgba(var(--glow), 0.7);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow-icon svg {
+  width: 34px;
+  height: 34px;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow:hover :is(.hm-prow-icon, .hm-prow-art) {
+  transform: scale(1.07);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(var(--glow), 0.85),
+    0 0 40px -4px rgba(var(--glow), 0.85);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow-label {
+  flex: 0 1 auto;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow > svg:last-child {
+  display: none;
+}
+
+.kid-app[data-appearance="light"] .pf-page .hm-prow-icon {
+  color: color-mix(in srgb, rgb(var(--glow)) 75%, #000);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-page .hm-prow,
+  .pf-page :is(.hm-prow-icon, .hm-prow-art) {
+    transition: none;
+  }
+  .kid-app .pf-page .hm-prow:hover,
+  .kid-app .pf-page .hm-prow:hover :is(.hm-prow-icon, .hm-prow-art) {
+    transform: none;
+  }
+}
+
+/* Phones: two tiles per row, a little shorter. */
+@media (max-width: 560px) {
+  .kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-psection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-prow {
+    min-height: 140px;
+    padding: 16px 10px 14px;
+    font-size: 14px;
+  }
+  .kid-app:not([data-kid-theme="ancient"]) .pf-page :is(.hm-prow-icon, .hm-prow-art) {
+    width: 64px;
+    height: 64px;
+    padding: 11px;
+  }
+}
+
+/* Solid colours only (no gradients). */
+.hm-greeting-rule {
+  background: #f2c14e;
+}
+
+/* A category whose picture fills the whole circle (Kadhaikalam's storybook town). */
+.hm-kin-icon.hm-kin-icon--scene {
+  overflow: hidden;
+  padding: 0;
+}
+
+.hm-kin-icon.hm-kin-icon--scene img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: none;
+}
+
+/* Bigger category cards and circles (so the pictures show more detail). */
+.kid-app .hm-kin-card:not(#_) {
+  min-height: 330px;
+  gap: 14px;
+  padding: 32px 18px 26px;
+}
+
+.hm-kin-icon:not(#_) {
+  width: 168px;
+  height: 168px;
+}
+
+.hm-kin-icon:not(#_) img {
+  width: 104px;
+  height: 104px;
+}
+
+.hm-kin-icon.hm-kin-icon--scene:not(#_) img {
+  width: 100%;
+  height: 100%;
+}
+
+.hm-kin-name:not(#_) {
+  font-size: 1.3rem;
+}
+
+.hm-kin-badge:not(#_) {
+  font-size: 0.9rem;
+  padding: 5px 14px;
+}
+
+/* Phones: two per row, so a little smaller. */
+@media (max-width: 719px) {
+  .kid-app .hm-kin-card:not(#_) {
+    min-height: 250px;
+    padding: 22px 12px 18px;
+  }
+  .hm-kin-icon:not(#_) {
+    width: 120px;
+    height: 120px;
+  }
+  .hm-kin-icon:not(#_) img {
+    width: 74px;
+    height: 74px;
+  }
+  .hm-kin-name:not(#_) {
+    font-size: 1.1rem;
+  }
+}
+
+/* ==========================================================================
+   Profile, new layout: on wide screens a profile column on the left (a cover
+   band, the avatar over it, name, edit, log out) that stays in view, and the
+   sections on the right. Action tiles fill their row; languages are pills.
+   ========================================================================== */
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-profile {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: clamp(16px, 2vw, 28px);
+}
+
+@media (min-width: 1100px) {
+  .kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-profile {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+  .pf-side {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+.pf-side,
+.pf-main {
+  display: grid;
+  gap: clamp(14px, 1.6vw, 22px);
+  min-width: 0;
+}
+
+/* Profile card: a solid plum cover band, the avatar sitting over its edge. */
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-phead {
+  position: relative;
+  overflow: hidden;
+  gap: 6px;
+  padding: 0 20px 22px;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.pf-cover {
+  display: block;
+  align-self: stretch;
+  height: 96px;
+  margin: 0 -20px;
+  background: var(--pal-plum, #5b2a4e);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-pavatar {
+  width: 112px;
+  height: 112px;
+  margin-top: -56px;
+  border: 4px solid var(--pal-card);
+  border-radius: 50%;
+  background: var(--pal-card);
+  box-shadow: 0 10px 24px -12px rgba(var(--pal-shadow-rgb), 0.6);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-pname {
+  margin-top: 6px;
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--pal-ink);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-pnick {
+  color: rgba(var(--pal-ink-rgb), 0.65);
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-pedit {
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 0 22px;
+  border: 1px solid rgba(var(--pal-ink-rgb), 0.18);
+  border-radius: 999px;
+  color: var(--pal-ink);
+  background: transparent;
+  font-weight: 700;
+}
+
+/* The edit form inside the card: fields stacked, buttons side by side. */
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-pform {
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-pform .k-input {
+  border-radius: 14px;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-logout {
+  margin: 0;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-logout .k-btn {
+  width: 100%;
+}
+
+/* Tiles: an even grid on wider screens (phones keep two per row). */
+@media (min-width: 561px) {
+  .kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-psection {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  }
+}
+
+/* Languages: pills that wrap, the chosen one filled. */
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-lang {
+  flex: none;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+}
+
+.kid-app:not([data-kid-theme="ancient"]) .pf-page .hm-lang--on {
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+  border-color: var(--pal-button);
+}

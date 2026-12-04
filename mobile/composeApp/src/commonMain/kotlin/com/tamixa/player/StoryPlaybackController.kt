@@ -20,6 +20,10 @@ interface StoryPlaybackController {
      * `0` if unknown (not loaded, live stream) or not applicable (e.g. TTS chunk mode).
      */
     val durationMillis: Long get() = 0L
+    /** For an [AudioQueue] URL: the clip now playing (progress and duration are that clip's). 0 otherwise. */
+    val currentItemIndex: Int get() = 0
+    /** For an [AudioQueue] URL: jumps to clip [index] from its start and plays. Players without a queue ignore it. */
+    fun playItem(index: Int) {}
     fun playPause()
     fun rewind()
     fun fastForward()

@@ -9,6 +9,8 @@ import {
 } from "../lib/api";
 import { useAuth } from "../contexts/AuthContext";
 import { logger } from "../lib/logger";
+import { AuthGlassCard } from "../components/AuthGlassCard";
+import { AuthBrandSlides } from "../components/AuthBrandSlides";
 
 const OTP_LENGTH = 6;
 const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
@@ -19,7 +21,7 @@ export default function Login() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { setUser } = useAuth();
-  const from = (location.state as { from?: string })?.from ?? "/stories";
+  const from = (location.state as { from?: string })?.from ?? "/";
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -33,6 +35,14 @@ export default function Login() {
 
   const loginTokenParam = searchParams.get("token")?.trim() ?? "";
   const magicLinkMode = MAGIC_LINK_TOKEN_RE.test(loginTokenParam);
+
+  useEffect(() => {
+    const prev = document.title;
+    document.title = "Tamixa — Sign In";
+    return () => {
+      document.title = prev;
+    };
+  }, []);
 
   useEffect(() => {
     const audio = ambientRef.current;
@@ -170,6 +180,7 @@ export default function Login() {
       />
 
       <div className="auth-shell-brand">
+        <AuthBrandSlides />
         <div className="auth-shell-brand-inner">
           <button
             type="button"
@@ -196,7 +207,7 @@ export default function Login() {
       </div>
 
       <div className="auth-shell-panel">
-        <div className="auth-card auth-card--pro">
+        <AuthGlassCard className="auth-card auth-card--pro">
           <p className="auth-card-eyebrow">Glad you&apos;re here</p>
           <h1 id="login-heading" className="auth-card-title">
             Sign in
@@ -345,7 +356,7 @@ export default function Login() {
           <p className="auth-back">
             <Link to="/">← Back to home</Link>
           </p>
-        </div>
+        </AuthGlassCard>
       </div>
     </main>
   );

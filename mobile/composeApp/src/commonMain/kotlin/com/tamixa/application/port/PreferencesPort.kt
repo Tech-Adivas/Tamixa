@@ -58,6 +58,21 @@ interface PreferencesPort {
 
     suspend fun setStoryArtPersonalizationOptIn(optIn: Boolean)
 
+    /** Parent setting: children may answer interactive story questions by voice. Default true. */
+    suspend fun getVoiceAnswersEnabled(): Boolean
+
+    suspend fun setVoiceAnswersEnabled(enabled: Boolean)
+
+    /** App visual theme key ([com.tamixa.ui.theme.TamixaThemeMode.storageKey]); empty when never chosen. */
+    suspend fun getThemeMode(): String
+
+    suspend fun setThemeMode(key: String)
+
+    /** Library age filter: [com.tamixa.domain.AgeBand.key] (e.g. "7-8"), or empty for all ages. */
+    suspend fun getStoryAgeBand(): String
+
+    suspend fun setStoryAgeBand(key: String)
+
     // --- Runtime API / subscription URLs (staging, Railway, QA). Empty = build-time default. ---
 
     /** Overrides API base at next cold start. No trailing slash. */
@@ -69,6 +84,22 @@ interface PreferencesPort {
     suspend fun getSubscriptionWebUrlOverride(): String
 
     suspend fun setSubscriptionWebUrlOverride(value: String)
+
+    /**
+     * Profile edit (nickname, display name) saved on the device first and not yet confirmed by the server,
+     * as JSON. Empty when nothing is pending. Cleared once the server accepts it.
+     */
+    suspend fun getPendingProfileUpdate(): String
+
+    suspend fun setPendingProfileUpdate(json: String)
+
+    /**
+     * Server-side voice deletes still to do (recording already deleted on the device), one entry per line:
+     * "id:<voiceProfileId>" or "file:<recording file name>". Empty when nothing is pending.
+     */
+    suspend fun getPendingVoiceDeletes(): String
+
+    suspend fun setPendingVoiceDeletes(value: String)
 
     /**
      * Profile → life-skill counters: which child id the parent last chose when multiple children exist.
@@ -85,4 +116,70 @@ interface PreferencesPort {
     suspend fun getCrisisSafetyVaultText(): String
 
     suspend fun setCrisisSafetyVaultText(text: String)
+
+    /** Tangram puzzle progress ([com.tamixa.game.tangram.TangramProgress.encode]); empty when none. On-device only. */
+    suspend fun getTangramProgress(): String
+
+    suspend fun setTangramProgress(value: String)
+
+    /** Memory Match progress + sound setting ([com.tamixa.game.memory.MemoryMatchProgress.encode]); empty when none. On-device only. */
+    suspend fun getMemoryMatchProgress(): String
+
+    suspend fun setMemoryMatchProgress(value: String)
+
+    /** Class 1 Tamil vowel matching game progress ([com.tamixa.school.VowelMatchingProgress.encode]); empty when none. On-device only. */
+    suspend fun getVowelMatchingProgress(): String
+
+    suspend fun setVowelMatchingProgress(value: String)
+
+    /** Class 1 Tamil handwriting practice: completed letters ([com.tamixa.school.TracingProgress.encode]); empty when none. On-device only. */
+    suspend fun getTracingProgress(): String
+
+    suspend fun setTracingProgress(value: String)
+
+    /** Rhymes Catcher progress per rhyme ID (JSON, [com.tamixa.game.rhymecatcher.RhymeCatcherProgress]); empty when none. On-device only. */
+    suspend fun getRhymeCatcherProgress(): String
+
+    suspend fun setRhymeCatcherProgress(value: String)
+
+    /** Game completions not yet confirmed by the shared reward service (JSON list); empty when none. On-device only. */
+    suspend fun getPendingRewardEvents(): String
+
+    suspend fun setPendingRewardEvents(value: String)
+
+    /** Word Detective: last chosen language ("en" / "ta") and progress / Discovery Album (JSON). On-device only. */
+    suspend fun getWordDetectiveProgress(): String
+
+    suspend fun setWordDetectiveProgress(value: String)
+
+    /** Abacus Speed Maths: progress, records, daily challenges, settings and a paused level (JSON). On-device only. */
+    suspend fun getAbacusProgress(): String
+
+    suspend fun setAbacusProgress(value: String)
+
+    /** Explore → Activities: tutorial progress, creations, badges and parent settings (JSON). On-device only. */
+    suspend fun getActivitiesData(): String
+
+    suspend fun setActivitiesData(value: String)
+
+    /** "Do You Know?": per-profile daily assignment, history, reviews, queue and cached content (JSON). On-device only. */
+    suspend fun getDiscoveryData(): String
+
+    suspend fun setDiscoveryData(value: String)
+
+    /**
+     * General Knowledge → World quiz: best score per continent ([com.tamixa.world.WorldQuizProgress.encode]); empty when
+     * none. On-device only. The defaults keep nothing, so a platform that has not added storage yet (iOS) still works.
+     */
+    suspend fun getWorldQuizProgress(): String = ""
+
+    suspend fun setWorldQuizProgress(value: String) {}
+
+    /**
+     * Notes tab: the child's typed notes and whiteboard drawings ([com.tamixa.notes.NotesData.encode]); empty when none.
+     * On-device only. The defaults keep nothing, so a platform that has not added storage yet (iOS) still works.
+     */
+    suspend fun getNotesData(): String = ""
+
+    suspend fun setNotesData(value: String) {}
 }

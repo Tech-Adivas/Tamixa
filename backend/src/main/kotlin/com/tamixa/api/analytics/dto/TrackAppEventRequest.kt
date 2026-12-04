@@ -8,11 +8,12 @@ import jakarta.validation.constraints.Size
 data class TrackAppEventRequest(
     @field:NotBlank
     @field:Pattern(
-        regexp = "screen_view|search|favorite_add|favorite_remove|library_hub|crisis_help_open",
+        regexp = "screen_view|search|favorite_add|favorite_remove|library_hub|crisis_help_open|daily_content",
         message = "eventType must be a supported app event"
     )
     val eventType: String,
 
+    /** For daily_content: "<action>:<CATEGORY>[:<lang>]", e.g. "opened:THIRUKKURAL", "audio:PROVERB:ta". */
     @field:Size(max = 64)
     val screenName: String? = null,
 

@@ -125,6 +125,34 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         }
     }
 
+    override suspend fun getVoiceAnswersEnabled(): Boolean =
+        context.dataStore.data.first()[VOICE_ANSWERS_ENABLED_KEY] ?: false
+
+    override suspend fun setVoiceAnswersEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[VOICE_ANSWERS_ENABLED_KEY] = enabled
+        }
+    }
+
+    override suspend fun getThemeMode(): String =
+        context.dataStore.data.first()[THEME_MODE_KEY]?.trim().orEmpty()
+
+    override suspend fun setThemeMode(key: String) {
+        context.dataStore.edit { prefs ->
+            prefs[THEME_MODE_KEY] = key
+        }
+    }
+
+    override suspend fun getStoryAgeBand(): String =
+        context.dataStore.data.first()[STORY_AGE_BAND_KEY]?.trim().orEmpty()
+
+    override suspend fun setStoryAgeBand(key: String) {
+        context.dataStore.edit { prefs ->
+            val t = key.trim()
+            if (t.isEmpty()) prefs.remove(STORY_AGE_BAND_KEY) else prefs[STORY_AGE_BAND_KEY] = t
+        }
+    }
+
     override suspend fun getApiBaseUrlOverride(): String =
         context.dataStore.data.first()[API_BASE_URL_OVERRIDE_KEY]?.trim().orEmpty()
 
@@ -143,6 +171,26 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
             val t = value.trim()
             if (t.isEmpty()) prefs.remove(SUBSCRIPTION_WEB_URL_OVERRIDE_KEY)
             else prefs[SUBSCRIPTION_WEB_URL_OVERRIDE_KEY] = t
+        }
+    }
+
+    override suspend fun getPendingProfileUpdate(): String =
+        context.dataStore.data.first()[PENDING_PROFILE_UPDATE_KEY]?.trim().orEmpty()
+
+    override suspend fun setPendingProfileUpdate(json: String) {
+        context.dataStore.edit { prefs ->
+            val t = json.trim()
+            if (t.isEmpty()) prefs.remove(PENDING_PROFILE_UPDATE_KEY) else prefs[PENDING_PROFILE_UPDATE_KEY] = t
+        }
+    }
+
+    override suspend fun getPendingVoiceDeletes(): String =
+        context.dataStore.data.first()[PENDING_VOICE_DELETES_KEY]?.trim().orEmpty()
+
+    override suspend fun setPendingVoiceDeletes(value: String) {
+        context.dataStore.edit { prefs ->
+            val t = value.trim()
+            if (t.isEmpty()) prefs.remove(PENDING_VOICE_DELETES_KEY) else prefs[PENDING_VOICE_DELETES_KEY] = t
         }
     }
 
@@ -169,9 +217,108 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         }
     }
 
+    override suspend fun getTangramProgress(): String =
+        context.dataStore.data.first()[TANGRAM_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setTangramProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[TANGRAM_PROGRESS_KEY] = value }
+    }
+
+    override suspend fun getMemoryMatchProgress(): String =
+        context.dataStore.data.first()[MEMORY_MATCH_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setMemoryMatchProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[MEMORY_MATCH_PROGRESS_KEY] = value }
+    }
+
+    override suspend fun getVowelMatchingProgress(): String =
+        context.dataStore.data.first()[VOWEL_MATCHING_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setVowelMatchingProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[VOWEL_MATCHING_PROGRESS_KEY] = value }
+    }
+
+    override suspend fun getTracingProgress(): String =
+        context.dataStore.data.first()[TRACING_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setTracingProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[TRACING_PROGRESS_KEY] = value }
+    }
+
+    override suspend fun getRhymeCatcherProgress(): String =
+        context.dataStore.data.first()[RHYME_CATCHER_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setRhymeCatcherProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[RHYME_CATCHER_PROGRESS_KEY] = value }
+    }
+
+    override suspend fun getPendingRewardEvents(): String =
+        context.dataStore.data.first()[PENDING_REWARD_EVENTS_KEY].orEmpty()
+
+    override suspend fun setPendingRewardEvents(value: String) {
+        context.dataStore.edit { prefs -> prefs[PENDING_REWARD_EVENTS_KEY] = value }
+    }
+
+    override suspend fun getWordDetectiveProgress(): String =
+        context.dataStore.data.first()[WORD_DETECTIVE_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setWordDetectiveProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[WORD_DETECTIVE_PROGRESS_KEY] = value }
+    }
+
+    override suspend fun getAbacusProgress(): String =
+        context.dataStore.data.first()[ABACUS_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setAbacusProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[ABACUS_PROGRESS_KEY] = value }
+    }
+
+    override suspend fun getActivitiesData(): String =
+        context.dataStore.data.first()[ACTIVITIES_DATA_KEY].orEmpty()
+
+    override suspend fun setActivitiesData(value: String) {
+        context.dataStore.edit { prefs -> prefs[ACTIVITIES_DATA_KEY] = value }
+    }
+
+    override suspend fun getDiscoveryData(): String =
+        context.dataStore.data.first()[DISCOVERY_DATA_KEY].orEmpty()
+
+    override suspend fun setDiscoveryData(value: String) {
+        context.dataStore.edit { prefs -> prefs[DISCOVERY_DATA_KEY] = value }
+    }
+
+    override suspend fun getWorldQuizProgress(): String =
+        context.dataStore.data.first()[WORLD_QUIZ_PROGRESS_KEY].orEmpty()
+
+    override suspend fun setWorldQuizProgress(value: String) {
+        context.dataStore.edit { prefs -> prefs[WORLD_QUIZ_PROGRESS_KEY] = value }
+    }
+
+    override suspend fun getNotesData(): String =
+        context.dataStore.data.first()[NOTES_DATA_KEY].orEmpty()
+
+    override suspend fun setNotesData(value: String) {
+        context.dataStore.edit { prefs -> prefs[NOTES_DATA_KEY] = value }
+    }
+
     companion object {
+        private val NOTES_DATA_KEY = stringPreferencesKey("notes_data")
+        private val WORLD_QUIZ_PROGRESS_KEY = stringPreferencesKey("world_quiz_progress")
+        private val DISCOVERY_DATA_KEY = stringPreferencesKey("do_you_know_data")
+        private val ACTIVITIES_DATA_KEY = stringPreferencesKey("activities_data")
+        private val ABACUS_PROGRESS_KEY = stringPreferencesKey("abacus_progress")
+        private val TANGRAM_PROGRESS_KEY = stringPreferencesKey("tangram_progress")
+        private val MEMORY_MATCH_PROGRESS_KEY = stringPreferencesKey("memory_match_progress")
+        private val VOWEL_MATCHING_PROGRESS_KEY = stringPreferencesKey("vowel_matching_progress")
+        private val TRACING_PROGRESS_KEY = stringPreferencesKey("tracing_progress")
+        private val RHYME_CATCHER_PROGRESS_KEY = stringPreferencesKey("rhyme_catcher_progress")
+        private val PENDING_REWARD_EVENTS_KEY = stringPreferencesKey("pending_reward_events")
+        private val WORD_DETECTIVE_PROGRESS_KEY = stringPreferencesKey("word_detective_progress")
         private val USE_SYSTEM_THEME_KEY = booleanPreferencesKey("use_system_theme")
         private val DARK_MODE_KEY = booleanPreferencesKey("dark_mode")
+        private val VOICE_ANSWERS_ENABLED_KEY = booleanPreferencesKey("voice_answers_enabled")
+        private val STORY_AGE_BAND_KEY = stringPreferencesKey("story_age_band")
+        private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
         private val LANGUAGE_CODE_KEY = stringPreferencesKey("language_code")
         private val HAS_COMPLETED_LANGUAGE_SELECTION_KEY = booleanPreferencesKey("has_completed_language_selection")
         private val PREFERRED_VOICE_PROFILE_KEY = stringPreferencesKey("preferred_voice_profile")
@@ -183,6 +330,8 @@ class DataStorePreferences(private val context: Context) : PreferencesPort {
         private val STORY_ART_PERSONALIZATION_OPT_IN_KEY = booleanPreferencesKey("story_art_personalization_opt_in")
         private val API_BASE_URL_OVERRIDE_KEY = stringPreferencesKey("api_base_url_override")
         private val SUBSCRIPTION_WEB_URL_OVERRIDE_KEY = stringPreferencesKey("subscription_web_url_override")
+        private val PENDING_PROFILE_UPDATE_KEY = stringPreferencesKey("pending_profile_update")
+        private val PENDING_VOICE_DELETES_KEY = stringPreferencesKey("pending_voice_deletes")
         private val LIFE_SKILL_PREFERRED_CHILD_ID_KEY = stringPreferencesKey("life_skill_preferred_child_id")
         private val CRISIS_SAFETY_VAULT_KEY = stringPreferencesKey("crisis_safety_vault_text")
     }

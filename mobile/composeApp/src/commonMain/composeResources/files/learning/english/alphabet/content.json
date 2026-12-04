@@ -1,0 +1,1099 @@
+{
+  "id": "class1_english_alphabet",
+  "grade": 1,
+  "subject": "english",
+  "title": "Alphabet Learning",
+  "subtitle": "Letters and Pictures",
+  "note": "One page per letter A-Z: uppercase + lowercase, up to five picture words (X and Z have fewer; X only has X-words, no 'box/fox' since the first letter is highlighted). letterName is the letter NAME (A = /eɪ/); phonics is the common SOUND at the start of the example words (A = /æ/ as in Apple) and is never mixed with the name. Audio comes in Phase 2 (no audio files yet). Pictures are original; ant.webp reuses the Tamil எறும்பு picture.",
+  "imageStyle": "High-quality 3D rendered children's educational illustration, like a still from a modern animated film: soft, realistic materials and textures, gentle depth and soft shadows; attractive but not overly cartoonish; bright, natural colours. Exactly one clearly recognizable subject, centred, filling about 70 percent of the frame. Full-bleed square image: a plain soft light-cream background that fills the whole canvas edge to edge, with a gentle shadow under the subject. No frame, no border, no rounded card or app-icon shape, no black edges. Soft, consistent studio lighting from the upper left. Absolutely no text, letters, numbers, labels, logos or watermarks anywhere in the image.",
+  "letters": [
+    {
+      "upper": "A",
+      "lower": "a",
+      "key": "a",
+      "title": "Let's learn 'A'",
+      "letterName": "/eɪ/",
+      "phonics": {
+        "sound": "/æ/",
+        "example": "Apple"
+      },
+      "words": [
+        {
+          "word": "Apple",
+          "image": "images/a/apple.webp",
+          "initialSound": "/æ/",
+          "prompt": "One shiny red apple with a short brown stem and one small green leaf"
+        },
+        {
+          "word": "Ant",
+          "image": "images/a/ant.webp",
+          "initialSound": "/æ/",
+          "prompt": "(reused from Tamil எறும்பு) One friendly red-brown ant standing, side view"
+        },
+        {
+          "word": "Axe",
+          "image": "images/a/axe.webp",
+          "initialSound": "/æ/",
+          "prompt": "A small woodcutter axe with a smooth wooden handle and a dull grey metal head, resting flat on a short tree log, no person"
+        },
+        {
+          "word": "Alligator",
+          "image": "images/a/alligator.webp",
+          "initialSound": "/æ/",
+          "prompt": "One friendly-looking green alligator lying on the ground, mouth closed, gentle smiling expression, full body side view"
+        },
+        {
+          "word": "Ambulance",
+          "image": "images/a/ambulance.webp",
+          "initialSound": "/æ/",
+          "prompt": "One white ambulance van with a red stripe and a blue light on the roof, three-quarter front view, no symbols or lettering"
+        }
+      ]
+    },
+    {
+      "upper": "B",
+      "lower": "b",
+      "key": "b",
+      "title": "Let's learn 'B'",
+      "letterName": "/biː/",
+      "phonics": {
+        "sound": "/b/",
+        "example": "Ball"
+      },
+      "words": [
+        {
+          "word": "Ball",
+          "image": "images/b/ball.webp",
+          "initialSound": "/b/",
+          "prompt": "One bright red and yellow rubber play ball"
+        },
+        {
+          "word": "Banana",
+          "image": "images/b/banana.webp",
+          "initialSound": "/b/",
+          "prompt": "One ripe yellow banana, slightly curved"
+        },
+        {
+          "word": "Bus",
+          "image": "images/b/bus.webp",
+          "initialSound": "/b/",
+          "prompt": "One yellow school bus, three-quarter front view, no lettering or numbers"
+        },
+        {
+          "word": "Butterfly",
+          "image": "images/b/butterfly.webp",
+          "initialSound": "/b/",
+          "prompt": "One colourful butterfly with open orange and blue wings, seen from above"
+        },
+        {
+          "word": "Boat",
+          "image": "images/b/boat.webp",
+          "initialSound": "/b/",
+          "prompt": "One small wooden rowing boat with two oars, on a little patch of calm blue water"
+        }
+      ]
+    },
+    {
+      "upper": "C",
+      "lower": "c",
+      "key": "c",
+      "title": "Let's learn 'C'",
+      "letterName": "/siː/",
+      "phonics": {
+        "sound": "/k/",
+        "example": "Cat"
+      },
+      "words": [
+        {
+          "word": "Cat",
+          "image": "images/c/cat.webp",
+          "initialSound": "/k/",
+          "prompt": "One friendly orange tabby cat sitting, full body, facing forward"
+        },
+        {
+          "word": "Cake",
+          "image": "images/c/cake.webp",
+          "initialSound": "/k/",
+          "prompt": "One round birthday cake with white icing, strawberries on top and three unlit candles"
+        },
+        {
+          "word": "Car",
+          "image": "images/c/car.webp",
+          "initialSound": "/k/",
+          "prompt": "One small shiny red car, three-quarter front view, no number plate text"
+        },
+        {
+          "word": "Cow",
+          "image": "images/c/cow.webp",
+          "initialSound": "/k/",
+          "prompt": "One gentle white Indian cow with short curved horns, standing, full body side view"
+        },
+        {
+          "word": "Cup",
+          "image": "images/c/cup.webp",
+          "initialSound": "/k/",
+          "prompt": "One blue ceramic cup with a handle on a matching saucer"
+        }
+      ]
+    },
+    {
+      "upper": "D",
+      "lower": "d",
+      "key": "d",
+      "title": "Let's learn 'D'",
+      "letterName": "/diː/",
+      "phonics": {
+        "sound": "/d/",
+        "example": "Dog"
+      },
+      "words": [
+        {
+          "word": "Dog",
+          "image": "images/d/dog.webp",
+          "initialSound": "/d/",
+          "prompt": "One friendly light-brown puppy dog sitting, full body, tongue slightly out"
+        },
+        {
+          "word": "Duck",
+          "image": "images/d/duck.webp",
+          "initialSound": "/d/",
+          "prompt": "One white duck with an orange beak and orange feet, standing, side view"
+        },
+        {
+          "word": "Drum",
+          "image": "images/d/drum.webp",
+          "initialSound": "/d/",
+          "prompt": "One small red and gold toy drum with two wooden drumsticks resting on top"
+        },
+        {
+          "word": "Doll",
+          "image": "images/d/doll.webp",
+          "initialSound": "/d/",
+          "prompt": "One cloth rag doll with brown woollen hair and a simple green dress, sitting"
+        },
+        {
+          "word": "Door",
+          "image": "images/d/door.webp",
+          "initialSound": "/d/",
+          "prompt": "One closed wooden front door with a round brass knob, in a simple door frame, no wall around it"
+        }
+      ]
+    },
+    {
+      "upper": "E",
+      "lower": "e",
+      "key": "e",
+      "title": "Let's learn 'E'",
+      "letterName": "/iː/",
+      "phonics": {
+        "sound": "/ɛ/",
+        "example": "Egg"
+      },
+      "words": [
+        {
+          "word": "Egg",
+          "image": "images/e/egg.webp",
+          "initialSound": "/ɛ/",
+          "prompt": "One whole white hen's egg standing upright"
+        },
+        {
+          "word": "Elephant",
+          "image": "images/e/elephant.webp",
+          "initialSound": "/ɛ/",
+          "prompt": "One friendly grey Indian elephant, full body side view, trunk gently curled"
+        },
+        {
+          "word": "Envelope",
+          "image": "images/e/envelope.webp",
+          "initialSound": "/ɛ/",
+          "prompt": "One closed plain white paper envelope with a red wax seal, no writing, no stamp text"
+        },
+        {
+          "word": "Elbow",
+          "image": "images/e/elbow.webp",
+          "initialSound": "/ɛ/",
+          "prompt": "A child's bent arm showing the elbow clearly, side view, from shoulder to hand, wearing a short-sleeved yellow shirt"
+        },
+        {
+          "word": "Engine",
+          "image": "images/e/engine.webp",
+          "initialSound": "/ɛ/",
+          "prompt": "One old-fashioned red and black toy steam train engine, side view, no carriages, no lettering"
+        }
+      ]
+    },
+    {
+      "upper": "F",
+      "lower": "f",
+      "key": "f",
+      "title": "Let's learn 'F'",
+      "letterName": "/ɛf/",
+      "phonics": {
+        "sound": "/f/",
+        "example": "Fish"
+      },
+      "words": [
+        {
+          "word": "Fish",
+          "image": "images/f/fish.webp",
+          "initialSound": "/f/",
+          "prompt": "One bright orange fish with fins spread, side view"
+        },
+        {
+          "word": "Flower",
+          "image": "images/f/flower.webp",
+          "initialSound": "/f/",
+          "prompt": "One pink flower with a yellow centre on a green stem with two leaves"
+        },
+        {
+          "word": "Frog",
+          "image": "images/f/frog.webp",
+          "initialSound": "/f/",
+          "prompt": "One cheerful green frog sitting, front view"
+        },
+        {
+          "word": "Fan",
+          "image": "images/f/fan.webp",
+          "initialSound": "/f/",
+          "prompt": "One white electric table fan, front view"
+        },
+        {
+          "word": "Fork",
+          "image": "images/f/fork.webp",
+          "initialSound": "/f/",
+          "prompt": "One shiny silver dinner fork lying diagonally"
+        }
+      ]
+    },
+    {
+      "upper": "G",
+      "lower": "g",
+      "key": "g",
+      "title": "Let's learn 'G'",
+      "letterName": "/dʒiː/",
+      "phonics": {
+        "sound": "/g/",
+        "example": "Goat"
+      },
+      "words": [
+        {
+          "word": "Goat",
+          "image": "images/g/goat.webp",
+          "initialSound": "/g/",
+          "prompt": "One white goat with small horns standing, full body side view"
+        },
+        {
+          "word": "Grapes",
+          "image": "images/g/grapes.webp",
+          "initialSound": "/g/",
+          "prompt": "One bunch of green grapes with a small leaf on the stem"
+        },
+        {
+          "word": "Gift",
+          "image": "images/g/gift.webp",
+          "initialSound": "/g/",
+          "prompt": "One gift box wrapped in blue paper with a red ribbon and bow, no tag text"
+        },
+        {
+          "word": "Guitar",
+          "image": "images/g/guitar.webp",
+          "initialSound": "/g/",
+          "prompt": "One wooden acoustic guitar standing upright, front view"
+        },
+        {
+          "word": "Gate",
+          "image": "images/g/gate.webp",
+          "initialSound": "/g/",
+          "prompt": "One closed green iron garden gate with simple bars, no wall around it"
+        }
+      ]
+    },
+    {
+      "upper": "H",
+      "lower": "h",
+      "key": "h",
+      "title": "Let's learn 'H'",
+      "letterName": "/eɪtʃ/",
+      "phonics": {
+        "sound": "/h/",
+        "example": "Hat"
+      },
+      "words": [
+        {
+          "word": "Hat",
+          "image": "images/h/hat.webp",
+          "initialSound": "/h/",
+          "prompt": "One straw sun hat with a red band"
+        },
+        {
+          "word": "House",
+          "image": "images/h/house.webp",
+          "initialSound": "/h/",
+          "prompt": "One small cosy house with a red roof, a door and two windows, with a little green lawn in front"
+        },
+        {
+          "word": "Horse",
+          "image": "images/h/horse.webp",
+          "initialSound": "/h/",
+          "prompt": "One brown horse standing, full body side view, dark mane"
+        },
+        {
+          "word": "Hen",
+          "image": "images/h/hen.webp",
+          "initialSound": "/h/",
+          "prompt": "One brown hen with a red comb standing, side view"
+        },
+        {
+          "word": "Honey",
+          "image": "images/h/honey.webp",
+          "initialSound": "/h/",
+          "prompt": "One glass jar of golden honey with a wooden honey dipper resting against it, no label text"
+        }
+      ]
+    },
+    {
+      "upper": "I",
+      "lower": "i",
+      "key": "i",
+      "title": "Let's learn 'I'",
+      "letterName": "/aɪ/",
+      "phonics": {
+        "sound": "/ɪ/",
+        "example": "Igloo"
+      },
+      "words": [
+        {
+          "word": "Igloo",
+          "image": "images/i/igloo.webp",
+          "initialSound": "/ɪ/",
+          "prompt": "One white igloo made of snow blocks with a round dark entrance, on a little patch of snow"
+        },
+        {
+          "word": "Ink",
+          "image": "images/i/ink.webp",
+          "initialSound": "/ɪ/",
+          "prompt": "One small glass bottle of dark blue ink with a cork beside it and a small blue ink drop, no label text"
+        },
+        {
+          "word": "Insect",
+          "image": "images/i/insect.webp",
+          "initialSound": "/ɪ/",
+          "prompt": "One shiny green beetle insect with six legs, seen from above"
+        },
+        {
+          "word": "Iguana",
+          "image": "images/i/iguana.webp",
+          "initialSound": "/ɪ/",
+          "prompt": "One friendly green iguana lying on a branch, full body side view"
+        },
+        {
+          "word": "Infant",
+          "image": "images/i/infant.webp",
+          "initialSound": "/ɪ/",
+          "prompt": "One smiling baby in a soft yellow romper, sitting"
+        }
+      ]
+    },
+    {
+      "upper": "J",
+      "lower": "j",
+      "key": "j",
+      "title": "Let's learn 'J'",
+      "letterName": "/dʒeɪ/",
+      "phonics": {
+        "sound": "/dʒ/",
+        "example": "Jug"
+      },
+      "words": [
+        {
+          "word": "Jug",
+          "image": "images/j/jug.webp",
+          "initialSound": "/dʒ/",
+          "prompt": "One clay water jug with a handle and spout"
+        },
+        {
+          "word": "Jam",
+          "image": "images/j/jam.webp",
+          "initialSound": "/dʒ/",
+          "prompt": "One glass jar of red strawberry jam with a checked cloth lid, no label text"
+        },
+        {
+          "word": "Jeep",
+          "image": "images/j/jeep.webp",
+          "initialSound": "/dʒ/",
+          "prompt": "One green open-top jeep, three-quarter front view, no lettering or number plate text"
+        },
+        {
+          "word": "Juice",
+          "image": "images/j/juice.webp",
+          "initialSound": "/dʒ/",
+          "prompt": "One tall glass of orange juice with a striped straw and an orange slice on the rim"
+        },
+        {
+          "word": "Jacket",
+          "image": "images/j/jacket.webp",
+          "initialSound": "/dʒ/",
+          "prompt": "One child's red zip-up jacket with a hood, laid flat, front view"
+        }
+      ]
+    },
+    {
+      "upper": "K",
+      "lower": "k",
+      "key": "k",
+      "title": "Let's learn 'K'",
+      "letterName": "/keɪ/",
+      "phonics": {
+        "sound": "/k/",
+        "example": "Kite"
+      },
+      "words": [
+        {
+          "word": "Kite",
+          "image": "images/k/kite.webp",
+          "initialSound": "/k/",
+          "prompt": "One diamond-shaped colourful kite with a ribbon tail, flying"
+        },
+        {
+          "word": "King",
+          "image": "images/k/king.webp",
+          "initialSound": "/k/",
+          "prompt": "One friendly cartoon-like king with a golden crown and a red robe, full body, smiling"
+        },
+        {
+          "word": "Key",
+          "image": "images/k/key.webp",
+          "initialSound": "/k/",
+          "prompt": "One old-fashioned golden key lying diagonally"
+        },
+        {
+          "word": "Kangaroo",
+          "image": "images/k/kangaroo.webp",
+          "initialSound": "/k/",
+          "prompt": "One brown kangaroo standing upright, full body side view"
+        },
+        {
+          "word": "Kettle",
+          "image": "images/k/kettle.webp",
+          "initialSound": "/k/",
+          "prompt": "One shiny steel tea kettle with a black handle, side view"
+        }
+      ]
+    },
+    {
+      "upper": "L",
+      "lower": "l",
+      "key": "l",
+      "title": "Let's learn 'L'",
+      "letterName": "/ɛl/",
+      "phonics": {
+        "sound": "/l/",
+        "example": "Lion"
+      },
+      "words": [
+        {
+          "word": "Lion",
+          "image": "images/l/lion.webp",
+          "initialSound": "/l/",
+          "prompt": "A gentle young lion with a soft golden mane sitting calmly on a patch of grass, full body, friendly face, mouth closed"
+        },
+        {
+          "word": "Lamp",
+          "image": "images/l/lamp.webp",
+          "initialSound": "/l/",
+          "prompt": "One traditional brass oil lamp (deepam) with a small lit flame"
+        },
+        {
+          "word": "Leaf",
+          "image": "images/l/leaf.webp",
+          "initialSound": "/l/",
+          "prompt": "One bright green leaf with clear veins, lying flat"
+        },
+        {
+          "word": "Lemon",
+          "image": "images/l/lemon.webp",
+          "initialSound": "/l/",
+          "prompt": "One whole yellow lemon with a small green leaf"
+        },
+        {
+          "word": "Ladder",
+          "image": "images/l/ladder.webp",
+          "initialSound": "/l/",
+          "prompt": "One wooden ladder standing upright, slightly angled"
+        }
+      ]
+    },
+    {
+      "upper": "M",
+      "lower": "m",
+      "key": "m",
+      "title": "Let's learn 'M'",
+      "letterName": "/ɛm/",
+      "phonics": {
+        "sound": "/m/",
+        "example": "Mango"
+      },
+      "words": [
+        {
+          "word": "Mango",
+          "image": "images/m/mango.webp",
+          "initialSound": "/m/",
+          "prompt": "One ripe yellow-orange mango with a small green leaf on the stem"
+        },
+        {
+          "word": "Monkey",
+          "image": "images/m/monkey.webp",
+          "initialSound": "/m/",
+          "prompt": "One friendly brown monkey sitting, full body, facing forward"
+        },
+        {
+          "word": "Moon",
+          "image": "images/m/moon.webp",
+          "initialSound": "/m/",
+          "prompt": "One glowing pale yellow crescent moon, on its own"
+        },
+        {
+          "word": "Milk",
+          "image": "images/m/milk.webp",
+          "initialSound": "/m/",
+          "prompt": "One glass of white milk, full to near the top"
+        },
+        {
+          "word": "Mouse",
+          "image": "images/m/mouse.webp",
+          "initialSound": "/m/",
+          "prompt": "One small grey mouse with pink ears sitting, side view, long tail"
+        }
+      ]
+    },
+    {
+      "upper": "N",
+      "lower": "n",
+      "key": "n",
+      "title": "Let's learn 'N'",
+      "letterName": "/ɛn/",
+      "phonics": {
+        "sound": "/n/",
+        "example": "Nest"
+      },
+      "words": [
+        {
+          "word": "Nest",
+          "image": "images/n/nest.webp",
+          "initialSound": "/n/",
+          "prompt": "One round bird's nest made of twigs with three small blue eggs inside"
+        },
+        {
+          "word": "Nut",
+          "image": "images/n/nut.webp",
+          "initialSound": "/n/",
+          "prompt": "One whole walnut in its shell next to one cracked half"
+        },
+        {
+          "word": "Net",
+          "image": "images/n/net.webp",
+          "initialSound": "/n/",
+          "prompt": "One small fishing net with a wooden handle"
+        },
+        {
+          "word": "Nose",
+          "image": "images/n/nose.webp",
+          "initialSound": "/n/",
+          "prompt": "A smiling child's face close-up from the side, the nose clearly in the centre of the picture"
+        },
+        {
+          "word": "Necklace",
+          "image": "images/n/necklace.webp",
+          "initialSound": "/n/",
+          "prompt": "One necklace of round white pearls laid in a loop"
+        }
+      ]
+    },
+    {
+      "upper": "O",
+      "lower": "o",
+      "key": "o",
+      "title": "Let's learn 'O'",
+      "letterName": "/oʊ/",
+      "phonics": {
+        "sound": "/ɒ/",
+        "example": "Octopus"
+      },
+      "words": [
+        {
+          "word": "Octopus",
+          "image": "images/o/octopus.webp",
+          "initialSound": "/ɒ/",
+          "prompt": "One friendly purple octopus with curling tentacles, front view"
+        },
+        {
+          "word": "Orange",
+          "image": "images/o/orange.webp",
+          "initialSound": "/ɒ/",
+          "prompt": "One whole round orange fruit with a small green leaf"
+        },
+        {
+          "word": "Ox",
+          "image": "images/o/ox.webp",
+          "initialSound": "/ɒ/",
+          "prompt": "One strong brown ox with curved horns standing, full body side view"
+        },
+        {
+          "word": "Otter",
+          "image": "images/o/otter.webp",
+          "initialSound": "/ɒ/",
+          "prompt": "One brown otter floating on its back holding a small pebble"
+        },
+        {
+          "word": "Ostrich",
+          "image": "images/o/ostrich.webp",
+          "initialSound": "/ɒ/",
+          "prompt": "One ostrich standing, full body side view, long neck and legs"
+        }
+      ]
+    },
+    {
+      "upper": "P",
+      "lower": "p",
+      "key": "p",
+      "title": "Let's learn 'P'",
+      "letterName": "/piː/",
+      "phonics": {
+        "sound": "/p/",
+        "example": "Parrot"
+      },
+      "words": [
+        {
+          "word": "Parrot",
+          "image": "images/p/parrot.webp",
+          "initialSound": "/p/",
+          "prompt": "One green parrot with a red beak perched on a short branch"
+        },
+        {
+          "word": "Peacock",
+          "image": "images/p/peacock.webp",
+          "initialSound": "/p/",
+          "prompt": "One peacock with its colourful tail feathers fully spread, front view"
+        },
+        {
+          "word": "Pen",
+          "image": "images/p/pen.webp",
+          "initialSound": "/p/",
+          "prompt": "One blue ball-point pen with its cap on, lying diagonally"
+        },
+        {
+          "word": "Pineapple",
+          "image": "images/p/pineapple.webp",
+          "initialSound": "/p/",
+          "prompt": "One whole pineapple with green spiky leaves on top"
+        },
+        {
+          "word": "Pumpkin",
+          "image": "images/p/pumpkin.webp",
+          "initialSound": "/p/",
+          "prompt": "One round orange pumpkin with a short stem"
+        }
+      ]
+    },
+    {
+      "upper": "Q",
+      "lower": "q",
+      "key": "q",
+      "title": "Let's learn 'Q'",
+      "letterName": "/kjuː/",
+      "phonics": {
+        "sound": "/kw/",
+        "example": "Queen"
+      },
+      "words": [
+        {
+          "word": "Queen",
+          "image": "images/q/queen.webp",
+          "initialSound": "/kw/",
+          "prompt": "One friendly queen with a small golden crown and a purple gown, full body, smiling"
+        },
+        {
+          "word": "Quilt",
+          "image": "images/q/quilt.webp",
+          "initialSound": "/kw/",
+          "prompt": "One folded colourful patchwork quilt"
+        },
+        {
+          "word": "Quail",
+          "image": "images/q/quail.webp",
+          "initialSound": "/kw/",
+          "prompt": "One small brown speckled quail bird standing, side view"
+        },
+        {
+          "word": "Quill",
+          "image": "images/q/quill.webp",
+          "initialSound": "/kw/",
+          "prompt": "One white feather quill pen standing in a small ink pot, no text"
+        },
+        {
+          "word": "Quiver",
+          "image": "images/q/quiver.webp",
+          "initialSound": "/kw/",
+          "prompt": "One brown leather quiver holding a few arrows with red feathers"
+        }
+      ]
+    },
+    {
+      "upper": "R",
+      "lower": "r",
+      "key": "r",
+      "title": "Let's learn 'R'",
+      "letterName": "/ɑːr/",
+      "phonics": {
+        "sound": "/r/",
+        "example": "Rabbit"
+      },
+      "words": [
+        {
+          "word": "Rabbit",
+          "image": "images/r/rabbit.webp",
+          "initialSound": "/r/",
+          "prompt": "One white rabbit with long ears sitting, side view"
+        },
+        {
+          "word": "Rose",
+          "image": "images/r/rose.webp",
+          "initialSound": "/r/",
+          "prompt": "One red rose on a green stem with two leaves"
+        },
+        {
+          "word": "Rainbow",
+          "image": "images/r/rainbow.webp",
+          "initialSound": "/r/",
+          "prompt": "One bright rainbow arch with small white clouds at each end"
+        },
+        {
+          "word": "Ring",
+          "image": "images/r/ring.webp",
+          "initialSound": "/r/",
+          "prompt": "One shiny golden ring with a small red stone"
+        },
+        {
+          "word": "Robot",
+          "image": "images/r/robot.webp",
+          "initialSound": "/r/",
+          "prompt": "One friendly silver toy robot standing, front view, round eyes"
+        }
+      ]
+    },
+    {
+      "upper": "S",
+      "lower": "s",
+      "key": "s",
+      "title": "Let's learn 'S'",
+      "letterName": "/ɛs/",
+      "phonics": {
+        "sound": "/s/",
+        "example": "Sun"
+      },
+      "words": [
+        {
+          "word": "Sun",
+          "image": "images/s/sun.webp",
+          "initialSound": "/s/",
+          "prompt": "One bright smiling yellow sun with short rays"
+        },
+        {
+          "word": "Star",
+          "image": "images/s/star.webp",
+          "initialSound": "/s/",
+          "prompt": "One shiny golden five-pointed star"
+        },
+        {
+          "word": "Snake",
+          "image": "images/s/snake.webp",
+          "initialSound": "/s/",
+          "prompt": "One friendly green snake coiled on the ground, head raised, mouth closed"
+        },
+        {
+          "word": "Sock",
+          "image": "images/s/sock.webp",
+          "initialSound": "/s/",
+          "prompt": "One striped red and white sock"
+        },
+        {
+          "word": "Spoon",
+          "image": "images/s/spoon.webp",
+          "initialSound": "/s/",
+          "prompt": "One shiny silver spoon lying diagonally"
+        }
+      ]
+    },
+    {
+      "upper": "T",
+      "lower": "t",
+      "key": "t",
+      "title": "Let's learn 'T'",
+      "letterName": "/tiː/",
+      "phonics": {
+        "sound": "/t/",
+        "example": "Tiger"
+      },
+      "words": [
+        {
+          "word": "Tiger",
+          "image": "images/t/tiger.webp",
+          "initialSound": "/t/",
+          "prompt": "One friendly orange tiger with black stripes standing, full body side view"
+        },
+        {
+          "word": "Tree",
+          "image": "images/t/tree.webp",
+          "initialSound": "/t/",
+          "prompt": "One leafy green tree with a brown trunk, on a little patch of grass"
+        },
+        {
+          "word": "Train",
+          "image": "images/t/train.webp",
+          "initialSound": "/t/",
+          "prompt": "One short blue passenger train with two coaches, side view, no lettering"
+        },
+        {
+          "word": "Tomato",
+          "image": "images/t/tomato.webp",
+          "initialSound": "/t/",
+          "prompt": "One ripe red tomato with a green stem"
+        },
+        {
+          "word": "Tortoise",
+          "image": "images/t/tortoise.webp",
+          "initialSound": "/t/",
+          "prompt": "One tortoise with a brown patterned shell walking, side view"
+        }
+      ]
+    },
+    {
+      "upper": "U",
+      "lower": "u",
+      "key": "u",
+      "title": "Let's learn 'U'",
+      "letterName": "/juː/",
+      "phonics": {
+        "sound": "/ʌ/",
+        "example": "Umbrella"
+      },
+      "words": [
+        {
+          "word": "Umbrella",
+          "image": "images/u/umbrella.webp",
+          "initialSound": "/ʌ/",
+          "prompt": "One open red umbrella with a curved handle"
+        },
+        {
+          "word": "Umpire",
+          "image": "images/u/umpire.webp",
+          "initialSound": "/ʌ/",
+          "prompt": "One cricket umpire in a white coat and white hat, standing, one finger raised, full body"
+        },
+        {
+          "word": "Uncle",
+          "image": "images/u/uncle.webp",
+          "initialSound": "/ʌ/",
+          "prompt": "One smiling middle-aged Indian man in a light blue shirt, waving, upper body"
+        },
+        {
+          "word": "Unicorn",
+          "image": "images/u/unicorn.webp",
+          "initialSound": "/juː/",
+          "prompt": "One white unicorn with a golden horn and a pastel mane, standing, full body side view"
+        },
+        {
+          "word": "Uniform",
+          "image": "images/u/uniform.webp",
+          "initialSound": "/juː/",
+          "prompt": "One school uniform (white shirt and navy blue shorts with a navy tie) laid flat, no badge text"
+        }
+      ]
+    },
+    {
+      "upper": "V",
+      "lower": "v",
+      "key": "v",
+      "title": "Let's learn 'V'",
+      "letterName": "/viː/",
+      "phonics": {
+        "sound": "/v/",
+        "example": "Van"
+      },
+      "words": [
+        {
+          "word": "Van",
+          "image": "images/v/van.webp",
+          "initialSound": "/v/",
+          "prompt": "One small white delivery van, three-quarter front view, no lettering or number plate text"
+        },
+        {
+          "word": "Violin",
+          "image": "images/v/violin.webp",
+          "initialSound": "/v/",
+          "prompt": "One wooden violin with its bow lying beside it"
+        },
+        {
+          "word": "Vase",
+          "image": "images/v/vase.webp",
+          "initialSound": "/v/",
+          "prompt": "One blue ceramic vase holding three yellow flowers"
+        },
+        {
+          "word": "Vegetables",
+          "image": "images/v/vegetables.webp",
+          "initialSound": "/v/",
+          "prompt": "A small group of fresh vegetables: one carrot, one tomato, one green capsicum and one brinjal"
+        },
+        {
+          "word": "Volcano",
+          "image": "images/v/volcano.webp",
+          "initialSound": "/v/",
+          "prompt": "One small volcano mountain with gentle orange lava and a soft grey smoke cloud, child-friendly"
+        }
+      ]
+    },
+    {
+      "upper": "W",
+      "lower": "w",
+      "key": "w",
+      "title": "Let's learn 'W'",
+      "letterName": "/ˈdʌbəl.juː/",
+      "phonics": {
+        "sound": "/w/",
+        "example": "Watch"
+      },
+      "words": [
+        {
+          "word": "Watch",
+          "image": "images/w/watch.webp",
+          "initialSound": "/w/",
+          "prompt": "One wristwatch with a brown strap and a round white face with simple hands and tick marks, no numbers"
+        },
+        {
+          "word": "Watermelon",
+          "image": "images/w/watermelon.webp",
+          "initialSound": "/w/",
+          "prompt": "One large slice of watermelon with red flesh, green rind and black seeds"
+        },
+        {
+          "word": "Whale",
+          "image": "images/w/whale.webp",
+          "initialSound": "/w/",
+          "prompt": "One friendly blue whale swimming, side view, small water spout"
+        },
+        {
+          "word": "Wheel",
+          "image": "images/w/wheel.webp",
+          "initialSound": "/w/",
+          "prompt": "One wooden cart wheel with spokes, standing upright"
+        },
+        {
+          "word": "Windmill",
+          "image": "images/w/windmill.webp",
+          "initialSound": "/w/",
+          "prompt": "One traditional windmill with four sails, on a little patch of grass"
+        }
+      ]
+    },
+    {
+      "upper": "X",
+      "lower": "x",
+      "key": "x",
+      "title": "Let's learn 'X'",
+      "letterName": "/ɛks/",
+      "phonics": {
+        "sound": "/ks/",
+        "example": "Xylophone"
+      },
+      "words": [
+        {
+          "word": "Xylophone",
+          "image": "images/x/xylophone.webp",
+          "initialSound": "/z/",
+          "prompt": "One colourful toy xylophone with rainbow-coloured bars and two small mallets"
+        },
+        {
+          "word": "X-ray",
+          "image": "images/x/x_ray.webp",
+          "initialSound": "/ɛks/",
+          "prompt": "One X-ray film of a child's hand showing the white bones on a dark blue background, held on a light box"
+        }
+      ]
+    },
+    {
+      "upper": "Y",
+      "lower": "y",
+      "key": "y",
+      "title": "Let's learn 'Y'",
+      "letterName": "/waɪ/",
+      "phonics": {
+        "sound": "/j/",
+        "example": "Yak"
+      },
+      "words": [
+        {
+          "word": "Yak",
+          "image": "images/y/yak.webp",
+          "initialSound": "/j/",
+          "prompt": "One shaggy brown and white yak with curved horns standing, full body side view"
+        },
+        {
+          "word": "Yo-yo",
+          "image": "images/y/yo_yo.webp",
+          "initialSound": "/j/",
+          "prompt": "One red toy yo-yo hanging from its string"
+        },
+        {
+          "word": "Yacht",
+          "image": "images/y/yacht.webp",
+          "initialSound": "/j/",
+          "prompt": "One white sailing yacht with a tall white sail, on a little patch of calm blue water"
+        },
+        {
+          "word": "Yarn",
+          "image": "images/y/yarn.webp",
+          "initialSound": "/j/",
+          "prompt": "One ball of soft pink yarn with two knitting needles stuck in it"
+        },
+        {
+          "word": "Yogurt",
+          "image": "images/y/yogurt.webp",
+          "initialSound": "/j/",
+          "prompt": "One small clay pot of white yogurt (curd) with a wooden spoon"
+        }
+      ]
+    },
+    {
+      "upper": "Z",
+      "lower": "z",
+      "key": "z",
+      "title": "Let's learn 'Z'",
+      "letterName": "/zɛd/",
+      "phonics": {
+        "sound": "/z/",
+        "example": "Zebra"
+      },
+      "words": [
+        {
+          "word": "Zebra",
+          "image": "images/z/zebra.webp",
+          "initialSound": "/z/",
+          "prompt": "One zebra with black and white stripes standing, full body side view"
+        },
+        {
+          "word": "Zip",
+          "image": "images/z/zip.webp",
+          "initialSound": "/z/",
+          "prompt": "One close-up of a metal zip on blue cloth, half open"
+        },
+        {
+          "word": "Zoo",
+          "image": "images/z/zoo.webp",
+          "initialSound": "/z/",
+          "prompt": "An open zoo entrance gate with a giraffe and an elephant visible behind it, no signs or lettering"
+        }
+      ]
+    }
+  ]
+}

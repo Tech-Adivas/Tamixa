@@ -1,0 +1,117 @@
+"""
+Builds the Thirukkural seed migration from two independent open datasets, cross-checked couplet by couplet.
+
+Sources (download the files listed below into two folders, then run this script):
+  A  tk120404/thirukkural (Apache-2.0)        https://github.com/tk120404/thirukkural
+     files: thirukkural.json, detail.json
+  B  nramc/thirukkural-api (MIT)              https://github.com/nramc/thirukkural-api
+     files: public/data/canonical/kurals.ta.json, public/data/chapters.json, public/data/sections.json
+
+Only the original couplets (public domain, c. 2,000 years old) and chapter / section / iyal names are imported.
+The datasets' modern commentaries and translations are separate copyrighted works and are NOT imported.
+
+A couplet is VERIFIED only when both sources have exactly the same text after Unicode NFC and whitespace
+normalisation. Every other couplet is stored as NEEDS_REVIEW with both source versions and no published text;
+an admin picks one of the two versions (the text itself is never typed or edited).
+
+Usage:
+  python -I scripts/thirukkural/build_seed.py <folder A> <folder B> <output .sql>
+"""
+import json
+import re
+import sys
+import unicodedata
+
+EXPECTED_KURALS = 1330
+EXPECTED_CHAPTERS = 133
+SECTIONS = [(1, 380), (381, 1080), (1081, 1330)]
+
+
+def norm(s: str) -> str:
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFC", s)).strip()
+
+
+def tamil_letters(s: str) -> str:
+    return re.sub(r"[^஀-௿]", "", norm(s))
+
+
+def sql(s):
+    if s is None:
+        return "NULL"
+    return "'" + s.replace("'", "''") + "'"
+
+
+def main(folder_a: str, folder_b: str, out_path: str) -> None:
+    a_kurals = json.load(open(f"{folder_a}/thirukkural.json", encoding="utf-8"))["kural"]
+    a_detail = json.load(open(f"{folder_a}/detail.json", encoding="utf-8"))
+    b_kurals = json.load(open(f"{folder_b}/kurals.ta.json", encoding="utf-8"))["items"]
+    b_chapters = json.load(open(f"{folder_b}/chapters.json", encoding="utf-8"))["chapters"]
+    b_sections = json.load(open(f"{folder_b}/sections.json", encoding="utf-8"))["sections"]
+
+    a = {k["Number"]: [norm(k["Line1"]), norm(k["Line2"])] for k in a_kurals}
+    b = {k["number"]: [norm(x) for x in k["lines"]] for k in b_kurals}
+    b_chapter_of = {k["number"]: k["chapterId"] for k in b_kurals}
+    assert sorted(a) == sorted(b) == list(range(1, EXPECTED_KURALS + 1)), "both sources must have kurals 1..1330"
+    assert all(len(v) == 2 for v in b.values()), "every couplet has two lines"
+
+    # Chapters: 133 of exactly 10 kurals, numbered in order; both sources must agree on every chapter's range.
+    assert len(b_chapters) == EXPECTED_CHAPTERS
+    chapters = {}
+    for c in b_chapters:
+        assert c["lastKural"] - c["firstKural"] == 9 and c["firstKural"] == (c["id"] - 1) * 10 + 1, c
+        chapters[c["id"]] = c
+    for n in range(1, EXPECTED_KURALS + 1):
+        assert b_chapter_of[n] == (n - 1) // 10 + 1, f"kural {n} chapter mismatch in source B"
+
+    # Iyal (chapter group) and section from source A, with ranges checked against source B.
+    iyal_of_chapter = {}
+    for sec in a_detail[0]["section"]["detail"]:
+        lo, hi = SECTIONS[sec["number"] - 1]
+        bsec = next(s for s in b_sections if s["id"] == sec["number"])
+        assert (bsec["firstKural"], bsec["lastKural"]) == (lo, hi), "section ranges disagree"
+        for group in sec["chapterGroup"]["detail"]:
+            for ch in group["chapters"]["detail"]:
+                assert (ch["start"], ch["end"]) == (chapters[ch["number"]]["firstKural"], chapters[ch["number"]]["lastKural"]), ch
+                iyal_of_chapter[ch["number"]] = (group["name"], group["translation"])
+    assert len(iyal_of_chapter) == EXPECTED_CHAPTERS
+
+    rows, verified, review = [], 0, 0
+    for n in range(1, EXPECTED_KURALS + 1):
+        ch = chapters[(n - 1) // 10 + 1]
+        sec = next(s for s in b_sections if s["firstKural"] <= n <= s["lastKural"])
+        iyal_ta, iyal_en = iyal_of_chapter[ch["id"]]
+        if a[n] == b[n]:
+            status, line1, line2, note = "VERIFIED", a[n][0], a[n][1], "Identical in both sources"
+            verified += 1
+        else:
+            same_letters = [tamil_letters(x) for x in a[n]] == [tamil_letters(x) for x in b[n]]
+            note = "Sources differ in word spacing or punctuation only" if same_letters else "Sources differ in letters"
+            status, line1, line2 = "NEEDS_REVIEW", None, None
+            review += 1
+        rows.append(
+            f"({n}, {ch['id']}, {sql(norm(ch['names']['ta']))}, {sql(ch['names']['en'])}, "
+            f"{sec['id']}, {sql(norm(sec['names']['ta']))}, {sql(sec['names']['en'])}, {sql(norm(iyal_ta))}, {sql(iyal_en)}, "
+            f"{sql(line1)}, {sql(line2)}, {sql(a[n][0])}, {sql(a[n][1])}, {sql(b[n][0])}, {sql(b[n][1])}, "
+            f"'{status}', {sql(note)})"
+        )
+
+    header = f"""-- Thirukkural: all 1,330 original couplets, cross-checked between two independent open datasets.
+-- Generated by scripts/thirukkural/build_seed.py — do not edit by hand.
+--   Source A: tk120404/thirukkural (Apache-2.0)   Source B: nramc/thirukkural-api (MIT)
+-- Only the original couplets (public domain) and chapter / section / iyal names are imported; commentaries and
+-- translations in those datasets are separate copyrighted works and are not included.
+-- VERIFIED ({verified}): identical text in both sources. NEEDS_REVIEW ({review}): the sources disagree; both versions are
+-- kept and an admin chooses one before that kural can be shown.
+"""
+    cols = ("INSERT INTO thirukkural (number, chapter_number, chapter_name_ta, chapter_name_en, section_number, "
+            "section_name_ta, section_name_en, iyal_name_ta, iyal_name_en, line1, line2, source_a_line1, source_a_line2, "
+            "source_b_line1, source_b_line2, verification_status, verification_note) VALUES\n")
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(header + "\n" + cols + ",\n".join(rows) + "\nON CONFLICT (number) DO NOTHING;\n")
+    print(f"kurals={len(rows)} verified={verified} needs_review={review} -> {out_path}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    main(sys.argv[1], sys.argv[2], sys.argv[3])

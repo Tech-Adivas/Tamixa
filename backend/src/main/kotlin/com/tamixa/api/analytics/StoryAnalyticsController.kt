@@ -33,6 +33,9 @@ class StoryAnalyticsController(
         } else if (request.hubKey != null) {
             return ResponseEntity.badRequest().build()
         }
+        if (request.eventType == "daily_content" && !DAILY_EVENT.matches(request.screenName.orEmpty())) {
+            return ResponseEntity.badRequest().build()
+        }
         if (request.eventType == "crisis_help_open") {
             val allowed = setOf("lib_sim", "settings", "player", "unknown")
             val entry = request.screenName?.trim().orEmpty()
@@ -70,3 +73,6 @@ class StoryAnalyticsController(
         return parentJpaRepository.findByEmail(email)?.id
     }
 }
+
+/** Daily Discovery engagement event: action, category and optional language only (no free text, no PII). */
+private val DAILY_EVENT = Regex("(opened|hint|answer_correct|answer_wrong|revealed|completed|audio|favorite|unfavorite|language|age_band):[A-Z_]{4,20}(:[a-z0-9-]{2,5})?")

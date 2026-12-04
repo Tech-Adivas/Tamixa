@@ -1,10 +1,13 @@
 /**
- * Tamixa splash — premium kids app intro.
- * One hero (star), depth, soft motion, clear sequence. ~3.2s.
+ * Tamixa splash, about 3.2 seconds: the Tamixa logo (the app icon) fades in and settles in the middle, then TAMIXA
+ * comes into focus letter by letter under it, then "Listen · Learn · Shine". Under reduced motion everything is
+ * shown still. Styles: tamixaSplash.css.
  */
 import { useEffect, useState } from "react";
+import "./tamixaSplash.css";
 
 const SPLASH_DURATION_MS = 3200;
+const LETTERS = "TAMIXA".split("");
 
 export function TamixaSplash({ onDone }: { onDone: () => void }) {
   const [visible, setVisible] = useState(true);
@@ -21,53 +24,30 @@ export function TamixaSplash({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="tamixa-splash"
+      className="tx-splash"
       role="img"
       aria-label="Tamixa – Listen, Learn, Shine"
     >
-      {/* Layered background: gradient + soft center glow */}
-      <div className="tamixa-splash__bg" />
-      <div className="tamixa-splash__glow" />
+      <div className="tx-splash__glow" aria-hidden />
 
-      {/* Floating particles — slow drift for depth */}
-      <div className="tamixa-splash__particle tamixa-splash__particle--1" />
-      <div className="tamixa-splash__particle tamixa-splash__particle--2" />
-      <div className="tamixa-splash__particle tamixa-splash__particle--3" />
-      <div className="tamixa-splash__particle tamixa-splash__particle--4" />
-      <div className="tamixa-splash__particle tamixa-splash__particle--5" />
-      <div className="tamixa-splash__particle tamixa-splash__particle--6" />
-      <div className="tamixa-splash__particle tamixa-splash__particle--7" />
-      <div className="tamixa-splash__particle tamixa-splash__particle--8" />
+      <img
+        src="/tamixa-app-icon.png"
+        alt=""
+        className="tx-splash__logo"
+        draggable={false}
+        aria-hidden
+      />
 
-      {/* Hero: app icon */}
-      <div className="tamixa-splash__hero">
-        <img
-          src="/tamixa-app-icon.png"
-          alt="Tamixa"
-          className="tamixa-splash__logo-img"
-        />
-      </div>
+      <p className="tx-splash__name" aria-hidden>
+        {LETTERS.map((ch, i) => (
+          <span key={i} style={{ "--i": i } as React.CSSProperties}>
+            {ch}
+          </span>
+        ))}
+      </p>
 
-      {/* Sparkles around logo */}
-      <div className="tamixa-splash__sparkle tamixa-splash__sparkle--1" />
-      <div className="tamixa-splash__sparkle tamixa-splash__sparkle--2" />
-      <div className="tamixa-splash__sparkle tamixa-splash__sparkle--3" />
-      <div className="tamixa-splash__sparkle tamixa-splash__sparkle--4" />
-      <div className="tamixa-splash__sparkle tamixa-splash__sparkle--5" />
-      <div className="tamixa-splash__sparkle tamixa-splash__sparkle--6" />
-      <div className="tamixa-splash__sparkle tamixa-splash__sparkle--7" />
-      <div className="tamixa-splash__sparkle tamixa-splash__sparkle--8" />
-
-      {/* Soft ring that expands when hero lands */}
-      <div className="tamixa-splash__ring" aria-hidden />
-
-      {/* Tagline: each word animated */}
-      <p className="tamixa-splash__tagline" aria-hidden>
-        <span className="tamixa-splash__tagline-word">Listen</span>
-        <span className="tamixa-splash__tagline-dot"> · </span>
-        <span className="tamixa-splash__tagline-word">Learn</span>
-        <span className="tamixa-splash__tagline-dot"> · </span>
-        <span className="tamixa-splash__tagline-word">Shine</span>
+      <p className="tx-splash__tagline" aria-hidden>
+        Listen <span>·</span> Learn <span>·</span> Shine
       </p>
     </div>
   );

@@ -2,7 +2,6 @@ package com.tamixa.ui.screen
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -15,6 +14,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tamixa.network.ReadingStreakDto
 import com.tamixa.ui.components.AppScreenBackground
+import com.tamixa.ui.components.ThemedChip
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.components.TamixaScreenTopBar
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.theme.*
@@ -42,7 +43,7 @@ fun StreakScreen(
             AppScreenBackground(showStars = true, showClouds = true, animateStars = false)
             when {
                 loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = TamixaColors.goldAccent)
+                    CircularProgressIndicator(color = TamixaTheme.colors.textOnBackground)
                 }
                 error != null -> Column(
                     Modifier.fillMaxSize().padding(TamixaDesignTokens.screenPadding),
@@ -52,11 +53,11 @@ fun StreakScreen(
                     Text(
                         error,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TamixaColors.cream.copy(alpha = 0.92f),
+                        color = TamixaTheme.colors.textOnBackground,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(16.dp))
-                    TextButton(onClick = onRetry) { Text(Strings.retry(), color = TamixaColors.goldAccent) }
+                    TextButton(onClick = onRetry) { Text(Strings.retry(), color = TamixaTheme.colors.link) }
                 }
                 streak != null -> Column(
                     modifier = Modifier
@@ -67,12 +68,7 @@ fun StreakScreen(
                     verticalArrangement = Arrangement.spacedBy(TamixaDesignTokens.cardSpacing)
                 ) {
                     // Current streak hero card
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                        colors = TamixaCardColors.surface(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -81,43 +77,28 @@ fun StreakScreen(
                             Icon(
                                 imageVector = Icons.Default.LocalFireDepartment,
                                 contentDescription = Strings.readingStreakTitle(),
-                                tint = if (streak.isActive) TamixaColors.goldAccent else MaterialTheme.colorScheme.outline,
+                                tint = if (streak.isActive) TamixaTheme.colors.textHighlight else TamixaTheme.colors.textSecondary.copy(alpha = 0.5f),
                                 modifier = Modifier.size(56.dp)
                             )
                             Text(
                                 text = "${streak.currentStreak}",
                                 style = MaterialTheme.typography.displayMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = TamixaContentColors.cardPrimary()
+                                color = TamixaTheme.colors.textPrimary
                             )
                             Text(
                                 text = Strings.streakLengthSubtitle(streak.currentStreak),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = TamixaContentColors.cardSecondary()
+                                color = TamixaTheme.colors.textSecondary
                             )
                             if (streak.isActive) {
-                                Surface(
-                                    shape = RoundedCornerShape(50),
-                                    color = TamixaColors.goldAccent.copy(alpha = 0.15f)
-                                ) {
-                                    Text(
-                                        text = Strings.streakStatusActive(),
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = TamixaColors.goldAccent
-                                    )
-                                }
+                                ThemedChip(text = Strings.streakStatusActive(), selected = true)
                             }
                         }
                     }
 
                     // Longest streak
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                        colors = TamixaCardColors.surface(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(TamixaDesignTokens.cardContentPadding),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -126,24 +107,19 @@ fun StreakScreen(
                             Text(
                                 text = Strings.streakBestLabel(),
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = TamixaContentColors.cardSecondary()
+                                color = TamixaTheme.colors.textSecondary
                             )
                             Text(
                                 text = Strings.streakBestDays(streak.longestStreak),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = TamixaContentColors.cardPrimary()
+                                color = TamixaTheme.colors.textPrimary
                             )
                         }
                     }
 
                     streak.lastReadAt?.let { lastRead ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                            colors = TamixaCardColors.surface(),
-                            elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
-                        ) {
+                        Box(modifier = Modifier.fillMaxWidth().themedCard()) {
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(TamixaDesignTokens.cardContentPadding),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -152,12 +128,12 @@ fun StreakScreen(
                                 Text(
                                     text = Strings.streakLastReadLabel(),
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = TamixaContentColors.cardSecondary()
+                                    color = TamixaTheme.colors.textSecondary
                                 )
                                 Text(
                                     text = lastRead.take(10), // date portion only
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TamixaContentColors.cardPrimary()
+                                    color = TamixaTheme.colors.textPrimary
                                 )
                             }
                         }
@@ -167,7 +143,7 @@ fun StreakScreen(
                     Text(
                         Strings.streakNoDataYet(),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = TamixaColors.cream.copy(alpha = 0.88f),
+                        color = TamixaTheme.colors.textOnBackgroundSoft,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(TamixaDesignTokens.screenPadding),
                     )

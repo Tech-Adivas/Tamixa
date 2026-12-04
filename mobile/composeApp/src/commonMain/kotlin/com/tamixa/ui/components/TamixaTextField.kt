@@ -10,11 +10,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.tamixa.ui.theme.TamixaColors
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
 
 /**
  * Tamixa-styled text field with consistent styling and validation states.
@@ -37,6 +36,7 @@ fun TamixaTextField(
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null
 ) {
+    val c = TamixaTheme.colors
     Column(modifier = modifier) {
         OutlinedTextField(
             value = value,
@@ -60,33 +60,36 @@ fun TamixaTextField(
             shape = androidx.compose.foundation.shape.RoundedCornerShape(TamixaDesignTokens.inputRadius),
             colors = OutlinedTextFieldDefaults.colors(
                 // Focused state
-                focusedBorderColor = TamixaColors.deepTeal,
-                focusedLabelColor = TamixaColors.deepTeal,
-                focusedTextColor = TamixaColors.onInputSurface,
-                
+                focusedBorderColor = c.brand,
+                focusedLabelColor = c.brand,
+                focusedTextColor = c.inputText,
+                cursorColor = c.inputText,
+
                 // Unfocused state
-                unfocusedBorderColor = TamixaColors.onInputSurface.copy(alpha = 0.38f),
-                unfocusedLabelColor = TamixaColors.onInputSurface.copy(alpha = 0.60f),
-                unfocusedTextColor = TamixaColors.onInputSurface,
-                
+                unfocusedBorderColor = c.inputBorder,
+                unfocusedLabelColor = c.inputLabel,
+                unfocusedTextColor = c.inputText,
+                focusedPlaceholderColor = c.inputLabel,
+                unfocusedPlaceholderColor = c.inputLabel,
+
                 // Error state
                 errorBorderColor = MaterialTheme.colorScheme.error,
                 errorLabelColor = MaterialTheme.colorScheme.error,
-                errorTextColor = TamixaColors.onInputSurface,
-                
+                errorTextColor = c.inputText,
+
                 // Disabled state
-                disabledBorderColor = TamixaColors.onInputSurface.copy(alpha = 0.12f),
-                disabledLabelColor = TamixaColors.onInputSurface.copy(alpha = 0.38f),
-                disabledTextColor = TamixaColors.onInputSurface.copy(alpha = 0.38f),
-                
+                disabledBorderColor = c.inputBorder.copy(alpha = 0.4f),
+                disabledLabelColor = c.inputLabel.copy(alpha = 0.6f),
+                disabledTextColor = c.inputText.copy(alpha = 0.45f),
+
                 // Container
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
-                errorContainerColor = Color.White,
-                disabledContainerColor = TamixaColors.cream.copy(alpha = 0.12f)
+                focusedContainerColor = c.inputFill,
+                unfocusedContainerColor = c.inputFill,
+                errorContainerColor = c.inputFill,
+                disabledContainerColor = c.inputFill.copy(alpha = 0.6f)
             )
         )
-        
+
         // Error message
         if (error != null) {
             Text(

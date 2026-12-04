@@ -3,12 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useParams, usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
-import { api, getApiBaseUrl, reconcileAdminAuthCookie, refreshTokensIfNeeded } from "@/lib/api";
+import { api, reconcileAdminAuthCookie, refreshTokensIfNeeded } from "@/lib/api";
 import type { CreateLibraryStoryRequest, LibraryStorySummary } from "@/types/api";
 import {
   STORY_CATEGORIES,
-  AGE_GROUPS,
+  ageGroupOptions,
   MIN_WORD_COUNT,
   EMOTION_MODES,
 } from "@/types/api";
@@ -39,14 +38,13 @@ import {
 } from "@/lib/library-story-workflow";
 import { parseJsonStoryContent, resolveLibraryStoryEditorBody } from "@/lib/utils";
 import { lintInteractiveGraphJson } from "@/lib/interactive-graph-lint";
-import { outlineInteractiveGraphJson } from "@/lib/interactive-graph-outline";
 import {
   DIGITAL_SAFETY_INTERACTIVE_GRAPH_TEMPLATE,
   DIGITAL_SAFETY_SIMULATOR_POST_MISSION,
   DIGITAL_SAFETY_SIMULATOR_THEME,
   getDefaultDecisionJournalUrl,
 } from "@/lib/edu-simulator-template";
-import { SIMULATOR_THEME_PREFIX, validateInteractiveStoryCategory } from "@/lib/story-interactive-conventions";
+import { validateInteractiveStoryCategory } from "@/lib/story-interactive-conventions";
 import { validateInteractiveSegmentUrls } from "@/lib/interactive-segment-audio-url";
 import {
   ADMIN_LIBRARY_PIPELINE_POLL_FIRST_MS,
@@ -69,7 +67,7 @@ import {
   type LibraryTranslationTabFields,
 } from "@/lib/library-story-admin-constants";
 import {
-  parseInteractiveSegments,
+  mergeSegmentImageUrls,
   segmentStudioActivityMessage,
   type SegmentStudioActivity,
 } from "@/lib/library-story-segment-studio";
@@ -79,7 +77,6 @@ import {
   ImagePlus,
   Sparkles,
   RefreshCw,
-  ExternalLink,
   Braces,
   LayoutTemplate,
   FileText,
@@ -87,27 +84,31 @@ import {
   GitBranch,
 } from "lucide-react";
 import { InteractiveGraphSchemaHint } from "@/components/interactive-graph-schema-hint";
+import { CharacterStoryEditor } from "@/components/character-story-editor";
+import { PlayTheStoryEditor } from "@/components/play-the-story-editor";
+import { isPlayTheStoryGraph } from "@/lib/play-the-story";
+import { CHARACTER_FEATURES_ENABLED, companionSpokenSegmentIds, parseGraph, readCompanion, storySceneIds } from "@/lib/interactive-characters";
 import { cn, interactiveGraphJsonRoughlyEqual } from "@/lib/utils";
 import {
   StoryWorkflowStepper,
   StoryWorkflowStepFooter,
   EDIT_LIBRARY_STORY_WORKFLOW_STEPS,
 } from "@/components/story-workflow-stepper";
-import { StoryReviewStepPanel, StoryNarrationStepPanel } from "@/components/story-workflow-contextual-panels";
-
-function stringifyInteractiveGraphOverlay(raw: unknown): string {
-  if (raw == null) return "";
-  if (typeof raw === "string") return raw;
-  try {
-    return JSON.stringify(raw, null, 2);
-  } catch {
-    return "";
-  }
-}
-
-function isSimulatorTheme(theme: string | null | undefined): boolean {
-  return (theme?.trim() ?? "").startsWith(SIMULATOR_THEME_PREFIX);
-}
+import {
+  countWords,
+  segmentStudioLanguageFor,
+  stringifyInteractiveGraphOverlay,
+  syncSegmentScripts,
+} from "@/features/stories/story-form-helpers";
+import { useInteractiveGraphChecks } from "@/features/stories/use-interactive-graph-checks";
+import { CoverStep } from "@/features/stories/edit-steps/cover-step";
+import {
+  BulkQueueCard,
+  NarrationStepCard,
+  nextStepLabel,
+  ReviewStepCard,
+  SubmitStepCard,
+} from "@/features/stories/edit-steps/workflow-step-cards";
 
 function sourceLangLabel(code: string): string {
   return LIBRARY_SOURCE_LANGUAGE_OPTIONS.find((l) => l.code === code)?.label?.replace(/ \(recommended\)/, "") ?? code;
@@ -268,30 +269,6 @@ function renderInlineFieldDiff(beforeValue: string, afterValue: string) {
 }
 
 /** Resolve cover URL: relative paths get API base (e.g. /api/v1/covers/... → full API URL). */
-function resolveCoverSrc(coverImageUrl: string | null | undefined): string | null {
-  if (!coverImageUrl?.trim()) return null;
-  const u = coverImageUrl.trim();
-  if (u.startsWith("http://") || u.startsWith("https://")) return u;
-  const base = getApiBaseUrl();
-  if (base) return u.startsWith("/") ? `${base}${u}` : `${base}/${u}`;
-  return u.startsWith("/") ? u : null; // SSR: relative path, same-origin
-}
-
-function CoverImageWithFallback({ src }: { src: string }) {
-  const [errored, setErrored] = useState(false);
-  if (errored) return <span className="text-3xl opacity-50">📖</span>;
-  return (
-    <Image
-      src={src}
-      alt="Story cover"
-      fill
-      unoptimized
-      className="object-cover rounded-lg"
-      onError={() => setErrored(true)}
-    />
-  );
-}
-
 const WORKFLOW_STEP_COUNT = EDIT_LIBRARY_STORY_WORKFLOW_STEPS.length;
 
 /** Keys on pipeline-status payload that are not per-language stage strings. */
@@ -330,9 +307,7 @@ export default function EditLibraryStoryPage() {
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<CreateLibraryStoryRequest | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [coverGenerating, setCoverGenerating] = useState(false);
   const [coverCustomPrompt, setCoverCustomPrompt] = useState("");
-  const [coverRefreshKey, setCoverRefreshKey] = useState(0);
   const [coverVideoUrl, setCoverVideoUrl] = useState<string | null>(null);
   const [rephrasing, setRephrasing] = useState(false);
   const [rephraseSuggestion, setRephraseSuggestion] = useState<{
@@ -371,6 +346,7 @@ export default function EditLibraryStoryPage() {
   const [segmentVoiceStatus, setSegmentVoiceStatus] = useState<string | null>(null);
   const [segmentStudioActivity, setSegmentStudioActivity] = useState<SegmentStudioActivity>({ kind: "idle" });
   const segmentStudioBusy = segmentStudioActivity.kind !== "idle";
+  const [questionImagePrompt, setQuestionImagePrompt] = useState("");
   const segmentVoiceAutoLoadedRef = useRef(false);
   /** Per-locale interactive graph text: master key + optional language codes (e.g. hi). Empty string = clear DB overlay. */
   const [interactiveGraphSlots, setInteractiveGraphSlots] = useState<Record<string, string>>({});
@@ -407,53 +383,21 @@ export default function EditLibraryStoryPage() {
   const regenerateBlockedForRole =
     regenerateGate.locked && !regenerateGate.lockApproved && !elevatedAdmin;
 
-  const wordCount = form?.content
-    ? form.content.split(/\s+/).filter((w) => w.trim()).length
-    : 0;
-  const interactiveGraphLint = useMemo(() => {
-    const ig = form?.interactiveGraph?.trim();
-    if (!ig) return { ok: true as const, errors: [] as string[] };
-    return lintInteractiveGraphJson(ig);
-  }, [form?.interactiveGraph]);
-  const interactiveCategoryHint = useMemo(() => {
-    const ig = form?.interactiveGraph?.trim();
-    if (!ig || !interactiveGraphLint.ok) return null;
-    return validateInteractiveStoryCategory(form?.theme, ig);
-  }, [form?.theme, form?.interactiveGraph, interactiveGraphLint.ok]);
-  const interactiveGraphOutline = useMemo(() => {
-    const ig = form?.interactiveGraph?.trim();
-    if (!ig || !interactiveGraphLint.ok) return null;
-    return outlineInteractiveGraphJson(ig);
-  }, [form?.interactiveGraph, interactiveGraphLint.ok]);
-  const simulatorSelected = useMemo(() => isSimulatorTheme(form?.theme), [form?.theme]);
-  const interactiveGraphRequiredError = useMemo(() => {
-    if (!simulatorSelected) return null;
-    if (!form?.interactiveGraph?.trim()) {
-      return 'Simulator stories require "Interactive graph (JSON)".';
-    }
-    return null;
-  }, [simulatorSelected, form?.interactiveGraph]);
-  const interactiveSegmentUrlErrors = useMemo(() => {
-    const ig = form?.interactiveGraph?.trim();
-    if (!ig || !interactiveGraphLint.ok) return [];
-    return validateInteractiveSegmentUrls(ig);
-  }, [form?.interactiveGraph, interactiveGraphLint.ok]);
-  const interactiveSegments = useMemo(
-    () => parseInteractiveSegments(form?.interactiveGraph),
-    [form?.interactiveGraph]
-  );
-  const simulatorSegmentsMissingAudio = useMemo(
-    () => interactiveSegments.filter((s) => !s.audioUrl?.trim()),
-    [interactiveSegments]
-  );
-  const simulatorSubmitBlockedByAudio =
-    simulatorSelected && interactiveSegments.length > 0 && simulatorSegmentsMissingAudio.length > 0;
+  const wordCount = countWords(form?.content);
+  const {
+    lint: interactiveGraphLint,
+    categoryHint: interactiveCategoryHint,
+    outline: interactiveGraphOutline,
+    simulatorSelected,
+    requiredError: interactiveGraphRequiredError,
+    segmentUrlErrors: interactiveSegmentUrlErrors,
+    segments: interactiveSegments,
+    missingAudio: simulatorSegmentsMissingAudio,
+    submitBlockedByAudio: simulatorSubmitBlockedByAudio,
+  } = useInteractiveGraphChecks(form?.interactiveGraph, form?.theme);
   /** TTS / script fill language for the graph being edited (locale-specific overlays use that locale code). */
   const segmentStudioLanguage = useMemo(
-    () =>
-      interactiveGraphEditLocale === INTERACTIVE_GRAPH_MASTER_LOCALE_KEY
-        ? (form?.language ?? DEFAULT_LIBRARY_SOURCE_LANGUAGE).toLowerCase()
-        : interactiveGraphEditLocale.toLowerCase(),
+    () => segmentStudioLanguageFor(interactiveGraphEditLocale, form?.language),
     [form?.language, interactiveGraphEditLocale]
   );
   /** LLM context for graph/script tools: master body, or the translation tab matching Graph locale when non-empty. */
@@ -514,13 +458,7 @@ export default function EditLibraryStoryPage() {
   );
 
   useEffect(() => {
-    setSegmentScripts((prev) => {
-      const next: Record<string, string> = {};
-      for (const seg of interactiveSegments) {
-        next[seg.id] = prev[seg.id]?.trim() ? prev[seg.id] : seg.text;
-      }
-      return next;
-    });
+    setSegmentScripts((prev) => syncSegmentScripts(prev, interactiveSegments));
   }, [interactiveSegments]);
 
   useEffect(() => {
@@ -937,7 +875,7 @@ export default function EditLibraryStoryPage() {
         id,
         form.content,
         true,
-        form.language ?? DEFAULT_LIBRARY_SOURCE_LANGUAGE,
+        activeLangTab,
         regenerateCustomPrompt.trim() || null
       );
       if (result.paraphraseBefore) {
@@ -1082,6 +1020,7 @@ export default function EditLibraryStoryPage() {
     loadStoryContent,
     pollTranslationsAfterRebuild,
     regenerateCustomPrompt,
+    activeLangTab,
   ]);
 
   const applyDigitalSafetyTemplate = () => {
@@ -1110,6 +1049,18 @@ export default function EditLibraryStoryPage() {
       const next = { ...p, [interactiveGraphEditLocale]: tpl };
       if (interactiveGraphEditLocale === INTERACTIVE_GRAPH_MASTER_LOCALE_KEY) {
         next[INTERACTIVE_GRAPH_MASTER_LOCALE_KEY] = tpl;
+      }
+      return next;
+    });
+  };
+
+  /** Sets the graph JSON of the locale being edited (JSON box and Characters editor share this). */
+  const updateInteractiveGraphJson = (v: string) => {
+    setForm((f) => (f ? { ...f, interactiveGraph: v } : f));
+    setInteractiveGraphSlots((p) => {
+      const next = { ...p, [interactiveGraphEditLocale]: v };
+      if (interactiveGraphEditLocale === INTERACTIVE_GRAPH_MASTER_LOCALE_KEY) {
+        next[INTERACTIVE_GRAPH_MASTER_LOCALE_KEY] = v;
       }
       return next;
     });
@@ -1182,17 +1133,41 @@ export default function EditLibraryStoryPage() {
             : "some";
       setSegmentStudioActivity({ kind: "audio", scope: audioScope, segmentIds: selectedIds });
       try {
-        const segments = selectedIds.map((sid) => ({
+        const toInput = (sid: string) => ({
           segmentId: sid,
           text: (segmentScripts[sid] ?? interactiveSegments.find((s) => s.id === sid)?.text ?? "").trim(),
           overwriteExisting: true,
-        }));
-        const result = await api.admin.generateInteractiveSegmentAudio(id, {
-          language: segmentStudioLanguage,
-          voiceProfile: segmentVoiceProfile.trim() || "default",
-          interactiveGraph: form.interactiveGraph?.trim() ?? "",
-          segments,
         });
+        const narratorVoice = segmentVoiceProfile.trim() || "default";
+        // Tamixa's doubts and hints are spoken in her own voice (set on the companion in the Characters editor).
+        const parsedGraph = parseGraph(form.interactiveGraph);
+        const companionVoice = parsedGraph.ok ? readCompanion(parsedGraph.graph)?.voiceProfile.trim() ?? "" : "";
+        const companionIds = new Set(parsedGraph.ok && companionVoice ? companionSpokenSegmentIds(parsedGraph.graph) : []);
+        const batches = [
+          { voiceProfile: narratorVoice, ids: selectedIds.filter((sid) => !companionIds.has(sid)) },
+          { voiceProfile: companionVoice, ids: selectedIds.filter((sid) => companionIds.has(sid)) },
+        ].filter((b) => b.ids.length > 0);
+        let graphForBatch = form.interactiveGraph?.trim() ?? "";
+        const result: Awaited<ReturnType<typeof api.admin.generateInteractiveSegmentAudio>> = {
+          interactiveGraph: graphForBatch,
+          generated: [],
+          skipped: [],
+          failed: [],
+        };
+        for (const batch of batches) {
+          const r = await api.admin.generateInteractiveSegmentAudio(id, {
+            language: segmentStudioLanguage,
+            voiceProfile: batch.voiceProfile,
+            interactiveGraph: graphForBatch,
+            segments: batch.ids.map(toInput),
+          });
+          // The next batch starts from the graph with this batch's audio URLs.
+          graphForBatch = r.interactiveGraph ?? graphForBatch;
+          result.interactiveGraph = graphForBatch;
+          result.generated = [...(result.generated ?? []), ...(r.generated ?? [])];
+          result.skipped = [...(result.skipped ?? []), ...(r.skipped ?? [])];
+          result.failed = [...(result.failed ?? []), ...(r.failed ?? [])];
+        }
         const g = result.interactiveGraph ?? "";
         setForm((f) => (f ? { ...f, interactiveGraph: g || (f.interactiveGraph ?? "") } : f));
         setInteractiveGraphSlots((p) => {
@@ -1239,6 +1214,71 @@ export default function EditLibraryStoryPage() {
       showError,
       showSuccess,
     ]
+  );
+
+  /** Question pictures are saved by the backend straight away; the editor graph only gets the new URLs merged in. */
+  const handleGenerateQuestionImages = useCallback(
+    async (segmentIds?: string[], allScenes = false) => {
+      if (!id || !form) return;
+      // Picture-book mode: every story scene (not explanations, replies or Tamixa's lines) gets its own picture.
+      const sceneIds = allScenes ? storySceneIds(form.interactiveGraph) : [];
+      const selectedIds = (
+        segmentIds ?? (allScenes ? sceneIds : interactiveSegments.filter((s) => s.hasChoices).map((s) => s.id))
+      ).filter(Boolean);
+      if (!selectedIds.length) {
+        showError(
+          allScenes ? "No scenes" : "No questions",
+          allScenes ? "This interactive graph has no scenes with narration." : "This interactive graph has no segments with choices."
+        );
+        return;
+      }
+      setSegmentStudioActivity({ kind: "images", segmentIds: selectedIds });
+      try {
+        // The backend draws at most 12 pictures per request (~20 s each).
+        const chunks: string[][] = [];
+        for (let i = 0; i < selectedIds.length; i += 12) chunks.push(selectedIds.slice(i, i + 12));
+        const result: Awaited<ReturnType<typeof api.admin.generateInteractiveQuestionImages>> = {
+          interactiveGraph: form.interactiveGraph ?? "",
+          generated: [],
+          failed: [],
+        };
+        for (const chunk of chunks) {
+          const r = await api.admin.generateInteractiveQuestionImages(id, {
+            segmentIds: chunk,
+            customPrompt: questionImagePrompt.trim() || null,
+            allScenes,
+          });
+          result.interactiveGraph = r.interactiveGraph;
+          result.generated = [...result.generated, ...(r.generated ?? [])];
+          result.failed = [...result.failed, ...(r.failed ?? [])];
+        }
+        const urls = Object.fromEntries(
+          (result.generated ?? []).filter((g) => g.imageUrl).map((g) => [g.segmentId, g.imageUrl as string])
+        );
+        if (Object.keys(urls).length > 0) {
+          setForm((f) => (f ? { ...f, interactiveGraph: mergeSegmentImageUrls(f.interactiveGraph, urls) } : f));
+          setInteractiveGraphSlots((p) => ({
+            ...p,
+            [interactiveGraphEditLocale]: mergeSegmentImageUrls(p[interactiveGraphEditLocale], urls),
+          }));
+        }
+        const ok = result.generated?.length ?? 0;
+        const failed = result.failed ?? [];
+        if (failed.length > 0) {
+          showError(
+            ok === 0 ? "Question pictures failed" : "Some question pictures failed",
+            `${ok} generated, ${failed.length} failed. ${failed.map((f) => `${f.segmentId}: ${f.message ?? "failed"}`).join(" · ")}`,
+          );
+        } else {
+          showSuccess("Question pictures generated", `${ok} picture(s) saved — no need to Save or resubmit.`);
+        }
+      } catch (e) {
+        showError("Question pictures failed", e instanceof Error ? e.message : "Could not generate question pictures.");
+      } finally {
+        setSegmentStudioActivity({ kind: "idle" });
+      }
+    },
+    [id, form, interactiveSegments, questionImagePrompt, interactiveGraphEditLocale, showError, showSuccess]
   );
 
   const handleFillMissingSegmentScripts = useCallback(async () => {
@@ -1876,6 +1916,25 @@ export default function EditLibraryStoryPage() {
                     <span>{segmentStudioActivityMessage(segmentStudioActivity)}</span>
                   </div>
                 ) : null}
+                {CHARACTER_FEATURES_ENABLED ? (
+                  <CharacterStoryEditor
+                    graphJson={form.interactiveGraph ?? ""}
+                    onChange={updateInteractiveGraphJson}
+                    disabled={segmentStudioBusy}
+                    voiceOptions={segmentVoiceOptions}
+                  />
+                ) : null}
+                {CHARACTER_FEATURES_ENABLED && id && isPlayTheStoryGraph(form.interactiveGraph) ? (
+                  <PlayTheStoryEditor
+                    storyId={id}
+                    graphJson={form.interactiveGraph ?? ""}
+                    onChange={updateInteractiveGraphJson}
+                    disabled={segmentStudioBusy}
+                    language={form.language ?? undefined}
+                    age={typeof form.age === "number" ? form.age : undefined}
+                    notify={(kind, title, message) => (kind === "success" ? showSuccess(title, message ?? "") : showError(title, message ?? ""))}
+                  />
+                ) : null}
                 <div>
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                     <Label htmlFor="interactiveGraph">Interactive graph (JSON)</Label>
@@ -1909,17 +1968,7 @@ export default function EditLibraryStoryPage() {
                   <textarea
                     id="interactiveGraph"
                     value={form.interactiveGraph ?? ""}
-                    onChange={(e) => {
-                      const v = e.target.value || "";
-                      setForm((f) => (f ? { ...f, interactiveGraph: v } : f));
-                      setInteractiveGraphSlots((p) => {
-                        const next = { ...p, [interactiveGraphEditLocale]: v };
-                        if (interactiveGraphEditLocale === INTERACTIVE_GRAPH_MASTER_LOCALE_KEY) {
-                          next[INTERACTIVE_GRAPH_MASTER_LOCALE_KEY] = v;
-                        }
-                        return next;
-                      });
-                    }}
+                    onChange={(e) => updateInteractiveGraphJson(e.target.value || "")}
                     className="mt-1 flex min-h-[240px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm font-mono text-xs"
                     spellCheck={false}
                   />
@@ -2099,6 +2148,104 @@ export default function EditLibraryStoryPage() {
                     )}
                   </div>
                 ) : null}
+                {simulatorSelected && interactiveSegments.some((s) => s.hasChoices) ? (
+                  <div className="rounded-md border border-border/60 bg-background/80 p-3 space-y-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        Question pictures
+                      </p>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => void handleGenerateQuestionImages()}
+                        disabled={segmentStudioBusy || !interactiveGraphLint.ok}
+                      >
+                        {segmentStudioActivity.kind === "images" &&
+                        segmentStudioActivity.segmentIds.length > 1 ? (
+                          <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                        ) : (
+                          <ImagePlus className="h-4 w-4 mr-1.5" />
+                        )}
+                        {segmentStudioActivity.kind === "images" && segmentStudioActivity.segmentIds.length > 1
+                          ? "Generating pictures…"
+                          : "Generate all question pictures"}
+                      </Button>
+                    </div>
+                    {CHARACTER_FEATURES_ENABLED ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-violet-500/30 bg-violet-500/[0.04] p-2">
+                      <p className="text-[11px] text-muted-foreground max-w-md">
+                        <span className="font-semibold text-foreground">Picture-book story:</span> one picture for{" "}
+                        <em>every scene</em> (same characters and style throughout), shown full-screen while that scene
+                        is narrated. About 20 s and one image credit per scene.
+                      </p>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          const n = storySceneIds(form.interactiveGraph).length;
+                          if (window.confirm(`Generate ${n} scene picture(s)? Existing scene pictures are replaced.`)) {
+                            void handleGenerateQuestionImages(undefined, true);
+                          }
+                        }}
+                        disabled={segmentStudioBusy || !interactiveGraphLint.ok}
+                      >
+                        <ImagePlus className="h-4 w-4 mr-1.5" />
+                        Generate pictures for every scene
+                      </Button>
+                    </div>
+                    ) : null}
+                    <p className="text-[11px] text-muted-foreground">
+                      One AI picture per question, shown in the app&apos;s question popup. Saved immediately — no Save or
+                      resubmit needed. About 20 s and one image generation each.
+                    </p>
+                    <textarea
+                      value={questionImagePrompt}
+                      onChange={(e) => setQuestionImagePrompt(e.target.value.slice(0, 2000))}
+                      className="flex min-h-[52px] w-full rounded border border-input bg-background px-2 py-1.5 text-xs"
+                      placeholder="Optional picture instructions, e.g. night sky, keep the girl in a blue dress…"
+                      disabled={segmentStudioBusy}
+                    />
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {interactiveSegments
+                        .filter((s) => s.hasChoices)
+                        .map((seg) => {
+                          const busyHere =
+                            segmentStudioActivity.kind === "images" && segmentStudioActivity.segmentIds.includes(seg.id);
+                          return (
+                            <div key={seg.id} className="rounded border border-border/60 p-2 space-y-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <code className="text-xs">{seg.id}</code>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => void handleGenerateQuestionImages([seg.id])}
+                                  disabled={segmentStudioBusy || !interactiveGraphLint.ok}
+                                >
+                                  {busyHere ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : null}
+                                  {busyHere ? "Generating…" : seg.imageUrl ? "Regenerate" : "Generate"}
+                                </Button>
+                              </div>
+                              {seg.imageUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={seg.imageUrl}
+                                  alt={`Question picture for ${seg.id}`}
+                                  className="aspect-square w-full rounded object-cover bg-muted/30"
+                                />
+                              ) : (
+                                <div className="aspect-square w-full rounded bg-muted/30 flex items-center justify-center text-[11px] text-muted-foreground">
+                                  No picture yet
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                    </div>
+                  </div>
+                ) : null}
                 <div>
                   <Label htmlFor="postStoryMission">Post-episode family mission (plain text)</Label>
                   <textarea
@@ -2179,7 +2326,7 @@ export default function EditLibraryStoryPage() {
                   <Select value={String(form.age)} onValueChange={(v) => setForm((f) => (f ? { ...f, age: parseInt(v, 10) } : f))}>
                     <SelectTrigger className="mt-1 rounded-lg"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {AGE_GROUPS.map((a) => (
+                      {ageGroupOptions(form.age).map((a) => (
                         <SelectItem key={a.value} value={String(a.value)}>{a.label}</SelectItem>
                       ))}
                     </SelectContent>
@@ -2255,7 +2402,7 @@ export default function EditLibraryStoryPage() {
                       <Select value={String(form.age)} onValueChange={(v) => setForm((f) => (f ? { ...f, age: parseInt(v, 10) } : f))}>
                         <SelectTrigger className="mt-1 rounded-lg"><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          {AGE_GROUPS.map((a) => (
+                          {ageGroupOptions(form.age).map((a) => (
                             <SelectItem key={a.value} value={String(a.value)}>{a.label}</SelectItem>
                           ))}
                         </SelectContent>
@@ -2396,192 +2543,40 @@ export default function EditLibraryStoryPage() {
           )}
 
           {workflowStep === 2 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold">Cover</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  After scripts are synced on the previous step, add the poster. AI-generated or paste a URL — same controls as
-                  before, moved here so cover comes <strong>after</strong> language sync.
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <Input
-                  value={form.coverImageUrl ?? ""}
-                  onChange={(e) => setForm((f) => (f ? { ...f, coverImageUrl: e.target.value || null } : f))}
-                  placeholder="URL or generate below"
-                  className="rounded-lg h-9 text-sm"
-                />
-                <div className="space-y-1.5">
-                  <Label htmlFor="cover-custom-prompt-main" className="text-xs font-medium">
-                    Custom cover instructions (optional)
-                  </Label>
-                  <textarea
-                    id="cover-custom-prompt-main"
-                    className="w-full min-h-[88px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                    placeholder="e.g. Warmer evening light; show the river in the background; keep characters younger…"
-                    value={coverCustomPrompt}
-                    onChange={(e) => setCoverCustomPrompt(e.target.value.slice(0, 8000))}
-                    disabled={coverGenerating || !id}
-                    maxLength={8000}
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Standard Tamixa cover template is always applied first; your text is appended. {coverCustomPrompt.length}
-                    /8000 characters.
-                  </p>
-                </div>
-                <div className="flex gap-2 flex-wrap">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={coverGenerating || !id}
-                    onClick={async () => {
-                      if (!id) return;
-                      setCoverGenerating(true);
-                      try {
-                        const hasCover = !!(form.coverImageUrl?.trim() || coverVideoUrl?.trim());
-                        const updated = await api.admin.regenerateLibraryStoryCover(
-                          id,
-                          hasCover,
-                          coverCustomPrompt.trim() || null
-                        );
-                        setForm((f) =>
-                          f ? { ...f, coverImageUrl: updated?.coverImageUrl?.trim() ?? f.coverImageUrl ?? "" } : f
-                        );
-                        setCoverVideoUrl(updated?.coverVideoUrl ?? null);
-                        setCoverRefreshKey(Date.now());
-                        showSuccess("Generate cover", hasCover ? "New cover generated." : "Cover generated.");
-                      } catch (e) {
-                        showError("Failed", e instanceof Error ? e.message : "Generate cover failed");
-                      } finally {
-                        setCoverGenerating(false);
-                      }
-                    }}
-                  >
-                    <ImagePlus className="h-3.5 w-3.5 mr-1" />
-                    {coverGenerating ? "Generating…" : "Generate cover"}
-                  </Button>
-                </div>
-                {(form.coverImageUrl?.trim() || coverVideoUrl) && (
-                  <div className="space-y-2 pt-1">
-                    {coverVideoUrl?.trim() && (
-                      <div className="relative aspect-video max-w-xl rounded-lg border bg-muted/30 overflow-hidden">
-                        {coverVideoUrl.includes(".gif") ? (
-                          <Image
-                            key={coverRefreshKey}
-                            src={`${resolveCoverSrc(coverVideoUrl) ?? coverVideoUrl}?t=${coverRefreshKey}`}
-                            alt="Animated"
-                            fill
-                            unoptimized
-                            className="object-cover"
-                          />
-                        ) : (
-                          <video
-                            key={coverRefreshKey}
-                            src={resolveCoverSrc(coverVideoUrl) ?? coverVideoUrl}
-                            className="w-full h-full object-cover"
-                            controls
-                            loop
-                            muted
-                            playsInline
-                          />
-                        )}
-                      </div>
-                    )}
-                    {form.coverImageUrl?.trim() && (
-                      <div className="relative aspect-video max-w-xl rounded-lg border bg-muted/30 overflow-hidden">
-                        <CoverImageWithFallback
-                          key={coverRefreshKey}
-                          src={`${resolveCoverSrc(form.coverImageUrl) ?? form.coverImageUrl}?t=${coverRefreshKey}`}
-                        />
-                      </div>
-                    )}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+            <CoverStep
+              storyId={id}
+              title={form.title}
+              content={form.content}
+              coverImageUrl={form.coverImageUrl}
+              coverVideoUrl={coverVideoUrl}
+              customPrompt={coverCustomPrompt}
+              onCustomPromptChange={setCoverCustomPrompt}
+              onCoverImageUrlChange={(url) => setForm((f) => (f ? { ...f, coverImageUrl: url } : f))}
+              onCoverGenerated={(updated) => {
+                setForm((f) =>
+                  f ? { ...f, coverImageUrl: updated?.coverImageUrl?.trim() ?? f.coverImageUrl ?? "" } : f
+                );
+                setCoverVideoUrl(updated?.coverVideoUrl ?? null);
+              }}
+            />
           )}
 
-          {workflowStep === 3 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold">Save &amp; submit for review</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  When content, languages, and cover are ready, save a draft or send the story to the review queue. Use the
-                  actions in the right column.
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm text-muted-foreground">
-                <ul className="list-disc space-y-1 pl-5">
-                  <li>
-                    <strong>Save draft</strong> keeps the story in your library without sending it to review.
-                  </li>
-                  <li>
-                    <strong>Submit for review</strong> moves it to <strong>Story for review</strong> for an approver.
-                  </li>
-                  <li>Wait for any running pipeline to finish before submitting (or use Refresh content first).</li>
-                </ul>
-              </CardContent>
-            </Card>
-          )}
+          {workflowStep === 3 && <SubmitStepCard />}
 
           {workflowStep === 4 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold">Story for review</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Review this story here, or use the <strong>Story for review</strong> tab when you are working through many
-                  titles at once.
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {id != null && !Number.isNaN(id) ? (
-                  <StoryReviewStepPanel
-                    storyId={id}
-                    onGoToSubmitStep={() => setWorkflowStep(3)}
-                    onStoryRefresh={() => void loadStoryContent(id)}
-                  />
-                ) : null}
-                <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href="/dashboard/stories/approve">
-                      Open full Review tab <ExternalLink className="h-3.5 w-3.5 ml-1 opacity-70" />
-                    </Link>
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  After approval, use the <strong>Narration</strong> step or the Narration tab → <strong>Generate audio</strong> unless your backend has <code className="text-xs">AUTO_TTS_ON_APPROVE=true</code>.
-                </p>
-              </CardContent>
-            </Card>
+            <ReviewStepCard
+              storyId={id}
+              onGoToStep={() => setWorkflowStep(3)}
+              onStoryRefresh={() => id != null && void loadStoryContent(id)}
+            />
           )}
 
           {workflowStep === 5 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold">Narration (audio)</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Generate or monitor TTS for <strong>this story</strong> below, or open the <strong>Narration</strong> tab for
-                  the full approved queue.
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {id != null && !Number.isNaN(id) ? (
-                  <StoryNarrationStepPanel
-                    storyId={id}
-                    onGoToReviewStep={() => setWorkflowStep(4)}
-                    onStoryRefresh={() => void loadStoryContent(id)}
-                  />
-                ) : null}
-                <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href="/dashboard/stories/to-speech">
-                      Open full Narration tab <ExternalLink className="h-3.5 w-3.5 ml-1 opacity-70" />
-                    </Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <NarrationStepCard
+              storyId={id}
+              onGoToStep={() => setWorkflowStep(4)}
+              onStoryRefresh={() => id != null && void loadStoryContent(id)}
+            />
           )}
         </div>
 
@@ -2811,35 +2806,19 @@ export default function EditLibraryStoryPage() {
           )}
 
           {workflowStep === 4 && (
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">Bulk queue</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button variant="outline" className="w-full" size="sm" asChild>
-                <Link href="/dashboard/stories/approve">
-                  All stories — Review <ExternalLink className="h-3.5 w-3.5 ml-1 opacity-70" />
-                </Link>
-              </Button>
-              <p className="text-xs text-muted-foreground">Use when you are clearing the whole review list, not only this title.</p>
-            </CardContent>
-          </Card>
+            <BulkQueueCard
+              href="/dashboard/stories/approve"
+              label="All stories — Review"
+              note="Use when you are clearing the whole review list, not only this title."
+            />
           )}
 
           {workflowStep === 5 && (
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">Bulk queue</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button variant="outline" className="w-full" size="sm" asChild>
-                <Link href="/dashboard/stories/to-speech">
-                  All stories — Narration <ExternalLink className="h-3.5 w-3.5 ml-1 opacity-70" />
-                </Link>
-              </Button>
-              <p className="text-xs text-muted-foreground">Use when batching audio work across many approved stories.</p>
-            </CardContent>
-          </Card>
+            <BulkQueueCard
+              href="/dashboard/stories/to-speech"
+              label="All stories — Narration"
+              note="Use when batching audio work across many approved stories."
+            />
           )}
         </div>
       </div>
@@ -2850,17 +2829,7 @@ export default function EditLibraryStoryPage() {
         onBack={() => setWorkflowStep(workflowStep - 1)}
         onNext={goNextWorkflowStep}
         disableNext={blockNextStepForPipeline}
-        nextLabel={
-          workflowStep === 0
-            ? "All languages"
-            : workflowStep === 1
-              ? "Cover"
-              : workflowStep === 2
-                ? "Submit"
-                : workflowStep === 3
-                  ? "Review"
-                  : "Next step"
-        }
+        nextLabel={nextStepLabel(workflowStep)}
       />
     </div>
   );

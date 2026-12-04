@@ -35,7 +35,15 @@ class GeminiImageGenerationClient(
     private val g get() = appProperties.llm.gemini
     private val img get() = appProperties.imageGeneration.gemini
 
-    override fun generateImage(prompt: String): ByteArray? {
+    override fun generateImage(prompt: String): ByteArray? = generate(prompt, emptyList())
+
+    /**
+     * Draws [prompt] to match the [references] (e.g. an uploaded picture to turn into a story character), sent as
+     * inline images before the text.
+     */
+    override fun generateStoryScene(prompt: String, references: List<ByteArray>): ByteArray? = generate(prompt, references)
+
+    private fun generate(prompt: String, references: List<ByteArray>): ByteArray? {
         val apiKey = g.apiKey.trim()
         if (apiKey.isEmpty()) {
             log.warn("Gemini cover image skipped: GEMINI_API_KEY is blank")
@@ -61,7 +69,8 @@ class GeminiImageGenerationClient(
             contents = listOf(
                 GeminiImageContent(
                     role = "user",
-                    parts = listOf(GeminiImagePart(text = userPrompt)),
+                    parts = references.map { GeminiImagePart(inlineData = GeminiInlineData(mimeTypeOf(it), Base64.getEncoder().encodeToString(it))) } +
+                        GeminiImagePart(text = userPrompt),
                 ),
             ),
             generationConfig = GeminiImageGenerationConfig(
@@ -146,7 +155,23 @@ class GeminiImageGenerationClient(
         val parts: List<GeminiImagePart>,
     )
 
-    private data class GeminiImagePart(val text: String)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private data class GeminiImagePart(
+        val text: String? = null,
+        @JsonProperty("inlineData") val inlineData: GeminiInlineData? = null,
+    )
+
+    private data class GeminiInlineData(
+        @JsonProperty("mimeType") val mimeType: String,
+        @JsonProperty("data") val data: String,
+    )
+
+    /** PNG, WEBP or (default) JPEG, from the file's first bytes. */
+    private fun mimeTypeOf(bytes: ByteArray): String = when {
+        bytes.size > 8 && bytes[0] == 0x89.toByte() && bytes[1] == 0x50.toByte() -> "image/png"
+        bytes.size > 12 && String(bytes, 8, 4, Charsets.US_ASCII) == "WEBP" -> "image/webp"
+        else -> "image/jpeg"
+    }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private data class GeminiImageGenerationConfig(

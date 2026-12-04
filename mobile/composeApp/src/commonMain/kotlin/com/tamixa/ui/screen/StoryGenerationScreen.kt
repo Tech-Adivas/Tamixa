@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
@@ -43,7 +42,9 @@ import com.tamixa.ui.state.UiState
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.components.TamixaPrimaryButton
 import com.tamixa.ui.components.AppScreenBackground
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.components.themedCard
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.ui.theme.TamixaDesignTokens
 import com.tamixa.ui.theme.TamixaDialogDefaults
 
@@ -51,6 +52,15 @@ private val STORY_THEMES = listOf(
     "Adventure", "Fantasy", "Animals", "Nature", "Space", "Bedtime",
     "History & heroes", "Festivals", "Science & discovery",
 )
+
+/** Longest story idea the backend accepts (GenerateStoryRequest.parentCustomPrompt, @Size(max = 200)). */
+private const val STORY_IDEA_MAX_CHARS = 200
+
+/**
+ * AI story generation is Tamil only on the backend (any other language is rejected with
+ * GENERATION_LANGUAGE_NOT_SUPPORTED), so the request always asks for Tamil whatever the app language is.
+ */
+private const val STORY_GENERATION_LANGUAGE = "ta"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,7 +87,7 @@ fun StoryGenerationScreen(
     var bedtimeMode by remember { mutableStateOf(false) }
     /** null = no learning-focus hint sent to API. */
     var learningFocusSelection by remember { mutableStateOf<String?>(null) }
-    val language = com.tamixa.util.TamixaConstants.DEFAULT_LANGUAGE
+    val language = STORY_GENERATION_LANGUAGE
     val scrollState = rememberScrollState()
     val effectiveListenerName = listenerName.trim().ifBlank { Strings.listener() }
 
@@ -87,7 +97,7 @@ fun StoryGenerationScreen(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = {
                 com.tamixa.ui.components.TamixaScreenTopBar(
-                    title = Strings.sendStory(),
+                    title = Strings.generateStory(),
                     onBack = onBack,
                     useTransparentBackground = true
                 )
@@ -108,34 +118,35 @@ fun StoryGenerationScreen(
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
                     ),
-                    color = TamixaColors.cream
+                    fontFamily = TamixaTheme.fonts.display,
+                    color = TamixaTheme.colors.textOnBackground
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = Strings.sendStoryHint(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TamixaColors.cream.copy(alpha = 0.9f),
+                    color = TamixaTheme.colors.textOnBackgroundSoft,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
                 if (storiesLimit != null) {
-                    Surface(
-                        shape = RoundedCornerShape(TamixaDesignTokens.inputRadius),
-                        color = MaterialTheme.colorScheme.surface,
-                        modifier = Modifier.fillMaxWidth()
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .themedCard(RoundedCornerShape(TamixaTheme.shapes.tileRadius))
                     ) {
                         Text(
                             Strings.freePlanLimit(storiesUsed, storiesLimit),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = TamixaTheme.colors.textPrimary,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
                         )
                     }
                     Spacer(Modifier.height(20.dp))
                 }
-                Surface(
-                    shape = RoundedCornerShape(TamixaDesignTokens.dialogRadius),
-                    color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.fillMaxWidth()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .themedCard()
                 ) {
                     Column(modifier = Modifier.padding(TamixaDesignTokens.cardContentPadding)) {
                         Text(
@@ -144,16 +155,24 @@ fun StoryGenerationScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(8.dp))
+                        // A short idea for the AI: the backend rejects (HTTP 400) more than STORY_IDEA_MAX_CHARS.
                         OutlinedTextField(
                             value = parentCustomPrompt,
-                            onValueChange = { parentCustomPrompt = it.take(5000) },
+                            onValueChange = { parentCustomPrompt = it.take(STORY_IDEA_MAX_CHARS) },
                             placeholder = { Text(Strings.storyTextPlaceholder()) },
+                            supportingText = {
+                                Text(
+                                    Strings.storyIdeaCharacterCount(parentCustomPrompt.length, STORY_IDEA_MAX_CHARS),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.End
+                                )
+                            },
                             singleLine = false,
-                            minLines = 6,
-                            maxLines = 16,
+                            minLines = 3,
+                            maxLines = 6,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 180.dp)
+                                .heightIn(min = 100.dp)
                         )
                         Spacer(Modifier.height(20.dp))
                         Text(
@@ -373,7 +392,7 @@ fun StoryGenerationScreen(
                         }
                         TamixaPrimaryButton(
                             onClick = {
-                                val ageInt = age.toIntOrNull()?.coerceIn(1, 99)
+                                val ageInt = age.toIntOrNull()?.coerceIn(com.tamixa.domain.AgeBand.FOCUS_MIN_AGE, com.tamixa.domain.AgeBand.FOCUS_MAX_AGE)
                                     ?: com.tamixa.util.TamixaConstants.DEFAULT_CHILD_AGE
                                 val topicId = selectedTopicId?.trim()?.takeIf { it.isNotBlank() }
                                 val overrideTheme = topicThemeOverride.trim().takeIf { it.isNotBlank() }
@@ -405,7 +424,7 @@ fun StoryGenerationScreen(
                                     }
                                 )
                             },
-                            text = Strings.sendStory(),
+                            text = Strings.generateStory(),
                             modifier = Modifier.fillMaxWidth(),
                             enabled = true,
                             loading = generateState is UiState.Loading
@@ -429,14 +448,22 @@ private val SuccessModalOverlay = Color(0xCC1E1F3F)
 fun SuccessModal(
     onExploreStories: () -> Unit
 ) {
+    val c = TamixaTheme.colors
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = SuccessModalOverlay
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(32.dp),
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .themedCard()
+                .padding(horizontal = 24.dp, vertical = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -444,7 +471,7 @@ fun SuccessModal(
                 text = "⭐",
                 style = MaterialTheme.typography.displayLarge.copy(
                     shadow = androidx.compose.ui.graphics.Shadow(
-                        color = TamixaColors.goldAccent.copy(alpha = 0.5f),
+                        color = c.brand.copy(alpha = 0.5f),
                         offset = androidx.compose.ui.geometry.Offset(0f, 0f),
                         blurRadius = 20f
                     )
@@ -454,29 +481,25 @@ fun SuccessModal(
             Text(
                 text = Strings.success(),
                 style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                fontFamily = TamixaTheme.fonts.display,
+                color = c.textPrimary
             )
             Spacer(Modifier.height(12.dp))
             Text(
                 text = Strings.notPremiumMember(),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = c.textSecondary,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
             Spacer(Modifier.height(32.dp))
-            Button(
+            ThemedPrimaryButton(
+                text = Strings.exploreStories(),
                 onClick = onExploreStories,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = Color.White
-                )
-            ) {
-                Text(Strings.exploreStories(), style = MaterialTheme.typography.titleMedium)
-            }
+                textStyle = MaterialTheme.typography.titleMedium,
+                minHeight = 52.dp,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         }
     }
 }

@@ -22,6 +22,8 @@ import io.ktor.http.*
 
 /** Extended timeout for cloned voice (on-demand TTS can take 60–90s). */
 private const val CLONED_VOICE_REQUEST_TIMEOUT_MS = 120_000L
+/** Transcription + matching takes a few seconds; past this the child just taps. */
+private const val VOICE_ANSWER_TIMEOUT_MS = 25_000L
 
 /** Max pages when aggregating GET /stories/library (50 × LIBRARY_PAGE_SIZE stories cap). */
 private const val MAX_LIBRARY_LIST_PAGES = 50
@@ -314,12 +316,51 @@ class StoryApi(private val client: HttpClient) {
             try {
                 client.get(url) {
                     timeout { requestTimeoutMillis = 25_000 }
+                    // Default request headers ask for JSON only; audio responses would get 406 without this.
+                    accept(ContentType.Audio.Any)
+                    accept(ContentType.Any)
                 }.body<ByteArray>()
             } catch (e: Exception) {
                 TamixaLog.w("StoryApi", "prefetchInteractiveSegmentAudio failed", e)
             }
         }
     }
+
+    /**
+     * One interactive segment spoken in the parent's own voice ([voiceProfile] "cloned:<id>").
+     * The server makes it on first request (several seconds), then reuses it. [StreamUrlResult.NotFound] means
+     * "play the default-voice segment instead" (voice service failed, offline, or not available for this story).
+     */
+    suspend fun getInteractiveSegmentVoiceUrl(
+        storyId: Long,
+        language: String,
+        segmentId: String,
+        voiceProfile: String,
+    ): StreamUrlResult =
+        try {
+            val resp = client.get("${ApiConfig.API_VERSION}/stories/library/$storyId/interactive-segments/${segmentId.encodeURLPathPart()}/audio-url") {
+                parameter("language", language)
+                parameter("voiceProfile", voiceProfile)
+                timeout {
+                    requestTimeoutMillis = CLONED_VOICE_REQUEST_TIMEOUT_MS
+                    socketTimeoutMillis = CLONED_VOICE_REQUEST_TIMEOUT_MS
+                }
+            }
+            when (resp.status.value) {
+                402 -> StreamUrlResult.UpgradeRequired
+                in 200..299 -> resp.body<Map<String, String>>()["url"]?.takeIf { it.isNotBlank() }
+                    ?.let { StreamUrlResult.Url(it) } ?: StreamUrlResult.NotFound
+                else -> {
+                    TamixaLog.w("StoryApi", "Interactive segment in own voice unavailable (storyId=$storyId, segment=$segmentId, HTTP ${resp.status.value})")
+                    StreamUrlResult.NotFound
+                }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            TamixaLog.w("StoryApi", "getInteractiveSegmentVoiceUrl(storyId=$storyId, segment=$segmentId) failed", e)
+            StreamUrlResult.NotFound
+        }
 
     /** Soft pillar counters for the signed-in parent’s child (practice signals, not grades). */
     suspend fun getLifeSkillCounters(childId: Long): LifeSkillCountersResponseDto? =
@@ -358,6 +399,48 @@ class StoryApi(private val client: HttpClient) {
         } catch (e: Exception) {
             TamixaLog.w("StoryApi", "isFavorite(storyId=$storyId) failed", e)
             false
+        }
+
+    @kotlinx.serialization.Serializable
+    data class VoiceAnswerResult(val choiceId: String? = null, val heardText: String = "", val method: String = "none")
+
+    /**
+     * Sends a child's spoken answer (AAC .m4a) to the question at the end of [segmentId]. The server transcribes it in
+     * memory and returns the matched answer (or none); the recording is not stored. Null on network/server failure.
+     */
+    suspend fun sendInteractiveVoiceAnswer(
+        storyId: Long,
+        language: String,
+        segmentId: String,
+        audioBytes: ByteArray,
+    ): VoiceAnswerResult? =
+        try {
+            val resp = client.post(
+                "${ApiConfig.API_VERSION}/stories/library/$storyId/interactive-segments/${segmentId.encodeURLPathPart()}/voice-answer"
+            ) {
+                parameter("language", language)
+                setBody(MultiPartFormDataContent(formData {
+                    append("audio", audioBytes, Headers.build {
+                        append(HttpHeaders.ContentType, "audio/mp4")
+                        append(HttpHeaders.ContentDisposition, "filename=\"answer.m4a\"")
+                    })
+                }))
+                timeout {
+                    requestTimeoutMillis = VOICE_ANSWER_TIMEOUT_MS
+                    socketTimeoutMillis = VOICE_ANSWER_TIMEOUT_MS
+                }
+            }
+            if (resp.status.value in 200..299) {
+                resp.body<VoiceAnswerResult>()
+            } else {
+                TamixaLog.w("StoryApi", "Voice answer failed (storyId=$storyId, segment=$segmentId, HTTP ${resp.status.value})")
+                null
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            TamixaLog.w("StoryApi", "Voice answer request failed (storyId=$storyId, segment=$segmentId)", e)
+            null
         }
 
     /**
@@ -466,7 +549,12 @@ class StoryApi(private val client: HttpClient) {
                 storySource?.takeIf { it in listOf("library", "generated") }?.let { parameter("storySource", it) }
                 playbackMode?.takeIf { it in setOf("default", "my_voice", "avatar") }?.let { parameter("playbackMode", it) }
                 if (voiceProfile?.startsWith("cloned:") == true) {
-                    timeout { requestTimeoutMillis = CLONED_VOICE_REQUEST_TIMEOUT_MS }
+                    // First play generates the narration server-side (often 30–60s) with no bytes sent meanwhile,
+                    // so the global 30s socket timeout must be raised too or we silently fall back to the default voice.
+                    timeout {
+                        requestTimeoutMillis = CLONED_VOICE_REQUEST_TIMEOUT_MS
+                        socketTimeoutMillis = CLONED_VOICE_REQUEST_TIMEOUT_MS
+                    }
                 }
             }
             when (resp.status.value) {
@@ -564,6 +652,51 @@ class StoryApi(private val client: HttpClient) {
             )
         }
     }
+
+    /** Interactive stories: saves the scene to resume at, finished activities and completion (null = unchanged). */
+    suspend fun saveInteractiveProgress(
+        storyId: Long,
+        storySource: String,
+        positionSeconds: Int,
+        currentSegmentId: String? = null,
+        completedActivities: List<String>? = null,
+        completed: Boolean? = null,
+    ) {
+        try {
+            client.post("${ApiConfig.API_VERSION}/playback/position") {
+                setBody(
+                    SavePlaybackPositionRequest(
+                        storyId = storyId,
+                        storySource = storySource,
+                        positionSeconds = positionSeconds.coerceAtLeast(0),
+                        currentSegmentId = currentSegmentId,
+                        completedActivities = completedActivities,
+                        completed = completed,
+                    )
+                )
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            TamixaLog.w("StoryApi", "saveInteractiveProgress(storyId=$storyId) failed", e)
+        }
+    }
+
+    /** Interactive stories: where the child left off; null when nothing is saved or the request fails. */
+    suspend fun getInteractiveProgress(storyId: Long, storySource: String): InteractiveProgress? =
+        try {
+            client.get("${ApiConfig.API_VERSION}/playback/position") {
+                parameter("storyId", storyId)
+                parameter("storySource", storySource)
+            }.bodyIfSuccess<PlaybackPositionResponse>()?.let {
+                InteractiveProgress(it.currentSegmentId, it.completedActivities, it.completed)
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            TamixaLog.w("StoryApi", "getInteractiveProgress(storyId=$storyId) failed", e)
+            null
+        }
 
     suspend fun getPlaybackPosition(storyId: Long, storySource: String = TamixaConstants.STORY_SOURCE_GENERATED): Int =
         try {
@@ -698,15 +831,30 @@ fun PlaybackPositionEnrichedDto.toContinueListeningStory(language: String): Stor
 }
 
 @kotlinx.serialization.Serializable
-internal data class PlaybackPositionResponse(val positionSeconds: Int)
+internal data class PlaybackPositionResponse(
+    val positionSeconds: Int,
+    val currentSegmentId: String? = null,
+    val completedActivities: List<String> = emptyList(),
+    val completed: Boolean = false,
+)
 
-/** POST /playback/position body; field names match backend SavePositionRequest. */
+/** Where the child is in an interactive story: the scene to resume at and the activities already finished. */
+data class InteractiveProgress(
+    val currentSegmentId: String?,
+    val completedActivities: List<String>,
+    val completed: Boolean,
+)
+
+/** POST /playback/position body; field names match backend SavePositionRequest (null = leave unchanged). */
 @kotlinx.serialization.Serializable
 internal data class SavePlaybackPositionRequest(
     val storyId: Long,
     val storySource: String,
     val positionSeconds: Int,
     val childId: Long? = null,
+    val currentSegmentId: String? = null,
+    val completedActivities: List<String>? = null,
+    val completed: Boolean? = null,
 )
 
 @kotlinx.serialization.Serializable

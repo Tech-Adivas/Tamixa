@@ -119,7 +119,7 @@ class StoryDiscoveryPlaybackWorkflowTest : IntegrationTestBase() {
         val funStories = funStoriesResponse.body!!["content"] as List<*>
         // All stories should be in fun category
         funStories.forEach { story ->
-            val storyMap = story as Map<*, *>
+            val storyMap = story as Map<String, Any?>
             // Category should be fun-related
             assertThat(storyMap).containsKey("category")
         }
@@ -135,7 +135,7 @@ class StoryDiscoveryPlaybackWorkflowTest : IntegrationTestBase() {
         assertThat(tamilStoriesResponse.statusCode).isEqualTo(HttpStatus.OK)
         val tamilStories = tamilStoriesResponse.body!!["content"] as List<*>
         tamilStories.forEach { story ->
-            val storyMap = story as Map<*, *>
+            val storyMap = story as Map<String, Any?>
             assertThat(storyMap["language"]).isEqualTo("ta")
         }
         
@@ -152,7 +152,7 @@ class StoryDiscoveryPlaybackWorkflowTest : IntegrationTestBase() {
         
         // Step 6: Select a story and get stream URL (if stories exist)
         if (stories.isNotEmpty()) {
-            val firstStory = stories[0] as Map<*, *>
+            val firstStory = stories[0] as Map<String, Any?>
             val storyId = (firstStory["id"] as Number).toLong()
             
             val streamUrlResponse = restTemplate.exchange(
@@ -323,8 +323,8 @@ class StoryDiscoveryPlaybackWorkflowTest : IntegrationTestBase() {
         val stories = libraryResponse.body!!["content"] as List<*>
         
         if (stories.size >= 2) {
-            val story1Id = ((stories[0] as Map<*, *>)["id"] as Number).toLong()
-            val story2Id = ((stories[1] as Map<*, *>)["id"] as Number).toLong()
+            val story1Id = ((stories[0] as Map<String, Any?>)["id"] as Number).toLong()
+            val story2Id = ((stories[1] as Map<String, Any?>)["id"] as Number).toLong()
             
             // Save position for story 1
             val savePosition1Body = """
@@ -394,7 +394,7 @@ class StoryDiscoveryPlaybackWorkflowTest : IntegrationTestBase() {
         val stories = libraryResponse.body!!["content"] as List<*>
         
         if (stories.isNotEmpty()) {
-            val storyId = ((stories[0] as Map<*, *>)["id"] as Number).toLong()
+            val storyId = ((stories[0] as Map<String, Any?>)["id"] as Number).toLong()
             
             // Save partial progress (not completed)
             val savePositionBody = """
@@ -425,7 +425,7 @@ class StoryDiscoveryPlaybackWorkflowTest : IntegrationTestBase() {
             val continueAdventure = homeResponse.body!!["continueAdventure"] as List<*>
             // Story with progress should appear in continue adventure
             if (continueAdventure.isNotEmpty()) {
-                val firstItem = continueAdventure[0] as Map<*, *>
+                val firstItem = continueAdventure[0] as Map<String, Any?>
                 assertThat(firstItem).containsKey("progress")
                 assertThat(firstItem).containsKey("lastPlayedAt")
             }

@@ -42,14 +42,16 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.tamixa.domain.Story
 import com.tamixa.domain.StoryStatus
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaColors
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
+import com.tamixa.ui.theme.verticalBrush
 
 /**
  * Story card: vertical layout — cover on top, content below. Professional list style.
@@ -97,32 +99,28 @@ fun StoryCard(
         ).value
     } else 0f
 
+    val c = TamixaTheme.colors
+    val cardRadius = TamixaTheme.shapes.cardRadius
+    val cardShape = RoundedCornerShape(cardRadius)
     val borderModifier = if (isGenerating) {
         Modifier.border(
             width = 2.dp,
-            color = TamixaColors.goldAccent.copy(alpha = shimmerAlpha),
-            shape = RoundedCornerShape(TamixaDesignTokens.dialogRadius)
+            color = c.brand.copy(alpha = shimmerAlpha),
+            shape = cardShape
         )
     } else Modifier
 
-    val colorScheme = MaterialTheme.colorScheme
-    val cardShape = RoundedCornerShape(TamixaDesignTokens.cardRadius)
     Card(
         onClick = { if (story.status == StoryStatus.READY) onClick() },
         modifier = modifier
             .fillMaxWidth()
-            .then(borderModifier)
-            .shadow(
-                elevation = TamixaDesignTokens.listCardShadowElevation,
-                shape = cardShape,
-                ambientColor = TamixaDesignTokens.listCardShadowAmbient,
-                spotColor = TamixaDesignTokens.listCardShadowSpot
-            )
             .scale(entranceScale)
-            .alpha(entranceAlpha),
+            .alpha(entranceAlpha)
+            .themedCard(cardShape)
+            .then(borderModifier),
         shape = cardShape,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -131,10 +129,10 @@ fun StoryCard(
                     .width(120.dp)
                     .height(90.dp)
                     .clip(RoundedCornerShape(
-                        topStart = TamixaDesignTokens.cardRadius,
-                        bottomStart = TamixaDesignTokens.cardRadius
+                        topStart = cardRadius,
+                        bottomStart = cardRadius
                     ))
-                    .background(colorScheme.surfaceContainerHighest)
+                    .background(c.panelFill)
             ) {
                 effectiveThumbnail()
                 if (onFavoriteClick != null && story.status == StoryStatus.READY) {
@@ -148,7 +146,7 @@ fun StoryCard(
                         Icon(
                             imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.Favorite,
                             contentDescription = Strings.favorites(),
-                            tint = if (isFavorite) TamixaColors.goldAccent else colorScheme.onSurfaceVariant,
+                            tint = if (isFavorite) c.brand else c.textSecondary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -167,7 +165,7 @@ fun StoryCard(
                         style = MaterialTheme.typography.titleSmall.copy(
                             letterSpacing = (-0.1).sp
                         ),
-                        color = colorScheme.onSurface,
+                        color = c.textPrimary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -177,15 +175,17 @@ fun StoryCard(
                     }
                 }
                 if (story.status == StoryStatus.READY && showPlayButton) {
-                    Surface(
-                        shape = CircleShape,
-                        color = TamixaColors.goldAccent,
-                        shadowElevation = 2.dp
+                    Box(
+                        modifier = Modifier
+                            .shadow(2.dp, CircleShape)
+                            .clip(CircleShape)
+                            .background(c.primaryButton.verticalBrush())
+                            .border(if (c.primaryButtonBorder == Color.Transparent) 0.dp else 1.5.dp, c.primaryButtonBorder, CircleShape)
                     ) {
                         Icon(
                             Icons.Default.PlayArrow,
                             contentDescription = Strings.play(),
-                            tint = MaterialTheme.colorScheme.onSecondary,
+                            tint = c.primaryButtonText,
                             modifier = Modifier.padding(10.dp).size(24.dp)
                         )
                     }
@@ -200,7 +200,8 @@ fun StoryCard(
                     .padding(horizontal = TamixaDesignTokens.smallSpacing, vertical = 8.dp)
                     .height(4.dp)
                     .clip(RoundedCornerShape(percent = 50)),
-                color = TamixaColors.goldAccent
+                color = c.progressFill,
+                trackColor = c.progressTrack
             )
         }
         }

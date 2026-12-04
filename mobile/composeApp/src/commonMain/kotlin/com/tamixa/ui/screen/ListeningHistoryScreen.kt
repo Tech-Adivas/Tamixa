@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -31,16 +32,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tamixa.domain.Story
 import com.tamixa.ui.components.AppScreenBackground
 import com.tamixa.ui.components.StoryThumbnailPlaceholder
 import com.tamixa.ui.components.TamixaChildrenListeningIllustration
 import com.tamixa.ui.strings.Strings
-import com.tamixa.ui.theme.TamixaContentColors
-import com.tamixa.ui.theme.TamixaCardColors
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.theme.TamixaDesignTokens
-import com.tamixa.ui.theme.TamixaColors
+import com.tamixa.ui.theme.TamixaTheme
 import com.tamixa.util.TamixaConstants
 
 data class ListeningHistoryItem(
@@ -81,20 +83,21 @@ fun ListeningHistoryScreen(
             )
         }
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Box(modifier = Modifier.fillMaxSize()) {
             AppScreenBackground(
                 showStars = true,
                 showClouds = true,
                 animateStars = true,
                 ambientPresence = true
             )
+            Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when {
                 recentPlaybackLoading -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = TamixaColors.goldAccent)
+                        CircularProgressIndicator(color = TamixaTheme.colors.brand)
                     }
                 }
                 recentPlaybackError != null -> {
@@ -108,11 +111,12 @@ fun ListeningHistoryScreen(
                         Text(
                             text = recentPlaybackError!!,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TamixaColors.cream.copy(alpha = 0.92f)
+                            color = TamixaTheme.colors.textOnBackground,
+                            textAlign = TextAlign.Center
                         )
                         Spacer(Modifier.height(16.dp))
                         TextButton(onClick = { storyViewModel.loadRecentPlayback(TamixaConstants.RECENT_PLAYBACK_LIMIT, languageCode) }) {
-                            Text(Strings.retry(), color = TamixaColors.goldAccent)
+                            Text(Strings.retry(), color = TamixaTheme.colors.link)
                         }
                     }
                 }
@@ -131,12 +135,15 @@ fun ListeningHistoryScreen(
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
                             ),
-                            color = TamixaColors.cream
+                            color = TamixaTheme.colors.textOnBackground,
+                            fontFamily = TamixaTheme.fonts.display,
+                            textAlign = TextAlign.Center
                         )
                         Text(
                             text = Strings.noListeningHistoryHint(),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = TamixaColors.cream.copy(alpha = 0.9f)
+                            color = TamixaTheme.colors.textOnBackgroundSoft,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
@@ -152,12 +159,13 @@ fun ListeningHistoryScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         itemsIndexed(items) { _, item ->
+                            val rowShape = RoundedCornerShape(TamixaTheme.shapes.cardRadius)
                             Card(
                                 onClick = { onStoryClick(item.story.id, item.storySource) },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(TamixaDesignTokens.cardRadius),
-                                elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation),
-                                colors = TamixaCardColors.surface()
+                                modifier = Modifier.fillMaxWidth().themedCard(rowShape),
+                                shape = rowShape,
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color.Transparent)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -178,7 +186,7 @@ fun ListeningHistoryScreen(
                                         Text(
                                             item.story.theme,
                                             style = MaterialTheme.typography.titleMedium,
-                                            color = TamixaContentColors.cardPrimary()
+                                            color = TamixaTheme.colors.textPrimary
                                         )
                                         Spacer(Modifier.height(2.dp))
                                         val min = item.positionSeconds / 60
@@ -186,13 +194,13 @@ fun ListeningHistoryScreen(
                                         Text(
                                             Strings.continueFrom(min, sec),
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = TamixaContentColors.cardSecondary()
+                                            color = TamixaTheme.colors.textSecondary
                                         )
                                     }
                                     Icon(
                                         Icons.Default.PlayArrow,
                                         contentDescription = Strings.play(),
-                                        tint = TamixaColors.goldAccent,
+                                        tint = TamixaTheme.colors.brand,
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }
@@ -200,6 +208,7 @@ fun ListeningHistoryScreen(
                         }
                     }
                 }
+            }
             }
         }
     }

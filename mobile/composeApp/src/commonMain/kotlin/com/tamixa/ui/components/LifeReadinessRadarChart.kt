@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.tamixa.domain.LIFE_READINESS_AXIS_ORDER
 import com.tamixa.domain.LifeReadinessSnapshot
 import com.tamixa.domain.valueForAxis
+import com.tamixa.ui.theme.TamixaTheme
 
 /**
  * Lightweight pentagon radar (Compose). Geometry mirrors the web SVG chart in
@@ -28,6 +29,8 @@ fun LifeReadinessRadarChart(
     snapshot: LifeReadinessSnapshot,
     modifier: Modifier = Modifier,
     size: Dp = 280.dp,
+    /** Rings and spokes; defaults to the theme's on-background text colour so the grid shows on both themes. */
+    gridColor: Color = TamixaTheme.colors.textOnBackground,
 ) {
     val n = LIFE_READINESS_AXIS_ORDER.size
     val values = remember(snapshot) {
@@ -60,7 +63,7 @@ fun LifeReadinessRadarChart(
             }
             drawPath(
                 path = path,
-                color = Color.White.copy(alpha = 0.14f),
+                color = gridColor.copy(alpha = 0.22f),
                 style = Stroke(width = 1.dp.toPx()),
             )
         }
@@ -69,7 +72,7 @@ fun LifeReadinessRadarChart(
             val ang = baseAngle + i * 2.0 * kotlin.math.PI / n
             val end = point(ang, maxR)
             drawLine(
-                color = Color.White.copy(alpha = 0.18f),
+                color = gridColor.copy(alpha = 0.28f),
                 start = Offset(cx, cy),
                 end = end,
                 strokeWidth = 1.dp.toPx(),

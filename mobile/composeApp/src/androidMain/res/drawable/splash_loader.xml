@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch-screen loading ring (gold arc spinning on the intro green). BrandIntroVideo draws the same ring
+     (same size and place) until the intro video is ready, so the hand-over from the system splash is seamless. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="240dp"
+            android:height="240dp"
+            android:viewportWidth="240"
+            android:viewportHeight="240">
+            <path
+                android:pathData="M120,92 A28,28 0 1,1 119.99,92"
+                android:strokeWidth="4"
+                android:strokeColor="#33F6C65B" />
+            <group
+                android:name="spinner"
+                android:pivotX="120"
+                android:pivotY="120">
+                <path
+                    android:pathData="M120,92 A28,28 0 1,1 92,120"
+                    android:strokeWidth="4"
+                    android:strokeColor="#F6C65B"
+                    android:strokeLineCap="round" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="spinner">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="900"
+                android:interpolator="@android:anim/linear_interpolator"
+                android:propertyName="rotation"
+                android:repeatCount="infinite"
+                android:valueFrom="0"
+                android:valueTo="360" />
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -8,12 +8,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tamixa.network.QuizDto
 import com.tamixa.network.QuizResultDto
 import com.tamixa.ui.components.AppScreenBackground
+import com.tamixa.ui.components.ThemedPrimaryButton
+import com.tamixa.ui.components.themedCard
 import com.tamixa.ui.components.TamixaScreenTopBar
 import com.tamixa.ui.strings.Strings
 import com.tamixa.ui.theme.*
@@ -43,11 +47,12 @@ fun QuizScreen(
             )
         }
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Box(modifier = Modifier.fillMaxSize()) {
             AppScreenBackground(showStars = true, showClouds = true, animateStars = false)
+            Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when {
                 loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = TamixaColors.goldAccent)
+                    CircularProgressIndicator(color = TamixaTheme.colors.brand)
                 }
                 error != null -> Column(
                     Modifier.fillMaxSize().padding(TamixaDesignTokens.screenPadding),
@@ -57,11 +62,11 @@ fun QuizScreen(
                     Text(
                         error,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TamixaColors.cream.copy(alpha = 0.92f),
+                        color = TamixaTheme.colors.textOnBackground,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(16.dp))
-                    TextButton(onClick = onBack) { Text(Strings.back(), color = TamixaColors.goldAccent) }
+                    TextButton(onClick = onBack) { Text(Strings.back(), color = TamixaTheme.colors.link) }
                 }
                 quiz != null && quizChildId <= 0L -> Column(
                     Modifier.fillMaxSize().padding(TamixaDesignTokens.screenPadding),
@@ -71,10 +76,11 @@ fun QuizScreen(
                     Text(
                         Strings.storyQuizNeedsChildProfile(),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TamixaContentColors.cardSecondary()
+                        color = TamixaTheme.colors.textOnBackground,
+                        textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(16.dp))
-                    TextButton(onClick = onBack) { Text(Strings.close(), color = TamixaColors.goldAccent) }
+                    TextButton(onClick = onBack) { Text(Strings.close(), color = TamixaTheme.colors.link) }
                 }
                 result != null -> QuizResultView(result = result, onDone = onDone)
                 quiz != null -> QuizQuestionsView(
@@ -86,11 +92,12 @@ fun QuizScreen(
                     Text(
                         Strings.storyQuizNoQuizAvailable(),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = TamixaColors.cream.copy(alpha = 0.88f),
+                        color = TamixaTheme.colors.textOnBackground,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(TamixaDesignTokens.screenPadding),
                     )
                 }
+            }
             }
         }
     }
@@ -113,15 +120,18 @@ private fun QuizQuestionsView(
         Text(
             text = Strings.storyQuizQuestionCount(quiz.questions.size),
             style = MaterialTheme.typography.bodySmall,
-            color = TamixaContentColors.cardSecondary()
+            fontWeight = FontWeight.SemiBold,
+            color = TamixaTheme.colors.textOnBackgroundSoft
         )
 
+        val c = TamixaTheme.colors
+        val questionShape = RoundedCornerShape(TamixaTheme.shapes.cardRadius)
         quiz.questions.forEachIndexed { index, question ->
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(TamixaDesignTokens.cardRadiusLarge),
-                colors = TamixaCardColors.surface(),
-                elevation = CardDefaults.cardElevation(defaultElevation = TamixaDesignTokens.cardElevation)
+                modifier = Modifier.fillMaxWidth().themedCard(questionShape),
+                shape = questionShape,
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(TamixaDesignTokens.cardContentPadding),
@@ -131,7 +141,7 @@ private fun QuizQuestionsView(
                         text = "${index + 1}. ${question.text}",
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
-                        color = TamixaContentColors.cardPrimary()
+                        color = c.textPrimary
                     )
                     if (question.options != null) {
                         question.options.forEach { option ->
@@ -141,17 +151,17 @@ private fun QuizQuestionsView(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius),
                                 colors = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = if (selected) TamixaColors.goldAccent.copy(alpha = 0.15f)
-                                    else androidx.compose.ui.graphics.Color.Transparent
+                                    containerColor = if (selected) c.brandSoft else c.panelFill
                                 ),
                                 border = androidx.compose.foundation.BorderStroke(
                                     width = if (selected) 2.dp else 1.dp,
-                                    color = if (selected) TamixaColors.goldAccent else MaterialTheme.colorScheme.outline
+                                    color = if (selected) c.brand else c.chipBorder
                                 )
                             ) {
                                 Text(
                                     text = option,
-                                    color = if (selected) TamixaColors.goldAccent else TamixaContentColors.cardPrimary()
+                                    color = c.textPrimary,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                                 )
                             }
                         }
@@ -170,23 +180,31 @@ private fun QuizQuestionsView(
         }
 
         val allAnswered = quiz.questions.all { answers.containsKey(it.id) }
-        Button(
+        ThemedPrimaryButton(
+            text = Strings.storyQuizSubmit(),
             onClick = onSubmit,
             enabled = allAnswered,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius)
-        ) {
-            Text(Strings.storyQuizSubmit())
-        }
+            minHeight = 48.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(if (allAnswered) 1f else 0.5f)
+        )
     }
 }
 
 @Composable
 private fun QuizResultView(result: QuizResultDto, onDone: () -> Unit) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(TamixaDesignTokens.screenPadding),
+        contentAlignment = Alignment.Center
+    ) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .themedCard()
+            .padding(horizontal = 24.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -202,19 +220,19 @@ private fun QuizResultView(result: QuizResultDto, onDone: () -> Unit) {
             text = "${result.percentage}%",
             style = MaterialTheme.typography.displayMedium,
             fontWeight = FontWeight.Bold,
-            color = TamixaColors.goldAccent
+            color = TamixaTheme.colors.brand
         )
         Text(
             text = Strings.storyQuizScoreLine(result.score, result.maxScore),
             style = MaterialTheme.typography.titleMedium,
-            color = TamixaContentColors.cardSecondary()
+            color = TamixaTheme.colors.textSecondary
         )
         Spacer(Modifier.height(32.dp))
-        Button(
+        ThemedPrimaryButton(
+            text = Strings.storyQuizDone(),
             onClick = onDone,
-            shape = RoundedCornerShape(TamixaDesignTokens.buttonRadius)
-        ) {
-            Text(Strings.storyQuizDone())
-        }
+            minHeight = 48.dp
+        )
+    }
     }
 }

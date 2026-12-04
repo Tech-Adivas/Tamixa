@@ -36,5 +36,18 @@ class StoryPlaybackPositionEntity(
     val child: ChildEntity? = null,
 
     @Column(name = "updated_at", nullable = false)
-    var updatedAt: Instant = Instant.now()
+    var updatedAt: Instant = Instant.now(),
+
+    /** Interactive stories: the scene (graph segment id) to resume at. */
+    @Column(name = "current_segment_id", length = 120)
+    var currentSegmentId: String? = null,
+
+    /** Interactive stories: ids of the activity segments the child has finished. */
+    @Column(name = "completed_activities", nullable = false, columnDefinition = "jsonb")
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    var completedActivities: List<String> = emptyList(),
+
+    /** Set when the child reached the end of the story. */
+    @Column(name = "completed_at")
+    var completedAt: Instant? = null,
 )

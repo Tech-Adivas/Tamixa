@@ -21,10 +21,12 @@ class S3ProxyStorageAdapter(
     private val log = LoggerFactory.getLogger(javaClass)
     private val bucket get() = appProperties.storage.effectiveS3Bucket
 
+    // Every download is closed with use {}, so a read that fails or is cut off halfway still hands its connection back
+    // to the pool (unclosed streams used to leak connections until every S3 call hung, 2026-11-28).
     override fun getObject(key: String): ByteArray? = try {
         val request = GetObjectRequest.builder().bucket(bucket).key(key).build()
         val response: ResponseInputStream<*> = s3Client.getObject(request)
-        response.readAllBytes()
+        response.use { it.readAllBytes() }
     } catch (e: NoSuchKeyException) {
         log.debug("S3 object not found: key={}", key)
         null
@@ -50,7 +52,7 @@ class S3ProxyStorageAdapter(
             .range("bytes=$start-$end")
             .build()
         val response: ResponseInputStream<*> = s3Client.getObject(request)
-        response.readAllBytes()
+        response.use { it.readAllBytes() }
     } catch (e: NoSuchKeyException) {
         null
     } catch (e: Exception) {

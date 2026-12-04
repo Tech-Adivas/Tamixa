@@ -1,11 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { register, authStorage, getMe } from "../lib/api";
 import { useAuth } from "../contexts/AuthContext";
+import { AuthGlassCard } from "../components/AuthGlassCard";
+import { AuthBrandSlides } from "../components/AuthBrandSlides";
 
 export default function Register() {
   const navigate = useNavigate();
   const { setUser } = useAuth();
+
+  useEffect(() => {
+    const prev = document.title;
+    document.title = "Tamixa — Create Account";
+    return () => {
+      document.title = prev;
+    };
+  }, []);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -37,7 +48,7 @@ export default function Register() {
       authStorage.setTokens(tokens.accessToken, tokens.refreshToken, tokens.expiresInSeconds);
       const user = await getMe();
       setUser(user);
-      navigate("/stories");
+      navigate("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
@@ -48,6 +59,7 @@ export default function Register() {
   return (
     <main className="auth-shell" role="main" aria-label="Registration page">
       <div className="auth-shell-brand">
+        <AuthBrandSlides />
         <div className="auth-shell-brand-inner">
           <Link to="/" className="auth-shell-brand-logo">
             <img src="/tamixa-app-icon.png" alt="Tamixa" width={112} height={112} className="auth-shell-brand-logo-img" />
@@ -67,7 +79,7 @@ export default function Register() {
       </div>
 
       <div className="auth-shell-panel">
-        <div className="auth-card auth-card--pro">
+        <AuthGlassCard className="auth-card auth-card--pro">
           <p className="auth-card-eyebrow">Tamixa</p>
           <h1 id="register-heading" className="auth-card-title">
             Create account
@@ -162,7 +174,7 @@ export default function Register() {
           <p className="auth-back">
             <Link to="/">← Back to home</Link>
           </p>
-        </div>
+        </AuthGlassCard>
       </div>
     </main>
   );

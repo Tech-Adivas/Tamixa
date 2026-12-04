@@ -7,6 +7,7 @@ import Image from "next/image";
 import { api, getApiBaseUrl } from "@/lib/api";
 import type { LibraryStorySummary, PagedResponse, PipelineStatusResponse, StoryWithIssues } from "@/types/api";
 import { STORY_CATEGORIES } from "@/types/api";
+import { APP_SECTIONS, APP_SECTION_LABELS, appSectionOf, type AppSection } from "@/lib/story-app-section";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +39,7 @@ import {
   adminStoryEmotionModeLabel,
   ADMIN_STORY_LANGUAGE_SHORT,
 } from "@/lib/library-story-workflow";
+import { LIBRARY_TAB_LANGUAGES } from "@/lib/library-story-admin-constants";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -54,15 +56,32 @@ import {
 import { PageHeader } from "@/components/layout/page-header";
 
 const PAGE_SIZE = 20;
+/** Largest page the admin story list endpoint returns (StoryLibraryService caps `size` at 100). */
+const MAX_SERVER_PAGE_SIZE = 100;
+
+/**
+ * Stories in one app section (எதிர் புதிர், சொல்லியடி, …), as a single page. The section lives in each story's graph,
+ * not in a server-side filter, so this reads every page of the list (with the same status filters) and keeps the
+ * matching rows. Fine for the library's size today; a server-side filter would be the next step if it grows a lot.
+ */
+async function loadSection(
+  section: AppSection,
+  status: string | undefined,
+  narrationApproved: boolean | undefined,
+): Promise<PagedResponse<LibraryStorySummary>> {
+  const first = await api.admin.getLibraryStories(0, MAX_SERVER_PAGE_SIZE, status, narrationApproved);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, first.totalPages - 1) }, (_, i) =>
+      api.admin.getLibraryStories(i + 1, MAX_SERVER_PAGE_SIZE, status, narrationApproved),
+    ),
+  );
+  const content = [first, ...rest]
+    .flatMap((r) => r.content)
+    .filter((row) => appSectionOf(row.interactiveGraph) === section);
+  return { ...first, content, page: 0, size: content.length, totalElements: content.length, totalPages: 1, first: true, last: true };
+}
 /** Languages for View story tabs. Translated content is stored in backend (story_translations) and returned by GET /stories/:id?language=... */
-const VIEW_LANGUAGES: Array<{ code: string; label: string }> = [
-  { code: "ta", label: "Tamil" },
-  { code: "en", label: "English" },
-  { code: "hi", label: "Hindi" },
-  { code: "te", label: "Telugu" },
-  { code: "kn", label: "Kannada" },
-  { code: "ml", label: "Malayalam" },
-];
+const VIEW_LANGUAGES: ReadonlyArray<{ code: string; label: string }> = LIBRARY_TAB_LANGUAGES;
 /** Resolve cover URL for img src (relative path → full API URL). */
 function resolveCoverSrc(coverImageUrl: string | null | undefined): string | null {
   if (!coverImageUrl?.trim()) return null;
@@ -105,6 +124,7 @@ export default function LibraryStoriesPage() {
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [approvedFilter, setApprovedFilter] = useState<"all" | "approved" | "not_approved">("all");
+  const [sectionFilter, setSectionFilter] = useState<AppSection | "all">("all");
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [bulkAction, setBulkAction] = useState<"submitForReview" | "category" | "delete" | null>(
     null
@@ -160,13 +180,11 @@ export default function LibraryStoriesPage() {
         : approvedFilter === "not_approved"
           ? false
           : undefined;
-    api.admin
-      .getLibraryStories(
-        page,
-        PAGE_SIZE,
-        statusFilter === "ALL" ? undefined : statusFilter,
-        narrationApprovedParam
-      )
+    const status = statusFilter === "ALL" ? undefined : statusFilter;
+    (sectionFilter === "all"
+      ? api.admin.getLibraryStories(page, PAGE_SIZE, status, narrationApprovedParam)
+      : loadSection(sectionFilter, status, narrationApprovedParam)
+    )
       .then(setData)
       .catch((e) => {
         if (!silent) {
@@ -175,13 +193,13 @@ export default function LibraryStoriesPage() {
         }
       })
       .finally(() => !silent && setLoading(false));
-  }, [page, statusFilter, approvedFilter]);
+  }, [page, statusFilter, approvedFilter, sectionFilter]);
 
   const listRows = data?.content ?? [];
 
   useEffect(() => {
     setPage(0);
-  }, [statusFilter, approvedFilter]);
+  }, [statusFilter, approvedFilter, sectionFilter]);
 
   useEffect(load, [load]);
   useEffect(() => {
@@ -661,6 +679,19 @@ export default function LibraryStoriesPage() {
                 <SelectItem value="not_approved">Not approved</SelectItem>
               </SelectContent>
             </Select>
+            <Select value={sectionFilter} onValueChange={(v) => setSectionFilter(v as AppSection | "all")}>
+              <SelectTrigger className="w-full min-w-[140px] max-w-[190px] h-9 sm:w-[190px]" aria-label="App section">
+                <SelectValue placeholder="All sections" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All app sections</SelectItem>
+                {APP_SECTIONS.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {APP_SECTION_LABELS[s].ta} · {APP_SECTION_LABELS[s].en}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Button variant="outline" size="default" className="h-9 font-medium shrink-0" onClick={handleRefreshAll} disabled={loading || issuesLoading}>
               <RefreshCw
                 className={`h-4 w-4 mr-1 shrink-0 ${loading || issuesLoading ? "animate-spin" : ""}`}
@@ -824,9 +855,14 @@ export default function LibraryStoriesPage() {
                         <td className="px-3 py-3 text-left align-middle overflow-hidden min-w-0">
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <span className="block truncate cursor-default max-w-full">{row.theme || "—"}</span>
+                              <div className="min-w-0 cursor-default">
+                                <AppSectionBadge section={appSectionOf(row.interactiveGraph)} />
+                                <span className="block truncate max-w-full">{row.theme || "—"}</span>
+                              </div>
                             </TooltipTrigger>
-                            <TooltipContent side="top">{row.theme || "—"}</TooltipContent>
+                            <TooltipContent side="top">
+                              {APP_SECTION_LABELS[appSectionOf(row.interactiveGraph)].en} · {row.theme || "—"}
+                            </TooltipContent>
                           </Tooltip>
                         </td>
                         <td className="px-3 py-3 text-center align-middle overflow-hidden w-[64px] min-w-0">
@@ -914,19 +950,19 @@ export default function LibraryStoriesPage() {
                         <td className="px-4 py-3 text-right align-middle">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
+                              {/* Always open: View and Edit stay available while a pipeline is queued or running
+                                  (e.g. a language that was never started shows PENDING forever); only Delete waits. */}
                               <Button
                                 variant="ghost"
                                 size="sm"
                                 className="h-8 px-2 text-muted-foreground hover:text-foreground"
-                                disabled={rowDisabled}
-                                title={rowDisabled ? "Pipeline queued or running" : "Actions"}
+                                title={rowDisabled ? "Actions (pipeline queued or running)" : "Actions"}
                               >
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="min-w-[160px]">
                               <DropdownMenuItem
-                                disabled={rowDisabled}
                                 onClick={() => setViewStoryId(row.id)}
                               >
                                 <Eye className="h-4 w-4 mr-2" />
@@ -945,6 +981,7 @@ export default function LibraryStoriesPage() {
                                   <DropdownMenuSeparator />
                                   <DropdownMenuItem
                                     className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                                    disabled={rowDisabled}
                                     onClick={() => setDeleteConfirmOpen({ single: row.id, bulk: null })}
                                   >
                                     <Trash2 className="h-4 w-4 mr-2" />
@@ -1336,5 +1373,15 @@ function PipelineStatusBadges({
         );
       })()}
     </div>
+  );
+}
+
+/** The app section of a story; regular stories show nothing so the column stays quiet. */
+function AppSectionBadge({ section }: { section: AppSection }) {
+  if (section === "regular") return null;
+  return (
+    <Badge variant="secondary" className="mb-1 max-w-full truncate font-normal">
+      {APP_SECTION_LABELS[section].ta}
+    </Badge>
   );
 }

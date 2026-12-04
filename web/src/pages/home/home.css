@@ -1,0 +1,1654 @@
+/* Tamixa public home: black page, one warm yellow accent, rounded bold headings. Scoped under .tx-home. */
+
+.tx-home {
+  /* Colours from the site palette (blush and plum, index.css): page, glass panels, text and one accent. */
+  --navy-0: var(--pal-page);
+  --navy-1: var(--pal-page);
+  --navy-2: var(--pal-card);
+  --navy-3: var(--pal-card-2);
+  --gold: var(--pal-button);
+  --gold-soft: var(--pal-button-hover);
+  --gold-deep: var(--pal-button-hover);
+  --ink: var(--pal-ink);
+  --ink-soft: rgba(var(--pal-ink-rgb), 0.78);
+  --ink-mute: rgba(var(--pal-ink-rgb), 0.58);
+  --violet: var(--pal-gold-text);
+  --line: rgba(var(--pal-ink-rgb), 0.08);
+  --hairline: inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.08);
+  --card: rgba(var(--pal-ink-rgb), 0.055);
+  /* Frosted glass: see-through tint, blurred backdrop, fine edge and a faint top highlight. */
+  --glass-bg: rgba(var(--pal-ink-rgb), 0.05);
+  --glass-blur: blur(22px) saturate(1.35);
+  --glass-edge: inset 0 1px 0 rgba(var(--pal-ink-rgb), 0.08), inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.09);
+  --font-display: var(--site-heading-font);
+  --font-sans: var(--site-body-font);
+  --font-ta: "Noto Serif Tamil", "Nirmala UI", "Latha", serif;
+  /* Content spans the screen with even side margins; only very large monitors are capped. */
+  --max: 2400px;
+  --gutter: clamp(16px, 3.2vw, 72px);
+  --gap: 16px;
+  --radius: 20px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  isolation: isolate;
+  background: var(--navy-0);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tx-home::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: min(1180px, 112vh);
+  background: var(--navy-0);
+  pointer-events: none;
+}
+
+
+.tx-home h1,
+.tx-home h2,
+.tx-home h3 {
+  color: inherit;
+}
+
+.tx-home *:focus-visible {
+  outline: 3px solid var(--gold-soft);
+  outline-offset: 3px;
+}
+
+.tx-home img {
+  max-width: 100%;
+}
+
+.tx-home.is-paused *,
+.tx-home.is-paused *::before,
+.tx-home.is-paused *::after {
+  animation-play-state: paused !important;
+}
+
+.tx-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tx-skip {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  color: var(--navy-0);
+  background: var(--gold-soft);
+  font-weight: 700;
+}
+
+.tx-skip:focus {
+  top: 12px;
+}
+
+/* ------------------------------------------------------------------ buttons */
+
+.tx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.tx-btn:hover {
+  transform: none;
+}
+
+.tx-btn--gold {
+  color: var(--pal-on-button);
+  background: var(--gold);
+  box-shadow: none;
+}
+
+.tx-btn--gold:hover {
+  background: var(--gold-soft);
+}
+
+.tx-btn--light {
+  color: #111;
+  background: #f1f1ef;
+}
+
+.tx-btn--light:hover {
+  background: #fff;
+}
+
+.tx-btn--ghost {
+  color: var(--ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.tx-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tx-btn--sm {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  font-size: 0.95rem;
+}
+
+.tx-round-btn,
+.tx-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.tx-round-btn:hover:not(:disabled),
+.tx-icon-btn:hover {
+  color: #1b1405;
+  background: var(--gold);
+}
+
+.tx-round-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------------- nav */
+
+.tx-nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 12px var(--gutter);
+}
+
+/* The bar itself is frosted glass: blurred backdrop, fine light edge, soft top highlight and shadow. */
+.tx-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 1880px;
+  margin: 0 auto;
+  padding: 6px 8px 6px 16px;
+  border-radius: 14px;
+  background: rgba(40, 40, 38, 0.38);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  transition: background 0.3s var(--ease);
+}
+
+.tx-nav-wrap.is-scrolled .tx-nav {
+  background: rgba(22, 22, 22, 0.78);
+}
+
+.tx-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tx-logo-mark {
+  flex: none;
+}
+
+.tx-logo-mark img {
+  display: block;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.tx-logo-word {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.tx-nav-links {
+  display: none;
+  gap: 0.25rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 960px) {
+  .tx-nav-links {
+    display: flex;
+  }
+}
+
+.tx-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tx-nav-link:hover,
+.tx-nav-link.is-active {
+  color: var(--ink);
+}
+
+.tx-nav-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.tx-nav-text {
+  position: relative;
+}
+
+.tx-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+@media (min-width: 960px) {
+  .tx-nav-actions {
+    margin-left: 0;
+  }
+}
+
+.tx-nav-signin {
+  display: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (min-width: 640px) {
+  .tx-nav-signin {
+    display: inline-flex;
+  }
+}
+
+.tx-menu-btn {
+  display: grid;
+}
+
+@media (min-width: 960px) {
+  .tx-menu-btn {
+    display: none;
+  }
+}
+
+.tx-mobile-menu {
+  max-width: var(--max);
+  margin: 10px auto 0;
+  padding: 1rem;
+  border-radius: 24px;
+  background: rgba(22, 22, 22, 0.95);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+.tx-mobile-menu ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tx-mobile-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1rem;
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tx-mobile-menu a.is-active,
+.tx-mobile-menu a:hover {
+  background: rgba(201, 166, 107, 0.14);
+}
+
+.tx-mobile-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+/* -------------------------------------------------------------------- hero */
+
+.tx-hero {
+  position: relative;
+  padding: clamp(28px, 3.4vw, 52px) 0 0;
+  scroll-margin-top: 80px;
+}
+
+.tx-hero-copy {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  text-align: center;
+}
+
+.tx-hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3vw, 3rem);
+  font-weight: 800;
+  line-height: 1.12;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.tx-hero-text {
+  max-width: 48rem;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  text-wrap: balance;
+}
+
+/* Showcase: a black frame with a picture, a tilted paper note and a drawn arrow. */
+.tx-showcase {
+  position: relative;
+  width: min(clamp(580px, 56vw, 880px), calc(100% - 2 * var(--gutter)));
+  /* Extra room above for the cards peeking out behind. */
+  margin: clamp(80px, 6.4vw, 100px) auto 0;
+}
+
+/* A small deck of picture cards that shuffles; the card behind peeks out above the front one. */
+.tx-deck {
+  position: relative;
+  aspect-ratio: 16 / 10;
+}
+
+.tx-deck-card {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: #000;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18), 0 24px 50px -24px rgba(0, 0, 0, 0.9);
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  /* Each card paints and stacks on its own, so a moving picture can never show through a card in front of it. */
+  isolation: isolate;
+  contain: paint;
+}
+
+.tx-deck-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.tx-deck-pause {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(10, 10, 11, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
+
+.tx-note {
+  position: absolute;
+  z-index: 5;
+  /* Sits over the card's lower-left corner, clear of the logos and faces at the top of the pictures. */
+  left: -230px;
+  top: auto;
+  bottom: 28px;
+  width: 300px;
+  padding: 16px 20px 18px;
+  border-radius: 14px;
+  color: #161616;
+  background: #e9e9e4;
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.08);
+  transform: rotate(-6deg);
+}
+
+/* The folded corner of the note. */
+.tx-note::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 0 14px 0 10px;
+  background: #4c6b4a;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+/* Peel: the previous note (still flat part) and its curled-back flap, drawn over the next note. */
+.tx-note-sheet,
+.tx-note-flap {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.tx-note-sheet {
+  z-index: 1;
+  padding: 16px 20px 18px;
+  background: #e9e9e4;
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+
+/* The back of the paper as it curls over: a shade darker than the front. */
+.tx-note-flap {
+  z-index: 2;
+  background: #cfcfc6;
+}
+
+.tx-note-label {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.tx-note-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.tx-note-arrow {
+  position: absolute;
+  z-index: 5;
+  left: -120px;
+  top: 34%;
+  width: 140px;
+  color: #f6f6f4;
+}
+
+@media (max-width: 1100px) {
+  .tx-note {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: min(320px, 92%);
+    margin: -36px auto 0;
+    transform: rotate(-3deg);
+  }
+  .tx-note-arrow {
+    display: none;
+  }
+}
+
+@media (min-width: 1101px) and (max-width: 1400px) {
+  /* Keep the note on screen when the wider frame leaves less room at the side. */
+  .tx-note {
+    left: -170px;
+    width: 270px;
+  }
+  .tx-note-arrow {
+    left: -80px;
+  }
+}
+
+/* Main action: a dashed yellow-outlined bar with the yellow button. */
+.tx-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 22px;
+  width: min(clamp(700px, 60vw, 940px), calc(100% - 2 * var(--gutter)));
+  margin: clamp(28px, 3.4vw, 40px) auto 0;
+  padding: 14px 16px 14px 24px;
+  border: 1.5px dashed rgba(var(--pal-gold-rgb), 0.75);
+  border-radius: 18px;
+  background: rgba(10, 10, 11, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.tx-action-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (min-width: 720px) {
+  .tx-action {
+    justify-content: space-between;
+  }
+  .tx-action-text {
+    text-align: left;
+  }
+}
+
+.tx-action-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+
+.tx-field {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.tx-field--idea {
+  flex: 2 1 220px;
+}
+
+.tx-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.tx-field input::placeholder {
+  color: var(--ink-mute);
+}
+
+.tx-field input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+.tx-field input[aria-invalid="true"] {
+  border-color: #ff8a7a;
+}
+
+.tx-action-fields .tx-btn {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 560px) {
+  .tx-action-fields .tx-btn {
+    flex: 1 1 100%;
+  }
+}
+
+.tx-action-error {
+  width: 100%;
+  margin: 0;
+  color: #ff9d8f;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* "Create a story" popup. */
+.tx-story-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: tx-story-fade 0.2s ease-out;
+}
+
+.tx-story-pop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 620px);
+  max-height: min(88vh, 760px);
+  padding: clamp(22px, 4vw, 34px);
+  border-radius: 24px;
+  color: #2a1f14;
+  background: #fbf3df;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(120, 90, 40, 0.18);
+  animation: tx-story-rise 0.28s var(--ease);
+}
+
+.tx-story-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: #2a1f14;
+  background: rgba(42, 31, 20, 0.08);
+  cursor: pointer;
+}
+
+.tx-story-close:hover {
+  background: rgba(42, 31, 20, 0.15);
+}
+
+.tx-story-close:focus-visible,
+.tx-story-body:focus-visible {
+  outline: 2px solid #b98600;
+  outline-offset: 2px;
+}
+
+.tx-story-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding-right: 48px;
+  color: #8a5d00;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tx-story-title,
+.tx-story-status h2 {
+  margin: 0;
+  padding-right: 40px;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3.4vw, 1.9rem);
+  font-weight: 900;
+  line-height: 1.2;
+  color: #2a1f14;
+}
+
+.tx-story-body {
+  overflow-y: auto;
+  padding-right: 6px;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.tx-story-body[lang="ta"] {
+  font-family: var(--font-ta);
+}
+
+.tx-story-body p {
+  margin: 0 0 0.9em;
+}
+
+.tx-story-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(42, 31, 20, 0.14);
+}
+
+.tx-story-foot p,
+.tx-story-status p {
+  flex: 1 1 220px;
+  margin: 0;
+  color: rgba(42, 31, 20, 0.75);
+  font-weight: 600;
+}
+
+.tx-story-status {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px 0 8px;
+  text-align: center;
+}
+
+.tx-story-status h2 {
+  padding: 0;
+}
+
+.tx-story-spin {
+  color: #b98600;
+  animation: tx-story-turn 0.9s linear infinite;
+}
+
+@keyframes tx-story-fade {
+  from { opacity: 0; }
+}
+
+@keyframes tx-story-rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+}
+
+@keyframes tx-story-turn {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-story-backdrop,
+  .tx-story-pop {
+    animation: none;
+  }
+  .tx-story-spin {
+    animation-duration: 2.4s;
+  }
+}
+
+.tx-action-text svg {
+  flex: none;
+  color: var(--gold);
+}
+
+.tx-scroll-cue {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 14px auto 0;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.tx-scroll-cue:hover {
+  color: #fff;
+}
+
+.tx-inside {
+  margin-top: 8px;
+  scroll-margin-top: 90px;
+}
+
+/* Centred section title under the hero, like the reference. */
+.tx-intro {
+  max-width: 980px;
+  margin: clamp(40px, 5vw, 72px) auto 0;
+  padding: 0 var(--gutter);
+  text-align: center;
+}
+
+.tx-intro-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.6vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.tx-intro-text {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 1.1vw, 1.12rem);
+}
+
+
+/* The curved card row: cards are positioned and shaped by CurvedCarousel on every frame. */
+.tx-curve {
+  position: relative;
+  margin-top: 0;
+}
+
+.tx-curve-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  margin: 0.25rem var(--gutter) 0 auto;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  background: transparent;
+  box-shadow: var(--hairline);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tx-curve-toggle:hover {
+  color: var(--ink);
+}
+
+.tx-curve-band {
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tx-curve-band:active {
+  cursor: grabbing;
+}
+
+.tx-curve-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tx-curve-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  background: var(--navy-3);
+  /* A fixed-size frame moved only by transform: its picture is never rescaled, so it does not shimmer. */
+  will-change: transform;
+  backface-visibility: hidden;
+  contain: layout paint style;
+}
+
+/* The picture is locked to its card: centred, and scaled evenly to cover the card's outline. */
+.tx-curve-card img {
+  position: absolute;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+  transform: scale(var(--img-scale, 1));
+  transform-origin: center;
+  backface-visibility: hidden;
+}
+
+.tx-curve-label {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  margin-bottom: 18px;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 1vw, 1.05rem);
+  font-weight: 700;
+  line-height: 1.2;
+  /* No dark layer over the pictures: a soft text shadow keeps the name readable on its own. */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 2px 12px rgba(0, 0, 0, 0.7);
+  transform: var(--card-shift);
+  will-change: transform;
+}
+
+/* ------------------------------------------------------------------ browse */
+
+.tx-browse {
+  display: grid;
+  gap: 1rem;
+  width: min(calc(100% - 2 * var(--gutter)), calc(var(--max) - 2 * var(--gutter)));
+  margin: clamp(16px, 2vw, 24px) auto 0;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
+  scroll-margin-top: 90px;
+}
+
+@media (min-width: 1100px) {
+  .tx-browse {
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: 1.5rem;
+  }
+}
+
+.tx-browse-group {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.tx-browse-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--gold-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+
+.tx-browse-divider {
+  display: none;
+  width: 1px;
+  align-self: stretch;
+  background: var(--line);
+}
+
+@media (min-width: 1100px) {
+  .tx-browse-divider {
+    display: block;
+  }
+}
+
+.tx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.tx-chip svg {
+  color: var(--gold);
+}
+
+/* -------------------------------------------------------------------- rows */
+
+.tx-row,
+.tx-join {
+  width: min(calc(100% - 2 * var(--gutter)), calc(var(--max) - 2 * var(--gutter)));
+  margin: clamp(2.5rem, 5vw, 3.5rem) auto 0;
+  scroll-margin-top: 90px;
+}
+
+.tx-row-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.tx-row-title {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+
+.tx-row-sub {
+  margin: 0.35rem 0 0;
+  color: var(--ink-mute);
+}
+
+.tx-row-arrows {
+  display: none;
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .tx-row-arrows {
+    display: flex;
+  }
+}
+
+/* Each row shows a whole number of cards, more on wider screens; phones show one card and a peek of the next. */
+.tx-row {
+  --per: 1.2;
+}
+
+@media (min-width: 600px) {
+  .tx-row {
+    --per: 2;
+  }
+}
+
+@media (min-width: 900px) {
+  .tx-row {
+    --per: 3;
+  }
+}
+
+@media (min-width: 1200px) {
+  .tx-row {
+    --per: 4;
+  }
+}
+
+@media (min-width: 1500px) {
+  .tx-row {
+    --per: 5;
+  }
+}
+
+@media (min-width: 2000px) {
+  .tx-row {
+    --per: 6;
+  }
+}
+
+.tx-row-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0.3rem 0 1rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.tx-row-track::-webkit-scrollbar {
+  display: none;
+}
+
+.tx-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
+  scroll-snap-align: start;
+  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.tx-card:hover {
+  transform: translateY(-4px);
+  box-shadow: inset 0 0 0 1px rgba(201, 166, 107, 0.55);
+}
+
+.tx-card-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tx-card-art img {
+  display: block;
+}
+
+
+
+.tx-card-art--cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tx-card-art--contain img {
+  width: auto;
+  max-width: 70%;
+  height: 78%;
+  object-fit: contain;
+}
+
+.tx-card-art--icon {
+  color: var(--gold-soft);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tx-card-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  color: #1b1405;
+  background: var(--gold-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tx-card-body {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+.tx-card-title {
+  display: grid;
+  gap: 0.05rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+
+.tx-card-text {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.tx-card-meta {
+  margin: 0.2rem 0 0;
+  color: var(--violet);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------- new section (content to come) */
+
+.tx-new-section {
+  width: min(calc(100% - 2 * var(--gutter)), calc(var(--max) - 2 * var(--gutter)));
+  margin: clamp(2.5rem, 5vw, 3.5rem) auto 0;
+  scroll-margin-top: 90px;
+}
+
+.tx-new-section-body {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  margin-top: 1rem;
+  padding: clamp(1.2rem, 3vw, 1.6rem);
+  border: 1.5px dashed rgba(var(--pal-gold-rgb), 0.5);
+  border-radius: var(--radius);
+  color: var(--ink-mute);
+  background: var(--glass-bg);
+}
+
+.tx-new-section-body p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.tx-home[data-appearance="light"] .tx-new-section-body {
+  border-color: rgba(138, 106, 0, 0.45);
+  color: rgba(var(--pal-ink-rgb), 0.6);
+  background: var(--pal-card);
+}
+
+/* -------------------------------------------------------------------- join */
+
+.tx-join {
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.tx-join-card {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(1.4rem, 4vw, 2.5rem);
+  border-radius: 28px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
+}
+
+@media (min-width: 760px) {
+  .tx-join-card {
+    grid-template-columns: minmax(180px, 280px) 1fr;
+    gap: 2rem;
+  }
+}
+
+.tx-join-art {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* ------------------------------------------------------------------ footer */
+
+.tx-footer {
+  color: var(--ink-soft);
+  background: rgba(10, 10, 11, 0.6);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 var(--line);
+}
+
+.tx-footer-inner {
+  display: grid;
+  gap: 1.5rem;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 2.5rem var(--gutter) 2rem;
+}
+
+@media (min-width: 900px) {
+  .tx-footer-inner {
+    grid-template-columns: 1fr 2fr;
+  }
+  .tx-footer-note,
+  .tx-footer-bottom {
+    grid-column: 1 / -1;
+  }
+}
+
+.tx-footer-tag {
+  margin: 0.6rem 0 0;
+  color: var(--gold-soft);
+}
+
+.tx-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tx-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tx-footer-links a:hover {
+  color: var(--gold-soft);
+}
+
+.tx-footer-note {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.tx-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.tx-footer-motion {
+  min-height: 44px;
+  padding: 0 0.4rem;
+  border: 0;
+  color: var(--ink-soft);
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-home *,
+  .tx-home *::before,
+  .tx-home *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.tx-join-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 420px) {
+  .tx-logo-word {
+    font-size: 1.25rem;
+  }
+}
+
+/* Narrow phones: the icon alone, so the word does not run into the buttons (the link keeps its "Tamixa home" name). */
+@media (max-width: 440px) {
+  .tx-logo-word {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Light appearance for the homepage (Dark is the default look above).
+   Warm off-white page, near-black text, white cards, the same yellow accent
+   with darker gold for text. Chosen with the sun/moon button in the nav.
+   ========================================================================== */
+.tx-appearance-btn {
+  flex: none;
+}
+
+.tx-home[data-appearance="light"] {
+  /* Colours follow the palette; Light only makes the cards solid. */
+  --gold-soft: var(--pal-gold-text);
+  --card: var(--pal-card);
+  --glass-bg: color-mix(in srgb, var(--pal-card) 85%, transparent);
+  --glass-edge: inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.1);
+  color-scheme: light;
+}
+
+.tx-home[data-appearance="light"]::before {
+  background-image: none;
+}
+
+.tx-home[data-appearance="light"] :focus-visible {
+  outline-color: var(--pal-gold-text);
+}
+
+/* Buttons: the yellow stays; the light pill turns dark so it shows on cream. */
+.tx-home[data-appearance="light"] .tx-btn--light {
+  color: var(--pal-card);
+  background: var(--pal-ink);
+}
+
+.tx-home[data-appearance="light"] .tx-btn--light:hover {
+  background: #2a2a2a;
+}
+
+.tx-home[data-appearance="light"] .tx-btn--ghost {
+  box-shadow: inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.25);
+}
+
+.tx-home[data-appearance="light"] .tx-btn--ghost:hover {
+  background: rgba(var(--pal-ink-rgb), 0.05);
+}
+
+.tx-home[data-appearance="light"] .tx-icon-btn,
+.tx-home[data-appearance="light"] .tx-round-btn {
+  color: var(--pal-ink);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.14);
+}
+
+/* Nav and phone menu: light frosted glass. */
+.tx-home[data-appearance="light"] .tx-nav {
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.08);
+}
+
+.tx-home[data-appearance="light"] .tx-nav-wrap.is-scrolled .tx-nav {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.tx-home[data-appearance="light"] .tx-nav-pill {
+  background: rgba(var(--pal-ink-rgb), 0.06);
+}
+
+.tx-home[data-appearance="light"] .tx-mobile-menu {
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.08), 0 24px 50px -24px rgba(0, 0, 0, 0.3);
+}
+
+.tx-home[data-appearance="light"] .tx-logo-word {
+  color: var(--pal-ink);
+}
+
+/* Hero text, the deck and the action bar. */
+.tx-home[data-appearance="light"] .tx-hero-title {
+  color: var(--pal-ink);
+}
+
+.tx-home[data-appearance="light"] .tx-hero-text {
+  color: rgba(var(--pal-ink-rgb), 0.78);
+}
+
+.tx-home[data-appearance="light"] .tx-deck-card {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9), 0 24px 50px -26px rgba(0, 0, 0, 0.45);
+}
+
+.tx-home[data-appearance="light"] .tx-note-arrow {
+  color: var(--pal-ink);
+}
+
+.tx-home[data-appearance="light"] .tx-action {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(176, 134, 0, 0.75);
+}
+
+.tx-home[data-appearance="light"] .tx-action-text svg {
+  color: var(--pal-gold-text);
+}
+
+.tx-home[data-appearance="light"] .tx-scroll-cue {
+  color: rgba(var(--pal-ink-rgb), 0.7);
+}
+
+.tx-home[data-appearance="light"] .tx-scroll-cue:hover {
+  color: var(--pal-ink);
+}
+
+/* Cards, chips and panels: white with a fine edge and a soft shadow. */
+.tx-home[data-appearance="light"] .tx-card,
+.tx-home[data-appearance="light"] .tx-browse,
+.tx-home[data-appearance="light"] .tx-join-card {
+  box-shadow: inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.08), 0 14px 30px -24px rgba(0, 0, 0, 0.35);
+}
+
+.tx-home[data-appearance="light"] .tx-chip {
+  background: var(--pal-card);
+  box-shadow: inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.14);
+}
+
+.tx-home[data-appearance="light"] .tx-chip svg {
+  color: var(--pal-gold-text);
+}
+
+.tx-home[data-appearance="light"] .tx-card-art,
+.tx-home[data-appearance="light"] .tx-card-art--icon {
+  background: #f3f0e8;
+}
+
+.tx-home[data-appearance="light"] .tx-card-tag {
+  color: var(--pal-on-button);
+  background: var(--pal-button);
+}
+
+/* Footer: a light band. */
+.tx-home[data-appearance="light"] .tx-footer {
+  color: rgba(var(--pal-ink-rgb), 0.72);
+  background: #efece4;
+}
+
+.tx-home[data-appearance="light"] .tx-footer-links a:hover {
+  color: var(--pal-gold-text);
+}
+
+/* Create-a-story fields in Light: a visible edge on the light page and a darker error colour. */
+.tx-home[data-appearance="light"] .tx-field input {
+  border-color: rgba(0, 0, 0, 0.22);
+  background: var(--pal-card);
+}
+
+.tx-home[data-appearance="light"] .tx-field input[aria-invalid="true"] {
+  border-color: #c0392b;
+}
+
+.tx-home[data-appearance="light"] .tx-action-error {
+  color: #b42318;
+}
+
+/* The home page's top bar on other pages (SiteNav): only the bar, not the page's backdrop or height. */
+.tx-home.tx-home--bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+  font-size: 17px;
+}
+
+.tx-home.tx-home--bar::before {
+  display: none;
+}
+
+.tx-home--bar .tx-nav-wrap {
+  position: static;
+}
+
+.tx-home.tx-home--bar.tx-home--overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+
+/* Full-height sign-in pages under the floating bar: keep their content clear of it. */
+.tx-home--overlay + .auth-shell > .auth-shell-brand,
+.tx-home--overlay + .auth-shell > .auth-shell-panel,
+.tx-home--overlay + .auth-shell--minimal > .auth-shell-panel {
+  padding-top: max(88px, 6vh);
+}
+
+/* The signed-in app's tabs in the bar: icon beside the label. */
+.tx-nav-link--app .tx-nav-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tx-nav-link--app svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.tx-nav-link--app.is-active svg {
+  color: var(--gold);
+}
+
+/* The top bar on every page: glass in the palette's card colour, a rose-gold edge and tint on the current tab. */
+.tx-home[data-appearance] .tx-nav-wrap .tx-nav {
+  background: color-mix(in srgb, var(--pal-card) 80%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(var(--pal-gold-rgb), 0.25), 0 14px 30px -24px rgba(var(--pal-shadow-rgb), 0.35);
+}
+
+.tx-home[data-appearance] .tx-nav-wrap.is-scrolled .tx-nav {
+  background: color-mix(in srgb, var(--pal-card) 92%, transparent);
+}
+
+.tx-home[data-appearance] .tx-nav-pill {
+  background: rgba(var(--pal-gold-rgb), 0.16);
+}
+
+.tx-home[data-appearance] .tx-nav-link--app.is-active svg {
+  color: var(--pal-button);
+}
+
+.tx-home[data-appearance] .tx-icon-btn {
+  color: var(--pal-ink);
+  background: var(--pal-card);
+  box-shadow: inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.14);
+}
+
+/* ==========================================================================
+   Top bar glass, on every page: frosted see-through glass with a light top
+   edge. Its motion is the same as every glass box (rise in, contents follow,
+   tilt and light under the mouse, shimmering edge): see GlassReveal.tsx and
+   "Glass boxes move in" in index.css.
+   ========================================================================== */
+.tx-home[data-appearance] .tx-nav-wrap .tx-nav {
+  position: relative;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--pal-card) 45%, transparent);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.1),
+    0 18px 40px -28px rgba(var(--pal-shadow-rgb), var(--pal-shadow-strength));
+}
+
+.tx-home[data-appearance="light"] .tx-nav-wrap .tx-nav {
+  background: color-mix(in srgb, var(--pal-card) 58%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(var(--pal-ink-rgb), 0.08),
+    0 18px 40px -28px rgba(var(--pal-shadow-rgb), var(--pal-shadow-strength));
+}
+
+.tx-home[data-appearance] .tx-nav-wrap.is-scrolled .tx-nav {
+  background: color-mix(in srgb, var(--pal-card) 70%, transparent);
+}

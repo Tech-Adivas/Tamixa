@@ -1,0 +1,3 @@
+# Unix shell scripts must keep LF endings so they run inside Linux Docker builds,
+# even when core.autocrlf=true on Windows (see Dockerfile: ./gradlew bootJar).
+gradlew text eol=lf

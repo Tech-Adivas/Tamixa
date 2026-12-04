@@ -30,6 +30,7 @@ import com.tamixa.api.admin.dto.DoraMetricsDto
 import com.tamixa.api.admin.dto.LifeSkillChoiceAnalyticsResponse
 import com.tamixa.api.admin.dto.FlagStoryRequest
 import com.tamixa.api.admin.dto.InteractiveGraphFromStoryRequest
+import com.tamixa.api.admin.dto.InteractiveQuestionImagesRequest
 import com.tamixa.api.admin.dto.InteractiveSegmentAudioGenerateRequest
 import com.tamixa.api.admin.dto.InteractiveSegmentScriptsFillRequest
 import com.tamixa.api.admin.dto.StoryDetailDto
@@ -53,6 +54,7 @@ import com.tamixa.application.auth.PhoneAlreadyInUseException
 import com.tamixa.application.admin.InvoiceNotRefundableException
 import com.tamixa.application.admin.InvoiceNotFoundException
 import com.tamixa.application.admin.StoryNotFoundException
+import com.tamixa.application.library.InteractiveQuestionImageService
 import com.tamixa.application.library.LibraryStoryIllustrationService
 import com.tamixa.application.library.LibraryStoryRephraseService
 import com.tamixa.application.story.StoryPromptBuilder
@@ -72,6 +74,9 @@ import com.tamixa.application.port.VoiceRepositoryPort
 import com.tamixa.application.port.voice.ElevenLabsVoiceCloningPort
 import com.tamixa.application.port.voice.FishAudioVoiceCloningPort
 import com.tamixa.application.voice.VoiceCloningService
+import com.tamixa.application.voice.AudioFileSignature
+import com.tamixa.application.consent.ConsentService
+import com.tamixa.api.voice.VoiceController
 import com.tamixa.application.avatar.AvatarFileTooLargeException
 import com.tamixa.application.avatar.AvatarNotFoundException
 import com.tamixa.application.avatar.AvatarVideoService
@@ -129,6 +134,9 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.UUID
 
+/** Longest on-screen story text accepted for drawing a cover (only its opening is used in the prompt). */
+private const val COVER_ON_SCREEN_CONTENT_MAX_CHARS = 20_000
+
 @RestController
 @RequestMapping("${ApiVersion.V1}/admin")
 @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','REVENUE_ANALYST','CONTENT_MANAGER','SUPPORT')")
@@ -152,6 +160,7 @@ class AdminController(
     private val referralCodeService: ReferralCodeService,
     private val adminTtsPreviewService: AdminTtsPreviewService,
     private val interactiveEpisodeAdminService: InteractiveEpisodeAdminService,
+    private val interactiveQuestionImageService: InteractiveQuestionImageService,
     private val storyPromptBuilder: StoryPromptBuilder,
     @Autowired(required = false) private val ttsMetadataCache: TtsMetadataCachePort?,
     private val processingJobService: ProcessingJobService,
@@ -168,6 +177,7 @@ class AdminController(
     private val storyPipelineMetrics: StoryPipelineMetrics,
     private val doraMetricsService: DoraMetricsService,
     private val lifeSkillChoiceAnalyticsService: LifeSkillChoiceAnalyticsService,
+    private val consentService: ConsentService,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
     /** Prevent concurrent regenerate-with-prompt runs for the same story id. */
@@ -391,19 +401,37 @@ class AdminController(
     /**
      * Upload voice reference audio for a parent (admin test/support).
      * Creates a VoiceProfile with reference audio stored in S3 for XTTS/self-hosted cloning.
-     * Exception: any admin role can access for testing.
+     * Same rules as the parent's own upload (POST /voice/upload): only with the parent's recorded voice cloning
+     * consent (400 VOICE_CONSENT_REQUIRED) and only real audio (400 UNSUPPORTED_AUDIO, checked from the bytes).
+     * Limited to ADMIN, SUPER_ADMIN and SUPPORT: a parent's voice is biometric data.
      */
     @PostMapping("/parents/{parentId}/voice/upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
-    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','CONTENT_MANAGER','REVENUE_ANALYST','SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','SUPPORT')")
     fun uploadVoiceForParent(
         @PathVariable parentId: Long,
         @RequestParam("file") file: MultipartFile,
         @RequestParam(name = "profileName", required = false) profileName: String?
-    ): ResponseEntity<com.tamixa.api.voice.dto.VoiceProfileResponse> {
+    ): ResponseEntity<Any> {
         if (file.isEmpty) return ResponseEntity.badRequest().build()
         val fileName = file.originalFilename ?: "voice.mp3"
+        val bytes = file.bytes
+        if (!AudioFileSignature.isSupportedAudio(bytes)) {
+            log.info("Admin voice upload refused: not a supported audio file parentId={} bytes={}", parentId, bytes.size)
+            return ResponseEntity.badRequest().body(
+                mapOf("message" to "Please upload an audio recording (MP3, M4A, WAV, OGG or AAC)", "code" to "UNSUPPORTED_AUDIO")
+            )
+        }
+        if (!consentService.hasConsent(parentId, VoiceController.VOICE_CLONING_CONSENT)) {
+            log.info("Admin voice upload refused: parent has no voice cloning consent parentId={}", parentId)
+            return ResponseEntity.badRequest().body(
+                mapOf(
+                    "message" to "This parent hasn't agreed to voice cloning. They must accept it in the app before a voice can be stored.",
+                    "code" to "VOICE_CONSENT_REQUIRED"
+                )
+            )
+        }
         return try {
-            val profile = voiceCloningService.createReferenceVoiceProfileByParentId(parentId, file.bytes, fileName, profileName)
+            val profile = voiceCloningService.createReferenceVoiceProfileByParentId(parentId, bytes, fileName, profileName)
             log.info(
                 "Admin voice upload: parentId={} profileId={} fileName={} profileName={}",
                 parentId,
@@ -429,8 +457,10 @@ class AdminController(
     ): ResponseEntity<ByteArray> {
         val bytes = voiceCloningService.getReferenceAudioForAdmin(parentId, voiceProfileId)
             ?: return ResponseEntity.notFound().build()
+        val path = voiceRepository.findByIdAndParentId(voiceProfileId, parentId)?.referenceAudioPath
         val headers = HttpHeaders().apply {
-            contentType = MediaType.parseMediaType("audio/mpeg")
+            // Real type of the recording (phone recordings are m4a, not mp3), so browsers play it correctly.
+            contentType = MediaType.parseMediaType(AudioFileSignature.contentTypeOf(bytes, path))
             contentLength = bytes.size.toLong()
         }
         return ResponseEntity.ok().headers(headers).body(bytes)
@@ -1368,7 +1398,14 @@ class AdminController(
             log.info("Regenerate cover requested for curated story id={} force={}", id, force)
         }
         val story = storyLibraryService.findById(id) ?: return ResponseEntity.notFound().build<Unit>()
-        val updated = libraryStoryIllustrationService.generateCoverForStory(story, force, customFromEditor)
+        // The editor's current (possibly unsaved) title/text, so the cover matches what is on screen.
+        val onScreen = body?.get("content")?.toString()?.trim()?.takeIf { it.isNotBlank() }?.let { content ->
+            com.tamixa.application.library.CoverText(
+                title = body["title"]?.toString()?.trim()?.take(300).orEmpty(),
+                content = content.take(COVER_ON_SCREEN_CONTENT_MAX_CHARS),
+            )
+        }
+        val updated = libraryStoryIllustrationService.generateCoverForStory(story, force, customFromEditor, onScreen)
         return if (updated != null) {
             log.info("Regenerate cover success for curated story id={}", id)
             ResponseEntity.ok(
@@ -1381,6 +1418,43 @@ class AdminController(
             log.warn("Regenerate cover failed for curated story id={} (image generation returned null or S3 storage failed)", id)
             ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(mapOf("message" to "Regenerate cover failed (OpenAI blocked prompt, API unavailable, or storage unavailable). Try retrying with a safer story description."))
+        }
+    }
+
+    /**
+     * Upload a ready-made animated cover clip (MP4 or GIF, max 10 MB) for a library story — e.g. a montage of the
+     * story's moments. Replaces the story's animated cover; the static cover stays as the fallback.
+     */
+    @PostMapping("/stories/{id}/cover-clip", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    @PreAuthorize("@adminAuth.hasPermission('MANAGE_STORIES')")
+    fun uploadStoryCoverClip(
+        @PathVariable id: Long,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<*> {
+        val adminEmail = SecurityContextHolder.getContext().authentication?.name ?: "unknown"
+        log.info("Cover clip upload requested for library story id={} bytes={}", id, file.size)
+        return try {
+            val updated = libraryStoryIllustrationService.uploadCoverClip(id, file.bytes)
+                ?: return ResponseEntity.notFound().build<Unit>()
+            adminService.recordAdminAuditAction(
+                adminEmail,
+                "library_upload_cover_clip",
+                "story",
+                id.toString(),
+                "Cover clip set: ${updated.coverVideoUrl}"
+            )
+            ResponseEntity.ok(
+                updated.toResponse(
+                    coverImageUrlResolver.resolveCoverPath(updated.coverImageUrl),
+                    coverImageUrlResolver.resolveCoverVideoPath(updated.coverVideoUrl)
+                )
+            )
+        } catch (e: IllegalArgumentException) {
+            log.warn("Cover clip upload rejected for library story id={}: {}", id, e.message)
+            ResponseEntity.badRequest().body(mapOf("message" to (e.message ?: "Invalid cover clip")))
+        } catch (e: IllegalStateException) {
+            log.error("Cover clip upload failed for library story id={}: {}", id, e.message)
+            ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(mapOf("message" to (e.message ?: "Cover clip upload failed")))
         }
     }
 
@@ -1498,7 +1572,7 @@ class AdminController(
             } else {
                 basePrompt
             }
-            val transformed = try {
+            val rawTransformed = try {
                 adminTtsPreviewService.transformContent(contentStr, prompt, outputLang)
             } catch (e: IllegalArgumentException) {
                 log.warn(
@@ -1517,6 +1591,12 @@ class AdminController(
                     speakAlongPrompt = story.speakAlongPrompt,
                 )
             }
+            // The model sometimes returns the title in another language (e.g. a Telugu title for a Tamil rewrite).
+            val transformed = rawTransformed.copy(
+                title = translationService.titleInLanguage(rawTransformed.title, outputLang)
+                    ?: story.title.takeIf { com.tamixa.common.ScriptLanguage.matches(it, outputLang) }
+                    ?: rawTransformed.title
+            )
             val paraphraseBefore = mapOf(
                 "content" to sanitizeModelOutput(transformed.content, contentStr),
                 "title" to (transformed.title ?: ""),
@@ -2076,9 +2156,9 @@ class AdminController(
         }
         val url = when {
             voiceProfile != null && voiceProfile.isNotBlank() && parentId != null ->
-                audioStreamService.getLibraryNarrationStreamUrl(id, language, voiceProfile.trim(), parentId)
+                audioStreamService.getLibraryNarrationStreamUrl(id, language, voiceProfile.trim(), parentId, requirePublished = false)
             else ->
-                audioStreamService.getLibraryStreamUrl(id, language, null)
+                audioStreamService.getLibraryStreamUrl(id, language, null, requirePublished = false)
         }
         if (url == null) return ResponseEntity.notFound().build()
         val voice = voiceProfile?.takeIf { it.isNotBlank() } ?: "default"
@@ -2183,8 +2263,8 @@ class AdminController(
         }
         val bucket = appProperties.storage.effectiveS3Bucket
         return try {
-            val response = client.getObject(GetObjectRequest.builder().bucket(bucket).key(key).build())
-            val bytes = response.readAllBytes()
+            // use {}: the connection goes back to the pool even if the read fails halfway.
+            val bytes = client.getObject(GetObjectRequest.builder().bucket(bucket).key(key).build()).use { it.readAllBytes() }
             ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("audio/mpeg"))
                 .header(HttpHeaders.CONTENT_LENGTH, bytes.size.toString())
@@ -2537,6 +2617,55 @@ class AdminController(
     }
 
     /**
+     * Generate the picture shown with each question (segment with choices) and save it to the story's interactive
+     * graph as `imageUrl`. Only the graph changes: status, narration and translations stay as they are.
+     */
+    @PostMapping("/stories/{id}/interactive-segments/generate-images")
+    @PreAuthorize("@adminAuth.hasPermission('MANAGE_STORIES')")
+    fun generateInteractiveQuestionImages(
+        @PathVariable id: Long,
+        @Valid @RequestBody(required = false) request: InteractiveQuestionImagesRequest?,
+    ): ResponseEntity<Any> {
+        return try {
+            val result = when {
+                request?.characterImages == true ->
+                    // segmentIds, when given, name the characters to draw (others keep their pictures).
+                    interactiveQuestionImageService.generateCharacterImages(
+                        id, request.customPrompt, request.characterPose, request.segmentIds,
+                    )
+                request?.choiceImages == true ->
+                    interactiveQuestionImageService.generateChoiceImages(id, request.segmentIds, request.customPrompt)
+                request?.scenePictures == true ->
+                    interactiveQuestionImageService.generateScenePictures(
+                        id, request.segmentIds, request.picturesPerScene, request.customPrompt,
+                    )
+                else -> interactiveQuestionImageService.generateQuestionImages(
+                    storyId = id,
+                    segmentIds = request?.segmentIds,
+                    customPrompt = request?.customPrompt,
+                    allScenes = request?.allScenes == true,
+                )
+            }
+            ResponseEntity.ok(
+                mapOf(
+                    "interactiveGraph" to result.interactiveGraph,
+                    "generated" to result.generated,
+                    "failed" to result.failed,
+                )
+            )
+        } catch (e: IllegalArgumentException) {
+            ResponseEntity.badRequest()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(mapOf("message" to (e.message ?: "Invalid request")))
+        } catch (e: Exception) {
+            log.error("Interactive question image generation failed storyId={}: {}", id, e.message, e)
+            ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(mapOf("message" to "Could not generate question images. Check image provider/storage configuration and retry."))
+        }
+    }
+
+    /**
      * Deletes stored narration for a curated story + language + voice so the next preview regenerates it.
      * For cloned voice pass voiceProfile (e.g. cloned:1) and parentId. Requires MANAGE_STORIES (story library).
      */
@@ -2593,8 +2722,8 @@ class AdminController(
         }
         val bucket = appProperties.storage.effectiveS3Bucket
         return try {
-            val response = client.getObject(GetObjectRequest.builder().bucket(bucket).key(key).build())
-            val bytes = response.readAllBytes()
+            // use {}: the connection goes back to the pool even if the read fails halfway.
+            val bytes = client.getObject(GetObjectRequest.builder().bucket(bucket).key(key).build()).use { it.readAllBytes() }
             ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("audio/mpeg"))
                 .header(HttpHeaders.CONTENT_LENGTH, bytes.size.toString())
@@ -2843,13 +2972,15 @@ class AdminController(
             log.info("Narration approved for story id={}; post-approval TTS runs only when auto-tts-on-approve=true", id)
             val message =
                 if (appProperties.translationPipeline.autoTtsOnApprove && appProperties.translationPipeline.audioAfterApproval) {
-                    "Story approved. If audio was not ready yet, narration may be generating in the background. Story is visible on the app when audio is ready."
+                    "Story approved. Audio is being generated in the background; when it is ready, review it under Audio and click Publish to make the story live in the app."
                 } else {
                     "Story approved for delivery. Open Narration (Story to Speech) and use Generate audio when you are ready to produce narration MP3s."
                 }
             ResponseEntity.ok(mapOf("message" to message))
         } else {
-            ResponseEntity.badRequest().body(mapOf("message" to "Story not found or not in review queue"))
+            val reason = storyLibraryService.approvalBlockReason(id) ?: "Story could not be approved. Refresh the page and try again."
+            log.info("Narration approval refused story id={}: {}", id, reason)
+            ResponseEntity.badRequest().body(mapOf("message" to reason))
         }
     }
 

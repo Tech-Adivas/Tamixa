@@ -2,7 +2,9 @@ package com.tamixa.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -18,7 +20,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import com.tamixa.ui.theme.TamixaDesignTokens
+import com.tamixa.ui.theme.TamixaTheme
 /**
  * Tamixa filter: minimal segmented control with underline for selected.
  * Distinct from OHO-style horizontal scroll chips.
@@ -30,12 +34,14 @@ fun TamixaStoryFilter(
     onCategorySelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colorScheme = MaterialTheme.colorScheme
+    val c = TamixaTheme.colors
+    val trackShape = RoundedCornerShape(TamixaDesignTokens.inputRadius)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(TamixaDesignTokens.inputRadius))
-            .background(colorScheme.surfaceVariant.copy(alpha = 0.6f))
+            .clip(trackShape)
+            .background(c.tabTrackFill)
+            .border(1.dp, c.tabTrackBorder, trackShape)
             .horizontalScroll(rememberScrollState())
             .padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -51,51 +57,35 @@ fun TamixaStoryFilter(
     }
 }
 
-/** Storybook Dusk theme: category pills use consistent palette (terracotta, teal, mint) */
-private fun categoryAccentColor(label: String): androidx.compose.ui.graphics.Color = when (label.lowercase()) {
-    "animals" -> com.tamixa.ui.theme.TamixaColors.goldAccent
-    "friendship" -> com.tamixa.ui.theme.TamixaColors.terracotta
-    "adventure" -> com.tamixa.ui.theme.TamixaColors.deepTeal
-    "village life" -> com.tamixa.ui.theme.TamixaColors.mintGreen
-    "moral stories" -> com.tamixa.ui.theme.TamixaColors.mintGreen
-    "funny stories" -> com.tamixa.ui.theme.TamixaColors.goldAccent
-    "family stories" -> com.tamixa.ui.theme.TamixaColors.terracotta
-    "fantasy" -> com.tamixa.ui.theme.TamixaColors.deepTeal
-    "nature" -> com.tamixa.ui.theme.TamixaColors.mintGreen
-    "bravery" -> com.tamixa.ui.theme.TamixaColors.goldAccent
-    "all" -> com.tamixa.ui.theme.TamixaColors.goldAccent
-    else -> com.tamixa.ui.theme.TamixaColors.goldAccent
-}
-
 @Composable
 private fun TamixaFilterChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val colorScheme = MaterialTheme.colorScheme
-    val accent = categoryAccentColor(label)
-    val themeBg = com.tamixa.ui.theme.TamixaColors.goldAccent.copy(alpha = 0.08f)
+    val c = TamixaTheme.colors
+    val ancient = TamixaTheme.isAncient
+    val shape = RoundedCornerShape(50)
     val containerColor by animateColorAsState(
-        targetValue = if (selected) accent.copy(alpha = 0.28f)
-        else themeBg,
+        targetValue = if (selected) c.chipSelectedFill else c.chipFill,
         animationSpec = tween(200),
         label = "filterChipColor"
     )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) accent else colorScheme.onSurfaceVariant,
+        targetValue = if (selected) c.chipSelectedText else c.chipText,
         animationSpec = tween(200),
         label = "filterChipContentColor"
     )
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
+        shape = shape,
         color = containerColor,
+        border = BorderStroke(if (ancient) 1.5.dp else 1.dp, if (selected) c.chipSelectedBorder else c.chipBorder),
         shadowElevation = if (selected) 2.dp else 0.dp
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
             color = contentColor,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
         )
