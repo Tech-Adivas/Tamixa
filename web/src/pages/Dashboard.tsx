@@ -145,10 +145,10 @@ export default function Dashboard() {
               </p>
             </div>
             <div className="dash-hero-actions">
-              <Link to="/my-stories" className="btn btn-primary">
+              <Link to="/stories" className="btn btn-primary">
                 Start listening
               </Link>
-              <Link to="/my-stories" className="btn btn-outline btn-hero-secondary">
+              <Link to="/stories" className="btn btn-outline btn-hero-secondary">
                 Browse tales
               </Link>
               <Link to={ROUTES.lifeReadiness} className="btn btn-outline btn-hero-secondary">
@@ -183,7 +183,7 @@ export default function Dashboard() {
                 <h2 id="dash-spotlight-heading" className="dash-section-title dash-section-title--spotlight">
                   Grow with every listen
                 </h2>
-                <Link to="/my-stories?tab=library" className="dash-section-link">
+                <Link to="/stories?tab=library" className="dash-section-link">
                   See all
                 </Link>
               </div>
@@ -196,7 +196,7 @@ export default function Dashboard() {
                   return (
                     <Link
                       key={s.id}
-                      to="/my-stories?tab=library"
+                      to="/stories?tab=library"
                       state={{ playStoryId: s.id, playStorySource: "library" }}
                       className="poster-card dash-poster-card"
                     >
@@ -224,7 +224,7 @@ export default function Dashboard() {
                 Resume a story
               </h2>
               {recent.length > 0 ? (
-                <Link to="/my-stories" className="dash-section-link">
+                <Link to="/stories" className="dash-section-link">
                   See all
                 </Link>
               ) : null}
@@ -240,7 +240,7 @@ export default function Dashboard() {
                   return (
                     <Link
                       key={`${p.storyId}-${p.storySource}`}
-                      to={`/my-stories?resume=${p.storyId}&source=${p.storySource}`}
+                      to={`/stories?resume=${p.storyId}&source=${p.storySource}`}
                       className="poster-card dash-poster-card"
                     >
                       <div className="poster-card-cover poster-card-placeholder--default-cover" aria-hidden>
@@ -261,7 +261,7 @@ export default function Dashboard() {
                 <p className="dash-empty-desc muted">
                   Press play on any tale in the library—we&apos;ll bookmark your spot so the next chapter is one tap away.
                 </p>
-                <Link to="/my-stories" className="btn btn-primary">
+                <Link to="/stories" className="btn btn-primary">
                   Find a story
                 </Link>
               </div>
@@ -273,7 +273,7 @@ export default function Dashboard() {
               <h2 id="dash-rec-heading" className="dash-section-title dash-section-title--spotlight">
                 Tonight&apos;s picks
               </h2>
-              <Link to="/my-stories" className="dash-section-link">
+              <Link to="/stories" className="dash-section-link">
                 See all
               </Link>
             </div>
@@ -282,7 +282,7 @@ export default function Dashboard() {
                 {recommended.slice(0, 10).map((s) => (
                   <Link
                     key={`${s.storyId}-${s.storySource}`}
-                    to="/my-stories"
+                    to="/stories"
                     state={{ playStoryId: s.storyId, playStorySource: s.storySource }}
                     className="poster-card dash-poster-card"
                   >
@@ -302,7 +302,7 @@ export default function Dashboard() {
                 <p className="dash-empty-desc muted">
                   Heart a few favorites in the library—Tamixa learns what your family loves and builds a fresher playlist.
                 </p>
-                <Link to="/my-stories" className="btn btn-outline">
+                <Link to="/stories" className="btn btn-outline">
                   Discover stories
                 </Link>
               </div>

@@ -6,20 +6,10 @@
  * Laid out like the எதிர் புதிர் player: the Tamixa opening first (TamixaIntro), then the cover across the whole box
  * with the title, the words being spoken as a one-line subtitle, and the player over its foot; at the end, "Play
  * again". Closes with the close button, Escape or a click outside.
- * Also plays the library's எதிர் புதிர் stories (`summaryStep`), like the site's own ones (StoryPopup): after the
- * opening, the story's title and summary over its picture with "Play the story", then the telling.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  ArrowLeft,
-  Pause,
-  Play,
-  RotateCcw,
-  RotateCw,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { Pause, Play, RotateCcw, RotateCw, Sparkles, X } from "lucide-react";
 import { TamixaIntro } from "../rashomon/StoryPopup";
 import { subtitleLines, useLineChars } from "../rashomon/storyText";
 import { segmentAudio, type PlaySegment, type PlayStory } from "./playStories";
@@ -103,13 +93,10 @@ export function ContinuousStoryPlayer({
   story,
   section,
   onClose,
-  summaryStep = false,
 }: {
   story: PlayStory;
   section: string;
   onClose: () => void;
-  /** After the opening, show the title and summary with "Play the story" (as எதிர் புதிர் stories do). */
-  summaryStep?: boolean;
 }) {
   const scenes = useMemo(() => storyScenes(story), [story]);
   const lengths = useSceneLengths(scenes);
@@ -125,8 +112,7 @@ export function ContinuousStoryPlayer({
   const known = lengths.every((l) => l != null);
   const total = lengths.reduce<number>((n, l) => n + (l ?? 0), 0);
 
-  const [step, setStep] = useState<"intro" | "summary" | "telling">("intro");
-  const introDone = step === "telling";
+  const [introDone, setIntroDone] = useState(false);
   const [index, setIndex] = useState(0);
   const [local, setLocal] = useState(0); // seconds into the current scene
   const [playing, setPlaying] = useState(false);
@@ -265,45 +251,7 @@ export function ContinuousStoryPlayer({
         >
           <X size={22} aria-hidden />
         </button>
-        {step === "summary" ? (
-          <div className="rs-select rs-select--solo">
-            <header
-              className="rs-select-head"
-              style={cover ? { backgroundImage: `url(${cover})` } : undefined}
-            >
-              <div className="rs-select-head-text">
-                <p className="rs-popup-kicker" lang="ta">
-                  {section}
-                </p>
-                <h2 id="cp-title" className="rs-popup-title" lang={story.lang}>
-                  {story.title}
-                </h2>
-                {story.summary ? (
-                  <p className="rs-popup-summary" lang={story.lang}>
-                    {story.summary}
-                  </p>
-                ) : null}
-              </div>
-            </header>
-            <div className="rs-select-foot">
-              <p className="rs-select-intro">
-                Everyone tells the story their own way. Listen to every side,
-                then decide what really happened.
-              </p>
-              <button
-                type="button"
-                className="rs-start"
-                onClick={() => {
-                  wantPlay.current = true;
-                  setStep("telling");
-                }}
-              >
-                <Play size={20} fill="currentColor" aria-hidden /> Play the
-                story
-              </button>
-            </div>
-          </div>
-        ) : !introDone ? (
+        {!introDone ? (
           <TamixaIntro
             title={story.title}
             lang={story.lang}
@@ -312,7 +260,7 @@ export function ContinuousStoryPlayer({
               ...(cover ? [cover] : []),
             ]}
             titleId="cp-title"
-            onDone={() => setStep(summaryStep ? "summary" : "telling")}
+            onDone={() => setIntroDone(true)}
           />
         ) : (
           <div className="rs-telling">
@@ -331,18 +279,6 @@ export function ContinuousStoryPlayer({
               ))}
               <StoryLight />
               <div className="rs-stage-top">
-                {summaryStep ? (
-                  <button
-                    type="button"
-                    className="rs-popup-back"
-                    onClick={() => {
-                      audioRef.current?.pause();
-                      setStep("summary");
-                    }}
-                  >
-                    <ArrowLeft size={18} aria-hidden /> Back
-                  </button>
-                ) : null}
                 <p className="ps-kicker" lang="ta">
                   {section}
                 </p>

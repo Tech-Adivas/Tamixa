@@ -132,7 +132,7 @@ export const S = {
   languageSelectionSubtitle: () => pick("Library, narration, and activities follow this language. Change anytime in Settings.", { ta: "நூலகம், விளக்கம் மற்றும் செயல்பாடுகள் இந்த மொழியில். அமைப்புகளில் எப்போதும் மாற்றலாம்.", hi: "लाइब्रेरी, बोलकर सुनाना और गतिविधियाँ इसी भाषा में। सेटिंग्स में कभी भी बदलें।", te: "లైబ్రరీ, కథనం (నేరేషన్) మరియు కార్యకలాపాలు ఈ భాషలో ఉంటాయి. సెట్టింగ్‌లలో ఎప్పుడైనా మార్చుకోవచ్చు.", kn: "ಲೈಬ್ರರಿ, ನಿರೂಪಣೆ ಮತ್ತು ಚಟುವಟಿಕೆಗಳು ಈ ಭಾಷೆಯಲ್ಲಿರುತ್ತವೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಬದಲಿಸಬಹುದು.", ml: "ലൈബ്രറി, വിവരണവും പ്രവർത്തനങ്ങളും ഈ ഭാഷയിലായിരിക്കും. ക്രമീകരണങ്ങളിൽ എപ്പോൾ വേണമെങ്കിലും മാറ്റാം." }),
   selected: () => pick("Selected", { ta: "தேர்ந்தெடுக்கப்பட்டது", hi: "चयनित", te: "ఎంచుకున్నది", kn: "ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ", ml: "തിരഞ്ഞെടുത്തു" }),
 
-  categoryTales: () => "Stories",
+  categoryTales: () => "Kadhaikalam",
   categoryRhymes: () => pick("Rhymes", { ta: "பாடல்கள்", hi: "कविताएँ", te: "పాటలు", kn: "ಶಿಶುಗೀತೆಗಳು", ml: "പാട്ടുകൾ" }),
   categoryLearnWithTamixa: () => pick("Learn with Tamixa", { ta: "Tamixa உடன் கற்போம்", hi: "Tamixa के साथ सीखें", te: "Tamixa తో నేర్చుకుందాం", kn: "Tamixa ಜೊತೆ ಕಲಿಯೋಣ", ml: "Tamixa-യോടൊപ്പം പഠിക്കാം" }),
   categoryPovStories: () => "Kadhaiyodu Vilayaadu",

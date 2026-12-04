@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { register, authStorage, getMe } from "../lib/api";
 import { useAuth } from "../contexts/AuthContext";
@@ -8,15 +8,6 @@ import { AuthBrandSlides } from "../components/AuthBrandSlides";
 export default function Register() {
   const navigate = useNavigate();
   const { setUser } = useAuth();
-
-  useEffect(() => {
-    const prev = document.title;
-    document.title = "Tamixa — Create Account";
-    return () => {
-      document.title = prev;
-    };
-  }, []);
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);

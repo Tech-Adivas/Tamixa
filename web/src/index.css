@@ -8272,36 +8272,3 @@ html[data-appearance]
   :is(.k-card, .rh-card, .hm-psection, .pz-hubcard, .page-section-card, .story-card, .hh-card, .hh-arena-card, .hh-collection, .settings-page .page-section):not(#_):not(#_) {
   border-color: rgba(var(--pal-gold-rgb), 0.45);
 }
-
-/* Fingertip-sized targets (44px tall) for the standalone links under the sign-in cards and at the foot of Privacy
-   and Terms, and for the background-sound button; the words look the same. */
-.auth-back a,
-.page-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 4px;
-}
-
-.auth-shell-ambient {
-  min-height: 44px;
-}
-
-/* The scrollbar's room is always kept, so a page that scrolls and one that does not line up the same (the top bar
-   does not shift sideways between pages). */
-html {
-  scrollbar-gutter: stable;
-}
-
-/* The one tone for the site's card pictures (the Stories posters and Family Circle's Golden Times): cold — the
-   cool colour grade in index.html (#tx-cold), slightly muted. The big background pictures keep their own colours.
-   Change it here and every page follows. */
-:root {
-  --tx-photo-tone: url(#tx-cold) saturate(0.9) brightness(0.96) contrast(1.04);
-}
-
-.rs-card--poster .rs-card-art,
-.fc-golden-card img {
-  filter: var(--tx-photo-tone) !important;
-}
-

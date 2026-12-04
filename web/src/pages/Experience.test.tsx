@@ -36,15 +36,14 @@ function renderPage() {
 }
 
 describe("Experience page", () => {
-  it("shows the Marutham heading, the three ways to play and the sign-in link", () => {
+  it("shows the Marutham heading, the three ways to play and real sign-in links", () => {
     renderPage();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Marutham –Water for Every Field");
     const adventure = screen.getByRole("heading", { name: "Your Adventure Begins" }).closest("section") as HTMLElement;
     for (const t of ["Explore Freely", "Meet the Villagers", "Play Canal Challenge"]) expect(within(adventure).getByText(t)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign In to Explore" })).toHaveAttribute("href", "/login");
-    expect(screen.queryByText("Guardian Registration")).toBeNull();
-    expect(screen.queryByText("Context Lens")).toBeNull();
-    expect(screen.queryByRole("link", { name: "Experience" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Guardian Registration" })).toHaveAttribute("href", "/register");
+    expect(screen.getByRole("link", { name: "Experience" })).toHaveAttribute("aria-current", "page");
   });
 
   it("steps through the gameplay concepts and says the spots are coming soon", async () => {

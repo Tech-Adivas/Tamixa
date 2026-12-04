@@ -195,7 +195,7 @@ export interface NextStoryRecommendation {
 }
 
 export function recommendationForAxis(axis: LifeReadinessAxisId): NextStoryRecommendation {
-  const base = "/my-stories?tab=library&hub=simulator";
+  const base = "/stories?tab=library&hub=simulator";
   switch (axis) {
     case "tech":
       return {
@@ -211,7 +211,7 @@ export function recommendationForAxis(axis: LifeReadinessAxisId): NextStoryRecom
         headline: "Practice money stories side by side",
         familyMessage:
           "Look for library tales about saving, earning, or family budgets — chat about what you’d do in each scene.",
-        storiesHref: "/my-stories?tab=library&hub=learn",
+        storiesHref: "/stories?tab=library&hub=learn",
       };
     case "leadership":
       return {
@@ -219,7 +219,7 @@ export function recommendationForAxis(axis: LifeReadinessAxisId): NextStoryRecom
         headline: "Stories about teamwork and fairness",
         familyMessage:
           "Choose adventures where characters resolve conflict or lead with empathy — pause and ask what they’d try next.",
-        storiesHref: "/my-stories?tab=library&hub=browse",
+        storiesHref: "/stories?tab=library&hub=browse",
       };
     case "ethics":
       return {
@@ -235,14 +235,14 @@ export function recommendationForAxis(axis: LifeReadinessAxisId): NextStoryRecom
         headline: "Calm conversation practice",
         familyMessage:
           "Use stories with dialogue prompts; take turns naming feelings in plain words — no pressure to perform.",
-        storiesHref: "/my-stories?tab=library&hub=browse",
+        storiesHref: "/stories?tab=library&hub=browse",
       };
     default:
       return {
         axis: "tech",
         headline: "Keep exploring together",
         familyMessage: "Browse the library and pick something you’d both enjoy tonight.",
-        storiesHref: "/my-stories?tab=library",
+        storiesHref: "/stories?tab=library",
       };
   }
 }

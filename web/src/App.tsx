@@ -19,7 +19,6 @@ function RootRoute() {
 }
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AppLoading } from "./components/AppLoading";
-import { SiteFooter } from "./components/SiteFooter";
 import { TamixaSplash } from "./components/TamixaSplash";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -38,7 +37,6 @@ const RashomonStories = lazy(() => import("./pages/rashomon/RashomonStories"));
 const Kadhaikalam = lazy(() => import("./pages/kadhaikalam/Kadhaikalam"));
 const Solliyadi = lazy(() => import("./pages/kadhaikalam/Solliyadi"));
 const KathaiKelu = lazy(() => import("./pages/kadhaikalam/KathaiKelu"));
-const Favourites = lazy(() => import("./pages/kadhaikalam/Favourites"));
 const KadhaiyoduVilaiyadu = lazy(
   () => import("./pages/kadhaikalam/KadhaiyoduVilaiyadu"),
 );
@@ -71,23 +69,6 @@ import {
 } from "./pages/rashomon/paths";
 import { kidRoutes } from "./kid/allRoutes";
 import "./index.css";
-
-/** The Stories section's old address: /kadhaikalam/... → /stories/... (same section, same query). */
-function OldStoriesAddress() {
-  const { pathname, search, hash } = useLocation();
-  return <Navigate to={KADHAIKALAM_PATH + pathname.slice("/kadhaikalam".length) + search + hash} replace />;
-}
-
-/**
- * The kids' library used to be at /stories (?tab=, ?resume=, ?hub=...); a link like that still opens it at its new
- * address. A plain /stories is the website's Stories page.
- */
-function StoriesPage({ children }: { children: React.ReactNode }) {
-  const { search, hash } = useLocation();
-  if (/[?&](tab|resume|hub|source|story)=/.test(search))
-    return <Navigate to={KidPaths.parent.stories + search + hash} replace />;
-  return <>{children}</>;
-}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -191,20 +172,8 @@ function AppRoutes() {
       <Route
         path={KADHAIKALAM_PATH}
         element={
-          <StoriesPage>
-            <Suspense fallback={<AppLoading />}>
-              <Kadhaikalam />
-            </Suspense>
-          </StoriesPage>
-        }
-      />
-      <Route path="/kadhaikalam/*" element={<OldStoriesAddress />} />
-      {/* My favourites (the ♥ in the top bar), for signed-in users. */}
-      <Route
-        path="/favourites"
-        element={
           <Suspense fallback={<AppLoading />}>
-            <Favourites />
+            <Kadhaikalam />
           </Suspense>
         }
       />
@@ -321,7 +290,7 @@ function AppRoutes() {
         }
       />
       <Route
-        path={KidPaths.parent.stories}
+        path="/stories"
         element={
           <ProtectedRoute>
             <Stories />
@@ -381,32 +350,13 @@ function AppRoutes() {
   );
 }
 
-/** The splash plays once per browser session (the first page opened), not on every page load. */
-const SPLASH_SEEN = "tamixa.splashSeen";
-function splashSeen() {
-  try {
-    return sessionStorage.getItem(SPLASH_SEEN) === "1";
-  } catch {
-    return false;
-  }
-}
-
 export default function App() {
-  const [splashDone, setSplashDone] = useState(splashSeen);
+  const [splashDone, setSplashDone] = useState(false);
 
   if (!splashDone) {
     return (
       <ErrorBoundary>
-        <TamixaSplash
-          onDone={() => {
-            try {
-              sessionStorage.setItem(SPLASH_SEEN, "1");
-            } catch {
-              // Private mode: the splash simply plays again next time.
-            }
-            setSplashDone(true);
-          }}
-        />
+        <TamixaSplash onDone={() => setSplashDone(true)} />
       </ErrorBoundary>
     );
   }
@@ -418,7 +368,6 @@ export default function App() {
           <GlassReveal />
           <CursorDots />
           <AppRoutes />
-          <SiteFooter />
         </AuthProvider>
       </BrowserRouter>
     </ErrorBoundary>

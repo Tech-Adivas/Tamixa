@@ -7,18 +7,11 @@
  * - at the end, an ending card: which ending this was and how many of the story's endings have been found (kept
  *   in this browser), with "Play again".
  * "Next" skips the rest of a scene. Closes with the close button, Escape or a click outside.
- * Laid out like the எதிர் புதிர் player: the Tamixa opening, then the story's title and summary over its picture
- * with "Play the story", then the picture across the whole box with the animated subtitle (SpokenLine) and the
- * player over its foot; the choices rise over the picture at a decision.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronRight, Play, RotateCcw, Sparkles, X } from "lucide-react";
-import { Player, TamixaIntro } from "../rashomon/StoryPopup";
-import { subtitleLines, useLineChars } from "../rashomon/storyText";
-import { transitionFor, useStageTransition } from "../rashomon/stageTransition";
-import { SpokenLine } from "./SpokenLine";
-import { StoryLight } from "./StoryLight";
+import { ChevronRight, RotateCcw, Sparkles, X } from "lucide-react";
+import { Player } from "../rashomon/StoryPopup";
 import {
   afterChoice,
   allEndings,
@@ -33,7 +26,6 @@ import {
 } from "./playStories";
 import "../rashomon/rashomon.css";
 import "./playStory.css";
-import "./learnStory.css";
 
 const endingsKey = (id: number) => `tamixa.playStory.endings.${id}`;
 
@@ -73,14 +65,11 @@ export function PlayStoryPlayer({
   const [choosing, setChoosing] = useState(false);
   const [ending, setEnding] = useState<PlayEnding | null>(null);
   const [found, setFound] = useState<string[]>(() => readEndings(story.id));
-  const [step, setStep] = useState<"intro" | "summary" | "telling">("intro");
-  const [duration, setDuration] = useState(0);
-  const [time, setTime] = useState(0);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const lineChars = useLineChars(stageRef);
+  const [scenesHeard, setScenesHeard] = useState(1);
   // Each scene (and each replay) gets a fresh player that starts by itself.
   const [run, setRun] = useState(0);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
 
   const seg = graph.segments[segId];
   const endings = allEndings(graph);
@@ -104,11 +93,15 @@ export function PlayStoryPlayer({
     };
   }, [onClose]);
 
+  // A new scene starts at the top of its words.
+  useEffect(() => {
+    textRef.current?.scrollTo({ top: 0 });
+  }, [segId]);
+
   const goTo = useCallback((id: string) => {
     setSegId(id);
     setChoosing(false);
-    setTime(0);
-    setDuration(0);
+    setScenesHeard((n) => n + 1);
     setRun((r) => r + 1);
   }, []);
 
@@ -144,10 +137,9 @@ export function PlayStoryPlayer({
   const playAgain = () => {
     setEnding(null);
     setFacts({});
+    setScenesHeard(1);
     setSegId(graph.startSegmentId);
     setChoosing(false);
-    setTime(0);
-    setDuration(0);
     setRun((r) => r + 1);
   };
 
@@ -156,39 +148,10 @@ export function PlayStoryPlayer({
   ).length;
   const question = seg?.thought?.trim() || seg?.question?.trim();
 
-  // The words being spoken, one line at a time: each sentence gets its share of the recording's length.
-  const lines = useMemo(() => {
-    const text = (seg?.text ?? "").replace(/\s+/g, " ").trim();
-    if (!text || !duration) return [];
-    const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
-    const letters = sentences.reduce((n, t) => n + t.length, 0) || 1;
-    let at = 0;
-    return subtitleLines(
-      sentences.map((t) => {
-        const start = at;
-        at += (duration * t.length) / letters;
-        return { start, end: at, text: t };
-      }),
-      lineChars,
-    );
-  }, [seg, duration, lineChars]);
-  const subtitle = choosing
-    ? undefined
-    : [...lines].reverse().find((l) => l.start <= time + 0.05);
-  const picture = story.cover ?? "";
-  const { classFor: pictureClass } = useStageTransition(
-    picture,
-    transitionFor(story.id),
-  );
-
   return createPortal(
     <div className="dh rs-popup-backdrop" onClick={onClose}>
       <div
-        className={
-          step === "telling"
-            ? "rs-popup ps-popup lp-popup rs-popup--telling"
-            : "rs-popup"
-        }
+        className="rs-popup ps-popup"
         role="dialog"
         aria-modal="true"
         aria-labelledby="ps-title"
@@ -204,182 +167,98 @@ export function PlayStoryPlayer({
           <X size={22} aria-hidden />
         </button>
 
-        {step === "intro" ? (
-          <TamixaIntro
-            title={story.title}
-            lang={story.lang}
-            pictures={picture ? [picture] : []}
-            titleId="ps-title"
-            onDone={() => setStep("summary")}
-          />
-        ) : step === "summary" ? (
-          <div className="rs-select rs-select--solo">
-            <header
-              className="rs-select-head"
-              style={
-                picture ? { backgroundImage: `url(${picture})` } : undefined
-              }
-            >
-              <div className="rs-select-head-text">
-                <p className="rs-popup-kicker" lang="ta">
-                  {section}
-                </p>
-                <h2 id="ps-title" className="rs-popup-title" lang={story.lang}>
-                  {story.title}
-                </h2>
-                {story.summary ? (
-                  <p className="rs-popup-summary" lang={story.lang}>
-                    {story.summary}
-                  </p>
-                ) : null}
-              </div>
-            </header>
-            <div className="rs-select-foot">
-              <p className="rs-select-intro">
-                {isDecisionStory
-                  ? "You decide what happens next. Listen, then choose."
-                  : "Listen to the whole story."}
+        <header className="ps-head">
+          <p className="ps-kicker" lang="ta">
+            {section}
+          </p>
+          <h2 id="ps-title" className="ps-title" lang={story.lang}>
+            {story.title}
+          </h2>
+        </header>
+
+        {ending ? (
+          <section className="ps-ending" aria-label="The ending">
+            <Sparkles size={34} className="ps-ending-icon" aria-hidden />
+            <p className="ps-ending-kicker">
+              {isDecisionStory ? "You reached an ending" : "The whole story"}
+            </p>
+            {ending.title ? (
+              <h3 className="ps-ending-title" lang={story.lang}>
+                {ending.title}
+              </h3>
+            ) : null}
+            {isDecisionStory && endings.length > 1 ? (
+              <p className="ps-ending-count">
+                Endings found: {foundCount} of {endings.length}. Choose
+                differently to find another!
               </p>
-              <button
-                type="button"
-                className="rs-start"
-                onClick={() => setStep("telling")}
-              >
-                <Play size={20} fill="currentColor" aria-hidden /> Play the
-                story
+            ) : null}
+            <div className="ps-ending-actions">
+              <button type="button" className="rs-start" onClick={playAgain}>
+                <RotateCcw size={18} aria-hidden /> Play again
+              </button>
+              <button type="button" className="ps-secondary" onClick={onClose}>
+                Close
               </button>
             </div>
-          </div>
-        ) : (
-          <div className="rs-telling">
-            <div
-              ref={stageRef}
-              className={`rs-stage${ending ? "" : " is-playing"}`}
-            >
-              {picture ? (
-                <img
-                  src={picture}
-                  alt=""
-                  aria-hidden
-                  className={pictureClass(picture)}
-                />
+          </section>
+        ) : seg ? (
+          <div className="ps-body">
+            <div className="ps-scene">
+              <p className="ps-step">Part {scenesHeard}</p>
+              {seg.title ? (
+                <h3 className="ps-scene-title" lang={story.lang}>
+                  {seg.title}
+                </h3>
               ) : null}
-              <StoryLight />
-              <div className="rs-stage-top">
-                <p className="ps-kicker" lang="ta">
-                  {section}
-                </p>
-                <h2
-                  id="ps-title"
-                  className="rs-popup-title rs-telling-title"
-                  lang={story.lang}
-                >
-                  {story.title}
-                </h2>
+              <div ref={textRef} className="ps-text" lang={story.lang}>
+                {(seg.text ?? "").split(/\n\s*\n/).map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
               </div>
+            </div>
 
-              {ending ? (
-                <section
-                  className="ps-ending cp-ending"
-                  aria-label="The ending"
-                >
-                  <Sparkles size={34} className="ps-ending-icon" aria-hidden />
-                  <p className="ps-ending-kicker">
-                    {isDecisionStory
-                      ? "You reached an ending"
-                      : "The whole story"}
-                  </p>
-                  {ending.title ? (
-                    <h3 className="ps-ending-title" lang={story.lang}>
-                      {ending.title}
-                    </h3>
-                  ) : null}
-                  {isDecisionStory && endings.length > 1 ? (
-                    <p className="ps-ending-count">
-                      Endings found: {foundCount} of {endings.length}. Choose
-                      differently to find another!
-                    </p>
-                  ) : null}
-                  <div className="ps-ending-actions">
-                    <button
-                      type="button"
-                      className="rs-start"
-                      onClick={playAgain}
-                    >
-                      <RotateCcw size={18} aria-hidden /> Play again
-                    </button>
-                    <button
-                      type="button"
-                      className="ps-secondary"
-                      onClick={onClose}
-                    >
-                      Close
-                    </button>
-                  </div>
-                </section>
-              ) : null}
-
-              {choosing && !ending ? (
-                <section
-                  className="ps-decision ps-decision--stage"
-                  aria-label="Your choice"
-                >
-                  {question ? (
-                    <p className="ps-question" lang={story.lang}>
-                      {question}
-                    </p>
-                  ) : null}
-                  <div className="ps-choices">
-                    {choices.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        className="ps-choice"
-                        onClick={() => choose(c)}
-                        lang={story.lang}
-                      >
-                        {c.label}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              {seg && !ending ? (
-                <div className="rs-stage-bottom">
-                  {subtitle ? (
-                    <SpokenLine
-                      line={subtitle}
-                      time={time}
-                      lang={story.lang}
-                      lineKey={`line-${segId}-${run}-${subtitle.start}`}
-                    />
-                  ) : null}
-                  <Player
-                    key={run}
-                    src={segmentAudio(seg) ?? undefined}
-                    autoPlay
-                    onTime={setTime}
-                    onDuration={setDuration}
-                    onEnded={sceneOver}
-                  />
-                  {!choosing ? (
-                    <button
-                      type="button"
-                      className="ps-next ps-next--stage"
-                      onClick={sceneOver}
-                    >
-                      Next <ChevronRight size={18} aria-hidden />
-                    </button>
-                  ) : null}
-                </div>
-              ) : !ending ? (
-                <p className="rs-popup-soon" role="status">
-                  This part of the story is missing.
-                </p>
+            <div className="ps-controls">
+              <Player
+                key={run}
+                src={segmentAudio(seg) ?? undefined}
+                autoPlay
+                onEnded={sceneOver}
+              />
+              {!choosing ? (
+                <button type="button" className="ps-next" onClick={sceneOver}>
+                  Next <ChevronRight size={18} aria-hidden />
+                </button>
               ) : null}
             </div>
+
+            {choosing ? (
+              <section className="ps-decision" aria-label="Your choice">
+                {question ? (
+                  <p className="ps-question" lang={story.lang}>
+                    {question}
+                  </p>
+                ) : null}
+                <div className="ps-choices">
+                  {choices.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className="ps-choice"
+                      onClick={() => choose(c)}
+                      lang={story.lang}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ) : null}
           </div>
+        ) : (
+          <p className="rs-popup-soon" role="status">
+            This part of the story is missing.
+          </p>
         )}
       </div>
     </div>,

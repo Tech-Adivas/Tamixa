@@ -55,10 +55,7 @@ import {
   Users,
   Video,
   WandSparkles,
-  Waves,
   type LucideIcon,
-  Languages,
-  MonitorSmartphone,
 } from "lucide-react";
 import { MaruthamNav } from "./MaruthamNav";
 import "./maruthamHome.css";
@@ -164,35 +161,21 @@ const GROUPS: Group[] = [
         text: "One event told by different characters — then you decide what really happened.",
         Icon: Drama,
         where: BOTH,
-        to: "/stories/ethir-puthir",
+        to: "/kadhaikalam/ethir-puthir",
       },
       {
         title: "Solliyadi",
         text: "Be the hero and choose what happens next; every choice leads to its own ending.",
         Icon: Signpost,
         where: BOTH,
-        to: "/stories/solliyadi",
+        to: "/kadhaikalam/solliyadi",
       },
       {
         title: "Kadhaiyodu Vilaiyadu",
         text: "After each scene, try a real-life task from the story — like filling in a bank form.",
         Icon: ClipboardCheck,
         where: BOTH,
-        to: "/stories/kadhaiyodu-vilaiyadu",
-      },
-      {
-        title: "Kathai Kelu",
-        text: "Sit back and listen: magical tales told as one long story, a picture for every scene.",
-        Icon: Headphones,
-        where: BOTH,
-        to: "/stories/kathai-kelu",
-      },
-      {
-        title: "Ethirneechal",
-        text: "True stories of people who swam against the tide, read aloud with pictures.",
-        Icon: Waves,
-        where: ["Web"],
-        to: "/stories/ethirneechal",
+        to: "/kadhaikalam/kadhaiyodu-vilaiyadu",
       },
       {
         title: "AI story maker",
@@ -204,7 +187,7 @@ const GROUPS: Group[] = [
         title: "Rhymes",
         text: "Sing along to rhymes and play the Rhyme Catcher game.",
         Icon: Music,
-        where: ["App"],
+        where: BOTH,
       },
       {
         title: "Story quiz",
@@ -284,25 +267,25 @@ const GROUPS: Group[] = [
         title: "Memory Match",
         text: "Flip and match the pairs, level by level.",
         Icon: LayoutGrid,
-        where: ["App"],
+        where: BOTH,
       },
       {
         title: "Tangram",
         text: "Fit the seven shapes together to make the picture.",
         Icon: Shapes,
-        where: ["App"],
+        where: BOTH,
       },
       {
         title: "Word Detective",
         text: "Find the hidden words and hear how they are said.",
         Icon: Search,
-        where: ["App"],
+        where: BOTH,
       },
       {
         title: "Abacus",
         text: "Learn the abacus with tutorials, levels and a daily challenge.",
         Icon: Calculator,
-        where: ["App"],
+        where: BOTH,
       },
     ],
   },
@@ -370,7 +353,7 @@ const GROUPS: Group[] = [
   },
 ];
 
-/** Being built — shown as coming, never as live; the ones with a page open their first look ("Preview"). */
+/** Being built — shown as coming, never as live. */
 const COMING: Feature[] = [
   {
     title: "Marutham — the open-world game",
@@ -504,8 +487,7 @@ function FeatureCard({
       )}
       {f.to && (
         <span className="ab-feature-go">
-          {f.where.length ? "Open" : "Preview"}{" "}
-          <ArrowRight size={14} aria-hidden />
+          Open <ArrowRight size={14} aria-hidden />
         </span>
       )}
     </>
@@ -685,75 +667,52 @@ export default function About() {
           aria-labelledby="ab-story-title"
         >
           <div className="ab-panel">
-            <div className="ab-intro-main">
-              <motion.p className="ab-kicker" {...rise()}>
-                Who we are
-              </motion.p>
-              <motion.h2
-                id="ab-story-title"
-                className="ab-story-title"
-                {...rise(0.05)}
-              >
-                <span lang="ta">ஐந்து நிலங்கள். ஆயிரம் கதைகள்.</span>
-                <span className="ab-story-title-en">
-                  Five lands. A thousand stories.
-                </span>
-              </motion.h2>
-              <motion.span
-                className="ab-intro-line"
-                aria-hidden
-                {...rise(0.08)}
-              />
-              <motion.p className="ab-story-text" {...rise(0.1)}>
-                Tamixa brings the stories, games and wisdom of the Tamil land to
-                every child — told in their own language, played with their own
-                hands, and shared with the people who love them. It lives in the
-                Tamixa mobile app and here on the web.
-              </motion.p>
-              <motion.p className="ab-legend" {...rise(0.2)}>
-                <span className="ab-chip ab-chip--app">App</span> in the Tamixa
-                mobile app
-                <span className="ab-chip ab-chip--web">Web</span> on this
-                website
-              </motion.p>
-            </div>
+            <motion.p className="ab-kicker" {...rise()}>
+              Who we are
+            </motion.p>
+            <motion.h2
+              id="ab-story-title"
+              className="ab-story-title"
+              {...rise(0.05)}
+            >
+              <span lang="ta">ஐந்து நிலங்கள். ஆயிரம் கதைகள்.</span>
+              <span className="ab-story-title-en">
+                Five lands. A thousand stories.
+              </span>
+            </motion.h2>
+            <motion.p className="ab-story-text" {...rise(0.1)}>
+              Tamixa brings the stories, games and wisdom of the Tamil land to
+              every child — told in their own language, played with their own
+              hands, and shared with the people who love them. It lives in the
+              Tamixa mobile app and here on the web.
+            </motion.p>
             <motion.ul className="ab-facts" {...rise(0.15)}>
               <li>
-                <span className="ab-fact-icon" aria-hidden>
-                  <Users size={22} />
-                </span>
-                <span className="ab-fact-text">
-                  <strong>For children &amp; families</strong>
-                  <span>
-                    Stories made for children, with a parent beside them
-                  </span>
+                <strong>For children &amp; families</strong>
+                <span>
+                  Stories made for ages 5–10, with a parent beside them
                 </span>
               </li>
               <li>
-                <span className="ab-fact-icon" aria-hidden>
-                  <MonitorSmartphone size={22} />
-                </span>
-                <span className="ab-fact-text">
-                  <strong>Mobile app &amp; web</strong>
-                  <span>
-                    Listen, play and learn on a phone, a tablet or a computer
-                  </span>
+                <strong>Mobile app &amp; web</strong>
+                <span>
+                  Listen, play and learn on a phone, a tablet or a computer
                 </span>
               </li>
               <li>
-                <span className="ab-fact-icon" aria-hidden>
-                  <Languages size={22} />
-                </span>
-                <span className="ab-fact-text">
-                  <strong>Six languages</strong>
-                  <span className="ab-langs">
-                    {LANGUAGES.map((l) => (
-                      <span key={l}>{l}</span>
-                    ))}
-                  </span>
+                <strong>Six languages</strong>
+                <span className="ab-langs">
+                  {LANGUAGES.map((l) => (
+                    <span key={l}>{l}</span>
+                  ))}
                 </span>
               </li>
             </motion.ul>
+            <motion.p className="ab-legend" {...rise(0.2)}>
+              <span className="ab-chip ab-chip--app">App</span> in the Tamixa
+              mobile app
+              <span className="ab-chip ab-chip--web">Web</span> on this website
+            </motion.p>
           </div>
         </section>
 

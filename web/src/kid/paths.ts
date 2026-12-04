@@ -31,7 +31,7 @@ export const KidPaths = {
 
   /** Parent pages (opened inside the kids' app layout from Profile and the library). */
   parent: {
-    stories: "/my-stories",
+    stories: "/stories",
     dashboard: "/dashboard",
     lifeReadiness: "/life-readiness",
     subscription: "/subscription",

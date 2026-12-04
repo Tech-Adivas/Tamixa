@@ -16,7 +16,6 @@ export type PosterStyle = (typeof STYLES)[number];
 const CHOSEN: Record<string, PosterStyle> = {
   "the-night-the-moon-fell": "moonlit", // நிலா குளத்தில் விழுந்த இரவு — a moonlit fairy tale
   "kaanaamal-pona-panam": "thriller", // காணாமல் போன பணம் — a school mystery (the site's own story now)
-  "sathiya-manikkam": "epic", // சத்திய மாணிக்கம் — the site's own story now
   "89": "thriller", // the same story from the library
   "90": "epic", // சத்திய மாணிக்கம் — the legend of a magic gem
   "91": "playful", // பட்டம் அறுந்த நாள் — a village kite contest

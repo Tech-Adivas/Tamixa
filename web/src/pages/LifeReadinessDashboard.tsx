@@ -181,7 +181,7 @@ export default function LifeReadinessDashboard() {
               : "Signed out: you’ll only see practice stored in this browser. Sign in to merge account signals from the Tamixa app and web."}
           </p>
           <p className="muted" style={{ marginTop: "0.5rem", fontSize: "0.88rem" }}>
-            <Link to="/my-stories?tab=library&hub=simulator">Practice (simulator)</Link>
+            <Link to="/stories?tab=library&hub=simulator">Practice (simulator)</Link>
             {" · "}
             <Link to="/dashboard">Home</Link>
             {user ? (
@@ -235,7 +235,7 @@ export default function LifeReadinessDashboard() {
                     ? " If your account already has practice rows for the selected child, they’ll appear automatically."
                     : " Sign in to combine with synced signals from your Tamixa account."}
                 </p>
-                <Link to="/my-stories?tab=library&hub=simulator" className="btn btn-primary" style={{ marginTop: "1rem" }}>
+                <Link to="/stories?tab=library&hub=simulator" className="btn btn-primary" style={{ marginTop: "1rem" }}>
                   Open practice hub
                 </Link>
               </section>

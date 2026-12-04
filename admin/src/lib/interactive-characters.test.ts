@@ -541,7 +541,7 @@ describe("interactive characters", () => {
 
     it("every registered type has a label, defaults and checks", () => {
       expect(ACTIVITY_TYPES.map((t) => t.type).sort()).toEqual(
-        ["calendar_date", "catalogue_search", "choice", "color_matching", "counting", "drag_and_drop", "fill_form", "floor_plan", "hidden_object", "jigsaw_puzzle", "logic_puzzle", "maze", "memory_game", "object_matching", "path_building", "shape_matching"],
+        ["choice", "color_matching", "counting", "drag_and_drop", "fill_form", "hidden_object", "jigsaw_puzzle", "logic_puzzle", "maze", "memory_game", "object_matching", "path_building", "shape_matching"],
       );
       expect(mazeProblems(["#####", "#S#G#", "#####"])).toEqual(["the goal can't be reached from the start"]);
       expect(mazeProblems(["#####", "#S.G#", "#####"])).toEqual([]);

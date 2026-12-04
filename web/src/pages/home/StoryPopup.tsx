@@ -127,7 +127,7 @@ export function StoryPopup({ request, onClose }: { request: StoryRequest; onClos
               {state.real ? (
                 <>
                   <p>Saved to your stories, where you can listen to it narrated.</p>
-                  <Link to="/my-stories?tab=mine" className="tx-btn tx-btn--gold">
+                  <Link to="/stories?tab=mine" className="tx-btn tx-btn--gold">
                     Open my stories
                   </Link>
                 </>

@@ -14,9 +14,9 @@ describe("SiteNav", () => {
     expect(within(nav).getByRole("link", { name: "Tamixa home" })).toHaveAttribute("href", "/");
     expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
     expect(within(nav).getByRole("link", { name: "Sign In" })).toHaveAttribute("href", "/login");
-    expect(within(nav).getByRole("link", { name: "Family Circle" })).toHaveAttribute("href", "/family-circle");
-    // Experience opens from the home page's Immersive Experience card, not the top bar.
-    expect(within(nav).queryByRole("link", { name: "Experience" })).not.toBeInTheDocument();
+    for (const [name, href] of [["Experience", "/experience"], ["Family Circle", "/family-circle"]]) {
+      expect(within(nav).getByRole("link", { name })).toHaveAttribute("href", href);
+    }
     expect(within(nav).queryByRole("button", { name: /appearance/i })).not.toBeInTheDocument();
   });
 });
@@ -29,15 +29,15 @@ describe("SiteNav is the same bar on every page", () => {
       </MemoryRouter>,
     );
     const nav = screen.getByRole("navigation", { name: "Site" });
-    for (const name of ["Home", "Stories", "Family Circle", "About Us"]) {
+    for (const name of ["Home", "Experience", "Kadhaikalam", "Family Circle", "About Us"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
-    expect(within(nav).getByRole("link", { name: "Stories" })).toHaveAttribute("href", "/stories");
+    expect(within(nav).getByRole("link", { name: "Kadhaikalam" })).toHaveAttribute("href", "/kadhaikalam");
     expect(within(nav).getByRole("link", { name: "Family Circle" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
     expect(within(nav).getByRole("link", { name: "About Us" })).toHaveAttribute("href", "/about");
-    // Signed out: no favourites (♥) or notifications (they are for signed-in families).
-    expect(within(nav).queryByRole("link", { name: "My favourites" })).not.toBeInTheDocument();
-    expect(within(nav).queryByRole("button", { name: "Notifications" })).not.toBeInTheDocument();
+    for (const name of ["Search", "Notifications"]) {
+      expect(within(nav).getByRole("button", { name })).toBeInTheDocument();
+    }
   });
 });

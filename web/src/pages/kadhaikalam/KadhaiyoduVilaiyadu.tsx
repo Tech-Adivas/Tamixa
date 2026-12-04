@@ -56,7 +56,7 @@ export default function KadhaiyoduVilaiyadu() {
       <main id="main" className="dh-main rs-main">
         <section className="rs-hero" aria-labelledby="kv-title">
           <Link to={KADHAIKALAM_PATH} className="rs-back">
-            <ArrowLeft size={18} aria-hidden /> <span>Stories</span>
+            <ArrowLeft size={18} aria-hidden /> <span lang="ta">கதைக்களம்</span>
           </Link>
           <motion.p className="rs-badge" {...rise(0)}>
             <Hand size={18} aria-hidden /> Learn by doing

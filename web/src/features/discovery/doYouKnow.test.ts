@@ -328,7 +328,7 @@ describe("discovery flow and links", () => {
     expect(findRelatedActivity("cardboard-robot")?.adultHelp).toBe("required");
     expect(exploreLinkFromKey("learn")).toBe("learn");
     expect(exploreLinkFromKey("ocean-animals-page-that-does-not-exist")).toBeNull();
-    expect(explorePath("tales")).toBe("/my-stories");
+    expect(explorePath("tales")).toBe("/stories");
     expect(explorePath("today")).toBe("/fun");
     expect(explorePath("games")).toBe("/games");
   });

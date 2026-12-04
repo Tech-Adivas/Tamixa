@@ -25,7 +25,6 @@ import {
 import { transitionFor, useStageTransition } from "./stageTransition";
 import type { RashomonCharacter, RashomonStory } from "./storyData";
 import { paragraphs, subtitleLines, useLineChars } from "./storyText";
-import { SpokenLine } from "../kadhaikalam/SpokenLine";
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -464,13 +463,14 @@ export function StoryTelling({
         </div>
         <div className="rs-stage-bottom">
           {subtitle ? (
-            <SpokenLine
-              line={subtitle}
-              time={time}
+            <p
+              key={subtitle.start}
+              className="rs-subtitle"
               lang={story.lang}
-              lineKey={`line-${subtitle.start}`}
-              hidden
-            />
+              aria-hidden
+            >
+              <span>{subtitle.text}</span>
+            </p>
           ) : null}
           <Player
             src={story.audio}

@@ -1,16 +1,15 @@
-/* Stories (Kadhaikalam.tsx): the site's dark forest green, a gold-labelled header, three pictures
+/* Kadhaikalam (Kadhaikalam.tsx), like the app's screen: deep teal, a big gold Tamil title, three pictures
    standing on glowing gold rings. Builds on maruthamHome.css (.dh tokens, top bar, note). */
 
 .kk {
   min-height: 100vh;
-  /* The site's dark forest green (as Home, Family Circle and About), with a soft green glow behind the heading. */
   background:
     radial-gradient(
-      ellipse at 50% 20%,
-      rgba(40, 92, 58, 0.4),
+      ellipse at 50% 30%,
+      rgba(40, 120, 104, 0.55),
       transparent 65%
     ),
-    var(--dh-bg);
+    linear-gradient(180deg, #0f3d36 0%, #0b2a25 60%, #081d19 100%);
 }
 
 .kk-main {
@@ -18,15 +17,26 @@
   z-index: 1;
   padding-top: clamp(20px, 4vh, 44px);
   padding-bottom: 72px;
-}
-
-/* The header lines up on the left like the sections' pages; the cards below stay centred. */
-.kk-hero {
-  text-align: left;
-}
-
-.kk-grid {
   text-align: center;
+}
+
+.kk-title {
+  margin: 0;
+  color: #f2c063;
+  font-family: "Noto Serif Tamil", var(--dh-serif);
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  font-weight: 800;
+  line-height: 1.2;
+  text-shadow:
+    0 2px 0 #8a5a12,
+    0 6px 26px rgba(242, 192, 99, 0.35);
+}
+
+.kk-sub {
+  margin: 6px 0 0;
+  color: var(--dh-soft);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
 }
 
 /* Five sections in one row across the page on wide screens; three, then two across on smaller ones; one column on phones. */

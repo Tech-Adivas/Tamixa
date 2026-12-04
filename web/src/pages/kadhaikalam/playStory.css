@@ -273,30 +273,16 @@
   );
 }
 
-/* The subtitle's words (SpokenLine) are styled in rashomon.css, with the subtitle. */
+.cp-word {
+  transition: color 0.15s ease;
+}
+
+.cp-word.is-now {
+  color: #ffd166;
+}
 
 /* The light over the picture (StoryLight) stays above the stage's pictures while they change (rashomon.css, st-). */
 .rs-stage .cp-vignette,
 .rs-stage .cp-light {
   z-index: 1;
-}
-
-/* The player laid out like எதிர் புதிர்: the choices rise over the picture, above the player. */
-.ps-decision--stage {
-  position: absolute;
-  right: 16px;
-  bottom: 118px;
-  left: 16px;
-  z-index: 4;
-  max-height: 55%;
-  overflow-y: auto;
-  border-color: var(--dh-gold);
-  background: rgba(10, 18, 12, 0.82);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
-.ps-next--stage {
-  justify-self: end;
-  margin-top: 6px;
 }

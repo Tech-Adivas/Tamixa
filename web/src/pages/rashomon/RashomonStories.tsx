@@ -8,7 +8,7 @@
  * borrows the home page's look (maruthamHome.css) and top bar.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
@@ -23,8 +23,6 @@ import { PosterTitle } from "./PosterTitle";
 import { KADHAIKALAM_PATH, ETHIR_PUTHIR_PATH } from "./paths";
 import { RASHOMON_STORIES, type RashomonStory } from "./storyData";
 import { PlayStoryCards } from "../kadhaikalam/PlayStoryCards";
-import { FavouriteHeart } from "../kadhaikalam/FavouriteHeart";
-import { storyToOpen } from "../kadhaikalam/favouritesStore";
 import { isRashomon, usePlayStories } from "../kadhaikalam/playStories";
 import "../kadhaikalam/playStory.css";
 import "../maruthamHome.css";
@@ -95,12 +93,6 @@ function StoryList() {
   useTitle("Tamixa — Ethir Puthir");
   const reduced = useReducedMotion();
   const [listening, setListening] = useState<RashomonStory | null>(null);
-  // Arriving from "My favourites" (?open=ep:<id>): open that story.
-  const wantedStory = storyToOpen(useLocation().search);
-  useEffect(() => {
-    const s = RASHOMON_STORIES.find((x) => `ep:${x.id}` === wantedStory);
-    if (s) setListening(s);
-  }, [wantedStory]);
   // The library's Rashomon-style "Play the Story" stories (live, or the backup), after the site's own. A library
   // story the site also has as its own (same title) is shown once, as the site's own.
   const play = usePlayStories();
@@ -126,7 +118,7 @@ function StoryList() {
     <>
       <section className="rs-hero" aria-labelledby="rs-title">
         <Link to={KADHAIKALAM_PATH} className="rs-back">
-          <ArrowLeft size={18} aria-hidden /> <span>Stories</span>
+          <ArrowLeft size={18} aria-hidden /> <span lang="ta">கதைக்களம்</span>
         </Link>
         <motion.p className="rs-badge" {...rise(0)}>
           <Eye size={18} aria-hidden /> One event, many eyes
@@ -195,16 +187,6 @@ function StoryList() {
                   painted={Boolean(s.poster) && !s.posterTitle}
                 />
               </button>
-              <FavouriteHeart
-                story={{
-                  key: `ep:${s.id}`,
-                  title: s.title,
-                  lang: s.lang ?? "ta",
-                  cover: s.poster ?? s.image ?? FALLBACK_IMAGE,
-                  section: "எதிர் புதிர்",
-                  to: ETHIR_PUTHIR_PATH,
-                }}
-              />
             </motion.li>
           ))}
           <PlayStoryCards

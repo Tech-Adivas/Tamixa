@@ -1,5 +1,5 @@
 /**
- * Stories (/kadhaikalam; once called Kadhaikalam, கதைக்களம்): the story ground. Five sections (one row on wide screens, three then two
+ * Kadhaikalam (கதைக்களம், /kadhaikalam): the story ground. Five sections (one row on wide screens, three then two
  * across on smaller ones), each a painted poster card like the story covers, its Tamil name on it in a storybook hand, coloured
  * from its picture, with a short line below:
  * - எதிர் புதிர் (Ethir Puthir): one event, many eyes — the Rashomon stories (/kadhaikalam/ethir-puthir);
@@ -13,7 +13,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { BookOpen } from "lucide-react";
 import { MaruthamNav } from "../MaruthamNav";
 import {
   ETHIR_PUTHIR_PATH,
@@ -86,7 +85,7 @@ export default function Kadhaikalam() {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = "Tamixa — Stories";
+    document.title = "Tamixa — Kadhaikalam";
     return () => {
       document.title = prev;
     };
@@ -94,37 +93,26 @@ export default function Kadhaikalam() {
 
   const soon = (what: string) => () => setNote(`${what} is coming soon.`);
 
-  const rise = (delay: number) =>
-    reduced
-      ? {}
-      : {
-          initial: { opacity: 0, y: 20 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.8, delay, ease: EASE },
-        };
-
   return (
     <div className="dh kk">
       <MaruthamNav onSoon={soon} />
       <main id="main" className="dh-main kk-main">
-        {/* The same header as each story section's page (and Family Circle's): a label, the heading, the gold line
-            and a short lead. */}
-        <section className="rs-hero kk-hero" aria-labelledby="kk-title">
-          <motion.p className="rs-badge" {...rise(0)}>
-            <BookOpen size={18} aria-hidden /> The story ground
-          </motion.p>
-          <motion.h1 id="kk-title" className="rs-title" {...rise(0.05)}>
-            Stories
-          </motion.h1>
-          <motion.span className="dh-flourish" aria-hidden {...rise(0.12)} />
-          <motion.p className="rs-lead" {...rise(0.2)}>
-            Five ways into a story: hear one event from many sides, sit back and
-            listen, play along, decide what happens next, or meet real people
-            who swam against the tide.
-          </motion.p>
-        </section>
+        <motion.h1
+          className="kk-title"
+          lang="ta"
+          {...(reduced
+            ? {}
+            : {
+                initial: { opacity: 0, y: 20 },
+                animate: { opacity: 1, y: 0 },
+                transition: { duration: 0.8, ease: EASE },
+              })}
+        >
+          கதைக்களம்
+        </motion.h1>
+        <p className="kk-sub">Kadhaikalam · the story ground</p>
 
-        <ul className="kk-grid" aria-label="Story sections">
+        <ul className="kk-grid" aria-label="Kadhaikalam sections">
           {SECTIONS.map((s, i) => {
             const body = (
               <>

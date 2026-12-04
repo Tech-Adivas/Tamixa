@@ -30,6 +30,24 @@
     linear-gradient(180deg, rgba(10, 22, 12, 0.25) 0%, transparent 20%, transparent 55%, rgba(13, 26, 16, 0.92) 88%, var(--dh-bg) 100%);
 }
 
+/* The grandmother's memories: glowing glass picture cards floating above the family. */
+.fc-memory {
+  position: absolute;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid rgba(255, 228, 160, 0.9);
+  border-radius: 14px;
+  box-shadow: 0 0 26px -2px rgba(255, 210, 120, 0.85), 0 14px 30px -14px rgba(0, 0, 0, 0.7);
+}
+
+.fc-memory img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* ---------------------------------------------------------------- top: heading and features */
 .fc-main {
   position: relative;
@@ -43,14 +61,6 @@
   align-items: start;
   min-height: min(560px, 62vh);
   padding-top: clamp(16px, 3vh, 36px);
-}
-
-/* On a wide screen the top grows with the window, so Golden Times sits at the foot of the first screen and the
-   family photo shows in full above it (330px: the top bar, the gap and the Golden Times row, with a small margin). */
-@media (min-width: 961px) {
-  .fc-top {
-    min-height: max(min(560px, 62vh), calc(100vh - 330px));
-  }
 }
 
 .fc-hero {
@@ -204,11 +214,9 @@
   margin: 0;
   color: var(--dh-gold-2);
   font-family: var(--dh-serif);
-  font-size: clamp(1.5rem, 2vw, 1.9rem);
+  font-size: clamp(1.6rem, 2.3vw, 2.1rem);
   font-style: italic;
   font-weight: 700;
-  /* Its own tight line height (the page's is for body text), so a wrapped title stays together. */
-  line-height: 1.15;
 }
 
 .fc-golden-sub {
@@ -218,44 +226,13 @@
   line-height: 1.4;
 }
 
-/* The moving strip: soft edges, the track sliding left by one set of cards (the set and its copy), on a loop. */
-.fc-golden-strip {
-  min-width: 0;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-}
-
-.fc-golden-track {
-  display: flex;
-  gap: 12px;
-  width: max-content;
-  padding: 6px 0;
-  animation: fc-glide 38s linear infinite;
-}
-
-.fc-golden-strip:hover .fc-golden-track,
-.fc-golden-strip:focus-within .fc-golden-track {
-  animation-play-state: paused;
-}
-
-@keyframes fc-glide {
-  to {
-    transform: translateX(calc(-50% - 6px));
-  }
-}
-
 .fc-golden-list {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.fc-golden-list li {
-  flex: none;
-  width: clamp(190px, 14vw, 250px);
 }
 
 .fc-golden-card {
@@ -316,6 +293,108 @@
   color: var(--dh-gold-2);
 }
 
+/* ---------------------------------------------------------------- closing bar (cream) */
+.fc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 22px;
+  margin-top: 16px;
+  padding: 14px 22px;
+  border: 2px solid var(--dh-gold);
+  border-radius: 22px;
+  color: #3a2410;
+  background: linear-gradient(180deg, #fff6df, #f3dfb6);
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9);
+}
+
+.fc-bar-text {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fc-bar-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  color: #ffe7a8;
+  background: #2b4a24;
+}
+
+.fc-bar-title {
+  margin: 0;
+  font-family: var(--dh-serif);
+  font-size: clamp(1.2rem, 1.7vw, 1.55rem);
+  font-style: italic;
+  font-weight: 700;
+}
+
+.fc-bar-sub {
+  margin: 2px 0 0;
+  color: rgba(58, 36, 16, 0.78);
+  font-size: 0.95rem;
+}
+
+.fc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.fc-preview,
+.fc-guardian,
+.fc-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.fc-preview {
+  border: 1.5px solid #c9a45c;
+  color: #3a2410;
+  background: #fffaf0;
+}
+
+.fc-preview em {
+  font-weight: 500;
+}
+
+.fc-guardian {
+  border: 0;
+  color: #fff4dc;
+  background: linear-gradient(180deg, #a8341c, #6a170b);
+  font-family: var(--dh-serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  box-shadow: 0 10px 22px -10px rgba(122, 31, 18, 0.8);
+}
+
+.fc-signin {
+  border: 1.5px solid #3a2410;
+  color: #3a2410;
+  background: transparent;
+}
+
+.fc-preview:hover,
+.fc-guardian:hover,
+.fc-signin:hover {
+  transform: translateY(-2px);
+}
+
 /* ---------------------------------------------------------------- smaller screens */
 @media (max-width: 1200px) {
   .fc-golden {
@@ -326,11 +405,17 @@
     border-right: 0;
     border-bottom: 1px solid var(--dh-gold-line);
   }
+  .fc-golden-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 960px) {
   .fc-top {
     grid-template-columns: 1fr;
+  }
+  .fc-memory {
+    display: none;
   }
   .fc-hero {
     max-width: none;
@@ -338,25 +423,32 @@
   }
 }
 
+@media (max-width: 640px) {
+  .fc-golden-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fc-actions,
+  .fc-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  /* Still: the first set only, scrolled by hand. */
-  .fc-golden-strip {
-    overflow-x: auto;
-  }
-  .fc-golden-track {
-    animation: none;
-  }
-  .fc-golden-list[aria-hidden] {
-    display: none;
-  }
   .fc-feature,
   .fc-golden-card,
-  .fc-golden-card img {
+  .fc-golden-card img,
+  .fc-preview,
+  .fc-guardian,
+  .fc-signin {
     transition: none;
   }
   .fc-feature:hover,
   .fc-golden-card:hover,
-  .fc-golden-card:hover img {
+  .fc-golden-card:hover img,
+  .fc-preview:hover,
+  .fc-guardian:hover,
+  .fc-signin:hover {
     transform: none;
   }
 }

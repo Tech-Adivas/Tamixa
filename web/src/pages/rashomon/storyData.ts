@@ -31,8 +31,6 @@ import theNightTheMoonFell from "./stories/the-night-the-moon-fell.json";
 import theNightTheMoonFellTimeline from "./stories/the-night-the-moon-fell.timeline.json";
 import kaanaamalPonaPanam from "./stories/kaanaamal-pona-panam.json";
 import kaanaamalPonaPanamTimeline from "./stories/kaanaamal-pona-panam.timeline.json";
-import sathiyaManikkam from "./stories/sathiya-manikkam.json";
-import sathiyaManikkamTimeline from "./stories/sathiya-manikkam.timeline.json";
 
 /** A picture shown from the paragraph that contains `at` (or from the start). */
 export type RashomonScene = { image: string; at?: string };
@@ -103,9 +101,5 @@ export const RASHOMON_STORIES: RashomonStory[] = [
   {
     ...(kaanaamalPonaPanam as RashomonStory),
     timeline: kaanaamalPonaPanamTimeline as Record<string, RashomonTimeline>,
-  },
-  {
-    ...(sathiyaManikkam as RashomonStory),
-    timeline: sathiyaManikkamTimeline as Record<string, RashomonTimeline>,
   },
 ];

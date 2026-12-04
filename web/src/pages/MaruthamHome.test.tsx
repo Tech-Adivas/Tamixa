@@ -34,15 +34,14 @@ function renderPage() {
       <Routes>
         <Route path="/" element={<MaruthamHome />} />
         <Route path="/family-circle" element={<p>Family Circle page</p>} />
-        <Route path="/experience" element={<p>Experience page</p>} />
-        <Route path="/stories" element={<p>Kadhaikalam page</p>} />
+        <Route path="/kadhaikalam" element={<p>Kadhaikalam page</p>} />
       </Routes>
     </MemoryRouter>,
   );
 }
 
 describe("Home page (Marutham)", () => {
-  it("shows the heading and the cards, with no journey, no girl and no Marutham scroll", () => {
+  it("shows the heading, the four cards and the journey, with no girl and no Marutham scroll", () => {
     renderPage();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Enter a World,Live the Experience",
@@ -50,13 +49,20 @@ describe("Home page (Marutham)", () => {
     const cards = within(
       screen.getByRole("region", { name: "What you can do" }),
     );
-    for (const title of ["Immersive Experience", "Stories", "Family Circle"]) {
+    for (const title of [
+      "Immersive Experience",
+      "Kadhaikalam",
+      "Family Circle",
+    ]) {
       expect(
-        cards.getByRole("link", { name: new RegExp(title) }),
+        cards.getByRole("button", { name: new RegExp(title) }),
       ).toBeInTheDocument();
     }
     expect(cards.queryByRole("button", { name: /Context Lens/ })).toBeNull();
-    expect(screen.queryByText("The Marutham Journey")).toBeNull();
+    const journey = screen
+      .getByRole("heading", { name: "The Marutham Journey" })
+      .closest("section") as HTMLElement;
+    expect(within(journey).getAllByRole("listitem")).toHaveLength(5);
     expect(screen.queryByRole("button", { name: "Enter World" })).toBeNull();
     expect(document.querySelector(".dh-girl")).toBeNull();
   });
@@ -74,32 +80,22 @@ describe("Home page (Marutham)", () => {
     ).not.toBeNull();
   });
 
-  it("opens the Experience page from the Immersive Experience card", async () => {
+  it("says Immersive Experience is coming soon, and opens Kadhaikalam from its card", async () => {
     renderPage();
     await userEvent.click(
-      screen.getByRole("link", { name: /Immersive Experience/ }),
+      screen.getByRole("button", { name: /Immersive Experience/ }),
     );
-    expect(screen.getByText("Experience page")).toBeInTheDocument();
-  });
-
-  it("opens Stories from its card", async () => {
-    renderPage();
-    await userEvent.click(
-      within(screen.getByRole("region", { name: "What you can do" })).getByRole(
-        "link",
-        { name: /^Stories/ },
-      ),
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Immersive Experience is coming soon.",
     );
+    await userEvent.click(screen.getByRole("button", { name: /Kadhaikalam/ }));
     expect(screen.getByText("Kadhaikalam page")).toBeInTheDocument();
   });
 
   it("opens the Family Circle page from its card", async () => {
     renderPage();
     await userEvent.click(
-      within(screen.getByRole("region", { name: "What you can do" })).getByRole(
-        "link",
-        { name: /Family Circle/ },
-      ),
+      screen.getByRole("button", { name: /Family Circle/ }),
     );
     expect(screen.getByText("Family Circle page")).toBeInTheDocument();
   });
