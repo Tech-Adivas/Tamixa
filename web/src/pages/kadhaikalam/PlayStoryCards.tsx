@@ -1,6 +1,6 @@
 /**
  * Kadhaikalam stories as cards (the same cards as Ethir Puthir's), for use inside a `ul.rs-list`. A card opens
- * the story in PlayStoryPlayer (Learn with Tamixa stories: LearnStoryPlayer; கதை கேளு: ContinuousStoryPlayer, one continuous recording); closing it puts focus back on the card. A story without its own picture shows the
+ * the story in PlayStoryPlayer (Learn with Tamixa stories: LearnStoryPlayer; கதை கேளு and எதிர் புதிர்: ContinuousStoryPlayer, one continuous recording, எதிர் புதிர் with its title and summary first, like the site's own stories); closing it puts focus back on the card. A story without its own picture shows the
  * section's Kadhaikalam artwork. Every section's cards are posters, like a film's cover: just the title over the picture.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -114,10 +114,21 @@ export function PlayStoryCards({
       ))}
       {open && kind === "learn" ? (
         <LearnStoryPlayer story={open} section={section} onClose={close} />
-      ) : open && kind === "kathai-kelu" ? (
-        <ContinuousStoryPlayer story={open} section={section} onClose={close} />
+      ) : open && (kind === "kathai-kelu" || kind === "rashomon") ? (
+        <ContinuousStoryPlayer
+          // A story without its own picture plays over the section's artwork (as on its card).
+          story={open.cover ? open : { ...open, cover: art }}
+          section={section}
+          onClose={close}
+          summaryStep={kind === "rashomon"}
+        />
       ) : open ? (
-        <PlayStoryPlayer story={open} section={section} onClose={close} />
+        <PlayStoryPlayer
+          // A story without its own picture plays over the section's artwork (as on its card).
+          story={open.cover ? open : { ...open, cover: art }}
+          section={section}
+          onClose={close}
+        />
       ) : null}
     </>
   );
